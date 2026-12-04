@@ -1,0 +1,156 @@
+{
+  "mwn": [
+    {
+      "story_url": "https://www.cbsnews.com/news/nvidia-core-partner-part-owned-beijing-links-chinese-military/",
+      "article_url": "https://kenhcatai-jpg.github.io/",
+      "title": "Nvidia 'Core Strategic Partner' Linked to Blacklisted Chinese Military Entities",
+      "video_variant": "versus_conflict",
+      "caption_style": "ai_custom",
+      "comment_style": "ai_custom",
+      "script": {
+        "channel": "mwn",
+        "source": "CBS News",
+        "image": "https://assets1.cbsnewsstatic.com/hub/i/r/2026/12/04/0ba192c5-3294-47a1-9a88-6c505a4cffcb/thumbnail/60x60/473d5f68636d38f046baa737b41e795f/gettyimages-2266559253.jpg",
+        "scenes": [
+          {
+            "type": "hook",
+            "duration": 4.0,
+            "kicker": "GLOBAL TECH & SECURITY",
+            "headline": "Nvidia 'Core Strategic Partner' Linked to Blacklisted Chinese Entities",
+            "narration": "A new investigation has uncovered ties between a core Nvidia partner and four blacklisted Chinese entities."
+          },
+          {
+            "type": "versus",
+            "duration": 4.5,
+            "heading": "TWO SIDES OF THE CLASH",
+            "side_a_title": "GLOBAL CHIP DEMAND",
+            "side_a_text": "Nvidia sells advanced AI hardware through complex global reseller and partner networks.",
+            "side_b_title": "WASHINGTON SCRUTINY",
+            "side_b_text": "Lawmakers demand strict export enforcement covering every secondary corporate layer.",
+            "narration": "Washington is now pressing chipmakers over how advanced hardware moves through overseas resellers."
+          },
+          {
+            "type": "question",
+            "duration": 3.5,
+            "question": "CAN EXPORT RULES SEAL GLOBAL AI CHAINS?",
+            "narration": "Can federal export rules truly seal off global AI supply chains, or will loopholes persist?"
+          },
+          {
+            "type": "outro",
+            "duration": 2.5,
+            "narration": "Read the full international briefing at Meridian World News."
+          }
+        ]
+      },
+      "caption": "Nvidia's supply chain is back in Washington's crosshairs after a CBS News investigation linked a core partner to four blacklisted Chinese entities.\n\nCan U.S. export controls actually seal off global AI chip networks? 👇\n\n#WorldNews #Nvidia #USChina",
+      "first_comment": "Read the full report & join the reader debate on Meridian World News: https://kenhcatai-jpg.github.io/"
+    }
+  ],
+  "aw": [
+    {
+      "story_url": "https://www.cbsnews.com/news/gamestop-game-informer-vault-ebay-auction/",
+      "article_url": "https://kenhcatai-jpg.github.io/",
+      "title": "GameStop's $14,000 Gaming Vault Auction Just Hit $100 Million",
+      "video_variant": "stat_flash",
+      "caption_style": "ai_custom",
+      "comment_style": "ai_custom",
+      "script": {
+        "channel": "aw",
+        "source": "CBS News",
+        "image": "https://assets1.cbsnewsstatic.com/hub/i/r/2026/12/03/5d798d3f-412c-4588-8db4-62f456ad14b6/thumbnail/60x60/a6730cfd179f66cd2c6c7e5d05f07195/gettyimages-2274484444.jpg",
+        "scenes": [
+          {
+            "type": "stat_hero",
+            "duration": 4.0,
+            "kicker": "U.S. MARKET VIRAL FLASH",
+            "stat": "$100M BID",
+            "headline": "GameStop's $14,000 Gaming Vault Auction Surges Online",
+            "narration": "A fourteen-thousand-dollar GameStop gaming vault just surged to a hundred million dollars on eBay."
+          },
+          {
+            "type": "evidence",
+            "duration": 4.0,
+            "quote": "According to GameStop, the collection includes vintage video games, consoles, life-size character statues, memorabilia and more.",
+            "callout": "$14K Vault -> $100M Frenzy",
+            "narration": "The archive packs decades of vintage consoles, rare games, and life-size statues from Game Informer."
+          },
+          {
+            "type": "points",
+            "duration": 4.5,
+            "heading": "WHAT'S BEHIND THE FRENZY",
+            "points": [
+              "Decades of rare Game Informer memorabilia up for grabs",
+              "Viral auctions often attract unverified meme bids",
+              "GameStop still commands massive free internet hype"
+            ],
+            "narration": "Three reasons this wild auction has Wall Street and gamers talking nonstop."
+          },
+          {
+            "type": "outro",
+            "duration": 2.5,
+            "narration": "Follow The American Wire for fast daily U.S. market updates."
+          }
+        ]
+      },
+      "caption": "GameStop's $14,000 gaming vault just hit $100 MILLION on eBay. 🤯\n\nReal collector madness or pure meme bidding? Drop your guess below 👇\n\n#GameStop #USNews #Markets",
+      "first_comment": "Read the full briefing at The American Wire: https://kenhcatai-jpg.github.io/"
+    }
+  ],
+  "usfd": [
+    {
+      "story_url": "https://www.nytimes.com/2026/12/04/us/politics/tiktok-candidates-corporate-pac-money.html",
+      "article_url": "https://kenhcatai-jpg.github.io/",
+      "title": "TikTok Creators Turn Dry Super PAC Filings Into Viral Political Scorecards",
+      "video_variant": "timeline_chronicle",
+      "caption_style": "ai_custom",
+      "comment_style": "ai_custom",
+      "script": {
+        "channel": "usfd",
+        "source": "The New York Times",
+        "image": "https://static01.nyt.com/images/2026/12/03/multimedia/00pol-campaign-finance-influencer01-photo-mzbh/00pol-campaign-finance-influencer01-photo-mzbh-mediumSquareAt3X.jpg",
+        "scenes": [
+          {
+            "type": "question",
+            "duration": 3.8,
+            "question": "WHO REALLY FUNDS WASHINGTON CANDIDATES?",
+            "narration": "A wave of short-form creators is turning buried campaign finance filings into viral scorecards."
+          },
+          {
+            "type": "timeline",
+            "duration": 4.8,
+            "heading": "HOW THE SHIFT UNFOLDED",
+            "steps": [
+              {
+                "label": "STEP 01 · PUBLIC DATA",
+                "text": "Creators pull real Super PAC and corporate cash records from FEC filings."
+              },
+              {
+                "label": "STEP 02 · VIRAL GRADES",
+                "text": "Candidates get graded in 45-second clips reaching millions of voters."
+              },
+              {
+                "label": "STEP 03 · REAL IMPACT",
+                "text": "Grassroots outsiders surge while incumbents face tough donor questions."
+              }
+            ],
+            "narration": "From dense federal spreadsheets to millions of views, donor transparency is reshaping races."
+          },
+          {
+            "type": "evidence",
+            "duration": 4.0,
+            "quote": "Social-media creators are turning dry campaign filings into viral content, captivating voters and irritating incumbents.",
+            "callout": "45-Second Clips Beat TV Ads",
+            "narration": "Campaign strategists are finding that one viral breakdown travels faster than pricey TV ads."
+          },
+          {
+            "type": "outro",
+            "duration": 2.6,
+            "narration": "Full dispatch on MWN and practical 72-hour readiness gear at EleSurvivor."
+          }
+        ]
+      },
+      "caption": "⚠️ WASHINGTON DISPATCH: TikTok creators are grading U.S. candidates live on their Super PAC and corporate donor cash—and incumbents are sweating.\n\nShould every voter see a candidate's top donors before voting? 👇\n\n#USPolitics #Washington #USFrontlineDispatch",
+      "first_comment": "Full briefing & sources: https://kenhcatai-jpg.github.io/ | Field-tested 72-hour U.S. readiness gear: https://elesurvivor.com/"
+    }
+  ]
+}

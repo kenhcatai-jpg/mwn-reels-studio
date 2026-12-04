@@ -254,6 +254,8 @@ def main():
     strategy = json.loads(Path("data/winning_strategy.json").read_text(encoding="utf-8"))
     posted_path = Path("data/posted_reels.json")
     posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+    queue_path = Path("data/ai_queue.json")
+    ai_queue = json.loads(queue_path.read_text(encoding="utf-8")) if queue_path.exists() else {}
 
     news = fetch_json(f"{SITE_BASE}/data/news.json")
     reports = fetch_json(f"{SITE_BASE}/data/articles.json")
@@ -274,32 +276,42 @@ def main():
             print(f"Staggering next page by {st_s}s...")
             time.sleep(st_s)
         ch = channels[ck]
-        already_urls = {p["story_url"] for p in posted if p.get("channel") == ck}
-        pool = [a for a in eligible if a["url"] not in already_urls] or eligible
-        story = random.choice(pool[:12])
-        report = reports[story["url"]]
-        article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
-
-        cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
-        com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
-
-        ai_pkg = ai_write_reel_package(ch, ck, story, report, article_url, cap_name, com_name)
-        if ai_pkg:
-            script = ai_pkg["script"]
-            caption = ai_pkg["caption"]
-            first_comment = ai_pkg["first_comment"]
-            print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']}")
+        ch_q = ai_queue.get(ck, [])
+        if ch_q:
+            q_item = ch_q.pop(0) if not args.dry_run else ch_q[0]
+            story = {"url": q_item["story_url"], "title": q_item["title"], "source": q_item["script"]["source"], "image": q_item["script"].get("image", ""), "category": "News"}
+            article_url = q_item.get("article_url") or SITE_BASE
+            script = q_item["script"]
+            caption = q_item["caption"]
+            first_comment = q_item["first_comment"]
+            cap_name = q_item.get("caption_style", "ai_queue")
+            com_name = q_item.get("comment_style", "ai_queue")
+            variant = q_item.get("video_variant", "ai_custom")
+            if not args.dry_run:
+                queue_path.write_text(json.dumps(ai_queue, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(f"[{ck.upper()}] FROM AI QUEUE: {story['title'][:70]} | Variant: {variant}")
         else:
-            script = build_channel_script(ck, story, report)
-            cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
-            caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
-            first_comment = com_tpl.format(article_url=article_url)
-            print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
-
-        prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
-        variant = pick_video_variant(story, prev_v)
-        script = adapt_script_to_variant(variant, script, story, report)
-        print(f"  Variant: {variant}")
+            already_urls = {p["story_url"] for p in posted if p.get("channel") == ck}
+            pool = [a for a in eligible if a["url"] not in already_urls] or eligible
+            story = random.choice(pool[:12])
+            report = reports[story["url"]]
+            article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
+            cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
+            com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
+            ai_pkg = ai_write_reel_package(ch, ck, story, report, article_url, cap_name, com_name)
+            if ai_pkg:
+                script, caption, first_comment = ai_pkg["script"], ai_pkg["caption"], ai_pkg["first_comment"]
+                print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']}")
+            else:
+                script = build_channel_script(ck, story, report)
+                cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
+                caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
+                first_comment = com_tpl.format(article_url=article_url)
+                print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
+            prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
+            variant = pick_video_variant(story, prev_v)
+            script = adapt_script_to_variant(variant, script, story, report)
+            print(f"  Variant: {variant}")
         script_path = out_dir / f"{ck}_auto_script.json"
         script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
