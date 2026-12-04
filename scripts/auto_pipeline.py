@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
 """
-End-to-End 3-Channel US News Reels Auto-Publisher (100% Hands-Free on GitHub Actions).
-1. Pulls fresh full articles from https://kenhcatai-jpg.github.io/
-2. Picks a random unpublished story & A/B caption/comment format weighted by data/winning_strategy.json
-3. Generates 3 distinct English scripts + Kokoro-ONNX 3-voice WAV + 1080x1920 MP4
-4. Uploads each MP4 to the public GitHub Release 'reels-media' to obtain an instant HTTPS video URL
-5. Publishes native Reels via Composio MCP (FACEBOOK_PUBLISH_PAGE_REEL + FACEBOOK_CREATE_COMMENT)
-   and logs every post to data/posted_reels.json for the 3-day Top-3 optimizer.
+End-to-End 3-Channel US News Reels Auto-Publisher (AI-Written + Kokoro 3 Voices + FFmpeg + Composio).
+Supports multi-key Gemini rotation via GEMINI_API_KEYS (comma-separated) or GEMINI_API_KEY
+to write completely distinct scripts, captions & first comments per channel.
 """
-import argparse, json, os, random, re, subprocess, time, urllib.request
+import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,6 +13,11 @@ SITE_BASE = "https://kenhcatai-jpg.github.io"
 COMP_URL = "https://connect.composio.dev/mcp"
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
+
+RAW_KEYS = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")
+GEMINI_KEYS = [k.strip() for k in RAW_KEYS.split(",") if k.strip()]
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+KEY_IDX = [0]
 
 
 def fetch_json(url: str):
@@ -45,8 +46,6 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
 
 
 def upload_mp4_to_release(mp4_path: Path) -> str:
-    """Uploads MP4 to GitHub Release 'reels-media' using gh CLI and returns public HTTPS download URL."""
-    # Ensure release exists
     chk = subprocess.run(["gh", "release", "view", RELEASE_TAG, "--repo", REPO_SLUG], capture_output=True, text=True)
     if chk.returncode != 0:
         subprocess.run(
@@ -58,6 +57,75 @@ def upload_mp4_to_release(mp4_path: Path) -> str:
         check=True,
     )
     return f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{mp4_path.name}"
+
+
+def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str) -> dict | None:
+    """Uses Gemini with multi-key rotation to write a fresh, channel-unique 4-scene Reel script + caption + first comment."""
+    if not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
+        return None
+
+    sys_prompt = (
+        "You are a viral U.S. short-form news producer creating a 9:16 vertical Reel script in English.\n"
+        f"Channel: {ch['name']} | Style: {ch['writing_style']}\n"
+        f"Winning Caption Formula to follow: {cap_style}\n"
+        f"Winning First-Comment Formula to follow: {com_style}\n"
+        "STRICT RULES:\n"
+        "- Never invent facts, quotes, or numbers not in the article.\n"
+        "- Write crisp, spoken-word American English narration (1 short punchy sentence per scene, <= 22 words).\n"
+        "- Avoid AI clichés (no 'delve', 'tapestry', 'pivotal', 'underscore', 'landscape').\n"
+        "- Return ONLY valid JSON with keys:\n"
+        '  {"kicker": "3-4 words uppercase", "headline": "punchy <= 75 chars", '
+        '"hook_narration": "...", "quote": "key 1-sentence excerpt <= 140 chars", '
+        '"callout": "3-5 words", "evidence_narration": "...", '
+        '"points_heading": "3-4 words uppercase", "points": ["point 1 <= 65 chars", "point 2", "point 3"], '
+        '"points_narration": "...", "outro_narration": "...", '
+        '"caption": "engaging Facebook Reel caption with 3 hashtags", '
+        '"first_comment": "natural comment including the exact article URL"}'
+    )
+    body_txt = "\n".join(report.get("paragraphs", [])) or story.get("summary", "")
+    user_txt = (
+        f"Title: {story['title']}\nCategory: {story['category']}\nSource: {story['source']}\n"
+        f"Article URL to put in first_comment: {article_url}\n"
+        f"CTA Brand Line: {ch['cta_line']}\n"
+        f"Article Text:\n{body_txt[:1500]}"
+    )
+    payload = json.dumps({
+        "systemInstruction": {"parts": [{"text": sys_prompt}]},
+        "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
+        "generationConfig": {"temperature": 0.75, "responseMimeType": "application/json"},
+    }).encode("utf-8")
+
+    while KEY_IDX[0] < len(GEMINI_KEYS):
+        key = GEMINI_KEYS[KEY_IDX[0]]
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
+        req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            parsed = json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
+            script = {
+                "channel": channel_key,
+                "source": story["source"],
+                "image": story.get("image", ""),
+                "scenes": [
+                    {"type": "hook", "duration": 4.0, "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
+                    {"type": "evidence", "duration": 4.0, "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
+                    {"type": "points", "duration": 4.5, "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
+                    {"type": "outro", "duration": 2.5, "narration": parsed["outro_narration"]},
+                ],
+            }
+            return {"script": script, "caption": parsed["caption"], "first_comment": parsed["first_comment"]}
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 403):
+                print(f"[ROTATE] Gemini key #{KEY_IDX[0] + 1} hit HTTP {e.code}, switching...")
+                KEY_IDX[0] += 1
+                continue
+            print(f"[WARN] Gemini HTTP {e.code}")
+            return None
+        except Exception as e:
+            print(f"[WARN] Gemini parse failed: {e}")
+            return None
+    return None
 
 
 def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
@@ -94,10 +162,7 @@ def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
 def pick_style(strategy: dict, key: str, top_key: str) -> tuple[str, str]:
     styles = strategy[key]
     top = strategy.get(top_key)
-    if top in styles and random.random() < 0.60:
-        chosen = top
-    else:
-        chosen = random.choice(list(styles.keys()))
+    chosen = top if (top in styles and random.random() < 0.60) else random.choice(list(styles.keys()))
     return chosen, styles[chosen]
 
 
@@ -123,7 +188,7 @@ def main():
     slugs = fetch_json(f"{SITE_BASE}/data/slugs.json")
 
     eligible = [a for a in news.get("articles", []) if a["url"] in reports and a.get("image")]
-    print(f"Eligible full stories with real photos: {len(eligible)}")
+    print(f"Eligible full stories with real photos: {len(eligible)} | Gemini keys loaded: {len(GEMINI_KEYS)}")
 
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
     out_dir = Path("out")
@@ -137,18 +202,24 @@ def main():
         report = reports[story["url"]]
         article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
 
-        script = build_channel_script(ck, story, report)
-        script_path = out_dir / f"{ck}_auto_script.json"
-        script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
-
         cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
         com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
-        cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
-        caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
-        first_comment = com_tpl.format(article_url=article_url)
 
-        print(f"[{ck.upper()}] Selected: {story['title'][:70]}")
-        print(f"  Voice: {ch['kokoro_voice']} | CaptionStyle: {cap_name} | CommentStyle: {com_name}")
+        ai_pkg = ai_write_reel_package(ch, ck, story, report, article_url, cap_name, com_name)
+        if ai_pkg:
+            script = ai_pkg["script"]
+            caption = ai_pkg["caption"]
+            first_comment = ai_pkg["first_comment"]
+            print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']}")
+        else:
+            script = build_channel_script(ck, story, report)
+            cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
+            caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
+            first_comment = com_tpl.format(article_url=article_url)
+            print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
+
+        script_path = out_dir / f"{ck}_auto_script.json"
+        script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
         if args.dry_run:
             continue
