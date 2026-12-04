@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-End-to-End 3-Channel US News Reels Auto-Publisher.
+End-to-End 3-Channel US News Reels Auto-Publisher (100% Hands-Free on GitHub Actions).
 1. Pulls fresh full articles from https://kenhcatai-jpg.github.io/
 2. Picks a random unpublished story & A/B caption/comment format weighted by data/winning_strategy.json
 3. Generates 3 distinct English scripts + Kokoro-ONNX 3-voice WAV + 1080x1920 MP4
-4. Publishes native Reels via Composio MCP (FACEBOOK_PUBLISH_PAGE_REEL + FACEBOOK_CREATE_COMMENT)
+4. Uploads each MP4 to the public GitHub Release 'reels-media' to obtain an instant HTTPS video URL
+5. Publishes native Reels via Composio MCP (FACEBOOK_PUBLISH_PAGE_REEL + FACEBOOK_CREATE_COMMENT)
    and logs every post to data/posted_reels.json for the 3-day Top-3 optimizer.
 """
 import argparse, json, os, random, re, subprocess, time, urllib.request
@@ -14,6 +15,8 @@ from pathlib import Path
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_BASE = "https://kenhcatai-jpg.github.io"
 COMP_URL = "https://connect.composio.dev/mcp"
+REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
+RELEASE_TAG = "reels-media"
 
 
 def fetch_json(url: str):
@@ -33,12 +36,28 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
         "Accept": "application/json, text/event-stream",
         "User-Agent": UA,
     })
-    with urllib.request.urlopen(req, timeout=45) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read().decode("utf-8", errors="ignore")
     for line in raw.splitlines():
         if line.startswith("data: "):
             return json.loads(line[6:])
     return {"raw": raw}
+
+
+def upload_mp4_to_release(mp4_path: Path) -> str:
+    """Uploads MP4 to GitHub Release 'reels-media' using gh CLI and returns public HTTPS download URL."""
+    # Ensure release exists
+    chk = subprocess.run(["gh", "release", "view", RELEASE_TAG, "--repo", REPO_SLUG], capture_output=True, text=True)
+    if chk.returncode != 0:
+        subprocess.run(
+            ["gh", "release", "create", RELEASE_TAG, "--repo", REPO_SLUG, "--title", "Auto Reels Media", "--notes", "Automated rendered Reels storage"],
+            check=True,
+        )
+    subprocess.run(
+        ["gh", "release", "upload", RELEASE_TAG, str(mp4_path), "--repo", REPO_SLUG, "--clobber"],
+        check=True,
+    )
+    return f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{mp4_path.name}"
 
 
 def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
@@ -130,7 +149,6 @@ def main():
 
         print(f"[{ck.upper()}] Selected: {story['title'][:70]}")
         print(f"  Voice: {ch['kokoro_voice']} | CaptionStyle: {cap_name} | CommentStyle: {com_name}")
-        print(f"  Article URL: {article_url}")
 
         if args.dry_run:
             continue
@@ -147,8 +165,9 @@ def main():
         subprocess.run(["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
                         "--audio", str(wav_path), "--out", str(mp4_path)], check=True)
 
-        video_url = os.environ.get("VIDEO_PUBLIC_URL", "").strip()
-        if comp_key and video_url:
+        if comp_key and os.environ.get("GH_TOKEN"):
+            video_url = upload_mp4_to_release(mp4_path)
+            print(f"  [UPLOADED] {video_url}")
             pub = mcp_exec(comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", {
                 "page_id": ch["page_id"],
                 "video_url": video_url,
@@ -160,6 +179,7 @@ def main():
                 post_id = str(inner["data"]["results"][0]["response"]["data"].get("id", ""))
             except Exception:
                 pass
+            print(f"  [PUBLISHED REEL] post_id={post_id}")
             if post_id:
                 mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": post_id, "message": first_comment})
             posted.append({
