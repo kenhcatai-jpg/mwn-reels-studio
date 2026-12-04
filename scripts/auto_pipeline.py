@@ -354,8 +354,13 @@ def main():
                 pass
             print(f"  [PUBLISHED REEL] post_id={post_id}")
             if post_id:
-                time.sleep(10)
-                mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": post_id, "message": first_comment})
+                for wait_sec in (15, 20, 25):
+                    time.sleep(wait_sec)
+                    cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": post_id, "message": first_comment})
+                    if '"successful":true' in str(cres):
+                        print(f"  [COMMENT OK] after {wait_sec}s")
+                        break
+                    print(f"  [COMMENT RETRY] waiting {wait_sec}s for Facebook Reel indexing...")
             posted.append({
                 "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
                 "story_url": story["url"], "article_url": article_url, "title": story["title"],
