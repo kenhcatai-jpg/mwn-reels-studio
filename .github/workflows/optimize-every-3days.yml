@@ -1,0 +1,31 @@
+name: Every-3-Days Top 3 Reels Analyzer
+
+on:
+  schedule:
+    - cron: "0 3 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Analyze Top 3 Reels & auto-update winning caption/comment strategy
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+        run: python3 scripts/analyze_top3.py
+      - name: Commit updated winning strategy & Top-3 report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/winning_strategy.json reports/top3_latest.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(opt): update winning caption/comment strategy from Top 3 Reels"
+            git push
+          fi

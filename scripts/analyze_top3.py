@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""
+3-Day Self-Optimizing Top-3 Reels Analyzer.
+Pulls reactions & comments from Composio MCP for Reels published in the past 7 days,
+ranks the Top 3 performers, updates data/winning_strategy.json to favor the winning
+caption & comment structures, and writes reports/top3_latest.md.
+"""
+import argparse, json, os, urllib.request
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+COMP_URL = "https://connect.composio.dev/mcp"
+
+
+def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
+    payload = json.dumps({
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "COMPOSIO_MULTI_EXECUTE_TOOL", "arguments": {"tools": [{"tool_slug": tool_slug, "arguments": arguments}]}}
+    }).encode("utf-8")
+    req = urllib.request.Request(COMP_URL, data=payload, method="POST", headers={
+        "x-consumer-api-key": comp_key,
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+        "User-Agent": UA,
+    })
+    with urllib.request.urlopen(req, timeout=30) as r:
+        raw = r.read().decode("utf-8", errors="ignore")
+    for line in raw.splitlines():
+        if line.startswith("data: "):
+            return json.loads(line[6:])
+    return {}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    posted_path = Path("data/posted_reels.json")
+    posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+    comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
+
+    if not posted:
+        print("No posted Reels logged yet in data/posted_reels.json — waiting for first 3 days of posts.")
+        return
+
+    scored = []
+    for p in posted[-40:]:
+        pid = p.get("post_id")
+        likes, comments = 0, 0
+        if pid and comp_key and not args.dry_run:
+            try:
+                r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": pid})
+                d1 = json.loads(r1["result"]["content"][0]["text"])
+                likes = len(d1["data"]["results"][0]["response"]["data"].get("data", []))
+            except Exception:
+                pass
+            try:
+                r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": pid})
+                d2 = json.loads(r2["result"]["content"][0]["text"])
+                comments = len(d2["data"]["results"][0]["response"]["data"].get("data", []))
+            except Exception:
+                pass
+        score = likes + comments * 4
+        scored.append({**p, "likes": likes, "comments": comments, "score": score})
+
+    scored.sort(key=lambda x: x["score"], reverse=True)
+    top3 = scored[:3]
+
+    cap_winner = Counter(x["caption_style"] for x in top3).most_common(1)[0][0]
+    com_winner = Counter(x["comment_style"] for x in top3).most_common(1)[0][0]
+
+    strat_path = Path("data/winning_strategy.json")
+    strat = json.loads(strat_path.read_text(encoding="utf-8"))
+    strat["updated_at"] = datetime.now(timezone.utc).isoformat()
+    strat["top_caption_style"] = cap_winner
+    strat["top_comment_style"] = com_winner
+    if not args.dry_run:
+        strat_path.write_text(json.dumps(strat, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    lines = [
+        f"# Top 3 Reels Optimization Report ({datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')})",
+        "",
+        f"- **Winning Caption Style:** `{cap_winner}`",
+        f"- **Winning First-Comment Style:** `{com_winner}`",
+        "",
+        "## Top 3 Performing Reels",
+    ]
+    for i, t in enumerate(top3, 1):
+        lines.append(f"{i}. **[{t['channel'].upper()}] {t['title']}** — Score: {t['score']} (Likes: {t['likes']}, Comments: {t['comments']}) | Caption: `{t['caption_style']}` | Comment: `{t['comment_style']}`")
+    Path("reports").mkdir(exist_ok=True)
+    Path("reports/top3_latest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Top-3 analysis done. Winners -> caption={cap_winner}, comment={com_winner}")
+
+
+if __name__ == "__main__":
+    main()

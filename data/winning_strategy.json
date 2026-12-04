@@ -1,0 +1,16 @@
+{
+  "updated_at": "2026-12-04T00:00:00Z",
+  "top_caption_style": "question_hook",
+  "top_comment_style": "link_plus_question",
+  "caption_styles": {
+    "question_hook": "{headline}\n\nMost people missed the biggest part of this story. Do you agree with how Washington is handling this? 👇\n\n#USNews #BreakingNews #{cat_tag}",
+    "stat_shock": "BREAKING: {headline}\n\n{summary}\n\nFull breakdown in the first comment 👇\n\n#America #NewsUpdate #{cat_tag}",
+    "debate_split": "{headline} — Smart move or major mistake?\n\nWatch the 3 key takeaways and drop your take below. 👇\n\n#USPolitics #WorldNews #{cat_tag}",
+    "urgent_alert": "⚠️ ALERT: {headline}\n\nHere are the 3 things American households need to watch right now. Full report in the comments 👇\n\n#USAlert #Preparedness #{cat_tag}"
+  },
+  "comment_styles": {
+    "link_plus_question": "Read the full report & join the reader debate here: {article_url}\n\nWhat is your honest take on this?",
+    "link_plus_gear": "Full briefing: {article_url}\n\nNeed reliable 72-hour backup gear for storms & outages? Check EleSurvivor: https://elesurvivor.com/",
+    "debate_prompt": "Full story with sources: {article_url}\n\nVote in the replies: YES or NO?"
+  }
+}
