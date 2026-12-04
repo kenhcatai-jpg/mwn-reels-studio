@@ -171,6 +171,7 @@ def main():
     ap.add_argument("--channels", default="mwn,aw,usfd")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
+    ap.add_argument("--page-stagger-max-sec", type=int, default=0)
     args = ap.parse_args()
 
     if args.jitter_max_sec > 0 and not args.dry_run:
@@ -194,7 +195,13 @@ def main():
     out_dir = Path("out")
     out_dir.mkdir(exist_ok=True)
 
-    for ck in [c.strip() for c in args.channels.split(",") if c.strip()]:
+    ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
+    random.shuffle(ch_list)
+    for ci, ck in enumerate(ch_list):
+        if ci > 0 and args.page_stagger_max_sec > 0 and not args.dry_run:
+            st_s = random.randint(60, args.page_stagger_max_sec)
+            print(f"Staggering next page by {st_s}s...")
+            time.sleep(st_s)
         ch = channels[ck]
         already_urls = {p["story_url"] for p in posted if p.get("channel") == ck}
         pool = [a for a in eligible if a["url"] not in already_urls] or eligible

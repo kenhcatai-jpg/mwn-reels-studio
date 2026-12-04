@@ -3,6 +3,7 @@ name: Daily 4x US Peak Reels Auto-Pipeline
 on:
   schedule:
     # 4 US Peak Viewing Windows (ET): 8:00 AM, 12:00 PM, 5:30 PM, 8:30 PM ET
+    # Combined with random 0-55 min jitter + random per-page stagger so publish times vary naturally within 1 hour
     - cron: "0 13 * * *"
     - cron: "0 17 * * *"
     - cron: "30 22 * * *"
@@ -15,6 +16,7 @@ permissions:
 jobs:
   render-and-publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +24,7 @@ jobs:
           python-version: "3.11"
       - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
         run: pip install -r requirements.txt
-      - name: Run 3-channel Reels pipeline (Kokoro 3 voices + FFmpeg + Composio publish)
+      - name: Run 3-channel Reels pipeline (random 1h US-peak window + per-page stagger)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -30,9 +32,9 @@ jobs:
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 0
+            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 0 --page-stagger-max-sec 0
           else
-            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 600
+            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 2400 --page-stagger-max-sec 600
           fi
       - name: Commit updated post log
         run: |
