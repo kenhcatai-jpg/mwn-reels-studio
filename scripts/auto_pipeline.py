@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
-SITE_BASE = "https://kenhcatai-jpg.github.io"
+SITE_BASE = "https://mwnwire.live"
 COMP_URL = "https://connect.composio.dev/mcp"
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
