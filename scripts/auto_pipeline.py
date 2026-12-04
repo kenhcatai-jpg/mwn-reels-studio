@@ -159,6 +159,77 @@ def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
     }
 
 
+
+ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
+
+def pick_video_variant(story: dict, last_variant: str = "") -> str:
+    h = (story.get("title", "") + " " + story.get("summary", "")).lower()
+    if any(k in h for k in ("$", "000", "million", "billion", "jobs", "rate", "percent", "drop", "surge", "auction")):
+        preferred = "stat_flash"
+    elif any(k in h for k in ("hearing", "testimony", "investigation", "report", "judge", "detained", "after", "explosion")):
+        preferred = "timeline_chronicle"
+    elif any(k in h for k in ("trump", "china", "senate", "lawmakers", "clash", "defends", "vs", "tariff", "conflict", "ban")):
+        preferred = "versus_conflict"
+    else:
+        preferred = "breaking_explainer"
+    if preferred == last_variant:
+        pool = [v for v in ALL_VARIANTS if v != last_variant]
+        return random.choice(pool)
+    return preferred
+
+def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dict) -> dict:
+    """Transforms the 4-scene structure into one of 4 distinct visual formats so consecutive Reels never look identical."""
+    s0, s1, s2, s3 = script["scenes"][0], script["scenes"][1], script["scenes"][2], script["scenes"][3]
+    if variant == "breaking_explainer":
+        return script
+    if variant == "stat_flash":
+        m = re.search(r"(\$[\d,.]+[MBK]?|[\d,]+\s*(?:JOBS|HOURS|DAYS|%))", story["title"] + " " + story.get("summary", ""), re.I)
+        big_stat = m.group(1).upper() if m else "BREAKING"
+        return {
+            **script,
+            "variant": variant,
+            "scenes": [
+                {"type": "stat_hero", "duration": s0["duration"], "kicker": s0.get("kicker", "BY THE NUMBERS"), "stat": big_stat, "headline": s0["headline"], "narration": s0["narration"]},
+                s1,
+                s2,
+                s3,
+            ],
+        }
+    if variant == "timeline_chronicle":
+        pts = s2.get("points", ["Initial development breaks", "Key official response", "What happens next"])
+        steps = [
+            {"label": "STEP 01 · TRIGGER", "text": pts[0] if len(pts) > 0 else s0["headline"]},
+            {"label": "STEP 02 · FALLOUT", "text": pts[1] if len(pts) > 1 else s1.get("callout", "")},
+            {"label": "STEP 03 · NEXT MOVE", "text": pts[2] if len(pts) > 2 else "Markets and officials respond"},
+        ]
+        return {
+            **script,
+            "variant": variant,
+            "scenes": [
+                {"type": "question", "duration": s0["duration"], "question": s0["headline"], "narration": s0["narration"]},
+                {"type": "timeline", "duration": s2["duration"], "heading": "HOW IT UNFOLDED", "steps": steps, "narration": s2["narration"]},
+                s1,
+                s3,
+            ],
+        }
+    if variant == "versus_conflict":
+        pts = s2.get("points", [])
+        return {
+            **script,
+            "variant": variant,
+            "scenes": [
+                s0,
+                {"type": "versus", "duration": s1["duration"], "heading": "TWO SIDES OF THE CLASH",
+                 "side_a_title": "THE PUSH", "side_a_text": pts[0] if len(pts) > 0 else s1.get("quote", "")[:90],
+                 "side_b_title": "THE PUSHBACK", "side_b_text": pts[1] if len(pts) > 1 else s1.get("callout", "Growing scrutiny from critics"),
+                 "narration": s1["narration"]},
+                {"type": "question", "duration": 3.5, "question": "WHO WINS THIS STANDOFF?", "narration": s2["narration"]},
+                s3,
+            ],
+        }
+    return script
+
+
 def pick_style(strategy: dict, key: str, top_key: str) -> tuple[str, str]:
     styles = strategy[key]
     top = strategy.get(top_key)
@@ -225,6 +296,10 @@ def main():
             first_comment = com_tpl.format(article_url=article_url)
             print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
 
+        prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
+        variant = pick_video_variant(story, prev_v)
+        script = adapt_script_to_variant(variant, script, story, report)
+        print(f"  Variant: {variant}")
         script_path = out_dir / f"{ck}_auto_script.json"
         script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -272,7 +347,7 @@ def main():
             posted.append({
                 "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
                 "story_url": story["url"], "article_url": article_url, "title": story["title"],
-                "caption_style": cap_name, "comment_style": com_name,
+                "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
                 "posted_at": datetime.now(timezone.utc).isoformat()
             })
             posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False), encoding="utf-8")

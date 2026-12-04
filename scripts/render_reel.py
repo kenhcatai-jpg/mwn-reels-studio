@@ -190,6 +190,104 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
+
+    if stype == "stat_hero":
+        draw = ImageDraw.Draw(canvas)
+        draw_badge(draw, ch, t_sec)
+        # Giant oversized headline stat/number card (Variant: stat_flash)
+        f_k = load_font(34, True)
+        f_stat = load_font(124, True)
+        f_h = load_font(52, True)
+        k_txt = scene.get("kicker", "BY THE NUMBERS").upper()
+        kw = int(draw.textlength(k_txt, font=f_k))
+        draw.text(((W - kw) // 2, 340), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
+        stat_txt = scene.get("stat", "BREAKING")
+        sw = int(draw.textlength(stat_txt, font=f_stat))
+        draw.rounded_rectangle([70, 420, W - 70, 660], radius=24, fill=hex_rgb(th["accent"]))
+        draw.text(((W - sw) // 2, 470), stat_txt, font=f_stat, fill=(255, 255, 255))
+        draw.rounded_rectangle([64, 720, W - 64, 1140], radius=20, fill=hex_rgb(th["card_bg"]))
+        for i, ln in enumerate(textwrap.wrap(scene["headline"], width=23)[:4]):
+            draw.text((104, 770 + i * 76), ln, font=f_h, fill=hex_rgb(th["card_text"]))
+        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_credit(draw, source)
+        draw_progress_bar(draw, ch, global_prog)
+        return canvas
+
+    if stype == "timeline":
+        draw = ImageDraw.Draw(canvas)
+        draw_badge(draw, ch, t_sec)
+        f_t = load_font(54, True)
+        title_txt = scene.get("heading", "HOW IT UNFOLDED")
+        tw = int(draw.textlength(title_txt, font=f_t))
+        draw.text(((W - tw) // 2, 260), title_txt, font=f_t, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
+        steps = scene.get("steps", [])[:3]
+        # Vertical timeline rail on left
+        draw.rectangle([124, 430, 134, 1160], fill=hex_rgb(th["accent"]))
+        f_lbl = load_font(30, True)
+        f_txt = load_font(38, True)
+        vis = max(1, min(len(steps), int(t_norm * (len(steps) + 0.5)) + 1))
+        for i in range(vis):
+            sy = 410 + i * 260
+            draw.ellipse([104, sy + 24, 154, sy + 74], fill=hex_rgb(th["highlight"]), outline=hex_rgb(th["accent"]), width=6)
+            draw.rounded_rectangle([184, sy, W - 56, sy + 220], radius=18, fill=hex_rgb(th["card_bg"]))
+            lbl = steps[i].get("label", f"STAGE {i+1}")
+            draw.text((220, sy + 24), lbl.upper(), font=f_lbl, fill=hex_rgb(th["accent"]))
+            for j, pl in enumerate(textwrap.wrap(steps[i].get("text", ""), width=26)[:3]):
+                draw.text((220, sy + 72 + j * 46), pl, font=f_txt, fill=hex_rgb(th["card_text"]))
+        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_credit(draw, source)
+        draw_progress_bar(draw, ch, global_prog)
+        return canvas
+
+    if stype == "versus":
+        draw = ImageDraw.Draw(canvas)
+        draw_badge(draw, ch, t_sec)
+        f_t = load_font(50, True)
+        title_txt = scene.get("heading", "TWO SIDES OF THE CLASH")
+        tw = int(draw.textlength(title_txt, font=f_t))
+        draw.text(((W - tw) // 2, 250), title_txt, font=f_t, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
+        f_side = load_font(34, True)
+        f_body = load_font(40, True)
+        # Top card (Side A)
+        draw.rounded_rectangle([64, 370, W - 64, 720], radius=20, fill=hex_rgb(th["card_bg"]))
+        draw.rectangle([64, 370, W - 64, 384], fill=hex_rgb(th["sub_accent"]))
+        draw.text((104, 412), scene.get("side_a_title", "SIDE A").upper(), font=f_side, fill=hex_rgb(th["sub_accent"]))
+        for j, ln in enumerate(textwrap.wrap(scene.get("side_a_text", ""), width=28)[:4]):
+            draw.text((104, 472 + j * 52), ln, font=f_body, fill=hex_rgb(th["card_text"]))
+        # VS badge
+        draw.ellipse([W // 2 - 48, 738, W // 2 + 48, 834], fill=hex_rgb(th["accent"]))
+        f_vs = load_font(42, True)
+        draw.text((W // 2 - 28, 762), "VS", font=f_vs, fill=(255, 255, 255))
+        # Bottom card (Side B)
+        draw.rounded_rectangle([64, 854, W - 64, 1204], radius=20, fill=hex_rgb(th["card_bg"]))
+        draw.rectangle([64, 854, W - 64, 868], fill=hex_rgb(th["accent"]))
+        draw.text((104, 896), scene.get("side_b_title", "SIDE B").upper(), font=f_side, fill=hex_rgb(th["accent"]))
+        for j, ln in enumerate(textwrap.wrap(scene.get("side_b_text", ""), width=28)[:4]):
+            draw.text((104, 956 + j * 52), ln, font=f_body, fill=hex_rgb(th["card_text"]))
+        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_credit(draw, source)
+        draw_progress_bar(draw, ch, global_prog)
+        return canvas
+
+    if stype == "question":
+        # Full-bleed darkened news photo with giant 2-color kinetic question
+        p = smooth_ken_burns(photo, W, H, t_norm, zoom_end=1.10, pan_x=-0.03)
+        dark = Image.new("RGB", (W, H), (8, 12, 20))
+        canvas = Image.blend(p, dark, 0.68)
+        draw = ImageDraw.Draw(canvas)
+        draw_badge(draw, ch, t_sec)
+        f_q = load_font(74, True)
+        qlines = textwrap.wrap(scene.get("question", scene.get("headline", "WHAT HAPPENS NEXT?")).upper(), width=17)[:4]
+        start_y = 660 - (len(qlines) * 45)
+        for i, ln in enumerate(qlines):
+            lw = int(draw.textlength(ln, font=f_q))
+            col = hex_rgb(th["highlight"]) if i == len(qlines) - 1 else (255, 255, 255)
+            draw.text(((W - lw) // 2, start_y + i * 94), ln, font=f_q, fill=col)
+        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_credit(draw, source)
+        draw_progress_bar(draw, ch, global_prog)
+        return canvas
+
     if stype == "points":
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
