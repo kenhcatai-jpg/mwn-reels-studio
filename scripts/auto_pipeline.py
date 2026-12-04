@@ -268,6 +268,7 @@ def main():
     out_dir = Path("out")
     out_dir.mkdir(exist_ok=True)
 
+    pending_comments = []
     ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
     random.shuffle(ch_list)
     for ci, ck in enumerate(ch_list):
@@ -354,13 +355,10 @@ def main():
                 pass
             print(f"  [PUBLISHED REEL] post_id={post_id}")
             if post_id:
-                for wait_sec in (15, 20, 25):
-                    time.sleep(wait_sec)
-                    cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": post_id, "message": first_comment})
-                    if '"successful":true' in str(cres):
-                        print(f"  [COMMENT OK] after {wait_sec}s")
-                        break
-                    print(f"  [COMMENT RETRY] waiting {wait_sec}s for Facebook Reel indexing...")
+                delay_s = random.randint(10, 1800)  # Random 10 seconds to 30 minutes
+                target_ts = time.time() + delay_s
+                pending_comments.append((target_ts, ck, post_id, first_comment, delay_s))
+                print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
             posted.append({
                 "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
                 "story_url": story["url"], "article_url": article_url, "title": story["title"],
@@ -368,6 +366,23 @@ def main():
                 "posted_at": datetime.now(timezone.utc).isoformat()
             })
             posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+    if pending_comments and comp_key and not args.dry_run:
+        pending_comments.sort(key=lambda x: x[0])
+        for target_ts, ck, pid, cmsg, orig_delay in pending_comments:
+            rem = target_ts - time.time()
+            if rem > 0:
+                print(f"[{ck.upper()}] Waiting {int(rem)}s before natural first comment...")
+                time.sleep(rem)
+            for retry_wait in (0, 20, 30):
+                if retry_wait:
+                    time.sleep(retry_wait)
+                cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": pid, "message": cmsg})
+                if '"successful":true' in str(cres):
+                    print(f"[{ck.upper()}] [COMMENT OK] posted naturally after ~{orig_delay}s")
+                    break
+                print(f"[{ck.upper()}] [COMMENT RETRY] waiting {retry_wait or 20}s...")
 
 
 if __name__ == "__main__":
