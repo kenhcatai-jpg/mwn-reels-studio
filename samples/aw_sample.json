@@ -1,0 +1,37 @@
+{
+  "channel": "aw",
+  "source": "CBS News",
+  "image": "https://assets3.cbsnewsstatic.com/hub/i/r/2026/12/04/78929d33-feca-46bd-9c9a-1e8eb28837b5/thumbnail/60x60/6c252d0539793d10c6e515c2756f6e34/gettyimages-2303396522.jpg",
+  "scenes": [
+    {
+      "type": "hook",
+      "duration": 3.0,
+      "kicker": "U.S. ECONOMY FLASH",
+      "headline": "6,000 U.S. Jobs Vanished in November — Why Markets Flinched",
+      "narration": "The U.S. labor market just delivered a surprise drop of six thousand jobs."
+    },
+    {
+      "type": "evidence",
+      "duration": 3.0,
+      "quote": "The latest jobs report signals that employers may be starting to hit the brakes on hiring as they grapple with elevated interest rates and inflation.",
+      "callout": "Hiring Brakes Ahead of Fed Vote",
+      "narration": "Employers are finally tapping the brakes under elevated rates and sticky costs."
+    },
+    {
+      "type": "points",
+      "duration": 3.0,
+      "heading": "WHAT IT MEANS FOR YOU",
+      "points": [
+        "Slower wage growth as open roles tighten across sectors",
+        "Rising pressure on the Federal Reserve ahead of its rate call",
+        "Households pulling back on big-ticket credit spending"
+      ],
+      "narration": "Three direct ways this jobs miss hits American households this winter."
+    },
+    {
+      "type": "outro",
+      "duration": 2.0,
+      "narration": "Follow The American Wire for daily U.S. briefings."
+    }
+  ]
+}

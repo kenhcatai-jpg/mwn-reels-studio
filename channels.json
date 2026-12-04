@@ -1,0 +1,59 @@
+{
+  "mwn": {
+    "name": "Meridian World News",
+    "badge": "M | W | N",
+    "page_id": "1531460410046280",
+    "kokoro_voice": "bm_george",
+    "kokoro_speed": 1.0,
+    "writing_style": "Analytical BBC-style international correspondent: calm, authoritative, global geopolitical angle.",
+    "cta_line": "Read the full report at kenhcatai-jpg.github.io",
+    "theme": {
+      "mode": "dark_navy",
+      "bg": "#0B1324",
+      "card_bg": "#FFFFFF",
+      "card_text": "#0F172A",
+      "accent": "#C8102E",
+      "highlight": "#FDE047",
+      "sub_bg": "#090E1A",
+      "sub_accent": "#38BDF8"
+    }
+  },
+  "aw": {
+    "name": "The American Wire",
+    "badge": "THE AMERICAN WIRE",
+    "page_id": "1401313029732748",
+    "kokoro_voice": "af_heart",
+    "kokoro_speed": 1.06,
+    "writing_style": "Fast-paced Wall Street / Axios brief: punchy hooks, focus on U.S. economy, jobs, and everyday wallet impact.",
+    "cta_line": "Follow The American Wire · Live at kenhcatai-jpg.github.io",
+    "theme": {
+      "mode": "light_paper",
+      "bg": "#F4F1EA",
+      "card_bg": "#0F172A",
+      "card_text": "#F8FAFC",
+      "accent": "#D97706",
+      "highlight": "#F59E0B",
+      "sub_bg": "#111827",
+      "sub_accent": "#FBBF24"
+    }
+  },
+  "usfd": {
+    "name": "US Frontline Dispatch",
+    "badge": "USFD · ALERT DESK",
+    "page_id": "1484406524758332",
+    "kokoro_voice": "am_michael",
+    "kokoro_speed": 1.02,
+    "writing_style": "Commanding frontline dispatch: urgent breakdown of U.S. security, storms, grid risks, and practical household readiness.",
+    "cta_line": "Full briefing at kenhcatai-jpg.github.io · Gear: elesurvivor.com",
+    "theme": {
+      "mode": "tactical_dark",
+      "bg": "#111417",
+      "card_bg": "#1B2420",
+      "card_text": "#F1F5F9",
+      "accent": "#E63946",
+      "highlight": "#F97316",
+      "sub_bg": "#0B0D0F",
+      "sub_accent": "#FB923C"
+    }
+  }
+}

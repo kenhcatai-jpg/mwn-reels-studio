@@ -1,0 +1,37 @@
+{
+  "channel": "mwn",
+  "source": "BBC World",
+  "image": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/82d3/live/a79b13e0-efea-11f1-94e8-f5fc2bd6120d.jpg",
+  "scenes": [
+    {
+      "type": "hook",
+      "duration": 3.0,
+      "kicker": "GLOBAL TECH & POLICY",
+      "headline": "Trump Backs Nvidia CEO After Intense Congress Grilling",
+      "narration": "Twenty-four hours after Capitol Hill grilled Jensen Huang, the White House stepped in."
+    },
+    {
+      "type": "evidence",
+      "duration": 3.0,
+      "quote": "The US president called chips \"the most powerful weapon in the world\" and said Huang must be protected.",
+      "callout": "Semiconductors = National Security",
+      "narration": "President Trump called advanced AI chips the most powerful weapon in the world."
+    },
+    {
+      "type": "points",
+      "duration": 3.0,
+      "heading": "3 GLOBAL IMPLICATIONS",
+      "points": [
+        "Export controls remain the top flashpoint in Washington",
+        "AI data-center demand keeps Nvidia at the center of geopolitics",
+        "Investors now track Senate hearings as closely as earnings"
+      ],
+      "narration": "Here are three global takeaways investors and operators are watching right now."
+    },
+    {
+      "type": "outro",
+      "duration": 2.0,
+      "narration": "Read the full briefing at Meridian World News."
+    }
+  ]
+}

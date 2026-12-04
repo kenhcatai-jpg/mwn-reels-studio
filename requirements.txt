@@ -1,0 +1,4 @@
+pillow
+kokoro-onnx
+soundfile
+numpy
