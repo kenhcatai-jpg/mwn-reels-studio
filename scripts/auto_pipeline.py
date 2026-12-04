@@ -241,17 +241,21 @@ def main():
             print(f"  [UPLOADED] {video_url}")
             pub = mcp_exec(comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", {
                 "page_id": ch["page_id"],
-                "video_url": video_url,
+                "file_url": video_url,
+                "title": story["title"][:255],
                 "description": caption,
+                "video_state": "PUBLISHED",
             })
             post_id = ""
             try:
                 inner = json.loads(pub["result"]["content"][0]["text"])
-                post_id = str(inner["data"]["results"][0]["response"]["data"].get("id", ""))
+                pdata = inner["data"]["results"][0]["response"]["data"]
+                post_id = str(pdata.get("id") or pdata.get("video_id") or "")
             except Exception:
                 pass
             print(f"  [PUBLISHED REEL] post_id={post_id}")
             if post_id:
+                time.sleep(10)
                 mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": post_id, "message": first_comment})
             posted.append({
                 "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
