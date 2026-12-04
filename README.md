@@ -1,6 +1,6 @@
 # MWN 3-Channel Automated News Reels Studio (1080×1920 + Kokoro-ONNX)
 
-Automatically transforms stories from `https://kenhcatai-jpg.github.io/` into **3 completely distinct English 9:16 vertical news explainer Reels** — one tailored for each Facebook Fanpage:
+Automatically transforms stories from `https://mwnwire.live/` into **3 completely distinct English 9:16 vertical news explainer Reels** — one tailored for each Facebook Fanpage:
 
 | Channel | Fanpage | Visual Theme | Writing Angle | Kokoro-ONNX Voice |
 | :--- | :--- | :--- | :--- | :--- |
