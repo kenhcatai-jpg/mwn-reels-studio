@@ -6,7 +6,7 @@
     "kokoro_voice": "bm_george",
     "kokoro_speed": 1.0,
     "writing_style": "Analytical BBC-style international correspondent: calm, authoritative, global geopolitical angle.",
-    "cta_line": "Read the full report at kenhcatai-jpg.github.io",
+    "cta_line": "Read the full report at mwnwire.live",
     "theme": {
       "mode": "dark_navy",
       "bg": "#0B1324",
@@ -25,7 +25,7 @@
     "kokoro_voice": "af_heart",
     "kokoro_speed": 1.06,
     "writing_style": "Fast-paced Wall Street / Axios brief: punchy hooks, focus on U.S. economy, jobs, and everyday wallet impact.",
-    "cta_line": "Follow The American Wire · Live at kenhcatai-jpg.github.io",
+    "cta_line": "Follow The American Wire · Live at mwnwire.live",
     "theme": {
       "mode": "light_paper",
       "bg": "#F4F1EA",
@@ -44,7 +44,7 @@
     "kokoro_voice": "am_michael",
     "kokoro_speed": 1.02,
     "writing_style": "Commanding frontline dispatch: urgent breakdown of U.S. security, storms, grid risks, and practical household readiness.",
-    "cta_line": "Full briefing at kenhcatai-jpg.github.io · Gear: elesurvivor.com",
+    "cta_line": "Full briefing at mwnwire.live · Gear: elesurvivor.com",
     "theme": {
       "mode": "tactical_dark",
       "bg": "#111417",
