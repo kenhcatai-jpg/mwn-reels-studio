@@ -5,7 +5,7 @@ Produces 3 completely distinct visual layouts (MWN dark navy, AW light paper, US
 with animated Ken Burns photos, highlighter sweep quote cards, kinetic questions, 01/02/03 breakdown cards,
 and word-highlighted captions.
 """
-import argparse, json, math, os, subprocess, textwrap, urllib.request
+import argparse, json, math, os, shutil, subprocess, textwrap, urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -193,7 +193,11 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
         frame0.save(preview_png, "JPEG", quality=88)
         print(f"[PREVIEW] {preview_png}")
 
-    cmd = ["ffmpeg", "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin:
+        import imageio_ffmpeg
+        ffmpeg_bin = imageio_ffmpeg.get_ffmpeg_exe()
+    cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
     if audio_wav and audio_wav.exists():
         cmd += ["-i", str(audio_wav), "-c:a", "aac", "-b:a", "192k", "-shortest"]
     else:

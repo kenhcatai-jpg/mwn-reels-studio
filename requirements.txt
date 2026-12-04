@@ -2,3 +2,4 @@ pillow
 kokoro-onnx
 soundfile
 numpy
+imageio-ffmpeg
