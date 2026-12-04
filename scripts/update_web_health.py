@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""
+3x/Day Live Website Health, SEO & Traffic Analytics Collector for MWN.
+1. Always checks live technical & SEO health of https://mwnwire.live/
+   (HTTP status, TTFB ms, sitemap URLs, robots.txt, feed.xml, published articles, EleSurvivor CTA).
+2. Pulls REAL visitor traffic (daily visits/pageviews, Organic Search vs Social vs Direct vs Referral,
+   Mobile vs Desktop vs Tablet, Countries/Geo, Top Pages) when connected to:
+   - GoatCounter API (GOATCOUNTER_SITE + GOATCOUNTER_TOKEN), OR
+   - Google Analytics 4 Data API (GA4_PROPERTY_ID + GA4_SERVICE_ACCOUNT_JSON).
+Outputs data/web_health.json consumed by https://mwnwire.live/dashboard.html.
+"""
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+SITE_URL = "https://mwnwire.live"
+VN_TZ = timezone(timedelta(hours=7))
+
+SEARCH_DOMAINS = (
+    "google.", "bing.", "duckduckgo.", "yahoo.", "ecosia.", "yandex.", "baidu.", "search.brave.", "ask.com", "aol."
+)
+SOCIAL_DOMAINS = (
+    "facebook.", "fb.com", "m.facebook.", "l.facebook.", "lm.facebook.", "instagram.", "t.co", "twitter.", "x.com",
+    "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "pinterest.", "threads.net"
+)
+
+
+def http_get(url: str, headers: dict | None = None, timeout: int = 20):
+    hdrs = {"User-Agent": UA}
+    if headers:
+        hdrs.update(headers)
+    req = urllib.request.Request(url, headers=hdrs)
+    t0 = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = resp.read().decode("utf-8", errors="ignore")
+            ms = int((time.perf_counter() - t0) * 1000)
+            return resp.status, ms, body
+    except Exception as e:
+        ms = int((time.perf_counter() - t0) * 1000)
+        return 0, ms, str(e)
+
+
+def classify_channel(referrer: str) -> str:
+    ref = (referrer or "").strip().lower()
+    if not ref or ref in ("direct", "(direct)", "(none)", "-", "none"):
+        return "Direct"
+    for d in SEARCH_DOMAINS:
+        if d in ref:
+            return "Organic Search"
+    for d in SOCIAL_DOMAINS:
+        if d in ref:
+            return "Social (Facebook/MXH)"
+    return "Referral"
+
+
+def check_site_health() -> dict:
+    home_code, home_ms, home_html = http_get(f"{SITE_URL}/")
+    sm_code, sm_ms, sm_xml = http_get(f"{SITE_URL}/sitemap.xml")
+    rb_code, rb_ms, rb_txt = http_get(f"{SITE_URL}/robots.txt")
+    fd_code, fd_ms, fd_xml = http_get(f"{SITE_URL}/feed.xml")
+    art_code, _, art_raw = http_get(f"{SITE_URL}/data/articles.json")
+
+    sitemap_urls = len(re.findall(r"<loc>", sm_xml)) if sm_code == 200 else 0
+    rss_items = len(re.findall(r"<item>", fd_xml)) if fd_code == 200 else 0
+    has_gsc = "google-site-verification" in home_html if home_code == 200 else False
+    has_elesurvivor = "elesurvivor.com" in home_html.lower() if home_code == 200 else False
+    has_analytics_js = "analytics.js" in home_html if home_code == 200 else False
+
+    articles_count = 0
+    if art_code == 200:
+        try:
+            art_obj = json.loads(art_raw)
+            if isinstance(art_obj, dict):
+                articles_count = len(art_obj.get("articles", art_obj))
+            elif isinstance(art_obj, list):
+                articles_count = len(art_obj)
+        except Exception:
+            pass
+
+    checks = [
+        {"name": "Trang chủ (HTTPS)", "url": f"{SITE_URL}/", "status": home_code, "ok": home_code == 200, "ms": home_ms},
+        {"name": "Sitemap SEO (sitemap.xml)", "url": f"{SITE_URL}/sitemap.xml", "status": sm_code, "ok": sm_code == 200 and sitemap_urls > 0, "ms": sm_ms, "detail": f"{sitemap_urls} URL"},
+        {"name": "Robots.txt", "url": f"{SITE_URL}/robots.txt", "status": rb_code, "ok": rb_code == 200, "ms": rb_ms},
+        {"name": "RSS Feed (feed.xml)", "url": f"{SITE_URL}/feed.xml", "status": fd_code, "ok": fd_code == 200 and rss_items > 0, "ms": fd_ms, "detail": f"{rss_items} mục"},
+        {"name": "Xác minh Google Search Console", "url": f"{SITE_URL}/", "status": 200 if has_gsc else 0, "ok": has_gsc, "ms": 0, "detail": "Đã gắn thẻ" if has_gsc else "Chưa thấy"},
+        {"name": "Link cửa hàng EleSurvivor", "url": "https://elesurvivor.com/", "status": 200 if has_elesurvivor else 0, "ok": has_elesurvivor, "ms": 0, "detail": "Hoạt động" if has_elesurvivor else "Thiếu link"},
+    ]
+
+    score = int(round((sum(1 for c in checks if c["ok"]) / len(checks)) * 100))
+    return {
+        "site_url": SITE_URL,
+        "status_code": home_code,
+        "ttfb_ms": home_ms,
+        "seo_score": score,
+        "published_articles": articles_count,
+        "sitemap_urls": sitemap_urls,
+        "rss_items": rss_items,
+        "has_analytics_loader": has_analytics_js,
+        "checks": checks,
+    }
+
+
+def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
+    """Pull real analytics from GoatCounter REST API v0."""
+    site = site.strip().replace("https://", "").replace("http://", "").split(".")[0]
+    base = f"https://{site}.goatcounter.com/api/v0"
+    end_dt = datetime.now(timezone.utc)
+    start_dt = end_dt - timedelta(days=days)
+    qs = urllib.parse.urlencode({
+        "start": start_dt.strftime("%Y-%m-%d"),
+        "end": end_dt.strftime("%Y-%m-%d"),
+    })
+    hdrs = {"Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"}
+
+    def gc_get(path: str, extra: str = ""):
+        url = f"{base}{path}?{qs}" + (f"&{extra}" if extra else "")
+        code, _, body = http_get(url, headers=hdrs, timeout=25)
+        if code != 200:
+            raise RuntimeError(f"GoatCounter {path} HTTP {code}: {body[:200]}")
+        return json.loads(body)
+
+    tot_res = gc_get("/stats/total")
+    hits_res = gc_get("/stats/hits", "limit=50&daily=true")
+    refs_res = gc_get("/stats/toprefs", "limit=30")
+    loc_res = gc_get("/stats/locations", "limit=20")
+    size_res = gc_get("/stats/sizes", "limit=10")
+
+    # Daily traffic from /stats/total
+    daily = []
+    for st in tot_res.get("stats", []):
+        d = (st.get("day") or "")[:10]
+        if not d:
+            continue
+        cnt = int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or []))
+        daily.append({"date": d, "visits": cnt, "pageviews": cnt})
+    daily.sort(key=lambda x: x["date"])
+
+    # Top Pages
+    top_pages = []
+    for h in hits_res.get("hits", []):
+        path = h.get("path", "/")
+        title = h.get("title") or path
+        count = int(h.get("count", 0))
+        top_pages.append({"path": path, "title": title, "views": count, "url": f"{SITE_URL}{path}" if path.startswith("/") else SITE_URL})
+
+    # Channels & Referrers
+    chan_map = {"Organic Search": 0, "Social (Facebook/MXH)": 0, "Direct": 0, "Referral": 0}
+    top_refs = []
+    for r in refs_res.get("stats", []):
+        name = r.get("name") or "Direct"
+        cnt = int(r.get("count", 0))
+        ch = classify_channel(name)
+        chan_map[ch] = chan_map.get(ch, 0) + cnt
+        top_refs.append({"source": name, "channel": ch, "visits": cnt})
+
+    # Devices from /stats/sizes (phone, tablet, desktop, desktophd)
+    dev_map = {"Điện thoại (Mobile)": 0, "Máy tính (Desktop)": 0, "Máy tính bảng (Tablet)": 0}
+    for s in size_res.get("stats", []):
+        sid = (s.get("id") or "").lower()
+        cnt = int(s.get("count", 0))
+        if sid == "phone":
+            dev_map["Điện thoại (Mobile)"] += cnt
+        elif sid == "tablet":
+            dev_map["Máy tính bảng (Tablet)"] += cnt
+        elif sid in ("desktop", "desktophd"):
+            dev_map["Máy tính (Desktop)"] += cnt
+
+    # Locations
+    countries = []
+    for loc in loc_res.get("stats", []):
+        countries.append({
+            "code": loc.get("id", ""),
+            "name": loc.get("name") or loc.get("id") or "Unknown",
+            "visits": int(loc.get("count", 0)),
+        })
+
+    return {
+        "provider": f"GoatCounter ({site}.goatcounter.com)",
+        "daily": daily,
+        "channels": [{"name": k, "visits": v} for k, v in chan_map.items() if v > 0],
+        "referrers": top_refs[:12],
+        "devices": [{"name": k, "visits": v} for k, v in dev_map.items() if v > 0],
+        "countries": countries[:12],
+        "top_pages": sorted(top_pages, key=lambda x: x["views"], reverse=True)[:12],
+    }
+
+
+def fetch_ga4(property_id: str, sa_json_str: str, days: int = 90) -> dict | None:
+    """Pull real analytics from Google Analytics 4 Data API using service account credentials."""
+    try:
+        from google.oauth2 import service_account
+        from google.auth.transport.requests import Request
+    except ImportError:
+        print("[GA4] google-auth not installed; skipping GA4 fetch.")
+        return None
+
+    info = json.loads(sa_json_str)
+    creds = service_account.Credentials.from_service_account_info(
+        info, scopes=["https://www.googleapis.com/auth/analytics.readonly"]
+    )
+    creds.refresh(Request())
+    token = creds.token
+    url = f"https://analyticsdata.googleapis.com/v1beta/properties/{property_id}:runReport"
+
+    def run_report(dims: list[str], metrics: list[str], limit: int = 100):
+        payload = json.dumps({
+            "dateRanges": [{"startDate": f"{days}daysAgo", "endDate": "today"}],
+            "dimensions": [{"name": d} for d in dims],
+            "metrics": [{"name": m} for m in metrics],
+            "limit": limit,
+        }).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, method="POST", headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "User-Agent": UA,
+        })
+        with urllib.request.urlopen(req, timeout=25) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    # 1. Daily
+    r_daily = run_report(["date"], ["sessions", "screenPageViews"], limit=180)
+    daily = []
+    for row in r_daily.get("rows", []):
+        raw_d = row["dimensionValues"][0]["value"]
+        d_fmt = f"{raw_d[:4]}-{raw_d[4:6]}-{raw_d[6:8]}"
+        daily.append({
+            "date": d_fmt,
+            "visits": int(row["metricValues"][0]["value"]),
+            "pageviews": int(row["metricValues"][1]["value"]),
+        })
+    daily.sort(key=lambda x: x["date"])
+
+    # 2. Channels
+    r_chan = run_report(["sessionDefaultChannelGroup"], ["sessions"], limit=20)
+    channels = [
+        {"name": row["dimensionValues"][0]["value"], "visits": int(row["metricValues"][0]["value"])}
+        for row in r_chan.get("rows", [])
+    ]
+
+    # 3. Referrers (Source)
+    r_ref = run_report(["sessionSource", "sessionDefaultChannelGroup"], ["sessions"], limit=15)
+    referrers = [
+        {
+            "source": row["dimensionValues"][0]["value"],
+            "channel": row["dimensionValues"][1]["value"],
+            "visits": int(row["metricValues"][0]["value"]),
+        }
+        for row in r_ref.get("rows", [])
+    ]
+
+    # 4. Devices
+    dev_labels = {"mobile": "Điện thoại (Mobile)", "desktop": "Máy tính (Desktop)", "tablet": "Máy tính bảng (Tablet)"}
+    r_dev = run_report(["deviceCategory"], ["sessions"], limit=10)
+    devices = [
+        {
+            "name": dev_labels.get(row["dimensionValues"][0]["value"].lower(), row["dimensionValues"][0]["value"]),
+            "visits": int(row["metricValues"][0]["value"]),
+        }
+        for row in r_dev.get("rows", [])
+    ]
+
+    # 5. Countries
+    r_geo = run_report(["country"], ["sessions"], limit=15)
+    countries = [
+        {"code": "", "name": row["dimensionValues"][0]["value"], "visits": int(row["metricValues"][0]["value"])}
+        for row in r_geo.get("rows", [])
+    ]
+
+    # 6. Top Pages
+    r_pages = run_report(["pagePath", "pageTitle"], ["screenPageViews"], limit=15)
+    top_pages = [
+        {
+            "path": row["dimensionValues"][0]["value"],
+            "title": row["dimensionValues"][1]["value"] or row["dimensionValues"][0]["value"],
+            "views": int(row["metricValues"][0]["value"]),
+            "url": f"{SITE_URL}{row['dimensionValues'][0]['value']}",
+        }
+        for row in r_pages.get("rows", [])
+    ]
+
+    return {
+        "provider": f"Google Analytics 4 (Property {property_id})",
+        "daily": daily,
+        "channels": channels,
+        "referrers": referrers,
+        "devices": devices,
+        "countries": countries,
+        "top_pages": top_pages,
+    }
+
+
+def main():
+    now_vn = datetime.now(VN_TZ)
+    health = check_site_health()
+
+    analytics = None
+    ga4_prop = os.environ.get("GA4_PROPERTY_ID", "").strip()
+    ga4_sa = os.environ.get("GA4_SERVICE_ACCOUNT_JSON", "").strip()
+    gc_site = os.environ.get("GOATCOUNTER_SITE", "").strip()
+    gc_token = os.environ.get("GOATCOUNTER_TOKEN", "").strip()
+
+    if ga4_prop and ga4_sa:
+        try:
+            analytics = fetch_ga4(ga4_prop, ga4_sa)
+            print(f"[WEB] Pulled GA4 analytics ({len(analytics['daily'])} days).")
+        except Exception as e:
+            print(f"[WEB] GA4 error: {e}")
+    elif gc_site and gc_token:
+        try:
+            analytics = fetch_goatcounter(gc_site, gc_token)
+            print(f"[WEB] Pulled GoatCounter analytics ({len(analytics['daily'])} days).")
+        except Exception as e:
+            print(f"[WEB] GoatCounter error: {e}")
+
+    out_path = Path("data/web_health.json")
+    prev = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
+    health_hist = [h for h in prev.get("health_history", []) if h.get("date") != now_vn.strftime("%Y-%m-%d")]
+    health_hist.append({
+        "date": now_vn.strftime("%Y-%m-%d"),
+        "status_code": health["status_code"],
+        "ttfb_ms": health["ttfb_ms"],
+        "seo_score": health["seo_score"],
+        "published_articles": health["published_articles"],
+        "sitemap_urls": health["sitemap_urls"],
+    })
+    health_hist = sorted(health_hist, key=lambda x: x["date"])[-180:]
+
+    payload = {
+        "updated_at": now_vn.isoformat(timespec="seconds"),
+        "analytics_connected": analytics is not None,
+        "analytics_provider": analytics["provider"] if analytics else "Chưa kết nối (GA4 / GoatCounter)",
+        "health": health,
+        "health_history": health_hist,
+        "traffic": analytics if analytics else {
+            "daily": [],
+            "channels": [],
+            "referrers": [],
+            "devices": [],
+            "countries": [],
+            "top_pages": [],
+        },
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[WEB] Saved {out_path}: HTTP {health['status_code']} ({health['ttfb_ms']}ms), SEO={health['seo_score']}%, Articles={health['published_articles']}, Connected={payload['analytics_connected']}")
+
+
+if __name__ == "__main__":
+    main()
