@@ -240,8 +240,13 @@ def main():
         script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
         mp4_path = out_dir / f"{ck}_{int(time.time())}.mp4"
-        subprocess.run(["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
-                        "--audio", str(wav_path), "--out", str(mp4_path)], check=True)
+        broll_path = out_dir / f"{ck}_broll.mp4"
+        subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_path)], check=False)
+        render_cmd = ["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
+                      "--audio", str(wav_path), "--out", str(mp4_path)]
+        if broll_path.exists() and broll_path.stat().st_size > 200_000:
+            render_cmd += ["--broll", str(broll_path)]
+        subprocess.run(render_cmd, check=True)
 
         if comp_key and os.environ.get("GH_TOKEN"):
             video_url = upload_mp4_to_release(mp4_path)
