@@ -89,6 +89,78 @@ def fetch_wikipedia_subject_photo(subject: str, headline: str, cache_path: Path)
     return None
 
 
+def fetch_wikimedia_commons_photo(query: str, cache_path: Path) -> Image.Image | None:
+    """Searches Wikimedia Commons (namespace 6 files) for real Public-Domain / CC JPEG/PNG photos."""
+    if not query or not query.strip():
+        return None
+    try:
+        api = (
+            "https://commons.wikimedia.org/w/api.php?action=query&format=json"
+            "&generator=search&gsrnamespace=6&gsrlimit=6&prop=imageinfo"
+            "&iiprop=url|mime|size&iiurlwidth=1200&gsrsearch="
+            + urllib.parse.quote(query.strip())
+        )
+        req = urllib.request.Request(api, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+        for pg in pages:
+            ii = (pg.get("imageinfo") or [{}])[0]
+            mime = (ii.get("mime") or "").lower()
+            if mime not in ("image/jpeg", "image/png"):
+                continue
+            src = ii.get("thumburl") or ii.get("url") or ""
+            if not src:
+                continue
+            ireq = urllib.request.Request(src, headers={"User-Agent": UA})
+            with urllib.request.urlopen(ireq, timeout=12) as ir:
+                cache_path.write_bytes(ir.read())
+            im = Image.open(cache_path).convert("RGB")
+            if im.width >= 350 and im.height >= 200:
+                if im.width < 1080:
+                    scale = 1200 / max(1, im.width)
+                    im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+                print(f"[PHOTO2 COMMONS OK] '{query}' -> {pg.get('title', '')[:60]}")
+                return im
+    except Exception:
+        pass
+    return None
+
+
+def _topic_fallback_query(headline: str) -> str:
+    h = (headline or "").lower()
+    if any(k in h for k in ("ai", "artificial intelligence", "chip", "nvidia", "tech", "data center", "anthropic", "openai", "google")):
+        return "Data center server room"
+    if any(k in h for k in ("pentagon", "military", "army", "navy", "air force", "f-16", "missile", "war", "strike", "defense", "iran")):
+        return "The Pentagon aerial"
+    if any(k in h for k in ("congress", "senate", "house", "lawmaker", "gop", "democrat", "bill")):
+        return "United States Capitol"
+    if any(k in h for k in ("trump", "white house", "president", "administration", "tariff")):
+        return "White House Washington"
+    if any(k in h for k in ("court", "judge", "supreme", "sentenced", "trial", "fbi", "doj")):
+        return "Supreme Court of the United States"
+    if any(k in h for k in ("market", "stock", "fed", "economy", "inflation", "wall street", "bank", "oil", "price")):
+        return "New York Stock Exchange"
+    if any(k in h for k in ("storm", "blackout", "grid", "power", "flood", "wildfire", "climate", "el nino", "hurricane")):
+        return "Electrical substation power lines"
+    return "United Nations Headquarters"
+
+
+def fetch_secondary_photo(sec_query: str, headline: str, cache_path: Path) -> Image.Image | None:
+    if sec_query:
+        im = fetch_wikipedia_subject_photo(sec_query, "", cache_path)
+        if im is not None:
+            return im
+        im = fetch_wikimedia_commons_photo(sec_query, cache_path)
+        if im is not None:
+            return im
+    fb_q = _topic_fallback_query(headline)
+    im = fetch_wikipedia_subject_photo(fb_q, "", cache_path)
+    if im is not None:
+        return im
+    return fetch_wikimedia_commons_photo(fb_q, cache_path)
+
+
 def download_photo(url: str, cache_path: Path, subject: str = "", headline: str = "") -> Image.Image:
     if url and url.startswith("http"):
         try:
@@ -315,19 +387,21 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         return canvas
 
     if stype == "versus":
-        sec_im = photo2 or photo
-        paste_rounded_photo(canvas, photo, (64, 246, 524, 516), t_norm, radius=18, border_col=hex_rgb(th["sub_accent"]), pan_x=0.02)
-        paste_rounded_photo(canvas, sec_im, (556, 246, W - 64, 516), t_norm, radius=18, border_col=hex_rgb(th["accent"]), pan_x=-0.02)
+        if photo2 is not None:
+            paste_rounded_photo(canvas, photo, (64, 246, 524, 516), t_norm, radius=18, border_col=hex_rgb(th["sub_accent"]), pan_x=0.02)
+            paste_rounded_photo(canvas, photo2, (556, 246, W - 64, 516), t_norm, radius=18, border_col=hex_rgb(th["accent"]), pan_x=-0.02)
+        else:
+            paste_rounded_photo(canvas, photo, (64, 246, W - 64, 516), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=0.02)
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
         f_t = load_font(48, True)
         title_txt = scene.get("heading", "TWO SIDES OF THE CLASH")
         tw = int(draw.textlength(title_txt, font=f_t))
         draw.text(((W - tw) // 2, 170), title_txt, font=f_t, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
-        # VS badge centered between the two real photos
-        draw.ellipse([W // 2 - 48, 333, W // 2 + 48, 429], fill=hex_rgb(th["accent"]), outline=(255, 255, 255), width=4)
-        f_vs = load_font(40, True)
-        draw.text((W // 2 - 27, 358), "VS", font=f_vs, fill=(255, 255, 255))
+        if photo2 is not None:
+            draw.ellipse([W // 2 - 48, 333, W // 2 + 48, 429], fill=hex_rgb(th["accent"]), outline=(255, 255, 255), width=4)
+            f_vs = load_font(40, True)
+            draw.text((W // 2 - 27, 358), "VS", font=f_vs, fill=(255, 255, 255))
         f_side = load_font(32, True)
         f_body = load_font(38, True)
         # Side A card
@@ -446,8 +520,9 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     ch = channels[channel_key]
     script = json.loads(script_path.read_text(encoding="utf-8"))
     photo = download_photo(script.get("image", ""), Path("out") / f"{channel_key}_photo.jpg", subject=script.get("main_subject", ""), headline=script.get("title") or (script.get("scenes") or [{}])[0].get("headline", ""))
-    sec_query = script.get("secondary_visual", "") or script.get("main_subject", "")
-    photo2 = fetch_wikipedia_subject_photo(sec_query, script.get("title", ""), Path("out") / f"{channel_key}_photo2.jpg") if sec_query else None
+    sec_query = script.get("secondary_visual", "")
+    full_hl = script.get("title") or (script.get("scenes") or [{}])[0].get("headline", "")
+    photo2 = fetch_secondary_photo(sec_query, full_hl, Path("out") / f"{channel_key}_photo2.jpg")
     blurred_photo = smooth_ken_burns(photo, W, H, 0.5, zoom_end=1.12, pan_x=0.0).filter(ImageFilter.GaussianBlur(26))
 
     ffmpeg_bin = get_ffmpeg_bin()
