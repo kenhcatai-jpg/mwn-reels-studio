@@ -198,6 +198,12 @@ def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
     elif channel_key == "aw":
         kicker, heading, callout = "U.S. MARKET FLASH", "WHAT IT MEANS FOR YOU", "Direct Impact on Americans"
         outro = "Follow The American Wire for daily U.S. updates."
+    elif channel_key == "agw":
+        kicker, heading, callout = "GRID & STORM ALERT", "HOW TO PREPARE NOW", "Power & Weather Impact"
+        outro = "Full readiness guide at mwnwire.live."
+    elif channel_key == "atw":
+        kicker, heading, callout = "AI & TECH FLASH", "WHAT CHANGES NEXT", "Impact on Jobs & Tech"
+        outro = "Full tech breakdown at mwnwire.live."
     else:
         kicker, heading, callout = "USFD DISPATCH ALERT", "3 THINGS TO WATCH NOW", "Readiness & Security Impact"
         outro = "Full briefing on MWN and backup gear at EleSurvivor."
@@ -296,7 +302,7 @@ def pick_style(strategy: dict, key: str, top_key: str) -> tuple[str, str]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channels", default="mwn,aw,usfd")
+    ap.add_argument("--channels", default="mwn,aw,usfd,agw,atw")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     ap.add_argument("--page-stagger-max-sec", type=int, default=0)
@@ -366,8 +372,14 @@ def main():
             print(f"[{ck.upper()}] FROM AI QUEUE: {story['title'][:70]} | Variant: {variant}")
         else:
             already_urls = {p["story_url"] for p in posted if p.get("channel") == ck} | used_urls_this_run
-            pool = [a for a in eligible if a["url"] not in already_urls] or [a for a in eligible if a["url"] not in used_urls_this_run] or eligible
-            story = random.choice(pool[:12])
+            base_pool = [a for a in eligible if a["url"] not in already_urls] or [a for a in eligible if a["url"] not in used_urls_this_run] or eligible
+            pref_cats = ch.get("preferred_categories") or []
+            if pref_cats:
+                cat_pool = [a for a in base_pool if a.get("category") in pref_cats]
+                pool = cat_pool if cat_pool else base_pool
+            else:
+                pool = base_pool
+            story = random.choice(pool[:8])
             used_urls_this_run.add(story["url"])
             report = reports[story["url"]]
             article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
@@ -375,7 +387,7 @@ def main():
             com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
             txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
             is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
-            allow_gear = (ck == "usfd" and is_readiness and random.random() < 0.30)
+            allow_gear = (ck in ("usfd", "agw") and is_readiness and random.random() < 0.35)
             if not allow_gear and com_name == "link_plus_gear":
                 com_name = "link_plus_question"
                 com_tpl = strategy["comment_styles"].get("link_plus_question", "Read the full report here: {article_url}")
