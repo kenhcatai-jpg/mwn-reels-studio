@@ -7,7 +7,12 @@ on:
     - cron: "23 17 * * *"
     - cron: "41 22 * * *"
     - cron: "37 1 * * *"
-    # 4 Auto-Catchup Watchdog Slots (+1h after each primary slot; exits in 2s if primary already succeeded)
+    # 4 Watchdog Tier-1 Slots (+30m after each primary slot; exits in 2s if primary ran)
+    - cron: "47 13 * * *"
+    - cron: "53 17 * * *"
+    - cron: "11 23 * * *"
+    - cron: "7 2 * * *"
+    # 4 Watchdog Tier-2 Slots (+1h after each primary slot; exits in 2s if primary or +30m ran)
     - cron: "17 14 * * *"
     - cron: "23 18 * * *"
     - cron: "41 23 * * *"
@@ -32,7 +37,7 @@ jobs:
           python-version: "3.11"
       - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
         run: pip install -r requirements.txt
-      - name: Run 3-channel Reels pipeline (5-10m stagger + auto-catchup watchdog)
+      - name: Run 3-channel Reels pipeline (5-10m stagger + dual +30m/+1h auto-catchup watchdog)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
