@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-05T13:13:07+07:00",
+  "updated_at": "2026-12-05T17:18:26+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 59,
+    "ttfb_ms": 217,
     "seo_score": 100,
-    "published_articles": 26,
-    "sitemap_urls": 27,
+    "published_articles": 42,
+    "sitemap_urls": 43,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 59
+        "ms": 217
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 51,
-        "detail": "27 URL"
+        "ms": 189,
+        "detail": "43 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 47
+        "ms": 189
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 67,
+        "ms": 335,
         "detail": "20 mục"
       },
       {
@@ -64,10 +64,10 @@
     {
       "date": "2026-12-05",
       "status_code": 200,
-      "ttfb_ms": 59,
+      "ttfb_ms": 217,
       "seo_score": 100,
-      "published_articles": 26,
-      "sitemap_urls": 27
+      "published_articles": 42,
+      "sitemap_urls": 43
     }
   ],
   "traffic": {
@@ -559,23 +559,23 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 3
+        "visits": 5
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 6
+        "visits": 8
       }
     ],
     "countries": [
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 6
+        "visits": 9
       },
       {
         "code": "US",
         "name": "United States",
-        "visits": 2
+        "visits": 3
       },
       {
         "code": "SE",
