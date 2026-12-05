@@ -271,6 +271,9 @@ def main():
     out_dir.mkdir(exist_ok=True)
 
     pending_comments = []
+    used_urls_this_run = set()
+    used_variants_this_run = set()
+    ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
     ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
     random.shuffle(ch_list)
     for ci, ck in enumerate(ch_list):
@@ -292,11 +295,14 @@ def main():
             variant = q_item.get("video_variant", "ai_custom")
             if not args.dry_run:
                 queue_path.write_text(json.dumps(ai_queue, indent=2, ensure_ascii=False), encoding="utf-8")
+            used_urls_this_run.add(story["url"])
+            used_variants_this_run.add(variant)
             print(f"[{ck.upper()}] FROM AI QUEUE: {story['title'][:70]} | Variant: {variant}")
         else:
-            already_urls = {p["story_url"] for p in posted if p.get("channel") == ck}
-            pool = [a for a in eligible if a["url"] not in already_urls] or eligible
+            already_urls = {p["story_url"] for p in posted if p.get("channel") == ck} | used_urls_this_run
+            pool = [a for a in eligible if a["url"] not in already_urls] or [a for a in eligible if a["url"] not in used_urls_this_run] or eligible
             story = random.choice(pool[:12])
+            used_urls_this_run.add(story["url"])
             report = reports[story["url"]]
             article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
             cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
@@ -318,11 +324,14 @@ def main():
                 first_comment = com_tpl.format(article_url=article_url)
                 print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
             prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
+            avail_v = [v for v in ALL_VARIANTS if v not in used_variants_this_run and v != prev_v] or [v for v in ALL_VARIANTS if v not in used_variants_this_run] or ALL_VARIANTS
             top_v = strategy.get("top_variant")
-            if top_v in ("breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash") and top_v != prev_v and random.random() < 0.50:
+            if top_v in avail_v and random.random() < 0.50:
                 variant = top_v
             else:
-                variant = pick_video_variant(story, prev_v)
+                cand_v = pick_video_variant(story, prev_v)
+                variant = cand_v if cand_v in avail_v else random.choice(avail_v)
+            used_variants_this_run.add(variant)
             script = adapt_script_to_variant(variant, script, story, report)
             print(f"  Variant: {variant}")
         script_path = out_dir / f"{ck}_auto_script.json"
