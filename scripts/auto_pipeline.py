@@ -296,7 +296,20 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     ap.add_argument("--page-stagger-max-sec", type=int, default=0)
+    ap.add_argument("--min-gap-hours", type=float, default=0.0)
     args = ap.parse_args()
+
+    posted_path = Path("data/posted_reels.json")
+    posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+    if args.min_gap_hours > 0 and not args.dry_run and posted:
+        try:
+            last_ts = max(datetime.fromisoformat(p["posted_at"].replace("Z", "+00:00")).timestamp() for p in posted[-6:] if p.get("posted_at"))
+            age_h = (time.time() - last_ts) / 3600.0
+            if age_h < args.min_gap_hours:
+                print(f"[WATCHDOG] Batch already published {age_h:.2f}h ago (< {args.min_gap_hours}h) — skipping redundant catch-up run.")
+                return
+        except Exception:
+            pass
 
     if args.jitter_max_sec > 0 and not args.dry_run:
         wait_s = random.randint(0, args.jitter_max_sec)
@@ -305,8 +318,6 @@ def main():
 
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     strategy = json.loads(Path("data/winning_strategy.json").read_text(encoding="utf-8"))
-    posted_path = Path("data/posted_reels.json")
-    posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
     queue_path = Path("data/ai_queue.json")
     ai_queue = json.loads(queue_path.read_text(encoding="utf-8")) if queue_path.exists() else {}
 
