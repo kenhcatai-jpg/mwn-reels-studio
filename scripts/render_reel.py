@@ -123,6 +123,17 @@ def smooth_ken_burns(im: Image.Image, tw: int, th: int, t_norm: float, zoom_end:
     return im.transform((tw, th), Image.AFFINE, (inv, 0.0, x0, 0.0, inv, y0), resample=Image.BICUBIC)
 
 
+def paste_rounded_photo(canvas: Image.Image, im: Image.Image, box: tuple[int, int, int, int], t_norm: float, radius: int = 20, border_col: tuple[int, int, int] | None = None, pan_x: float = 0.03):
+    x0, y0, x1, y1 = box
+    tw, th = x1 - x0, y1 - y0
+    crop = smooth_ken_burns(im, tw, th, t_norm, zoom_end=1.08, pan_x=pan_x)
+    mask = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, tw - 1, th - 1], radius=radius, fill=255)
+    canvas.paste(crop, (x0, y0), mask)
+    if border_col:
+        ImageDraw.Draw(canvas).rounded_rectangle([x0, y0, x1, y1], radius=radius, outline=border_col, width=4)
+
+
 def build_background(ch: dict, t_sec: float, blurred_photo: Image.Image, video_frame: Image.Image | None) -> Image.Image:
     th = ch["theme"]
     mode = th["mode"]
@@ -187,7 +198,7 @@ def draw_credit(draw: ImageDraw.ImageDraw, source: str):
     draw.text((W - tw - 51, H - 84), txt, font=f_cr, fill=(220, 224, 230))
 
 
-def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float) -> Image.Image:
+def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None) -> Image.Image:
     th = ch["theme"]
     mode = th["mode"]
     stype = scene["type"]
@@ -214,29 +225,31 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         return canvas
 
     if stype == "evidence":
+        sec_im = photo2 or photo
+        paste_rounded_photo(canvas, sec_im, (64, 170, W - 64, 520), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=-0.03)
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
-        cx0, cy0, cx1, cy1 = 64, 420, W - 64, 1080
+        cx0, cy0, cx1, cy1 = 64, 552, W - 64, 1140
         draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=20, fill=(255, 255, 255))
         f_src = load_font(30, True)
-        draw.text((cx0 + 42, cy0 + 38), f"{source.upper()} · KEY EXCERPT", font=f_src, fill=hex_rgb(th["accent"]))
-        f_body = load_font(42, False)
+        draw.text((cx0 + 42, cy0 + 34), f"{source.upper()} · KEY EXCERPT", font=f_src, fill=hex_rgb(th["accent"]))
+        f_body = load_font(40, False)
         quote_lines = textwrap.wrap(scene["quote"], width=34)[:6]
         hl_idx = min(1, len(quote_lines) - 1)
         sweep = min(1.0, t_norm * 2.0)
         sweep = sweep * sweep * (3.0 - 2.0 * sweep)
         for i, ln in enumerate(quote_lines):
-            ly = cy0 + 110 + i * 68
+            ly = cy0 + 102 + i * 64
             if i == hl_idx:
                 lw = int(draw.textlength(ln, font=f_body) * sweep)
-                draw.rectangle([cx0 + 36, ly - 4, cx0 + 48 + lw, ly + 50], fill=hex_rgb(th["highlight"]))
+                draw.rectangle([cx0 + 36, ly - 4, cx0 + 48 + lw, ly + 48], fill=hex_rgb(th["highlight"]))
             draw.text((cx0 + 42, ly), ln, font=f_body, fill=(18, 22, 28))
         f_pill = load_font(36, True)
         pill_txt = scene.get("callout", "Key Takeaway")
         pw = int(draw.textlength(pill_txt, font=f_pill))
         px0 = (W - pw) // 2
-        draw.rounded_rectangle([px0 - 32, cy1 + 42, px0 + pw + 32, cy1 + 112], radius=14, fill=hex_rgb(th["accent"]))
-        draw.text((px0, cy1 + 56), pill_txt, font=f_pill, fill=(255, 255, 255))
+        draw.rounded_rectangle([px0 - 32, cy1 + 36, px0 + pw + 32, cy1 + 106], radius=14, fill=hex_rgb(th["accent"]))
+        draw.text((px0, cy1 + 50), pill_txt, font=f_pill, fill=(255, 255, 255))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source)
         draw_progress_bar(draw, ch, global_prog)
@@ -275,56 +288,60 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         return canvas
 
     if stype == "timeline":
+        sec_im = photo2 or photo
+        paste_rounded_photo(canvas, sec_im, (64, 246, W - 64, 504), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=0.03)
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
-        f_t = load_font(54, True)
+        f_t = load_font(50, True)
         title_txt = scene.get("heading", "HOW IT UNFOLDED")
         tw = int(draw.textlength(title_txt, font=f_t))
-        draw.text(((W - tw) // 2, 260), title_txt, font=f_t, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
+        draw.text(((W - tw) // 2, 170), title_txt, font=f_t, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
         steps = scene.get("steps", [])[:3]
-        # Vertical timeline rail on left
-        draw.rectangle([124, 430, 134, 1160], fill=hex_rgb(th["accent"]))
-        f_lbl = load_font(30, True)
-        f_txt = load_font(38, True)
+        draw.rectangle([124, 550, 134, 1170], fill=hex_rgb(th["accent"]))
+        f_lbl = load_font(28, True)
+        f_txt = load_font(36, True)
         vis = max(1, min(len(steps), int(t_norm * (len(steps) + 0.5)) + 1))
         for i in range(vis):
-            sy = 410 + i * 260
-            draw.ellipse([104, sy + 24, 154, sy + 74], fill=hex_rgb(th["highlight"]), outline=hex_rgb(th["accent"]), width=6)
-            draw.rounded_rectangle([184, sy, W - 56, sy + 220], radius=18, fill=hex_rgb(th["card_bg"]))
+            sy = 536 + i * 222
+            draw.ellipse([104, sy + 22, 154, sy + 72], fill=hex_rgb(th["highlight"]), outline=hex_rgb(th["accent"]), width=6)
+            draw.rounded_rectangle([184, sy, W - 56, sy + 196], radius=18, fill=hex_rgb(th["card_bg"]))
             lbl = steps[i].get("label", f"STAGE {i+1}")
-            draw.text((220, sy + 24), lbl.upper(), font=f_lbl, fill=hex_rgb(th["accent"]))
-            for j, pl in enumerate(textwrap.wrap(steps[i].get("text", ""), width=26)[:3]):
-                draw.text((220, sy + 72 + j * 46), pl, font=f_txt, fill=hex_rgb(th["card_text"]))
+            draw.text((220, sy + 20), lbl.upper(), font=f_lbl, fill=hex_rgb(th["accent"]))
+            for j, pl in enumerate(textwrap.wrap(steps[i].get("text", ""), width=28)[:3]):
+                draw.text((220, sy + 64 + j * 42), pl, font=f_txt, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
     if stype == "versus":
+        sec_im = photo2 or photo
+        paste_rounded_photo(canvas, photo, (64, 246, 524, 516), t_norm, radius=18, border_col=hex_rgb(th["sub_accent"]), pan_x=0.02)
+        paste_rounded_photo(canvas, sec_im, (556, 246, W - 64, 516), t_norm, radius=18, border_col=hex_rgb(th["accent"]), pan_x=-0.02)
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
-        f_t = load_font(50, True)
+        f_t = load_font(48, True)
         title_txt = scene.get("heading", "TWO SIDES OF THE CLASH")
         tw = int(draw.textlength(title_txt, font=f_t))
-        draw.text(((W - tw) // 2, 250), title_txt, font=f_t, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
-        f_side = load_font(34, True)
-        f_body = load_font(40, True)
-        # Top card (Side A)
-        draw.rounded_rectangle([64, 370, W - 64, 720], radius=20, fill=hex_rgb(th["card_bg"]))
-        draw.rectangle([64, 370, W - 64, 384], fill=hex_rgb(th["sub_accent"]))
-        draw.text((104, 412), scene.get("side_a_title", "SIDE A").upper(), font=f_side, fill=hex_rgb(th["sub_accent"]))
-        for j, ln in enumerate(textwrap.wrap(scene.get("side_a_text", ""), width=28)[:4]):
-            draw.text((104, 472 + j * 52), ln, font=f_body, fill=hex_rgb(th["card_text"]))
-        # VS badge
-        draw.ellipse([W // 2 - 48, 738, W // 2 + 48, 834], fill=hex_rgb(th["accent"]))
-        f_vs = load_font(42, True)
-        draw.text((W // 2 - 28, 762), "VS", font=f_vs, fill=(255, 255, 255))
-        # Bottom card (Side B)
-        draw.rounded_rectangle([64, 854, W - 64, 1204], radius=20, fill=hex_rgb(th["card_bg"]))
-        draw.rectangle([64, 854, W - 64, 868], fill=hex_rgb(th["accent"]))
-        draw.text((104, 896), scene.get("side_b_title", "SIDE B").upper(), font=f_side, fill=hex_rgb(th["accent"]))
-        for j, ln in enumerate(textwrap.wrap(scene.get("side_b_text", ""), width=28)[:4]):
-            draw.text((104, 956 + j * 52), ln, font=f_body, fill=hex_rgb(th["card_text"]))
+        draw.text(((W - tw) // 2, 170), title_txt, font=f_t, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
+        # VS badge centered between the two real photos
+        draw.ellipse([W // 2 - 48, 333, W // 2 + 48, 429], fill=hex_rgb(th["accent"]), outline=(255, 255, 255), width=4)
+        f_vs = load_font(40, True)
+        draw.text((W // 2 - 27, 358), "VS", font=f_vs, fill=(255, 255, 255))
+        f_side = load_font(32, True)
+        f_body = load_font(38, True)
+        # Side A card
+        draw.rounded_rectangle([64, 548, W - 64, 858], radius=20, fill=hex_rgb(th["card_bg"]))
+        draw.rectangle([64, 548, W - 64, 560], fill=hex_rgb(th["sub_accent"]))
+        draw.text((104, 584), scene.get("side_a_title", "SIDE A").upper(), font=f_side, fill=hex_rgb(th["sub_accent"]))
+        for j, ln in enumerate(textwrap.wrap(scene.get("side_a_text", ""), width=29)[:4]):
+            draw.text((104, 636 + j * 48), ln, font=f_body, fill=hex_rgb(th["card_text"]))
+        # Side B card
+        draw.rounded_rectangle([64, 890, W - 64, 1200], radius=20, fill=hex_rgb(th["card_bg"]))
+        draw.rectangle([64, 890, W - 64, 902], fill=hex_rgb(th["accent"]))
+        draw.text((104, 926), scene.get("side_b_title", "SIDE B").upper(), font=f_side, fill=hex_rgb(th["accent"]))
+        for j, ln in enumerate(textwrap.wrap(scene.get("side_b_text", ""), width=29)[:4]):
+            draw.text((104, 978 + j * 48), ln, font=f_body, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source)
         draw_progress_bar(draw, ch, global_prog)
@@ -354,21 +371,23 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         return canvas
 
     if stype == "points":
+        sec_im = photo2 or photo
+        paste_rounded_photo(canvas, sec_im, (64, 246, W - 64, 514), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=-0.03)
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
-        f_title = load_font(54, True)
+        f_title = load_font(50, True)
         title_txt = scene.get("heading", "3 THINGS TO WATCH")
         tw = int(draw.textlength(title_txt, font=f_title))
-        draw.text(((W - tw) // 2, 280), title_txt, font=f_title, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
+        draw.text(((W - tw) // 2, 170), title_txt, font=f_title, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
         pts = scene.get("points", [])[:3]
-        f_num, f_pt = load_font(54, True), load_font(38, True)
+        f_num, f_pt = load_font(50, True), load_font(36, True)
         visible_n = max(1, min(len(pts), int(t_norm * (len(pts) + 0.5)) + 1))
         for i in range(visible_n):
-            py = 430 + i * 240
-            draw.rounded_rectangle([64, py, W - 64, py + 200], radius=18, fill=hex_rgb(th["card_bg"]))
-            draw.text((104, py + 64), f"0{i + 1}", font=f_num, fill=hex_rgb(th["accent"]))
-            for j, pl in enumerate(textwrap.wrap(pts[i], width=28)[:3]):
-                draw.text((220, py + 42 + j * 48), pl, font=f_pt, fill=hex_rgb(th["card_text"]))
+            py = 544 + i * 218
+            draw.rounded_rectangle([64, py, W - 64, py + 194], radius=18, fill=hex_rgb(th["card_bg"]))
+            draw.text((104, py + 60), f"0{i + 1}", font=f_num, fill=hex_rgb(th["accent"]))
+            for j, pl in enumerate(textwrap.wrap(pts[i], width=29)[:3]):
+                draw.text((216, py + 36 + j * 44), pl, font=f_pt, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source)
         draw_progress_bar(draw, ch, global_prog)
@@ -427,6 +446,8 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     ch = channels[channel_key]
     script = json.loads(script_path.read_text(encoding="utf-8"))
     photo = download_photo(script.get("image", ""), Path("out") / f"{channel_key}_photo.jpg", subject=script.get("main_subject", ""), headline=script.get("title") or (script.get("scenes") or [{}])[0].get("headline", ""))
+    sec_query = script.get("secondary_visual", "") or script.get("main_subject", "")
+    photo2 = fetch_wikipedia_subject_photo(sec_query, script.get("title", ""), Path("out") / f"{channel_key}_photo2.jpg") if sec_query else None
     blurred_photo = smooth_ken_burns(photo, W, H, 0.5, zoom_end=1.12, pan_x=0.0).filter(ImageFilter.GaussianBlur(26))
 
     ffmpeg_bin = get_ffmpeg_bin()
@@ -466,7 +487,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
             t_norm = fidx / max(1, n_frames - 1)
             t_sec = global_f / FPS
             g_prog = global_f / max(1, total_frames - 1)
-            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog)
+            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog, photo2=photo2)
             if prev_last_frame is not None and fidx < 6:
                 img = Image.blend(prev_last_frame, img, (fidx + 1) / 7.0)
             if preview_png and global_f == int(FPS * 4.8):
