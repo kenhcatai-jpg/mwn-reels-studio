@@ -73,5 +73,47 @@
     "comment_style": "ai_custom",
     "video_variant": "versus_conflict",
     "posted_at": "2026-12-05T04:09:28.693665+00:00"
+  },
+  {
+    "channel": "aw",
+    "page_id": "1401313029732748",
+    "post_id": "1807078203848191",
+    "story_url": "https://www.bbc.co.uk/news/articles/cwvg2ryy4np3o?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/ex-trump-adviser-john-bolton-jailed-for-mishandling-classified-mater-32.html",
+    "title": "Former U.S. National Security Adviser John Bolton Sentenced to 6 Months in Jail",
+    "variant": "breaking_explainer",
+    "hook": "Ex-Trump Adviser John Bolton Jailed for 6 Months",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "versus_conflict",
+    "posted_at": "2026-12-05T14:23:51.251890+00:00"
+  },
+  {
+    "channel": "mwn",
+    "page_id": "1531460410046280",
+    "post_id": "2651038425346950",
+    "story_url": "https://www.nytimes.com/2026/12/04/us/politics/air-force-pilot-rescued-crash-strait-of-hormuz.html",
+    "article_url": "https://mwnwire.live/articles/air-force-pilot-rescued-after-f-16-jet-crashes-into-strait-of-hormuz-31.html",
+    "title": "U.S. Air Force Pilot Rescued After F-16 Crash in Strait of Hormuz",
+    "variant": "breaking_explainer",
+    "hook": "U.S. F-16 Down in Strait of Hormuz — Pilot Rescued",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "timeline_chronicle",
+    "posted_at": "2026-12-05T14:31:26.161796+00:00"
+  },
+  {
+    "channel": "usfd",
+    "page_id": "1484406524758332",
+    "post_id": "1833262767728250",
+    "story_url": "https://mwnwire.live/guides/72-hour-winter-blackout-checklist-us-households",
+    "article_url": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bef-0.html",
+    "title": "72-Hour Winter Blackout Checklist: 4 Essentials Before the Grid Fails",
+    "variant": "breaking_explainer",
+    "hook": "72 Hours Without Power — Is Your Home Ready?",
+    "caption_style": "urgent_alert",
+    "comment_style": "link_plus_gear",
+    "video_variant": "breaking_explainer",
+    "posted_at": "2026-12-05T14:38:23.706816+00:00"
   }
 ]
