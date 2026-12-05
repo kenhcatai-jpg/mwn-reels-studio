@@ -88,7 +88,7 @@ def ai_write_reply(platform: str, brand_name: str, story_title: str, reader_comm
     payload = {
         "systemInstruction": {"parts": [{"text": sys_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
-        "generationConfig": {"temperature": 0.72, "maxOutputTokens": 512},
+        "generationConfig": {"temperature": 0.72, "maxOutputTokens": 1024},
     }
     while KEY_IDX[0] < len(GEMINI_KEYS):
         key = GEMINI_KEYS[KEY_IDX[0]]
