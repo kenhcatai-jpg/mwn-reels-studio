@@ -132,23 +132,29 @@ def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
     loc_res = gc_get("/stats/locations", "limit=20")
     size_res = gc_get("/stats/sizes", "limit=10")
 
-    # Daily traffic from /stats/total
-    daily = []
-    for st in tot_res.get("stats", []):
-        d = (st.get("day") or "")[:10]
-        if not d:
-            continue
-        cnt = int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or []))
-        daily.append({"date": d, "visits": cnt, "pageviews": cnt})
-    daily.sort(key=lambda x: x["date"])
-
-    # Top Pages
+    # Top Pages + per-day pageviews from /stats/hits
     top_pages = []
+    pv_by_day: dict[str, int] = {}
     for h in hits_res.get("hits", []):
         path = h.get("path", "/")
         title = h.get("title") or path
         count = int(h.get("count", 0))
         top_pages.append({"path": path, "title": title, "views": count, "url": f"{SITE_URL}{path}" if path.startswith("/") else SITE_URL})
+        for st in h.get("stats", []):
+            d = (st.get("day") or "")[:10]
+            if d:
+                pv_by_day[d] = pv_by_day.get(d, 0) + (int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or [])))
+
+    # Daily unique visits from /stats/total + real pageviews from /stats/hits
+    daily = []
+    for st in tot_res.get("stats", []):
+        d = (st.get("day") or "")[:10]
+        if not d:
+            continue
+        vis = int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or []))
+        pvs = max(vis, pv_by_day.get(d, 0))
+        daily.append({"date": d, "visits": vis, "pageviews": pvs})
+    daily.sort(key=lambda x: x["date"])
 
     # Channels & Referrers
     chan_map = {"Organic Search": 0, "Social (Facebook/MXH)": 0, "Direct": 0, "Referral": 0}
