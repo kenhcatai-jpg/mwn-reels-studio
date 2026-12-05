@@ -133,7 +133,7 @@ def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: lis
     payload = {
         "systemInstruction": {"parts": [{"text": sys_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
-        "generationConfig": {"temperature": 0.75, "maxOutputTokens": 120},
+        "generationConfig": {"temperature": 0.75, "maxOutputTokens": 1024},
     }
     while KEY_IDX[0] < len(GEMINI_KEYS):
         key = GEMINI_KEYS[KEY_IDX[0]]
@@ -145,7 +145,15 @@ def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: lis
             txt = re.sub(r"#\w+", "", txt).strip()
             max_body = 294 - len(tag_str) - 2
             if len(txt) > max_body:
-                txt = txt[:max_body - 1].rsplit(" ", 1)[0] + "…"
+                cut = txt[:max_body]
+                last_end = max(cut.rfind("?"), cut.rfind("!"), cut.rfind("."))
+                if last_end >= 45:
+                    txt = cut[:last_end + 1].strip()
+                else:
+                    txt = cut.rsplit(" ", 1)[0].rstrip(",;:- ") + "."
+            # Reject truncated fragments (e.g., < 45 chars or missing terminal punctuation)
+            if len(txt) < 45 or txt[-1] not in ".?!…":
+                return fallback
             return f"{txt}\n\n{tag_str}"
         except urllib.error.HTTPError as e:
             if e.code in (429, 403):
