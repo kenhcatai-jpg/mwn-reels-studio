@@ -55,5 +55,52 @@
       "sub_bg": "#0B0D0F",
       "sub_accent": "#FB923C"
     }
+  },
+  "agw": {
+    "name": "American Grid Watch",
+    "badge": "AGW · GRID ALERT",
+    "page_id": "1375529128986682",
+    "kokoro_voice": "bm_lewis",
+    "kokoro_speed": 1.02,
+    "preferred_categories": [
+      "Readiness",
+      "Earth",
+      "US & Canada"
+    ],
+    "writing_style": "Urgent, practical U.S. weather, power-grid & infrastructure analyst: clear stakes for American homes, backup power, storm readiness, and utility outages.",
+    "cta_line": "Full readiness briefing at mwnwire.live",
+    "theme": {
+      "mode": "grid_amber",
+      "bg": "#0F1216",
+      "card_bg": "#181C22",
+      "card_text": "#F8FAFC",
+      "accent": "#F59E0B",
+      "highlight": "#FB923C",
+      "sub_bg": "#090B0E",
+      "sub_accent": "#FBBF24"
+    }
+  },
+  "atw": {
+    "name": "American Tech Wire",
+    "badge": "ATW · AI & TECH",
+    "page_id": "1489084377623417",
+    "kokoro_voice": "af_bella",
+    "kokoro_speed": 1.05,
+    "preferred_categories": [
+      "Innovation",
+      "Business"
+    ],
+    "writing_style": "Sharp Silicon Valley & U.S. consumer tech correspondent: unpacks AI breakthroughs, chips, Big Tech clashes, and how tech shifts hit American jobs and bills.",
+    "cta_line": "Full tech breakdown at mwnwire.live",
+    "theme": {
+      "mode": "tech_cyber",
+      "bg": "#060D1F",
+      "card_bg": "#0D1A33",
+      "card_text": "#F0F9FF",
+      "accent": "#06B6D4",
+      "highlight": "#38BDF8",
+      "sub_bg": "#040914",
+      "sub_accent": "#22D3EE"
+    }
   }
 }
