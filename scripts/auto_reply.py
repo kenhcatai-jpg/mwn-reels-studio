@@ -121,11 +121,15 @@ def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: 
     for item in posted[-12:]:
         if replied_cnt >= MAX_REPLIES_PER_RUN:
             break
-        pid = item.get("post_id", "")
+        pid = item.get("composite_id") or item.get("post_id", "")
         ck = item.get("channel", "mwn")
-        page_id = item.get("page_id") or channels.get(ck, {}).get("page_id", "")
+        page_id = str(item.get("page_id") or channels.get(ck, {}).get("page_id", ""))
         brand = channels.get(ck, {}).get("name", "Meridian World News")
         if not pid or not page_id:
+            continue
+        # Composio FACEBOOK_CREATE_COMMENT on bare comment IDs defaults to USFD (1484406524758332);
+        # skip non-default pages so USFD never replies under MWN/AW posts by mistake.
+        if page_id != "1484406524758332":
             continue
         try:
             res = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": pid})
