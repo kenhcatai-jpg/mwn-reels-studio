@@ -428,6 +428,7 @@ if __name__ == "__main__":
     ap.add_argument("--preview", type=Path)
     ap.add_argument("--audio", type=Path)
     ap.add_argument("--broll", type=Path)
+    ap.add_argument("--broll-list", type=str, default="")
     args = ap.parse_args()
     blist = [Path(x.strip()) for x in args.broll_list.split(",") if x.strip()] if args.broll_list else None
     render_video(args.channel, args.script, args.out, args.preview, args.audio, args.broll, blist)
