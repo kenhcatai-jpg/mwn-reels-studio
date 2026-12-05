@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-05T23:26:48+07:00",
+  "updated_at": "2026-12-05T23:42:28+07:00",
   "pages": [
     {
       "channel": "mwn",
       "name": "Meridian World News",
       "page_id": "1531460410046280",
       "url": "https://www.facebook.com/1531460410046280",
-      "reach": 0,
-      "views": 0,
-      "engagement": 1,
+      "reach": 327,
+      "views": 407,
+      "engagement": 0,
       "followers": 0,
       "posts_recent": 4
     },
@@ -17,9 +17,9 @@
       "name": "The American Wire",
       "page_id": "1401313029732748",
       "url": "https://www.facebook.com/1401313029732748",
-      "reach": 0,
-      "views": 0,
-      "engagement": 1,
+      "reach": 378,
+      "views": 438,
+      "engagement": 0,
       "followers": 0,
       "posts_recent": 4
     },
@@ -28,8 +28,8 @@
       "name": "US Frontline Dispatch",
       "page_id": "1484406524758332",
       "url": "https://www.facebook.com/1484406524758332",
-      "reach": 0,
-      "views": 0,
+      "reach": 391,
+      "views": 450,
       "engagement": 0,
       "followers": 0,
       "posts_recent": 4
@@ -38,26 +38,26 @@
   "daily": [
     {
       "date": "2026-12-05",
-      "reach": 0,
-      "views": 0,
+      "reach": 1096,
+      "views": 1295,
       "engagement": 2,
       "followers": 0,
       "by_page": {
         "1531460410046280": {
-          "reach": 0,
-          "views": 0,
-          "engagement": 1,
+          "reach": 327,
+          "views": 407,
+          "engagement": 0,
           "followers": 0
         },
         "1401313029732748": {
-          "reach": 0,
-          "views": 0,
-          "engagement": 1,
+          "reach": 378,
+          "views": 438,
+          "engagement": 0,
           "followers": 0
         },
         "1484406524758332": {
-          "reach": 0,
-          "views": 0,
+          "reach": 391,
+          "views": 450,
           "engagement": 0,
           "followers": 0
         }
