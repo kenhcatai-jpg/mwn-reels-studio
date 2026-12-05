@@ -5,7 +5,7 @@
   and composites crisp Wealbee-style news cards, highlighter sweeps, and karaoke captions directly on top.
 - Zero pixel-stepping jitter via floating-point Image.AFFINE sub-pixel Ken Burns transform.
 """
-import argparse, json, math, os, shutil, subprocess, textwrap, urllib.request
+import argparse, json, math, os, re, shutil, subprocess, textwrap, urllib.parse, urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -41,19 +41,71 @@ def get_ffmpeg_bin() -> str:
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
-def download_photo(url: str, cache_path: Path) -> Image.Image:
+def _extract_subject_queries(subject: str, headline: str) -> list[str]:
+    queries = []
+    if subject and subject.strip():
+        queries.append(subject.strip())
+    if headline:
+        # Extract 2-3 word capitalized proper names (e.g., "John Bolton", "Dario Amodei", "Donald Trump")
+        names = re.findall(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}\b", headline)
+        stop = {"The White", "United States", "White House", "Breaking News", "New York", "Wall Street"}
+        for n in names:
+            if n not in stop and n not in queries:
+                queries.append(n)
+        if not queries:
+            queries.append(" ".join(headline.split()[:4]))
+    return queries[:3]
+
+
+def fetch_wikipedia_subject_photo(subject: str, headline: str, cache_path: Path) -> Image.Image | None:
+    """Fallback: fetches a real high-res portrait/photo of the main subject from Wikipedia/Wikimedia."""
+    for q in _extract_subject_queries(subject, headline):
+        try:
+            api = (
+                "https://en.wikipedia.org/w/api.php?action=query&format=json"
+                "&generator=search&gsrlimit=4&prop=pageimages&pithumbsize=1200&pilicense=any&gsrsearch="
+                + urllib.parse.quote(q)
+            )
+            req = urllib.request.Request(api, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=12) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+            for pg in pages:
+                src = pg.get("thumbnail", {}).get("source", "")
+                if not src or src.lower().endswith(".svg"):
+                    continue
+                ireq = urllib.request.Request(src, headers={"User-Agent": UA})
+                with urllib.request.urlopen(ireq, timeout=12) as ir:
+                    cache_path.write_bytes(ir.read())
+                im = Image.open(cache_path).convert("RGB")
+                if im.width >= 300 and im.height >= 200:
+                    if im.width < 1080:
+                        scale = 1200 / max(1, im.width)
+                        im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+                    print(f"[PHOTO FALLBACK OK] Wikipedia subject '{q}' -> {pg.get('title', '')}")
+                    return im
+        except Exception:
+            continue
+    return None
+
+
+def download_photo(url: str, cache_path: Path, subject: str = "", headline: str = "") -> Image.Image:
     if url and url.startswith("http"):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=15) as r:
                 cache_path.write_bytes(r.read())
             im = Image.open(cache_path).convert("RGB")
-            if im.width < 1080:
-                scale = 1200 / max(1, im.width)
-                im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
-            return im
+            if im.width >= 350 and im.height >= 200:
+                if im.width < 1080:
+                    scale = 1200 / max(1, im.width)
+                    im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+                return im
         except Exception:
             pass
+    fb = fetch_wikipedia_subject_photo(subject, headline, cache_path)
+    if fb is not None:
+        return fb
     return Image.new("RGB", (1200, 800), (24, 34, 52))
 
 
@@ -65,7 +117,7 @@ def smooth_ken_burns(im: Image.Image, tw: int, th: int, t_norm: float, zoom_end:
     inv = 1.0 / base_scale
     src_w, src_h = tw * inv, th * inv
     cx = iw * 0.5 + iw * pan_x * (ease - 0.5)
-    cy = ih * 0.5
+    cy = ih * 0.42
     x0 = max(0.0, min(iw - src_w, cx - src_w * 0.5))
     y0 = max(0.0, min(ih - src_h, cy - src_h * 0.5))
     return im.transform((tw, th), Image.AFFINE, (inv, 0.0, x0, 0.0, inv, y0), resample=Image.BICUBIC)
@@ -192,22 +244,31 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
 
 
     if stype == "stat_hero":
+        # ALWAYS showcase the main subject's real editorial photo prominently in the top half!
+        top_h = 790
+        p = smooth_ken_burns(photo, W, top_h, t_norm, zoom_end=1.10, pan_x=0.03)
+        canvas.paste(p, (0, 0))
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
-        # Giant oversized headline stat/number card (Variant: stat_flash)
-        f_k = load_font(34, True)
-        f_stat = load_font(124, True)
-        f_h = load_font(52, True)
-        k_txt = scene.get("kicker", "BY THE NUMBERS").upper()
-        kw = int(draw.textlength(k_txt, font=f_k))
-        draw.text(((W - kw) // 2, 340), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
+        slide = int((1.0 - min(1.0, t_norm * 4.5)) ** 2 * 36)
+        # Bold accent stat/breaking pill straddling the photo bottom border
         stat_txt = scene.get("stat", "BREAKING")
+        f_stat = load_font(72 if len(stat_txt) <= 10 else 56, True)
         sw = int(draw.textlength(stat_txt, font=f_stat))
-        draw.rounded_rectangle([70, 420, W - 70, 660], radius=24, fill=hex_rgb(th["accent"]))
-        draw.text(((W - sw) // 2, 470), stat_txt, font=f_stat, fill=(255, 255, 255))
-        draw.rounded_rectangle([64, 720, W - 64, 1140], radius=20, fill=hex_rgb(th["card_bg"]))
+        pill_w = min(W - 120, max(360, sw + 96))
+        px0 = (W - pill_w) // 2
+        py0 = 720 + slide
+        draw.rounded_rectangle([px0, py0, px0 + pill_w, py0 + 114], radius=20, fill=hex_rgb(th["accent"]))
+        draw.text(((W - sw) // 2, py0 + (18 if len(stat_txt) <= 10 else 28)), stat_txt, font=f_stat, fill=(255, 255, 255))
+        # Crisp headline card cleanly below the subject photo & stat pill
+        cy = 860 + slide
+        draw.rounded_rectangle([54, cy, W - 54, cy + 410], radius=20, fill=hex_rgb(th["card_bg"]))
+        f_k = load_font(28, True)
+        k_txt = scene.get("kicker", "BY THE NUMBERS").upper()
+        draw.text((92, cy + 32), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
+        f_h = load_font(52, True)
         for i, ln in enumerate(textwrap.wrap(scene["headline"], width=23)[:4]):
-            draw.text((104, 770 + i * 76), ln, font=f_h, fill=hex_rgb(th["card_text"]))
+            draw.text((92, cy + 82 + i * 70), ln, font=f_h, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source)
         draw_progress_bar(draw, ch, global_prog)
@@ -270,19 +331,23 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         return canvas
 
     if stype == "question":
-        # Full-bleed darkened news photo with giant 2-color kinetic question
-        p = smooth_ken_burns(photo, W, H, t_norm, zoom_end=1.10, pan_x=-0.03)
-        dark = Image.new("RGB", (W, H), (8, 12, 20))
-        canvas = Image.blend(p, dark, 0.68)
+        # Bright, unobstructed main-subject photo in the top half + bold 2-color kinetic question card below
+        top_h = 840
+        p = smooth_ken_burns(photo, W, top_h, t_norm, zoom_end=1.10, pan_x=-0.03)
+        canvas.paste(p, (0, 0))
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
-        f_q = load_font(74, True)
-        qlines = textwrap.wrap(scene.get("question", scene.get("headline", "WHAT HAPPENS NEXT?")).upper(), width=17)[:4]
-        start_y = 660 - (len(qlines) * 45)
+        slide = int((1.0 - min(1.0, t_norm * 4.5)) ** 2 * 36)
+        cy = 810 + slide
+        draw.rounded_rectangle([54, cy, W - 54, cy + 450], radius=20, fill=hex_rgb(th["card_bg"]))
+        draw.rectangle([54, cy, W - 54, cy + 12], fill=hex_rgb(th["highlight"]))
+        f_q = load_font(58, True)
+        qlines = textwrap.wrap(scene.get("question", scene.get("headline", "WHAT HAPPENS NEXT?")).upper(), width=21)[:4]
+        start_y = cy + 48
         for i, ln in enumerate(qlines):
             lw = int(draw.textlength(ln, font=f_q))
-            col = hex_rgb(th["highlight"]) if i == len(qlines) - 1 else (255, 255, 255)
-            draw.text(((W - lw) // 2, start_y + i * 94), ln, font=f_q, fill=col)
+            col = hex_rgb(th["highlight"]) if i == len(qlines) - 1 else hex_rgb(th["card_text"])
+            draw.text(((W - lw) // 2, start_y + i * 82), ln, font=f_q, fill=col)
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source)
         draw_progress_bar(draw, ch, global_prog)
@@ -361,7 +426,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     ch = channels[channel_key]
     script = json.loads(script_path.read_text(encoding="utf-8"))
-    photo = download_photo(script.get("image", ""), Path("out") / f"{channel_key}_photo.jpg")
+    photo = download_photo(script.get("image", ""), Path("out") / f"{channel_key}_photo.jpg", subject=script.get("main_subject", ""), headline=script.get("title") or (script.get("scenes") or [{}])[0].get("headline", ""))
     blurred_photo = smooth_ken_burns(photo, W, H, 0.5, zoom_end=1.12, pan_x=0.0).filter(ImageFilter.GaussianBlur(26))
 
     ffmpeg_bin = get_ffmpeg_bin()
