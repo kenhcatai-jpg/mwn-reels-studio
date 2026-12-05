@@ -1,23 +1,18 @@
 name: Daily 4x US Peak Reels Auto-Pipeline
 
 on:
-  schedule:
-    # 4 Primary US Peak Windows (odd off-peak minutes UTC)
-    - cron: "17 13 * * *"
-    - cron: "23 17 * * *"
-    - cron: "41 22 * * *"
-    - cron: "37 1 * * *"
-    # 4 Watchdog Tier-1 Slots (+30m after each primary slot; exits in 2s if primary ran)
-    - cron: "47 13 * * *"
-    - cron: "53 17 * * *"
-    - cron: "11 23 * * *"
-    - cron: "7 2 * * *"
-    # 4 Watchdog Tier-2 Slots (+1h after each primary slot; exits in 2s if primary or +30m ran)
-    - cron: "17 14 * * *"
-    - cron: "23 18 * * *"
-    - cron: "41 23 * * *"
-    - cron: "37 2 * * *"
   workflow_dispatch:
+    inputs:
+      immediate:
+        description: "Run immediately without 0-20m random jitter"
+        required: false
+        default: false
+        type: boolean
+      channels:
+        description: "Comma-separated channels (default: all 5)"
+        required: false
+        default: "mwn,aw,usfd,agw,atw"
+        type: string
 
 concurrency:
   group: mwn-reels-pipeline
@@ -37,7 +32,7 @@ jobs:
           python-version: "3.11"
       - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
         run: pip install -r requirements.txt
-      - name: Run 3-channel Reels pipeline (5-10m stagger + dual +30m/+1h auto-catchup watchdog)
+      - name: Run 5-channel Reels pipeline (natural jitter + 5-10m page stagger)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -46,10 +41,12 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 0 --page-stagger-max-sec 600 --min-gap-hours 0
+          CHS="${{ inputs.channels }}"
+          if [ -z "$CHS" ]; then CHS="mwn,aw,usfd,agw,atw"; fi
+          if [ "${{ inputs.immediate }}" = "true" ]; then
+            python3 scripts/auto_pipeline.py --channels "$CHS" --jitter-max-sec 0 --page-stagger-max-sec 180 --min-gap-hours 0
           else
-            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 1800 --page-stagger-max-sec 600 --min-gap-hours 1.8
+            python3 scripts/auto_pipeline.py --channels "$CHS" --jitter-max-sec 1200 --page-stagger-max-sec 600 --min-gap-hours 1.8
           fi
       - name: Commit updated post log
         run: |
@@ -58,6 +55,6 @@ jobs:
           git add data/posted_reels.json data/ai_queue.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(reels): log published Reels $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git pull --rebase origin main
+            git pull --rebase origin main || true
             git push
           fi
