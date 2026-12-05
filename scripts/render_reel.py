@@ -224,7 +224,36 @@ def build_background(ch: dict, t_sec: float, blurred_photo: Image.Image, video_f
     return canvas
 
 
+def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
+    """Draws signature broadcast frame overlays for specialized channels (AGW power-grid & ATW AI/tech)."""
+    mode = ch["theme"].get("mode", "")
+    acc = hex_rgb(ch["theme"]["accent"])
+    hi = hex_rgb(ch["theme"]["highlight"])
+    if mode == "grid_amber":
+        # Industrial Power-Grid / Storm Telemetry Frame: top amber hazard stripe + corner brackets
+        for x in range(-40, W + 40, 48):
+            draw.polygon([(x, 0), (x + 22, 0), (x + 8, 16), (x - 14, 16)], fill=acc)
+        # Sharp corner telemetry brackets
+        b = 44
+        for (cx, cy, dx, dy) in [(26, 36, 1, 1), (W - 26, 36, -1, 1), (26, H - 36, 1, -1), (W - 26, H - 36, -1, -1)]:
+            draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=5)
+            draw.line([(cx, cy), (cx, cy + dy * b)], fill=acc, width=5)
+        # Subtle side grid ruler ticks
+        for ry in range(280, 1400, 140):
+            draw.line([(10, ry), (22, ry)], fill=hi, width=3)
+            draw.line([(W - 22, ry), (W - 10, ry)], fill=hi, width=3)
+    elif mode == "tech_cyber":
+        # Futuristic AI & Silicon HUD Frame: glowing cyan top rail + sleek L-brackets + circuit node dots
+        draw.rectangle([0, 0, W, 8], fill=acc)
+        b = 52
+        for (cx, cy, dx, dy) in [(24, 34, 1, 1), (W - 24, 34, -1, 1), (24, H - 34, 1, -1), (W - 24, H - 34, -1, -1)]:
+            draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=4)
+            draw.line([(cx, cy), (cx, cy + dy * b)], fill=acc, width=4)
+            draw.ellipse([cx + dx * b - 5, cy - 5, cx + dx * b + 5, cy + 5], fill=hi)
+
+
 def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
+    draw_channel_frame(draw, ch, t_sec)
     th = ch["theme"]
     f_badge = load_font(34, True)
     text = ch["badge"]
@@ -583,7 +612,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "aw", "usfd"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "aw", "usfd", "agw", "atw"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)
