@@ -2,10 +2,10 @@ name: Update Fanpage Reach & Web Health Dashboard (3x Daily)
 
 on:
   schedule:
-    # 3x Daily Vietnam Time (+07:00): 07:00, 15:00, 23:00 VN (00:00, 08:00, 16:00 UTC)
-    - cron: "0 0 * * *"
-    - cron: "0 8 * * *"
-    - cron: "0 16 * * *"
+    # 3x Daily Vietnam Time (+07:00) on odd minutes to avoid :00 GitHub Actions congestion: 07:17, 15:17, 23:17 VN
+    - cron: "17 0 * * *"
+    - cron: "17 8 * * *"
+    - cron: "17 16 * * *"
   workflow_dispatch:
 
 permissions:
@@ -42,5 +42,6 @@ jobs:
           git add data/metrics_history.json data/web_health.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(metrics): update Fanpage reach & Web health dashboard $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main || true
             git push
           fi
