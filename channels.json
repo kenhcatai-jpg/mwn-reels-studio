@@ -64,8 +64,7 @@
     "kokoro_speed": 1.02,
     "preferred_categories": [
       "Readiness",
-      "Earth",
-      "US & Canada"
+      "Earth"
     ],
     "writing_style": "Urgent, practical U.S. weather, power-grid & infrastructure analyst: clear stakes for American homes, backup power, storm readiness, and utility outages.",
     "cta_line": "Full readiness briefing at mwnwire.live",
@@ -78,7 +77,38 @@
       "highlight": "#FB923C",
       "sub_bg": "#090B0E",
       "sub_accent": "#FBBF24"
-    }
+    },
+    "preferred_keywords": [
+      "grid",
+      "power",
+      "outage",
+      "blackout",
+      "storm",
+      "weather",
+      "flood",
+      "wildfire",
+      "el niño",
+      "el nino",
+      "climate",
+      "energy",
+      "utility",
+      "electric",
+      "water",
+      "freeze",
+      "hurricane",
+      "earthquake",
+      "infrastructure",
+      "shortage",
+      "grocery",
+      "oil",
+      "gas",
+      "road",
+      "bridge",
+      "emergency",
+      "heat",
+      "drought",
+      "winter"
+    ]
   },
   "atw": {
     "name": "American Tech Wire",
@@ -87,8 +117,7 @@
     "kokoro_voice": "af_bella",
     "kokoro_speed": 1.05,
     "preferred_categories": [
-      "Innovation",
-      "Business"
+      "Innovation"
     ],
     "writing_style": "Sharp Silicon Valley & U.S. consumer tech correspondent: unpacks AI breakthroughs, chips, Big Tech clashes, and how tech shifts hit American jobs and bills.",
     "cta_line": "Full tech breakdown at mwnwire.live",
@@ -101,6 +130,28 @@
       "highlight": "#38BDF8",
       "sub_bg": "#040914",
       "sub_accent": "#22D3EE"
-    }
+    },
+    "preferred_keywords": [
+      "ai",
+      "artificial intelligence",
+      "chip",
+      "nvidia",
+      "openai",
+      "anthropic",
+      "google",
+      "apple",
+      "meta",
+      "microsoft",
+      "tech",
+      "data center",
+      "robot",
+      "cyber",
+      "software",
+      "semiconductor",
+      "startup",
+      "silicon",
+      "tesla",
+      "spacex"
+    ]
   }
 }
