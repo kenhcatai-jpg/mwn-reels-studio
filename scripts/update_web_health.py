@@ -115,7 +115,7 @@ def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
     start_dt = end_dt - timedelta(days=days)
     qs = urllib.parse.urlencode({
         "start": start_dt.strftime("%Y-%m-%d"),
-        "end": end_dt.strftime("%Y-%m-%d"),
+        "end": (end_dt + timedelta(days=1)).strftime("%Y-%m-%d"),
     })
     hdrs = {"Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"}
 
