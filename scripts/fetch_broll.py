@@ -25,14 +25,14 @@ def build_queries(headline: str, channel: str) -> tuple[str, str]:
     h = headline.lower()
     if any(k in h for k in ("storm", "flood", "hurricane", "weather", "rain", "wildfire", "snow", "tornado")):
         return "storm flood rain weather", "hurricane storm rain earth"
-    if any(k in h for k in ("trump", "senate", "congress", "white house", "capitol", "judge", "ice", "pac")):
-        return "washington capitol politics", "earth night united states"
+    if any(k in h for k in ("trump", "senate", "congress", "white house", "capitol", "judge", "ice", "pac", "bolton", "jail", "prison", "court", "trial", "pardon")):
+        return "washington capitol courthouse politics", "earth night united states"
     if any(k in h for k in ("jobs", "fed", "economy", "market", "tariff", "inflation", "wall street", "gamestop", "fund")):
         return "wall street finance business", "city lights earth night"
     if any(k in h for k in ("nvidia", "chip", "ai", "tech", "sonos", "iphone", "silicon", "factory", "tsmc")):
         return "microchip server technology", "technology satellite computer"
-    if any(k in h for k in ("nuclear", "military", "defense", "army", "pentagon", "war", "security")):
-        return "military radar aircraft", "aircraft radar earth"
+    if any(k in h for k in ("f-16", "jet", "pilot", "hormuz", "navy", "missile", "air force", "nuclear", "military", "defense", "army", "pentagon", "war", "security")):
+        return "fighter jet military ocean aircraft", "aircraft radar earth"
     if any(k in h for k in ("arsenal", "football", "verstappen", "norris", "grand prix", "sport")):
         return "stadium football racing", "earth night stadium"
     if any(k in h for k in ("dolphin", "ocean", "climate", "nepal", "scotland", "wildlife")):
@@ -169,45 +169,57 @@ def search_nasa(query: str) -> str | None:
     return None
 
 
-def download_broll(channel: str, headline: str, out_path: Path) -> Path | None:
-    local_dir = Path("backgrounds") / channel
-    if local_dir.exists():
-        local_vids = list(local_dir.glob("*.mp4")) + list(local_dir.glob("*.webm"))
-        if local_vids:
-            chosen = random.choice(local_vids)
-            print(f"[BROLL LOCAL] {chosen}")
-            return chosen
-
-    gen_q, nasa_q = build_queries(headline, channel)
-    candidates = search_pexels_candidates(gen_q) or search_pixabay_candidates(gen_q)
-
-    chosen_url = None
-    src_label = "fallback"
-    if candidates:
-        best = pick_best_with_ai_vision(headline, candidates)
-        chosen_url = best["url"]
-        src_label = best["source"]
-    else:
-        chosen_url = search_nasa(nasa_q) or random.choice(VERIFIED_FALLBACKS[channel])
-        src_label = "nasa"
-
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"[BROLL DOWNLOAD:{src_label}] query='{gen_q}' -> {chosen_url}")
+def _dl_one(url: str, dest: Path, label: str) -> Path | None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        req = urllib.request.Request(chosen_url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=45) as r, open(out_path, "wb") as f:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=45) as r, open(dest, "wb") as f:
             total = 0
             while chunk := r.read(1024 * 256):
                 f.write(chunk)
                 total += len(chunk)
-                if total > 28_000_000:
+                if total > 24_000_000:
                     break
-        if out_path.exists() and out_path.stat().st_size > 200_000:
-            print(f"[BROLL OK:{src_label}] {out_path} ({out_path.stat().st_size / 1e6:.2f} MB)")
-            return out_path
+        if dest.exists() and dest.stat().st_size > 180_000:
+            print(f"[BROLL OK:{label}] {dest} ({dest.stat().st_size / 1e6:.2f} MB)")
+            return dest
     except Exception as e:
-        print(f"[WARN] Download failed ({src_label}): {e}")
+        print(f"[WARN] Download failed ({label}): {e}")
     return None
+
+
+def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) -> list[Path]:
+    gen_q, nasa_q = build_queries(headline, channel)
+    candidates = search_pexels_candidates(gen_q) or search_pixabay_candidates(gen_q)
+
+    ordered_urls = []
+    if candidates:
+        best = pick_best_with_ai_vision(headline, candidates)
+        ordered_urls.append((best["url"], best["source"]))
+        rest = [c for c in candidates if c["url"] != best["url"]]
+        random.shuffle(rest)
+        for c in rest:
+            ordered_urls.append((c["url"], c["source"]))
+    if len(ordered_urls) < count:
+        # Add secondary distinct clips so every scene gets a unique visual cut
+        sec_cands = search_pixabay_candidates("city aerial traffic night" if channel != "usfd" else "storm clouds lightning dark")
+        random.shuffle(sec_cands)
+        for c in sec_cands:
+            if c["url"] not in {u for u, _ in ordered_urls}:
+                ordered_urls.append((c["url"], c["source"]))
+    if not ordered_urls:
+        ordered_urls.append((search_nasa(nasa_q) or random.choice(VERIFIED_FALLBACKS[channel]), "nasa"))
+
+    saved = []
+    for i, (u, lbl) in enumerate(ordered_urls):
+        if len(saved) >= count:
+            break
+        dest = out_path if count == 1 else out_path.with_name(f"{out_path.stem}_{len(saved)}{out_path.suffix}")
+        print(f"[BROLL #{len(saved)+1}:{lbl}] query='{gen_q}' -> {u}")
+        p = _dl_one(u, dest, lbl)
+        if p:
+            saved.append(p)
+    return saved
 
 
 if __name__ == "__main__":
@@ -215,5 +227,6 @@ if __name__ == "__main__":
     ap.add_argument("--channel", required=True, choices=["mwn", "aw", "usfd"])
     ap.add_argument("--headline", required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--count", type=int, default=1)
     args = ap.parse_args()
-    download_broll(args.channel, args.headline, args.out)
+    download_broll(args.channel, args.headline, args.out, count=max(1, args.count))
