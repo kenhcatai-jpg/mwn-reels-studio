@@ -59,7 +59,7 @@ def upload_mp4_to_release(mp4_path: Path) -> str:
     return f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{mp4_path.name}"
 
 
-def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str) -> dict | None:
+def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False) -> dict | None:
     """Uses Gemini with multi-key rotation to write a fresh, channel-unique 4-scene Reel script + caption + first comment."""
     if not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
         return None
@@ -69,7 +69,9 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         f"Channel: {ch['name']} | Style: {ch['writing_style']}\n"
         f"Winning Caption Formula to follow: {cap_style}\n"
         f"Winning First-Comment Formula to follow: {com_style}\n"
-        "STRICT RULES:\n"
+        + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
+        + ("First-Comment Gear Rule: Since this story is about weather/outages/readiness, you may add ONE brief natural mention of https://elesurvivor.com/ AFTER the exact article URL.\n" if allow_gear_promo else "First-Comment Gear Rule: Do NOT promote elesurvivor.com in this comment—link ONLY the exact article URL plus a natural reader debate question.\n")
+        + "STRICT RULES:\n"
         "- Never invent facts, quotes, or numbers not in the article.\n"
         "- Write crisp, spoken-word American English narration (1 short punchy sentence per scene, <= 22 words).\n"
         "- Avoid AI clichés (no 'delve', 'tapestry', 'pivotal', 'underscore', 'landscape').\n"
@@ -299,7 +301,13 @@ def main():
             article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
             cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
             com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
-            ai_pkg = ai_write_reel_package(ch, ck, story, report, article_url, cap_name, com_name)
+            txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
+            is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
+            allow_gear = (ck == "usfd" and is_readiness and random.random() < 0.30)
+            if not allow_gear and com_name == "link_plus_gear":
+                com_name = "link_plus_question"
+                com_tpl = strategy["comment_styles"].get("link_plus_question", "Read the full report here: {article_url}")
+            ai_pkg = ai_write_reel_package(ch, ck, story, report, article_url, cap_name, com_name, strategy.get("top_hooks"), allow_gear)
             if ai_pkg:
                 script, caption, first_comment = ai_pkg["script"], ai_pkg["caption"], ai_pkg["first_comment"]
                 print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']}")
@@ -310,7 +318,11 @@ def main():
                 first_comment = com_tpl.format(article_url=article_url)
                 print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
             prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
-            variant = pick_video_variant(story, prev_v)
+            top_v = strategy.get("top_variant")
+            if top_v in ("breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash") and top_v != prev_v and random.random() < 0.50:
+                variant = top_v
+            else:
+                variant = pick_video_variant(story, prev_v)
             script = adapt_script_to_variant(variant, script, story, report)
             print(f"  Variant: {variant}")
         script_path = out_dir / f"{ck}_auto_script.json"
