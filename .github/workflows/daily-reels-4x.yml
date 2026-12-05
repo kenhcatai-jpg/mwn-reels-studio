@@ -2,13 +2,21 @@ name: Daily 4x US Peak Reels Auto-Pipeline
 
 on:
   schedule:
-    # 4 US Peak Viewing Windows (ET): 8:00 AM, 12:00 PM, 5:30 PM, 8:30 PM ET
-    # Combined with random 0-55 min jitter + random per-page stagger so publish times vary naturally within 1 hour
+    # 4 Primary US Peak Windows (odd off-peak minutes UTC)
     - cron: "17 13 * * *"
     - cron: "23 17 * * *"
     - cron: "41 22 * * *"
     - cron: "37 1 * * *"
+    # 4 Auto-Catchup Watchdog Slots (+1h after each primary slot; exits in 2s if primary already succeeded)
+    - cron: "17 14 * * *"
+    - cron: "23 18 * * *"
+    - cron: "41 23 * * *"
+    - cron: "37 2 * * *"
   workflow_dispatch:
+
+concurrency:
+  group: mwn-reels-pipeline
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -24,7 +32,7 @@ jobs:
           python-version: "3.11"
       - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
         run: pip install -r requirements.txt
-      - name: Run 3-channel Reels pipeline (random 1h US-peak window + per-page stagger)
+      - name: Run 3-channel Reels pipeline (5-10m stagger + auto-catchup watchdog)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -34,9 +42,9 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 0 --page-stagger-max-sec 600
+            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 0 --page-stagger-max-sec 600 --min-gap-hours 0
           else
-            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 2400 --page-stagger-max-sec 600
+            python3 scripts/auto_pipeline.py --channels mwn,aw,usfd --jitter-max-sec 1800 --page-stagger-max-sec 600 --min-gap-hours 3
           fi
       - name: Commit updated post log
         run: |
