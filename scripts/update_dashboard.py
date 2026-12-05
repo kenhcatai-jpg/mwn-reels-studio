@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
 3x/Day Live Facebook Fanpage Reach, Views, Engagement & Follower Collector (via Composio MCP).
-Combines Meta Page Details, modern Page Insights (with UTC rollover protection),
-and per-post/Reel reactions + comments aggregation so even newly launched Pages report accurate metrics.
+Uses the verified Meta Graph API v26.0 / Composio parameter schemas:
+- FACEBOOK_GET_PAGE_INSIGHTS(metrics="page_follows,page_media_view,page_post_engagements,page_video_views")
+- FACEBOOK_GET_POST_INSIGHTS(metrics="post_media_view,post_total_media_view_unique") per recent post/Reel
+- FACEBOOK_GET_POST_REACTIONS + FACEBOOK_GET_COMMENTS (excluding own-page comments)
 """
 import json, os, urllib.request
 from datetime import datetime, timezone, timedelta
@@ -41,19 +43,24 @@ def _extract_val(v) -> int:
     return 0
 
 
-def extract_metric_val(resp: dict, metric_names: tuple[str, ...]) -> int:
+def parse_insights_map(resp: dict, use_sum: bool = False) -> dict[str, int]:
+    out = {}
     try:
         items = resp["data"]["results"][0]["response"]["data"].get("data", [])
         for it in items:
-            if it.get("name") in metric_names:
-                vals = it.get("values", [])
-                if vals:
-                    # Check last 2 daily buckets so UTC rollover doesn't zero out today's live metric
-                    recent = [_extract_val(x.get("value", 0)) for x in vals[-2:]]
-                    return max(recent) if recent else 0
+            name = it.get("name", "")
+            vals = it.get("values", [])
+            if not name or not vals:
+                continue
+            nums = [_extract_val(x.get("value", 0)) for x in vals]
+            if use_sum:
+                out[name] = sum(nums)
+            else:
+                # Check last 2 daily buckets so UTC rollover doesn't zero out today's live metric
+                out[name] = max(nums[-2:]) if nums else 0
     except Exception:
         pass
-    return 0
+    return out
 
 
 def main():
@@ -83,41 +90,29 @@ def main():
         views = 0
         eng = 0
 
-        # 1. Page details (request explicit followers_count,fan_count first; fallback to default)
-        for args in ({"page_id": pid, "fields": "id,name,followers_count,fan_count"}, {"page_id": pid}):
-            try:
-                det = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_DETAILS", args)
-                ddata = det["data"]["results"][0]["response"]["data"]
-                fval = int(ddata.get("followers_count") or ddata.get("fan_count") or 0)
-                if fval > followers:
-                    followers = fval
-                if followers > 0:
-                    break
-            except Exception:
-                pass
+        # 1. Page details (followers/fans)
+        try:
+            det = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_DETAILS", {"page_id": pid})
+            ddata = det["data"]["results"][0]["response"]["data"]
+            followers = max(followers, int(ddata.get("followers_count") or ddata.get("fan_count") or 0))
+        except Exception:
+            pass
 
-        # 2. Modern Meta Page Insights (v19+ / v21+ metrics)
-        for metric_name, target in [
-            ("page_media_view", "views"),
-            ("page_video_views", "views"),
-            ("page_views_total", "reach"),
-            ("page_impressions_unique", "reach"),
-            ("page_post_engagements", "eng"),
-            ("page_actions_post_reactions_total", "eng"),
-        ]:
-            try:
-                ins = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_INSIGHTS", {"page_id": pid, "metric": metric_name, "period": "day"})
-                val = extract_metric_val(ins, (metric_name,))
-                if target == "reach":
-                    reach = max(reach, val)
-                elif target == "views":
-                    views = max(views, val)
-                else:
-                    eng = max(eng, val)
-            except Exception:
-                pass
+        # 2. Page-level Insights using exact comma-separated `metrics` string
+        try:
+            ins = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_INSIGHTS", {
+                "page_id": pid,
+                "metrics": "page_follows,page_media_view,page_post_engagements,page_video_views",
+                "period": "day",
+            })
+            imap = parse_insights_map(ins)
+            followers = max(followers, imap.get("page_follows", 0))
+            views = max(views, imap.get("page_media_view", 0), imap.get("page_video_views", 0))
+            eng = max(eng, imap.get("page_post_engagements", 0))
+        except Exception:
+            pass
 
-        # 3. Recent posts + Reels real engagement fallback (reactions + comments)
+        # 3. Per-post/Reel real views, unique reach, reactions & comments (works even on brand-new Pages!)
         post_ids = []
         try:
             posts = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": pid, "limit": 15})
@@ -128,16 +123,25 @@ def main():
         except Exception:
             pdata = []
 
-        # Also include recent Reel IDs logged in data/posted_reels.json
-        for r in reversed(posted_reels):
-            if r.get("channel") == ck and r.get("post_id"):
-                rid = str(r["post_id"])
-                if rid not in post_ids:
-                    post_ids.append(rid)
-
         post_cnt = max(len(pdata), len([r for r in posted_reels if r.get("channel") == ck]))
+        agg_views = 0
+        agg_reach = 0
         agg_eng = 0
-        for obj_id in post_ids[:8]:
+
+        for obj_id in post_ids[:10]:
+            try:
+                pi = mcp_exec(comp_key, "FACEBOOK_GET_POST_INSIGHTS", {
+                    "post_id": obj_id,
+                    "metrics": "post_media_view,post_total_media_view_unique",
+                    "period": "lifetime",
+                })
+                pmap = parse_insights_map(pi)
+                pv = pmap.get("post_media_view", 0)
+                pr = pmap.get("post_total_media_view_unique", 0)
+                agg_views += pv
+                agg_reach += (pr if pr > 0 else pv)
+            except Exception:
+                pass
             try:
                 r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": obj_id})
                 agg_eng += len(r1["data"]["results"][0]["response"]["data"].get("data", []))
@@ -146,14 +150,14 @@ def main():
             try:
                 r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
                 c_list = r2["data"]["results"][0]["response"]["data"].get("data", [])
-                # Exclude the Page's own first-comment link so engagement reflects real reader activity
                 real_c = [c for c in c_list if str((c.get("from") or {}).get("id", "")) != str(pid)]
                 agg_eng += len(real_c)
             except Exception:
                 pass
 
-        if agg_eng > eng:
-            eng = agg_eng
+        views = max(views, agg_views)
+        reach = max(reach, agg_reach)
+        eng = max(eng, agg_eng)
         if views < reach:
             views = reach
         if reach == 0 and views > 0:
