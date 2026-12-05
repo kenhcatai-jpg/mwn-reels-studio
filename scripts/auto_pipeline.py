@@ -482,6 +482,11 @@ def main():
                         age_sec = abs(time.time() - datetime.fromisoformat(ct.replace("Z", "+00:00").replace("+0000", "+00:00")).timestamp())
                         if age_sec < 3600:
                             target_obj_id = gpid
+                            for rec in reversed(posted):
+                                if rec.get("post_id") == pid:
+                                    rec["composite_id"] = gpid
+                                    break
+                            posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False), encoding="utf-8")
                             print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
                             break
             except Exception as e:
