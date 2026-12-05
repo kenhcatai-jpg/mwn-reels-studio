@@ -157,5 +157,50 @@
     "comment_style": "link_plus_question",
     "video_variant": "timeline_chronicle",
     "posted_at": "2026-12-05T15:39:28.819216+00:00"
+  },
+  {
+    "channel": "usfd",
+    "page_id": "1484406524758332",
+    "post_id": "40984366664510808",
+    "story_url": "https://www.nytimes.com/2026/12/05/us/politics/execution-nidal-hasan-firing-squad-fort-hood.html",
+    "article_url": "https://mwnwire.live/articles/army-set-to-execute-nidal-hasan-fort-hood-shooter-by-firing-squa-92dd8d.html",
+    "title": "Army Set to Execute Nidal Hasan, Fort Hood Shooter, by Firing Squad",
+    "variant": "breaking_explainer",
+    "hook": "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "breaking_explainer",
+    "posted_at": "2026-12-05T19:13:06.719775+00:00",
+    "composite_id": "1484406524758332_122100559839571766"
+  },
+  {
+    "channel": "mwn",
+    "page_id": "1531460410046280",
+    "post_id": "4087433628217602",
+    "story_url": "https://www.bbc.co.uk/news/articles/cm782xw1dw56o?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/three-foreigners-among-eight-killed-in-militant-attack-on-pakist-45e073.html",
+    "title": "Three foreigners among eight killed in militant attack on Pakistan mine",
+    "variant": "timeline_chronicle",
+    "hook": "",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "timeline_chronicle",
+    "posted_at": "2026-12-05T19:21:59.269170+00:00",
+    "composite_id": "1531460410046280_122103204879567869"
+  },
+  {
+    "channel": "aw",
+    "page_id": "1401313029732748",
+    "post_id": "975208615468585",
+    "story_url": "https://www.nytimes.com/2026/12/05/us/politics/trump-fact-check-ai.html",
+    "article_url": "https://mwnwire.live/articles/fact-checking-trump-s-statements-on-a-i-4ef882.html",
+    "title": "Fact-Checking Trump’s Statements on A.I.",
+    "variant": "versus_conflict",
+    "hook": "Trump’s AI Promises vs. Your Power Bill",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "versus_conflict",
+    "posted_at": "2026-12-05T19:28:41.780497+00:00",
+    "composite_id": "1401313029732748_122118875151541760"
   }
 ]
