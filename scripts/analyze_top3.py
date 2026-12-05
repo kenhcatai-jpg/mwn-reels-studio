@@ -48,9 +48,18 @@ def main():
 
     scored = []
     for p in posted[-40:]:
-        pid = p.get("post_id")
-        likes, comments = 0, 0
+        pid = p.get("composite_id") or p.get("post_id")
+        page_id = str(p.get("page_id", ""))
+        views, likes, comments = 0, 0, 0
         if pid and comp_key and not args.dry_run:
+            try:
+                rv = mcp_exec(comp_key, "FACEBOOK_GET_POST_INSIGHTS", {"post_id": pid, "metrics": "post_media_view", "period": "lifetime"})
+                dv = json.loads(rv["result"]["content"][0]["text"])
+                for it in dv["data"]["results"][0]["response"]["data"].get("data", []):
+                    if it.get("name") == "post_media_view" and it.get("values"):
+                        views = int(it["values"][-1].get("value", 0) or 0)
+            except Exception:
+                pass
             try:
                 r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": pid})
                 d1 = json.loads(r1["result"]["content"][0]["text"])
@@ -60,11 +69,12 @@ def main():
             try:
                 r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": pid})
                 d2 = json.loads(r2["result"]["content"][0]["text"])
-                comments = len(d2["data"]["results"][0]["response"]["data"].get("data", []))
+                clist = d2["data"]["results"][0]["response"]["data"].get("data", [])
+                comments = len([c for c in clist if str((c.get("from") or {}).get("id", "")) != page_id])
             except Exception:
                 pass
-        score = likes + comments * 4
-        scored.append({**p, "likes": likes, "comments": comments, "score": score})
+        score = views + likes * 5 + comments * 15
+        scored.append({**p, "views": views, "likes": likes, "comments": comments, "score": score})
 
     scored.sort(key=lambda x: x["score"], reverse=True)
     top3 = scored[:3]
