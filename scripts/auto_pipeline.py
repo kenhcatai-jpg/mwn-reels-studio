@@ -127,7 +127,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         "- Write crisp, spoken-word American English narration (1 short punchy sentence per scene, <= 22 words).\n"
         "- Avoid AI clichés (no 'delve', 'tapestry', 'pivotal', 'underscore', 'landscape').\n"
         "- Return ONLY valid JSON with keys:\n"
-        '  {"main_subject": "exact full name of main person/leader/entity in story", "kicker": "3-4 words uppercase", "headline": "punchy <= 75 chars", '
+        '  {"main_subject": "exact full name of main person/leader/entity in story", "secondary_visual": "2-4 word concrete Wikipedia photo query for a second real subject/place/building/object in the story (different from main_subject)", "kicker": "3-4 words uppercase", "headline": "punchy <= 75 chars", '
         '"hook_narration": "...", "quote": "key 1-sentence excerpt <= 140 chars", '
         '"callout": "3-5 words", "evidence_narration": "...", '
         '"points_heading": "3-4 words uppercase", "points": ["point 1 <= 65 chars", "point 2", "point 3"], '
@@ -161,6 +161,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                 "source": story["source"],
                 "title": story.get("title", ""),
                 "main_subject": parsed.get("main_subject", ""),
+                "secondary_visual": parsed.get("secondary_visual", ""),
                 "image": story.get("image", ""),
                 "scenes": [
                     {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
