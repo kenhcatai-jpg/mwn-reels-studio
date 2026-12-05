@@ -1,0 +1,47 @@
+name: Daily 6x Bluesky News Link Cards (Self-Optimizing)
+
+on:
+  schedule:
+    # 6 US/Global peak slots (UTC): 12:30, 15:30, 18:30, 21:30, 00:30, 03:30
+    - cron: "30 12 * * *"
+    - cron: "30 15 * * *"
+    - cron: "30 18 * * *"
+    - cron: "30 21 * * *"
+    - cron: "30 0 * * *"
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  post-bluesky:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Pillow for Link Card thumbnails
+        run: pip install --quiet pillow
+      - name: Publish Bluesky Link Card post (with natural jitter on schedule)
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python3 scripts/post_bluesky.py --jitter-max-sec 1200
+          else
+            python3 scripts/post_bluesky.py
+          fi
+      - name: Commit updated Bluesky post log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bsky_posted.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(bluesky): log published Bluesky Link Card $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main
+            git push
+          fi
