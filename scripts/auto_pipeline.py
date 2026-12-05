@@ -411,12 +411,15 @@ def main():
         script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
         mp4_path = out_dir / f"{ck}_{int(time.time())}.mp4"
-        broll_path = out_dir / f"{ck}_broll.mp4"
-        subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_path)], check=False)
+        broll_base = out_dir / f"{ck}_broll.mp4"
+        for old_c in out_dir.glob(f"{ck}_broll_*.mp4"):
+            old_c.unlink(missing_ok=True)
+        subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_base), "--count", "3"], check=False)
+        clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
         render_cmd = ["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
                       "--audio", str(wav_path), "--out", str(mp4_path)]
-        if broll_path.exists() and broll_path.stat().st_size > 200_000:
-            render_cmd += ["--broll", str(broll_path)]
+        if clips:
+            render_cmd += ["--broll-list", ",".join(str(c) for c in clips)]
         subprocess.run(render_cmd, check=True)
 
         if comp_key and os.environ.get("GH_TOKEN"):
