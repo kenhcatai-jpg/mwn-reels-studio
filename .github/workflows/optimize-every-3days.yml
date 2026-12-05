@@ -2,7 +2,7 @@ name: Every-3-Days Top 3 Reels Analyzer
 
 on:
   schedule:
-    - cron: "0 3 */3 * *"
+    - cron: "29 3 */3 * *"
   workflow_dispatch:
 
 permissions:
@@ -27,5 +27,6 @@ jobs:
           git add data/winning_strategy.json reports/top3_latest.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(opt): update winning caption/comment strategy from Top 3 Reels"
+            git pull --rebase origin main || true
             git push
           fi
