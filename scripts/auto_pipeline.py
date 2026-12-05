@@ -444,9 +444,10 @@ def main():
                 pass
             print(f"  [PUBLISHED REEL] post_id={post_id}")
             if post_id:
+                clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
                 delay_s = random.randint(10, 1800)  # Random 10 seconds to 30 minutes
                 target_ts = time.time() + delay_s
-                pending_comments.append((target_ts, ck, ch["page_id"], post_id, first_comment, delay_s))
+                pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
                 print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
             posted.append({
                 "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
@@ -469,13 +470,32 @@ def main():
             if rem > 0:
                 print(f"[{ck.upper()}] Waiting {int(rem)}s before natural first comment...")
                 time.sleep(rem)
+            target_obj_id = pid
+            try:
+                gp = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": page_id, "limit": 3})
+                gtxt = gp.get("result", {}).get("content", [{}])[0].get("text", "")
+                gposts = json.loads(gtxt)["data"]["results"][0]["response"]["data"].get("data", [])
+                for gp_item in gposts:
+                    gpid = str(gp_item.get("id", ""))
+                    ct = gp_item.get("created_time", "")
+                    if gpid.startswith(f"{page_id}_") and ct:
+                        age_sec = abs(time.time() - datetime.fromisoformat(ct.replace("Z", "+00:00").replace("+0000", "+00:00")).timestamp())
+                        if age_sec < 3600:
+                            target_obj_id = gpid
+                            print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
+                            break
+            except Exception as e:
+                print(f"[{ck.upper()}] [COMPOSITE ID WARN] {e}")
+
             for retry_wait in (0, 20, 30):
                 if retry_wait:
                     time.sleep(retry_wait)
-                cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"page_id": page_id, "object_id": pid, "message": cmsg})
+                cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"page_id": page_id, "object_id": target_obj_id, "message": cmsg})
                 if '"successful":true' in str(cres):
-                    print(f"[{ck.upper()}] [COMMENT OK] posted naturally after ~{orig_delay}s")
+                    print(f"[{ck.upper()}] [COMMENT OK] posted as author ({target_obj_id}) after ~{orig_delay}s")
                     break
+                if target_obj_id != pid:
+                    target_obj_id = pid
                 print(f"[{ck.upper()}] [COMMENT RETRY] waiting {retry_wait or 20}s...")
 
 
