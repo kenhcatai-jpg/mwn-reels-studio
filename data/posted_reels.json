@@ -115,5 +115,47 @@
     "comment_style": "link_plus_gear",
     "video_variant": "breaking_explainer",
     "posted_at": "2026-12-05T14:38:23.706816+00:00"
+  },
+  {
+    "channel": "mwn",
+    "page_id": "1531460410046280",
+    "post_id": "1501230748585952",
+    "story_url": "https://www.bbc.co.uk/weather/articles/cvlyj1px1kggo?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/from-floods-to-wildfires-how-el-ni-o-is-driving-severe-weather-a-c6b836.html",
+    "title": "From floods to wildfires, how El Niño is driving severe weather around the world",
+    "variant": "breaking_explainer",
+    "hook": "El Niño’s Record Intensity Strains Global Infrastructure",
+    "caption_style": "stat_shock",
+    "comment_style": "link_plus_question",
+    "video_variant": "breaking_explainer",
+    "posted_at": "2026-12-05T15:21:18.513126+00:00"
+  },
+  {
+    "channel": "usfd",
+    "page_id": "1484406524758332",
+    "post_id": "1142467121717339",
+    "story_url": "https://www.bbc.co.uk/news/articles/c6wy48yv4xw7o?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/keep-ai-under-human-control-or-risk-extinction-anthropic-investo-6ec4de.html",
+    "title": "Keep AI under human control or risk extinction, Anthropic investor warns",
+    "variant": "stat_flash",
+    "hook": "Anthropic Investor Warns AI Could Trigger Human Extinction Within Years",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "stat_flash",
+    "posted_at": "2026-12-05T15:31:40.713204+00:00"
+  },
+  {
+    "channel": "aw",
+    "page_id": "1401313029732748",
+    "post_id": "1295688572756602",
+    "story_url": "https://www.nytimes.com/2026/12/05/us/politics/trump-republican-party-chairman-fight.html",
+    "article_url": "https://mwnwire.live/articles/g-o-p-leadership-fight-reveals-the-party-s-trump-conundrum-9da5ea.html",
+    "title": "G.O.P. Leadership Fight Reveals the Party’s Trump Conundrum",
+    "variant": "timeline_chronicle",
+    "hook": "",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "timeline_chronicle",
+    "posted_at": "2026-12-05T15:39:28.819216+00:00"
   }
 ]
