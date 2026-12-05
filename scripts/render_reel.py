@@ -309,16 +309,38 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
+    # 3 dynamic non-repetitive TV-news outro styles (no boring static logo/URL end-card!)
+    narr = (scene.get("narration") or "").strip()
+    outro_mode = sum(ord(c) for c in (narr or ch["name"])) % 3
     draw = ImageDraw.Draw(canvas)
-    f_big, f_sm = load_font(72, True), load_font(38, False)
+    draw_badge(draw, ch, t_sec)
     text_col = (255, 255, 255) if mode != "light_paper" else (15, 23, 42)
-    name = ch["name"].upper()
-    nw = int(draw.textlength(name, font=f_big))
-    draw.text(((W - nw) // 2, 760), name, font=f_big, fill=text_col)
-    draw.rectangle([280, 865, W - 280, 875], fill=hex_rgb(th["accent"]))
-    for i, ln in enumerate(textwrap.wrap(ch["cta_line"], width=32)):
-        lw = int(draw.textlength(ln, font=f_sm))
-        draw.text(((W - lw) // 2, 920 + i * 54), ln, font=f_sm, fill=text_col)
+
+    if outro_mode == 0:
+        # Mode 0: Big bold debate prompt over live B-roll + live subtitles
+        f_q = load_font(66, True)
+        prompt_txt = "WHAT IS YOUR TAKE?" if "?" not in narr else narr.split("?")[0].split(".")[-1].strip().upper() + "?"
+        qlines = textwrap.wrap(prompt_txt[:72], width=18)[:3]
+        sy = 640 - len(qlines) * 40
+        for i, ln in enumerate(qlines):
+            lw = int(draw.textlength(ln, font=f_q))
+            col = hex_rgb(th["highlight"]) if i == len(qlines) - 1 else text_col
+            draw.text(((W - lw) // 2, sy + i * 84), ln, font=f_q, fill=col)
+        draw_subtitle(draw, ch, narr, t_norm)
+    elif outro_mode == 1:
+        # Mode 1: Clean TV news lower-third cliffhanger card (pointing to comments)
+        draw.rounded_rectangle([64, 1180, W - 64, 1380], radius=18, fill=hex_rgb(th["card_bg"]))
+        draw.rectangle([64, 1180, 84, 1380], fill=hex_rgb(th["accent"]))
+        f_lbl = load_font(34, True)
+        f_sub = load_font(42, True)
+        draw.text((112, 1212), "FULL BREAKDOWN IN COMMENTS ↓", font=f_lbl, fill=hex_rgb(th["highlight"]))
+        draw.text((112, 1278), f"Follow {ch['name']} for live updates", font=f_sub, fill=hex_rgb(th["card_text"]))
+        draw_subtitle(draw, ch, narr, t_norm)
+    else:
+        # Mode 2: Seamless loop — pure live B-roll + dynamic subtitles (no static end-card!)
+        draw_subtitle(draw, ch, narr, t_norm)
+
+    draw_credit(draw, source)
     draw_progress_bar(draw, ch, global_prog)
     return canvas
 
