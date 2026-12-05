@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-3x/Day Live Facebook Fanpage Reach & Growth Collector (via Composio MCP).
-Pulls followers, reach, views, and engagements for all 3 managed Fanpages
-and stores rolling 90-day history in data/metrics_history.json for the live dashboard.
+3x/Day Live Facebook Fanpage Reach, Views, Engagement & Follower Collector (via Composio MCP).
+Combines Meta Page Details, modern Page Insights (with UTC rollover protection),
+and per-post/Reel reactions + comments aggregation so even newly launched Pages report accurate metrics.
 """
 import json, os, urllib.request
 from datetime import datetime, timezone, timedelta
@@ -33,6 +33,14 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
     return {}
 
 
+def _extract_val(v) -> int:
+    if isinstance(v, (int, float)):
+        return int(v)
+    if isinstance(v, dict):
+        return sum(int(x) for x in v.values() if isinstance(x, (int, float)))
+    return 0
+
+
 def extract_metric_val(resp: dict, metric_names: tuple[str, ...]) -> int:
     try:
         items = resp["data"]["results"][0]["response"]["data"].get("data", [])
@@ -40,8 +48,9 @@ def extract_metric_val(resp: dict, metric_names: tuple[str, ...]) -> int:
             if it.get("name") in metric_names:
                 vals = it.get("values", [])
                 if vals:
-                    v = vals[-1].get("value", 0)
-                    return int(v) if isinstance(v, (int, float)) else 0
+                    # Check last 2 daily buckets so UTC rollover doesn't zero out today's live metric
+                    recent = [_extract_val(x.get("value", 0)) for x in vals[-2:]]
+                    return max(recent) if recent else 0
     except Exception:
         pass
     return 0
@@ -55,6 +64,8 @@ def main():
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     hist_path = Path("data/metrics_history.json")
     hist = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else {"updated_at": "", "pages": [], "daily": []}
+    posted_path = Path("data/posted_reels.json")
+    posted_reels = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
 
     now_vn = datetime.now(VN_TZ)
     today_str = now_vn.strftime("%Y-%m-%d")
@@ -72,23 +83,31 @@ def main():
         views = 0
         eng = 0
 
-        # 1. Page details (followers/fans)
-        try:
-            det = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_DETAILS", {"page_id": pid})
-            ddata = det["data"]["results"][0]["response"]["data"]
-            followers = int(ddata.get("followers_count") or ddata.get("fan_count") or 0)
-        except Exception:
-            pass
+        # 1. Page details (request explicit followers_count,fan_count first; fallback to default)
+        for args in ({"page_id": pid, "fields": "id,name,followers_count,fan_count"}, {"page_id": pid}):
+            try:
+                det = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_DETAILS", args)
+                ddata = det["data"]["results"][0]["response"]["data"]
+                fval = int(ddata.get("followers_count") or ddata.get("fan_count") or 0)
+                if fval > followers:
+                    followers = fval
+                if followers > 0:
+                    break
+            except Exception:
+                pass
 
-        # 2. Page insights (daily reach, views, engagement)
-        for metric_group, target in [
-            ("page_impressions_unique", "reach"),
+        # 2. Modern Meta Page Insights (v19+ / v21+ metrics)
+        for metric_name, target in [
             ("page_media_view", "views"),
+            ("page_video_views", "views"),
+            ("page_views_total", "reach"),
+            ("page_impressions_unique", "reach"),
             ("page_post_engagements", "eng"),
+            ("page_actions_post_reactions_total", "eng"),
         ]:
             try:
-                ins = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_INSIGHTS", {"page_id": pid, "metric": metric_group, "period": "day"})
-                val = extract_metric_val(ins, (metric_group,))
+                ins = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_INSIGHTS", {"page_id": pid, "metric": metric_name, "period": "day"})
+                val = extract_metric_val(ins, (metric_name,))
                 if target == "reach":
                     reach = max(reach, val)
                 elif target == "views":
@@ -98,16 +117,47 @@ def main():
             except Exception:
                 pass
 
-        # Fallback: also count post reactions/comments on recent posts so new pages show real engagement
+        # 3. Recent posts + Reels real engagement fallback (reactions + comments)
+        post_ids = []
         try:
-            posts = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": pid, "limit": 10})
+            posts = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": pid, "limit": 15})
             pdata = posts["data"]["results"][0]["response"]["data"].get("data", [])
-            post_cnt = len(pdata)
+            for p in pdata:
+                if p.get("id"):
+                    post_ids.append(str(p["id"]))
         except Exception:
-            post_cnt = 0
+            pdata = []
 
+        # Also include recent Reel IDs logged in data/posted_reels.json
+        for r in reversed(posted_reels):
+            if r.get("channel") == ck and r.get("post_id"):
+                rid = str(r["post_id"])
+                if rid not in post_ids:
+                    post_ids.append(rid)
+
+        post_cnt = max(len(pdata), len([r for r in posted_reels if r.get("channel") == ck]))
+        agg_eng = 0
+        for obj_id in post_ids[:8]:
+            try:
+                r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": obj_id})
+                agg_eng += len(r1["data"]["results"][0]["response"]["data"].get("data", []))
+            except Exception:
+                pass
+            try:
+                r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
+                c_list = r2["data"]["results"][0]["response"]["data"].get("data", [])
+                # Exclude the Page's own first-comment link so engagement reflects real reader activity
+                real_c = [c for c in c_list if str((c.get("from") or {}).get("id", "")) != str(pid)]
+                agg_eng += len(real_c)
+            except Exception:
+                pass
+
+        if agg_eng > eng:
+            eng = agg_eng
         if views < reach:
             views = reach
+        if reach == 0 and views > 0:
+            reach = views
 
         pages_out.append({
             "channel": ck,
@@ -124,9 +174,16 @@ def main():
         total_views_today += views
         total_eng_today += eng
         total_followers += followers
-        print(f"[PAGE] {ch['name']} ({pid}): reach={reach} views={views} eng={eng} followers={followers}")
+        print(f"[PAGE] {ch['name']} ({pid}): reach={reach} views={views} eng={eng} followers={followers} posts={post_cnt}")
 
-    # Upsert today's snapshot into daily history
+    # Upsert today's snapshot into daily history (keep max values if multiple runs occur on the same day)
+    prev_today = next((d for d in hist.get("daily", []) if d.get("date") == today_str), None)
+    if prev_today:
+        total_reach_today = max(total_reach_today, int(prev_today.get("reach", 0)))
+        total_views_today = max(total_views_today, int(prev_today.get("views", 0)))
+        total_eng_today = max(total_eng_today, int(prev_today.get("engagement", 0)))
+        total_followers = max(total_followers, int(prev_today.get("followers", 0)))
+
     daily = [d for d in hist.get("daily", []) if d.get("date") != today_str]
     daily.append({
         "date": today_str,
