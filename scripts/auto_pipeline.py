@@ -362,6 +362,8 @@ def main():
             posted.append({
                 "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
                 "story_url": story["url"], "article_url": article_url, "title": story["title"],
+                "variant": script.get("variant", "breaking_explainer"),
+                "hook": (script.get("scenes") or [{}])[0].get("headline", ""),
                 "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
                 "posted_at": datetime.now(timezone.utc).isoformat()
             })
