@@ -18,6 +18,8 @@ VERIFIED_FALLBACKS = {
     "mwn": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "aw": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "usfd": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
+    "agw": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
+    "atw": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
 }
 
 
@@ -37,7 +39,11 @@ def build_queries(headline: str, channel: str) -> tuple[str, str]:
         return "stadium football racing", "earth night stadium"
     if any(k in h for k in ("dolphin", "ocean", "climate", "nepal", "scotland", "wildlife")):
         return "ocean waves nature", "ocean earth climate"
-    return ("city skyline america" if channel != "usfd" else "storm emergency"), "earth at night city lights"
+    if channel in ("usfd", "agw"):
+        return "power lines storm weather", "storm clouds lightning"
+    if channel == "atw":
+        return "data center server technology", "futuristic circuit microchip"
+    return "city skyline america", "earth at night city lights"
 
 
 def pick_best_with_ai_vision(headline: str, candidates: list[dict]) -> dict:
@@ -224,7 +230,7 @@ def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "aw", "usfd"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "aw", "usfd", "agw", "atw"])
     ap.add_argument("--headline", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--count", type=int, default=1)
