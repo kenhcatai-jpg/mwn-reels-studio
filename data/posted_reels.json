@@ -31,5 +31,47 @@
     "caption_style": "question_hook",
     "comment_style": "link_plus_question",
     "posted_at": "2026-12-04T18:35:32.507609+00:00"
+  },
+  {
+    "channel": "aw",
+    "page_id": "1401313029732748",
+    "post_id": "2325256291541629",
+    "story_url": "https://www.cbsnews.com/news/gamestop-game-informer-vault-ebay-auction/",
+    "article_url": "https://mwnwire.live/",
+    "title": "GameStop's $14,000 Gaming Vault Auction Just Hit $100 Million",
+    "variant": "breaking_explainer",
+    "hook": "GameStop's $14,000 Gaming Vault Auction Surges Online",
+    "caption_style": "ai_custom",
+    "comment_style": "ai_custom",
+    "video_variant": "stat_flash",
+    "posted_at": "2026-12-05T03:53:10.823596+00:00"
+  },
+  {
+    "channel": "usfd",
+    "page_id": "1484406524758332",
+    "post_id": "30017141804577881",
+    "story_url": "https://www.nytimes.com/2026/12/04/us/politics/tiktok-candidates-corporate-pac-money.html",
+    "article_url": "https://mwnwire.live/",
+    "title": "TikTok Creators Turn Dry Super PAC Filings Into Viral Political Scorecards",
+    "variant": "breaking_explainer",
+    "hook": "",
+    "caption_style": "ai_custom",
+    "comment_style": "ai_custom",
+    "video_variant": "timeline_chronicle",
+    "posted_at": "2026-12-05T03:58:20.957193+00:00"
+  },
+  {
+    "channel": "mwn",
+    "page_id": "1531460410046280",
+    "post_id": "4746558995581941",
+    "story_url": "https://www.cbsnews.com/news/nvidia-core-partner-part-owned-beijing-links-chinese-military/",
+    "article_url": "https://mwnwire.live/",
+    "title": "Nvidia 'Core Strategic Partner' Linked to Blacklisted Chinese Military Entities",
+    "variant": "breaking_explainer",
+    "hook": "Nvidia 'Core Strategic Partner' Linked to Blacklisted Chinese Entities",
+    "caption_style": "ai_custom",
+    "comment_style": "ai_custom",
+    "video_variant": "versus_conflict",
+    "posted_at": "2026-12-05T04:09:28.693665+00:00"
   }
 ]
