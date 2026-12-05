@@ -59,6 +59,39 @@ def upload_mp4_to_release(mp4_path: Path) -> str:
     return f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{mp4_path.name}"
 
 
+def cleanup_old_release_assets(max_age_hours: int = 24) -> None:
+    """Deletes .mp4 assets older than max_age_hours from the auto-reels-media GitHub Release."""
+    try:
+        res = subprocess.run(
+            ["gh", "release", "view", RELEASE_TAG, "--repo", REPO_SLUG, "--json", "assets"],
+            capture_output=True, text=True, timeout=20,
+        )
+        if res.returncode != 0 or not res.stdout.strip():
+            return
+        assets = json.loads(res.stdout).get("assets", [])
+        now_ts = time.time()
+        deleted = 0
+        for a in assets:
+            name = a.get("name", "")
+            created = a.get("createdAt", "")
+            if not name.endswith(".mp4") or not created:
+                continue
+            try:
+                dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
+                if (now_ts - dt.timestamp()) > max_age_hours * 3600:
+                    subprocess.run(
+                        ["gh", "release", "delete-asset", RELEASE_TAG, name, "--repo", REPO_SLUG, "--yes"],
+                        capture_output=True, text=True, timeout=15,
+                    )
+                    deleted += 1
+            except Exception:
+                pass
+        if deleted:
+            print(f"[CLEANUP] Deleted {deleted} old .mp4 release asset(s) (> {max_age_hours}h).")
+    except Exception as e:
+        print(f"[CLEANUP WARN] {e}")
+
+
 def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False) -> dict | None:
     """Uses Gemini with multi-key rotation to write a fresh, channel-unique 4-scene Reel script + caption + first comment."""
     if not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
@@ -408,6 +441,9 @@ def main():
             })
             posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False), encoding="utf-8")
 
+
+    if os.environ.get("GH_TOKEN") and not args.dry_run:
+        cleanup_old_release_assets(max_age_hours=24)
 
     if pending_comments and comp_key and not args.dry_run:
         pending_comments.sort(key=lambda x: x[0])
