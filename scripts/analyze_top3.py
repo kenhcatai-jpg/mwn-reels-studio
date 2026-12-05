@@ -69,14 +69,19 @@ def main():
     scored.sort(key=lambda x: x["score"], reverse=True)
     top3 = scored[:3]
 
-    cap_winner = Counter(x["caption_style"] for x in top3).most_common(1)[0][0]
-    com_winner = Counter(x["comment_style"] for x in top3).most_common(1)[0][0]
+    cap_winner = Counter(x.get("caption_style", "breaking") for x in top3).most_common(1)[0][0]
+    com_winner = Counter(x.get("comment_style", "direct_link") for x in top3).most_common(1)[0][0]
+    var_winner = Counter(x.get("variant", "breaking_explainer") for x in top3).most_common(1)[0][0]
+    top_hooks = [x.get("hook") or x.get("title", "") for x in top3 if (x.get("hook") or x.get("title"))]
 
     strat_path = Path("data/winning_strategy.json")
     strat = json.loads(strat_path.read_text(encoding="utf-8"))
     strat["updated_at"] = datetime.now(timezone.utc).isoformat()
     strat["top_caption_style"] = cap_winner
     strat["top_comment_style"] = com_winner
+    strat["top_variant"] = var_winner
+    strat["top_hooks"] = top_hooks
+    strat["top3"] = [{"channel": t.get("channel"), "title": t.get("title"), "variant": t.get("variant", "breaking_explainer"), "hook": t.get("hook", ""), "score": t["score"], "likes": t["likes"], "comments": t["comments"]} for t in top3]
     if not args.dry_run:
         strat_path.write_text(json.dumps(strat, indent=2, ensure_ascii=False), encoding="utf-8")
 
