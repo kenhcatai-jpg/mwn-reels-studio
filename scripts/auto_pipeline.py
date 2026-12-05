@@ -374,9 +374,15 @@ def main():
             already_urls = {p["story_url"] for p in posted if p.get("channel") == ck} | used_urls_this_run
             base_pool = [a for a in eligible if a["url"] not in already_urls] or [a for a in eligible if a["url"] not in used_urls_this_run] or eligible
             pref_cats = ch.get("preferred_categories") or []
-            if pref_cats:
-                cat_pool = [a for a in base_pool if a.get("category") in pref_cats]
-                pool = cat_pool if cat_pool else base_pool
+            pref_kws = [k.lower() for k in (ch.get("preferred_keywords") or [])]
+            if pref_cats or pref_kws:
+                def _matches_niche(art):
+                    if art.get("category") in pref_cats:
+                        return True
+                    blob = (art.get("title", "") + " " + art.get("summary", "")).lower()
+                    return any(k in blob for k in pref_kws)
+                niche_pool = [a for a in base_pool if _matches_niche(a)]
+                pool = niche_pool if niche_pool else base_pool
             else:
                 pool = base_pool
             story = random.choice(pool[:8])
