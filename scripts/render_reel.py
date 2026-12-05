@@ -335,7 +335,7 @@ def open_broll_decoder(ffmpeg_bin: str, broll_mp4: Path | None):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE)
 
 
-def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png: Path | None = None, audio_wav: Path | None = None, broll_mp4: Path | None = None):
+def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png: Path | None = None, audio_wav: Path | None = None, broll_mp4: Path | None = None, broll_list: list[Path] | None = None):
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     ch = channels[channel_key]
     script = json.loads(script_path.read_text(encoding="utf-8"))
@@ -343,7 +343,8 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     blurred_photo = smooth_ken_burns(photo, W, H, 0.5, zoom_end=1.12, pan_x=0.0).filter(ImageFilter.GaussianBlur(26))
 
     ffmpeg_bin = get_ffmpeg_bin()
-    dec = open_broll_decoder(ffmpeg_bin, broll_mp4)
+    clips = [p for p in (broll_list or ([broll_mp4] if broll_mp4 else [])) if p and p.exists()]
+    dec = None
 
     cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
     if audio_wav and audio_wav.exists():
@@ -358,7 +359,12 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     prev_last_frame = None
     last_vframe = None
 
-    for sc in script["scenes"]:
+    for sc_idx, sc in enumerate(script["scenes"]):
+        if dec:
+            dec.terminate()
+            dec = None
+        if clips:
+            dec = open_broll_decoder(ffmpeg_bin, clips[sc_idx % len(clips)])
         dur = float(sc.get("duration", 3.5))
         n_frames = max(1, int(dur * FPS))
         for fidx in range(n_frames):
@@ -401,4 +407,5 @@ if __name__ == "__main__":
     ap.add_argument("--audio", type=Path)
     ap.add_argument("--broll", type=Path)
     args = ap.parse_args()
-    render_video(args.channel, args.script, args.out, args.preview, args.audio, args.broll)
+    blist = [Path(x.strip()) for x in args.broll_list.split(",") if x.strip()] if args.broll_list else None
+    render_video(args.channel, args.script, args.out, args.preview, args.audio, args.broll, blist)
