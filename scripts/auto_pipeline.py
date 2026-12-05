@@ -396,7 +396,7 @@ def main():
             if post_id:
                 delay_s = random.randint(10, 1800)  # Random 10 seconds to 30 minutes
                 target_ts = time.time() + delay_s
-                pending_comments.append((target_ts, ck, post_id, first_comment, delay_s))
+                pending_comments.append((target_ts, ck, ch["page_id"], post_id, first_comment, delay_s))
                 print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
             posted.append({
                 "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
@@ -411,7 +411,7 @@ def main():
 
     if pending_comments and comp_key and not args.dry_run:
         pending_comments.sort(key=lambda x: x[0])
-        for target_ts, ck, pid, cmsg, orig_delay in pending_comments:
+        for target_ts, ck, page_id, pid, cmsg, orig_delay in pending_comments:
             rem = target_ts - time.time()
             if rem > 0:
                 print(f"[{ck.upper()}] Waiting {int(rem)}s before natural first comment...")
@@ -419,7 +419,7 @@ def main():
             for retry_wait in (0, 20, 30):
                 if retry_wait:
                     time.sleep(retry_wait)
-                cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": pid, "message": cmsg})
+                cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"page_id": page_id, "object_id": pid, "message": cmsg})
                 if '"successful":true' in str(cres):
                     print(f"[{ck.upper()}] [COMMENT OK] posted naturally after ~{orig_delay}s")
                     break
