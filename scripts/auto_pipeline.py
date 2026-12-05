@@ -329,7 +329,7 @@ def main():
     random.shuffle(ch_list)
     for ci, ck in enumerate(ch_list):
         if ci > 0 and args.page_stagger_max_sec > 0 and not args.dry_run:
-            st_s = random.randint(60, args.page_stagger_max_sec)
+            st_s = random.randint(min(300, args.page_stagger_max_sec), args.page_stagger_max_sec)
             print(f"Staggering next page by {st_s}s...")
             time.sleep(st_s)
         ch = channels[ck]
