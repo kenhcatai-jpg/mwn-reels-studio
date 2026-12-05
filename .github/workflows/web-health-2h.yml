@@ -2,7 +2,7 @@ name: Update Website Health & Traffic (Every 2 Hours)
 
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    - cron: "11 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,5 +28,6 @@ jobs:
           git add data/web_health.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(web-health): 2h live traffic & SEO update $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main || true
             git push
           fi
