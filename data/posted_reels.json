@@ -202,5 +202,50 @@
     "video_variant": "versus_conflict",
     "posted_at": "2026-12-05T19:28:41.780497+00:00",
     "composite_id": "1401313029732748_122118875151541760"
+  },
+  {
+    "channel": "usfd",
+    "page_id": "1484406524758332",
+    "post_id": "1165184969342852",
+    "story_url": "https://www.nytimes.com/2026/12/05/us/politics/trump-republican-party-chairman-fight.html",
+    "article_url": "https://mwnwire.live/articles/g-o-p-leadership-fight-reveals-the-partys-trump-conundrum-9da5ea.html",
+    "title": "G.O.P. Leadership Fight Reveals the Party’s Trump Conundrum",
+    "variant": "versus_conflict",
+    "hook": "G.O.P. Leadership Fight Reveals the Party’s Trump Conundrum",
+    "caption_style": "stat_shock",
+    "comment_style": "link_plus_question",
+    "video_variant": "versus_conflict",
+    "posted_at": "2026-12-05T22:19:23.058492+00:00",
+    "composite_id": "1484406524758332_122100682029571766"
+  },
+  {
+    "channel": "mwn",
+    "page_id": "1531460410046280",
+    "post_id": "891645464031320",
+    "story_url": "https://www.bbc.co.uk/sport/rugby-union/articles/cw053v7j072zo?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/rees-zammit-adds-to-wales-six-nations-injury-worry-59c41b.html",
+    "title": "Rees-Zammit adds to Wales' Six Nations injury worry",
+    "variant": "stat_flash",
+    "hook": "Wales Rugby in Chaos as Stars Limp Off",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "stat_flash",
+    "posted_at": "2026-12-05T22:28:00.623367+00:00",
+    "composite_id": "1531460410046280_122103324531567869"
+  },
+  {
+    "channel": "aw",
+    "page_id": "1401313029732748",
+    "post_id": "1680077506899120",
+    "story_url": "https://www.bbc.co.uk/news/articles/crp3eze24w1po?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/there-s-no-way-to-prepare-the-americans-who-have-witnessed-firin-eaf59f.html",
+    "title": "'There's no way to prepare': The Americans who have witnessed firing squad executions",
+    "variant": "breaking_explainer",
+    "hook": "'There's no way to prepare': The Americans who have witnessed firing squad execution",
+    "caption_style": "debate_split",
+    "comment_style": "link_plus_question",
+    "video_variant": "breaking_explainer",
+    "posted_at": "2026-12-05T22:35:57.753401+00:00",
+    "composite_id": "1401313029732748_122118907569541760"
   }
 ]
