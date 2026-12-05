@@ -64,9 +64,27 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
     if not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
         return None
 
+    pacing = random.choice([
+        ("FAST FLASH (13-16s total)", "1 ultra-short punchy sentence per scene (8-14 words max).", [3.2, 3.4, 3.8, 2.2]),
+        ("STANDARD NEWS (18-22s total)", "1 crisp spoken sentence per scene (14-20 words).", [4.2, 4.5, 5.0, 2.8]),
+        ("DEEP TEASER (24-30s total)", "2 tight analytical sentences on scenes 2 & 3 (22-30 words) to build tension before the cliffhanger.", [4.5, 6.2, 6.8, 3.2]),
+    ])
+    outro_style = random.choice([
+        "Debate Cliffhanger: end with a sharp 2-sided question inviting viewers to weigh in and read the full breakdown on mwnwire.live.",
+        "Missing-Detail Tease: tell viewers the biggest twist or full timeline is waiting in the full report at mwnwire.live.",
+        "First-Comment Pointer: point viewers naturally to the link in the first comment to read the full story.",
+        "Household-Impact Hook: tease what this means next for everyday Americans and direct them to mwnwire.live.",
+        "Short Punchy Stop: end with ONE blunt 7-10 word question that sparks debate (do NOT say 'Read the full report').",
+        "Insider Follow-Up: say the key documents/numbers we couldn't fit in this clip are up now on mwnwire.live.",
+    ])
+    pacing_name, pacing_rule, scene_durs = pacing
+
     sys_prompt = (
         "You are a viral U.S. short-form news producer creating a 9:16 vertical Reel script in English.\n"
         f"Channel: {ch['name']} | Style: {ch['writing_style']}\n"
+        f"Pacing & Length Target: {pacing_name} — {pacing_rule}\n"
+        f"Ending / Outro Style (MUST follow this exact angle so no two Reels end the same way): {outro_style}\n"
+        "CURIOSITY GAP RULE (CRITICAL): Do NOT spoil or summarize the entire article! Give the sharpest hook and 1-2 concrete stakes, then intentionally leave an open loop / unanswered consequence so viewers feel compelled to click mwnwire.live to read the full details.\n"
         f"Winning Caption Formula to follow: {cap_style}\n"
         f"Winning First-Comment Formula to follow: {com_style}\n"
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
@@ -110,10 +128,10 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                 "source": story["source"],
                 "image": story.get("image", ""),
                 "scenes": [
-                    {"type": "hook", "duration": 4.0, "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
-                    {"type": "evidence", "duration": 4.0, "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
-                    {"type": "points", "duration": 4.5, "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
-                    {"type": "outro", "duration": 2.5, "narration": parsed["outro_narration"]},
+                    {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
+                    {"type": "evidence", "duration": scene_durs[1], "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
+                    {"type": "points", "duration": scene_durs[2], "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
+                    {"type": "outro", "duration": scene_durs[3], "narration": parsed["outro_narration"]},
                 ],
             }
             return {"script": script, "caption": parsed["caption"], "first_comment": parsed["first_comment"]}
