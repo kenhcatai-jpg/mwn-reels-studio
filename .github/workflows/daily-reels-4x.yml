@@ -45,5 +45,6 @@ jobs:
           git add data/posted_reels.json data/ai_queue.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(reels): log published Reels $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main
             git push
           fi
