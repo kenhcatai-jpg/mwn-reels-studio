@@ -1,0 +1,17 @@
+name: Fix Latest 3 Reel First-Comments
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fix-comments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Delete & re-post latest 3 first-comments as exact Author Pages
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+        run: python3 scripts/fix_latest_comments.py
