@@ -32,6 +32,9 @@ SOCIAL_DOMAINS = (
     "facebook.", "fb.com", "m.facebook.", "l.facebook.", "lm.facebook.", "instagram.", "t.co", "twitter.", "x.com",
     "bsky.app", "bsky.social", "bluesky", "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "pinterest.", "threads.net"
 )
+SOCIAL_EXACT = (
+    "facebook", "instagram", "twitter", "x", "bluesky", "reddit", "tiktok", "youtube", "linkedin", "pinterest", "threads"
+)
 
 
 def http_get(url: str, headers: dict | None = None, timeout: int = 20):
@@ -59,6 +62,8 @@ def classify_channel(referrer: str) -> str:
     for d in SEARCH_DOMAINS:
         if d in ref:
             return "Organic Search"
+    if ref in SOCIAL_EXACT:
+        return "Social (Facebook/MXH)"
     for d in SOCIAL_DOMAINS:
         if d in ref:
             return "Social (Facebook/MXH)"
