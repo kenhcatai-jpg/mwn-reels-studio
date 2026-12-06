@@ -1,448 +1,478 @@
 {
-  "updated_at": "2026-12-06T20:26:19.660174+00:00",
-  "top_caption_style": "question_hook",
-  "top_comment_style": "link_plus_question",
-  "caption_styles": {
-    "question_hook": "{headline}\n\nMost people missed the biggest detail in this story. What is your honest take? 👇\n\n#USNews #BreakingNews #{cat_tag}",
-    "stat_shock": "BREAKING: {headline}\n\n{summary}\n\nFull breakdown in the first comment 👇\n\n#America #NewsUpdate #{cat_tag}",
-    "debate_split": "{headline} — Smart move or major mistake?\n\nWatch the 3 key takeaways and drop your take below. 👇\n\n#USPolitics #WorldNews #{cat_tag}",
-    "urgent_alert": "⚠️ ALERT: {headline}\n\nHere are the 3 things American households need to watch right now. Full report in the comments 👇\n\n#USAlert #Preparedness #{cat_tag}"
-  },
-  "comment_styles": {
-    "link_plus_question": "Read the full report & join the reader debate here: {article_url}\n\nWhat is your honest take on this?",
-    "link_plus_gear": "Full briefing: {article_url}\n\nNeed reliable 72-hour backup gear for storms & outages? Check EleSurvivor: https://elesurvivor.com/",
-    "debate_prompt": "Full story with sources: {article_url}\n\nVote in the replies: YES or NO?"
-  },
-  "window_hours": [
-    18,
-    168
-  ],
-  "top_variant": "timeline_chronicle",
-  "top_pacing": "standard_news",
-  "top_outro_style": "debate_cliffhanger",
-  "top_categories": [],
-  "top_hooks": [
-    "Three foreigners among eight killed in militant attack on Pakistan mine",
-    "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
-    "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan"
-  ],
-  "top_hook_narrations": [
-    "Three foreigners among eight killed in militant attack on Pakistan mine",
-    "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
-    "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan"
-  ],
-  "avoid_hook_narrations": [
-    "72 Hours Without Power — Is Your Home Ready?",
-    "U.S. F-16 Down in Strait of Hormuz — Pilot Rescued"
-  ],
-  "top3": [
-    {
-      "channel": "mwn",
-      "title": "Three foreigners among eight killed in militant attack on Pakistan mine",
-      "views": 708,
-      "views_3s": 275,
-      "retention_3s": 0.4523,
-      "avg_watch_s": 6.72,
-      "duration_sec": 24.5,
-      "watch_ratio": 0.2743,
-      "likes": 9,
-      "comments": 0,
-      "score": 81.44,
-      "variant": "timeline_chronicle",
-      "pacing": "",
-      "outro_style": "",
-      "caption_style": "question_hook",
-      "comment_style": "link_plus_question",
-      "category": "",
-      "hook": "",
-      "hook_narration": ""
-    },
-    {
-      "channel": "atw",
-      "title": "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
-      "views": 444,
-      "views_3s": 233,
-      "retention_3s": 0.5884,
-      "avg_watch_s": 6.74,
-      "duration_sec": 22.7,
-      "watch_ratio": 0.2969,
-      "likes": 3,
-      "comments": 0,
-      "score": 63.24,
-      "variant": "timeline_chronicle",
-      "pacing": "",
-      "outro_style": "",
-      "caption_style": "question_hook",
-      "comment_style": "link_plus_question",
-      "category": "",
-      "hook": "",
-      "hook_narration": ""
-    },
-    {
-      "channel": "usfd",
-      "title": "Army Set to Execute Nidal Hasan, Fort Hood Shooter, by Firing Squad",
-      "views": 408,
-      "views_3s": 170,
-      "retention_3s": 0.4885,
-      "avg_watch_s": 6.49,
-      "duration_sec": 28.5,
-      "watch_ratio": 0.2277,
-      "likes": 4,
-      "comments": 0,
-      "score": 59.63,
-      "variant": "breaking_explainer",
-      "pacing": "",
-      "outro_style": "",
-      "caption_style": "question_hook",
-      "comment_style": "link_plus_question",
-      "category": "",
-      "hook": "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
-      "hook_narration": ""
-    }
-  ],
-  "global": {
-    "sample_size": 13,
-    "top_caption_style": "question_hook",
-    "top_comment_style": "link_plus_question",
-    "top_variant": "timeline_chronicle",
-    "top_pacing": "standard_news",
-    "top_outro_style": "debate_cliffhanger",
-    "top_categories": [],
-    "top_hook_narrations": [
-      "Three foreigners among eight killed in militant attack on Pakistan mine",
-      "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
-      "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan"
-    ],
-    "avoid_hook_narrations": [
-      "72 Hours Without Power — Is Your Home Ready?",
-      "U.S. F-16 Down in Strait of Hormuz — Pilot Rescued"
-    ],
-    "top3": [
-      {
-        "channel": "mwn",
-        "title": "Three foreigners among eight killed in militant attack on Pakistan mine",
-        "views": 708,
-        "views_3s": 275,
-        "retention_3s": 0.4523,
-        "avg_watch_s": 6.72,
-        "duration_sec": 24.5,
-        "watch_ratio": 0.2743,
-        "likes": 9,
-        "comments": 0,
-        "score": 81.44,
-        "variant": "timeline_chronicle",
-        "pacing": "",
-        "outro_style": "",
-        "caption_style": "question_hook",
-        "comment_style": "link_plus_question",
-        "category": "",
-        "hook": "",
-        "hook_narration": ""
-      },
-      {
-        "channel": "atw",
-        "title": "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
-        "views": 444,
-        "views_3s": 233,
-        "retention_3s": 0.5884,
-        "avg_watch_s": 6.74,
-        "duration_sec": 22.7,
-        "watch_ratio": 0.2969,
-        "likes": 3,
-        "comments": 0,
-        "score": 63.24,
-        "variant": "timeline_chronicle",
-        "pacing": "",
-        "outro_style": "",
-        "caption_style": "question_hook",
-        "comment_style": "link_plus_question",
-        "category": "",
-        "hook": "",
-        "hook_narration": ""
-      },
-      {
-        "channel": "usfd",
-        "title": "Army Set to Execute Nidal Hasan, Fort Hood Shooter, by Firing Squad",
-        "views": 408,
-        "views_3s": 170,
-        "retention_3s": 0.4885,
-        "avg_watch_s": 6.49,
-        "duration_sec": 28.5,
-        "watch_ratio": 0.2277,
-        "likes": 4,
-        "comments": 0,
-        "score": 59.63,
-        "variant": "breaking_explainer",
-        "pacing": "",
-        "outro_style": "",
-        "caption_style": "question_hook",
-        "comment_style": "link_plus_question",
-        "category": "",
-        "hook": "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
-        "hook_narration": ""
-      }
-    ]
-  },
-  "by_channel": {
-    "agw": {
-      "sample_size": 2,
-      "top_caption_style": "debate_split",
-      "top_comment_style": "link_plus_question",
-      "top_variant": "timeline_chronicle",
-      "top_pacing": "standard_news",
-      "top_outro_style": "debate_cliffhanger",
-      "top_categories": [],
-      "top_hook_narrations": [
-        "Two people and dog rescued from fast moving floodwaters in Arizona",
-        "Army Set to Execute Nidal Hasan by Firing Squad"
-      ],
-      "avoid_hook_narrations": [],
-      "top3": [
-        {
-          "channel": "agw",
-          "title": "Two people and dog rescued from fast moving floodwaters in Arizona",
-          "views": 208,
-          "views_3s": 112,
-          "retention_3s": 0.5773,
-          "avg_watch_s": 4.77,
-          "duration_sec": 31.9,
-          "watch_ratio": 0.1495,
-          "likes": 0,
-          "comments": 0,
-          "score": 36.9,
-          "variant": "timeline_chronicle",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "debate_split",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "",
-          "hook_narration": ""
-        },
-        {
-          "channel": "agw",
-          "title": "Army Set to Execute Nidal Hasan by Firing Squad",
-          "views": 10,
-          "views_3s": 0,
-          "retention_3s": 0.0,
-          "avg_watch_s": 0.0,
-          "duration_sec": 0.0,
-          "watch_ratio": 0.0,
-          "likes": 0,
-          "comments": 0,
-          "score": 1.0,
-          "variant": "breaking_explainer",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "stat_shock",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "Army Set to Execute Nidal Hasan by Firing Squad",
-          "hook_narration": ""
-        }
-      ]
-    },
-    "atw": {
-      "sample_size": 1,
-      "top_caption_style": "question_hook",
-      "top_comment_style": "link_plus_question",
-      "top_variant": "timeline_chronicle",
-      "top_pacing": "standard_news",
-      "top_outro_style": "debate_cliffhanger",
-      "top_categories": [],
-      "top_hook_narrations": [
-        "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress"
-      ],
-      "avoid_hook_narrations": [],
-      "top3": [
-        {
-          "channel": "atw",
-          "title": "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
-          "views": 444,
-          "views_3s": 233,
-          "retention_3s": 0.5884,
-          "avg_watch_s": 6.74,
-          "duration_sec": 22.7,
-          "watch_ratio": 0.2969,
-          "likes": 3,
-          "comments": 0,
-          "score": 63.24,
-          "variant": "timeline_chronicle",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "question_hook",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "",
-          "hook_narration": ""
-        }
-      ]
-    },
-    "mwn": {
-      "sample_size": 5,
-      "top_caption_style": "question_hook",
-      "top_comment_style": "link_plus_question",
-      "top_variant": "timeline_chronicle",
-      "top_pacing": "standard_news",
-      "top_outro_style": "debate_cliffhanger",
-      "top_categories": [],
-      "top_hook_narrations": [
-        "Three foreigners among eight killed in militant attack on Pakistan mine",
-        "Wales Rugby in Chaos as Stars Limp Off",
-        "El Niño’s Record Intensity Strains Global Infrastructure"
-      ],
-      "avoid_hook_narrations": [
-        "U.S. F-16 Down in Strait of Hormuz — Pilot Rescued",
-        "Nvidia 'Core Strategic Partner' Linked to Blacklisted Chinese Entities"
-      ],
-      "top3": [
-        {
-          "channel": "mwn",
-          "title": "Three foreigners among eight killed in militant attack on Pakistan mine",
-          "views": 708,
-          "views_3s": 275,
-          "retention_3s": 0.4523,
-          "avg_watch_s": 6.72,
-          "duration_sec": 24.5,
-          "watch_ratio": 0.2743,
-          "likes": 9,
-          "comments": 0,
-          "score": 81.44,
-          "variant": "timeline_chronicle",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "question_hook",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "",
-          "hook_narration": ""
-        },
-        {
-          "channel": "mwn",
-          "title": "Rees-Zammit adds to Wales' Six Nations injury worry",
-          "views": 414,
-          "views_3s": 154,
-          "retention_3s": 0.4118,
-          "avg_watch_s": 4.45,
-          "duration_sec": 22.73,
-          "watch_ratio": 0.1958,
-          "likes": 2,
-          "comments": 0,
-          "score": 47.92,
-          "variant": "stat_flash",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "question_hook",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "Wales Rugby in Chaos as Stars Limp Off",
-          "hook_narration": ""
-        },
-        {
-          "channel": "mwn",
-          "title": "From floods to wildfires, how El Niño is driving severe weather around the world",
-          "views": 225,
-          "views_3s": 0,
-          "retention_3s": 0.0,
-          "avg_watch_s": 4.04,
-          "duration_sec": 28.07,
-          "watch_ratio": 0.1439,
-          "likes": 0,
-          "comments": 0,
-          "score": 18.49,
-          "variant": "breaking_explainer",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "stat_shock",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "El Niño’s Record Intensity Strains Global Infrastructure",
-          "hook_narration": ""
-        }
-      ]
-    },
-    "usfd": {
-      "sample_size": 5,
-      "top_caption_style": "question_hook",
-      "top_comment_style": "link_plus_question",
-      "top_variant": "breaking_explainer",
-      "top_pacing": "standard_news",
-      "top_outro_style": "debate_cliffhanger",
-      "top_categories": [],
-      "top_hook_narrations": [
-        "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
-        "G.O.P. Leadership Fight Reveals the Party’s Trump Conundrum",
-        "Anthropic Investor Warns AI Could Trigger Human Extinction Within Years"
-      ],
-      "avoid_hook_narrations": [
-        "72 Hours Without Power — Is Your Home Ready?",
-        "TikTok Creators Turn Dry Super PAC Filings Into Viral Political Scorecards"
-      ],
-      "top3": [
-        {
-          "channel": "usfd",
-          "title": "Army Set to Execute Nidal Hasan, Fort Hood Shooter, by Firing Squad",
-          "views": 408,
-          "views_3s": 170,
-          "retention_3s": 0.4885,
-          "avg_watch_s": 6.49,
-          "duration_sec": 28.5,
-          "watch_ratio": 0.2277,
-          "likes": 4,
-          "comments": 0,
-          "score": 59.63,
-          "variant": "breaking_explainer",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "question_hook",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
-          "hook_narration": ""
-        },
-        {
-          "channel": "usfd",
-          "title": "G.O.P. Leadership Fight Reveals the Party’s Trump Conundrum",
-          "views": 220,
-          "views_3s": 83,
-          "retention_3s": 0.4069,
-          "avg_watch_s": 4.48,
-          "duration_sec": 30.1,
-          "watch_ratio": 0.1488,
-          "likes": 0,
-          "comments": 0,
-          "score": 32.58,
-          "variant": "versus_conflict",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "stat_shock",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "G.O.P. Leadership Fight Reveals the Party’s Trump Conundrum",
-          "hook_narration": ""
-        },
-        {
-          "channel": "usfd",
-          "title": "Keep AI under human control or risk extinction, Anthropic investor warns",
-          "views": 217,
-          "views_3s": 0,
-          "retention_3s": 0.0,
-          "avg_watch_s": 5.75,
-          "duration_sec": 32.53,
-          "watch_ratio": 0.1768,
-          "likes": 0,
-          "comments": 0,
-          "score": 18.66,
-          "variant": "stat_flash",
-          "pacing": "",
-          "outro_style": "",
-          "caption_style": "question_hook",
-          "comment_style": "link_plus_question",
-          "category": "",
-          "hook": "Anthropic Investor Warns AI Could Trigger Human Extinction Within Years",
-          "hook_narration": ""
-        }
-      ]
-    }
-  }
+    "updated_at":  "2026-12-06T20:26:19.660174+00:00",
+    "top_caption_style":  "question_hook",
+    "top_comment_style":  "binary_debate",
+    "caption_styles":  {
+                           "question_hook":  "{headline}\n\nMost people missed the biggest detail in this story. What is your honest take? ðŸ‘‡\n\n#USNews #BreakingNews #{cat_tag}",
+                           "stat_shock":  "BREAKING: {headline}\n\n{summary}\n\nFull breakdown in the first comment ðŸ‘‡\n\n#America #NewsUpdate #{cat_tag}",
+                           "debate_split":  "{headline} â€” Smart move or major mistake?\n\nWatch the 3 key takeaways and drop your take below. ðŸ‘‡\n\n#USPolitics #WorldNews #{cat_tag}",
+                           "urgent_alert":  "âš ï¸ ALERT: {headline}\n\nHere are the 3 things American households need to watch right now. Full report in the comments ðŸ‘‡\n\n#USAlert #Preparedness #{cat_tag}"
+                       },
+    "comment_styles":  {
+                           "binary_debate":  "{article_url}\n\nWhich side are you on here?",
+                           "stat_provoke":  "{article_url}\n\nLook at the numbers in this report—does that seem sustainable to you?",
+                           "personal_impact":  "{article_url}\n\nHow is this hitting your household budget or daily life right now?",
+                           "curiosity_gap":  "{article_url}\n\nThere\u0027s one key detail we couldn\u0027t fit into the clip—check the full breakdown above."
+                       },
+    "window_hours":  [
+                         18,
+                         168
+                     ],
+    "top_variant":  "timeline_chronicle",
+    "top_pacing":  "standard_news",
+    "top_outro_style":  "debate_cliffhanger",
+    "top_categories":  [
+
+                       ],
+    "top_hooks":  [
+                      "Three foreigners among eight killed in militant attack on Pakistan mine",
+                      "Trump defends Jensen Huang day after Nvidia CEO\u0027s grilling in Congress",
+                      "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan"
+                  ],
+    "top_hook_narrations":  [
+                                "Three foreigners among eight killed in militant attack on Pakistan mine",
+                                "Trump defends Jensen Huang day after Nvidia CEO\u0027s grilling in Congress",
+                                "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan"
+                            ],
+    "avoid_hook_narrations":  [
+                                  "72 Hours Without Power â€” Is Your Home Ready?",
+                                  "U.S. F-16 Down in Strait of Hormuz â€” Pilot Rescued"
+                              ],
+    "top3":  [
+                 {
+                     "channel":  "mwn",
+                     "title":  "Three foreigners among eight killed in militant attack on Pakistan mine",
+                     "views":  708,
+                     "views_3s":  275,
+                     "retention_3s":  0.4523,
+                     "avg_watch_s":  6.72,
+                     "duration_sec":  24.5,
+                     "watch_ratio":  0.2743,
+                     "likes":  9,
+                     "comments":  0,
+                     "score":  81.44,
+                     "variant":  "timeline_chronicle",
+                     "pacing":  "",
+                     "outro_style":  "",
+                     "caption_style":  "question_hook",
+                     "comment_style":  "link_plus_question",
+                     "category":  "",
+                     "hook":  "",
+                     "hook_narration":  ""
+                 },
+                 {
+                     "channel":  "atw",
+                     "title":  "Trump defends Jensen Huang day after Nvidia CEO\u0027s grilling in Congress",
+                     "views":  444,
+                     "views_3s":  233,
+                     "retention_3s":  0.5884,
+                     "avg_watch_s":  6.74,
+                     "duration_sec":  22.7,
+                     "watch_ratio":  0.2969,
+                     "likes":  3,
+                     "comments":  0,
+                     "score":  63.24,
+                     "variant":  "timeline_chronicle",
+                     "pacing":  "",
+                     "outro_style":  "",
+                     "caption_style":  "question_hook",
+                     "comment_style":  "link_plus_question",
+                     "category":  "",
+                     "hook":  "",
+                     "hook_narration":  ""
+                 },
+                 {
+                     "channel":  "usfd",
+                     "title":  "Army Set to Execute Nidal Hasan, Fort Hood Shooter, by Firing Squad",
+                     "views":  408,
+                     "views_3s":  170,
+                     "retention_3s":  0.4885,
+                     "avg_watch_s":  6.49,
+                     "duration_sec":  28.5,
+                     "watch_ratio":  0.2277,
+                     "likes":  4,
+                     "comments":  0,
+                     "score":  59.63,
+                     "variant":  "breaking_explainer",
+                     "pacing":  "",
+                     "outro_style":  "",
+                     "caption_style":  "question_hook",
+                     "comment_style":  "link_plus_question",
+                     "category":  "",
+                     "hook":  "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
+                     "hook_narration":  ""
+                 }
+             ],
+    "global":  {
+                   "sample_size":  13,
+                   "top_caption_style":  "question_hook",
+                   "top_comment_style":  "link_plus_question",
+                   "top_variant":  "timeline_chronicle",
+                   "top_pacing":  "standard_news",
+                   "top_outro_style":  "debate_cliffhanger",
+                   "top_categories":  [
+
+                                      ],
+                   "top_hook_narrations":  [
+                                               "Three foreigners among eight killed in militant attack on Pakistan mine",
+                                               "Trump defends Jensen Huang day after Nvidia CEO\u0027s grilling in Congress",
+                                               "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan"
+                                           ],
+                   "avoid_hook_narrations":  [
+                                                 "72 Hours Without Power â€” Is Your Home Ready?",
+                                                 "U.S. F-16 Down in Strait of Hormuz â€” Pilot Rescued"
+                                             ],
+                   "top3":  [
+                                {
+                                    "channel":  "mwn",
+                                    "title":  "Three foreigners among eight killed in militant attack on Pakistan mine",
+                                    "views":  708,
+                                    "views_3s":  275,
+                                    "retention_3s":  0.4523,
+                                    "avg_watch_s":  6.72,
+                                    "duration_sec":  24.5,
+                                    "watch_ratio":  0.2743,
+                                    "likes":  9,
+                                    "comments":  0,
+                                    "score":  81.44,
+                                    "variant":  "timeline_chronicle",
+                                    "pacing":  "",
+                                    "outro_style":  "",
+                                    "caption_style":  "question_hook",
+                                    "comment_style":  "link_plus_question",
+                                    "category":  "",
+                                    "hook":  "",
+                                    "hook_narration":  ""
+                                },
+                                {
+                                    "channel":  "atw",
+                                    "title":  "Trump defends Jensen Huang day after Nvidia CEO\u0027s grilling in Congress",
+                                    "views":  444,
+                                    "views_3s":  233,
+                                    "retention_3s":  0.5884,
+                                    "avg_watch_s":  6.74,
+                                    "duration_sec":  22.7,
+                                    "watch_ratio":  0.2969,
+                                    "likes":  3,
+                                    "comments":  0,
+                                    "score":  63.24,
+                                    "variant":  "timeline_chronicle",
+                                    "pacing":  "",
+                                    "outro_style":  "",
+                                    "caption_style":  "question_hook",
+                                    "comment_style":  "link_plus_question",
+                                    "category":  "",
+                                    "hook":  "",
+                                    "hook_narration":  ""
+                                },
+                                {
+                                    "channel":  "usfd",
+                                    "title":  "Army Set to Execute Nidal Hasan, Fort Hood Shooter, by Firing Squad",
+                                    "views":  408,
+                                    "views_3s":  170,
+                                    "retention_3s":  0.4885,
+                                    "avg_watch_s":  6.49,
+                                    "duration_sec":  28.5,
+                                    "watch_ratio":  0.2277,
+                                    "likes":  4,
+                                    "comments":  0,
+                                    "score":  59.63,
+                                    "variant":  "breaking_explainer",
+                                    "pacing":  "",
+                                    "outro_style":  "",
+                                    "caption_style":  "question_hook",
+                                    "comment_style":  "link_plus_question",
+                                    "category":  "",
+                                    "hook":  "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
+                                    "hook_narration":  ""
+                                }
+                            ]
+               },
+    "by_channel":  {
+                       "agw":  {
+                                   "sample_size":  2,
+                                   "top_caption_style":  "debate_split",
+                                   "top_comment_style":  "link_plus_question",
+                                   "top_variant":  "timeline_chronicle",
+                                   "top_pacing":  "standard_news",
+                                   "top_outro_style":  "debate_cliffhanger",
+                                   "top_categories":  [
+
+                                                      ],
+                                   "top_hook_narrations":  [
+                                                               "Two people and dog rescued from fast moving floodwaters in Arizona",
+                                                               "Army Set to Execute Nidal Hasan by Firing Squad"
+                                                           ],
+                                   "avoid_hook_narrations":  [
+
+                                                             ],
+                                   "top3":  [
+                                                {
+                                                    "channel":  "agw",
+                                                    "title":  "Two people and dog rescued from fast moving floodwaters in Arizona",
+                                                    "views":  208,
+                                                    "views_3s":  112,
+                                                    "retention_3s":  0.5773,
+                                                    "avg_watch_s":  4.77,
+                                                    "duration_sec":  31.9,
+                                                    "watch_ratio":  0.1495,
+                                                    "likes":  0,
+                                                    "comments":  0,
+                                                    "score":  36.9,
+                                                    "variant":  "timeline_chronicle",
+                                                    "pacing":  "",
+                                                    "outro_style":  "",
+                                                    "caption_style":  "debate_split",
+                                                    "comment_style":  "link_plus_question",
+                                                    "category":  "",
+                                                    "hook":  "",
+                                                    "hook_narration":  ""
+                                                },
+                                                {
+                                                    "channel":  "agw",
+                                                    "title":  "Army Set to Execute Nidal Hasan by Firing Squad",
+                                                    "views":  10,
+                                                    "views_3s":  0,
+                                                    "retention_3s":  0.0,
+                                                    "avg_watch_s":  0.0,
+                                                    "duration_sec":  0.0,
+                                                    "watch_ratio":  0.0,
+                                                    "likes":  0,
+                                                    "comments":  0,
+                                                    "score":  1.0,
+                                                    "variant":  "breaking_explainer",
+                                                    "pacing":  "",
+                                                    "outro_style":  "",
+                                                    "caption_style":  "stat_shock",
+                                                    "comment_style":  "link_plus_question",
+                                                    "category":  "",
+                                                    "hook":  "Army Set to Execute Nidal Hasan by Firing Squad",
+                                                    "hook_narration":  ""
+                                                }
+                                            ]
+                               },
+                       "atw":  {
+                                   "sample_size":  1,
+                                   "top_caption_style":  "question_hook",
+                                   "top_comment_style":  "link_plus_question",
+                                   "top_variant":  "timeline_chronicle",
+                                   "top_pacing":  "standard_news",
+                                   "top_outro_style":  "debate_cliffhanger",
+                                   "top_categories":  [
+
+                                                      ],
+                                   "top_hook_narrations":  [
+                                                               "Trump defends Jensen Huang day after Nvidia CEO\u0027s grilling in Congress"
+                                                           ],
+                                   "avoid_hook_narrations":  [
+
+                                                             ],
+                                   "top3":  [
+                                                {
+                                                    "channel":  "atw",
+                                                    "title":  "Trump defends Jensen Huang day after Nvidia CEO\u0027s grilling in Congress",
+                                                    "views":  444,
+                                                    "views_3s":  233,
+                                                    "retention_3s":  0.5884,
+                                                    "avg_watch_s":  6.74,
+                                                    "duration_sec":  22.7,
+                                                    "watch_ratio":  0.2969,
+                                                    "likes":  3,
+                                                    "comments":  0,
+                                                    "score":  63.24,
+                                                    "variant":  "timeline_chronicle",
+                                                    "pacing":  "",
+                                                    "outro_style":  "",
+                                                    "caption_style":  "question_hook",
+                                                    "comment_style":  "link_plus_question",
+                                                    "category":  "",
+                                                    "hook":  "",
+                                                    "hook_narration":  ""
+                                                }
+                                            ]
+                               },
+                       "mwn":  {
+                                   "sample_size":  5,
+                                   "top_caption_style":  "question_hook",
+                                   "top_comment_style":  "link_plus_question",
+                                   "top_variant":  "timeline_chronicle",
+                                   "top_pacing":  "standard_news",
+                                   "top_outro_style":  "debate_cliffhanger",
+                                   "top_categories":  [
+
+                                                      ],
+                                   "top_hook_narrations":  [
+                                                               "Three foreigners among eight killed in militant attack on Pakistan mine",
+                                                               "Wales Rugby in Chaos as Stars Limp Off",
+                                                               "El NiÃ±oâ€™s Record Intensity Strains Global Infrastructure"
+                                                           ],
+                                   "avoid_hook_narrations":  [
+                                                                 "U.S. F-16 Down in Strait of Hormuz â€” Pilot Rescued",
+                                                                 "Nvidia \u0027Core Strategic Partner\u0027 Linked to Blacklisted Chinese Entities"
+                                                             ],
+                                   "top3":  [
+                                                {
+                                                    "channel":  "mwn",
+                                                    "title":  "Three foreigners among eight killed in militant attack on Pakistan mine",
+                                                    "views":  708,
+                                                    "views_3s":  275,
+                                                    "retention_3s":  0.4523,
+                                                    "avg_watch_s":  6.72,
+                                                    "duration_sec":  24.5,
+                                                    "watch_ratio":  0.2743,
+                                                    "likes":  9,
+                                                    "comments":  0,
+                                                    "score":  81.44,
+                                                    "variant":  "timeline_chronicle",
+                                                    "pacing":  "",
+                                                    "outro_style":  "",
+                                                    "caption_style":  "question_hook",
+                                                    "comment_style":  "link_plus_question",
+                                                    "category":  "",
+                                                    "hook":  "",
+                                                    "hook_narration":  ""
+                                                },
+                                                {
+                                                    "channel":  "mwn",
+                                                    "title":  "Rees-Zammit adds to Wales\u0027 Six Nations injury worry",
+                                                    "views":  414,
+                                                    "views_3s":  154,
+                                                    "retention_3s":  0.4118,
+                                                    "avg_watch_s":  4.45,
+                                                    "duration_sec":  22.73,
+                                                    "watch_ratio":  0.1958,
+                                                    "likes":  2,
+                                                    "comments":  0,
+                                                    "score":  47.92,
+                                                    "variant":  "stat_flash",
+                                                    "pacing":  "",
+                                                    "outro_style":  "",
+                                                    "caption_style":  "question_hook",
+                                                    "comment_style":  "link_plus_question",
+                                                    "category":  "",
+                                                    "hook":  "Wales Rugby in Chaos as Stars Limp Off",
+                                                    "hook_narration":  ""
+                                                },
+                                                {
+                                                    "channel":  "mwn",
+                                                    "title":  "From floods to wildfires, how El NiÃ±o is driving severe weather around the world",
+                                                    "views":  225,
+                                                    "views_3s":  0,
+                                                    "retention_3s":  0.0,
+                                                    "avg_watch_s":  4.04,
+                                                    "duration_sec":  28.07,
+                                                    "watch_ratio":  0.1439,
+                                                    "likes":  0,
+                                                    "comments":  0,
+                                                    "score":  18.49,
+                                                    "variant":  "breaking_explainer",
+                                                    "pacing":  "",
+                                                    "outro_style":  "",
+                                                    "caption_style":  "stat_shock",
+                                                    "comment_style":  "link_plus_question",
+                                                    "category":  "",
+                                                    "hook":  "El NiÃ±oâ€™s Record Intensity Strains Global Infrastructure",
+                                                    "hook_narration":  ""
+                                                }
+                                            ]
+                               },
+                       "usfd":  {
+                                    "sample_size":  5,
+                                    "top_caption_style":  "question_hook",
+                                    "top_comment_style":  "link_plus_question",
+                                    "top_variant":  "breaking_explainer",
+                                    "top_pacing":  "standard_news",
+                                    "top_outro_style":  "debate_cliffhanger",
+                                    "top_categories":  [
+
+                                                       ],
+                                    "top_hook_narrations":  [
+                                                                "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
+                                                                "G.O.P. Leadership Fight Reveals the Partyâ€™s Trump Conundrum",
+                                                                "Anthropic Investor Warns AI Could Trigger Human Extinction Within Years"
+                                                            ],
+                                    "avoid_hook_narrations":  [
+                                                                  "72 Hours Without Power â€” Is Your Home Ready?",
+                                                                  "TikTok Creators Turn Dry Super PAC Filings Into Viral Political Scorecards"
+                                                              ],
+                                    "top3":  [
+                                                 {
+                                                     "channel":  "usfd",
+                                                     "title":  "Army Set to Execute Nidal Hasan, Fort Hood Shooter, by Firing Squad",
+                                                     "views":  408,
+                                                     "views_3s":  170,
+                                                     "retention_3s":  0.4885,
+                                                     "avg_watch_s":  6.49,
+                                                     "duration_sec":  28.5,
+                                                     "watch_ratio":  0.2277,
+                                                     "likes":  4,
+                                                     "comments":  0,
+                                                     "score":  59.63,
+                                                     "variant":  "breaking_explainer",
+                                                     "pacing":  "",
+                                                     "outro_style":  "",
+                                                     "caption_style":  "question_hook",
+                                                     "comment_style":  "link_plus_question",
+                                                     "category":  "",
+                                                     "hook":  "Army Prepares Firing Squad for Fort Hood Shooter Nidal Hasan",
+                                                     "hook_narration":  ""
+                                                 },
+                                                 {
+                                                     "channel":  "usfd",
+                                                     "title":  "G.O.P. Leadership Fight Reveals the Partyâ€™s Trump Conundrum",
+                                                     "views":  220,
+                                                     "views_3s":  83,
+                                                     "retention_3s":  0.4069,
+                                                     "avg_watch_s":  4.48,
+                                                     "duration_sec":  30.1,
+                                                     "watch_ratio":  0.1488,
+                                                     "likes":  0,
+                                                     "comments":  0,
+                                                     "score":  32.58,
+                                                     "variant":  "versus_conflict",
+                                                     "pacing":  "",
+                                                     "outro_style":  "",
+                                                     "caption_style":  "stat_shock",
+                                                     "comment_style":  "link_plus_question",
+                                                     "category":  "",
+                                                     "hook":  "G.O.P. Leadership Fight Reveals the Partyâ€™s Trump Conundrum",
+                                                     "hook_narration":  ""
+                                                 },
+                                                 {
+                                                     "channel":  "usfd",
+                                                     "title":  "Keep AI under human control or risk extinction, Anthropic investor warns",
+                                                     "views":  217,
+                                                     "views_3s":  0,
+                                                     "retention_3s":  0.0,
+                                                     "avg_watch_s":  5.75,
+                                                     "duration_sec":  32.53,
+                                                     "watch_ratio":  0.1768,
+                                                     "likes":  0,
+                                                     "comments":  0,
+                                                     "score":  18.66,
+                                                     "variant":  "stat_flash",
+                                                     "pacing":  "",
+                                                     "outro_style":  "",
+                                                     "caption_style":  "question_hook",
+                                                     "comment_style":  "link_plus_question",
+                                                     "category":  "",
+                                                     "hook":  "Anthropic Investor Warns AI Could Trigger Human Extinction Within Years",
+                                                     "hook_narration":  ""
+                                                 }
+                                             ]
+                                }
+                   },
+    "top_first_comments":  [
+
+                           ],
+    "avoid_first_comments":  [
+
+                             ],
+    "top_reply_style":  "flip_question",
+    "top_replies":  [
+
+                    ],
+    "avoid_replies":  [
+
+                      ]
 }

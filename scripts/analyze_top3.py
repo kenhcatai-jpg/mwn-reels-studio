@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-3-Day Self-Optimizing Top-3 Reels Analyzer.
-Pulls retention & engagement metrics from Composio MCP / Meta Graph API v26.0
-for Reels published within the 18h-7d evaluation window, scores them by
-watch_ratio & 3s retention, updates data/winning_strategy.json (global + by_channel),
-and writes reports/top3_latest.md.
+2-Day Self-Optimizing Top-3 Reels, First-Comment & Auto-Reply Analyzer.
+Pulls retention, click, comment, and reply-thread metrics from Composio MCP / Meta Graph API v26.0
+for Reels & replies published within the 18h-7d evaluation window, scores them separately,
+updates data/winning_strategy.json (global + by_channel), and writes reports/top3_latest.md.
 """
-import argparse, json, math, os, urllib.request
+import argparse, json, math, os, re, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,6 +23,26 @@ VALID_OUTROS = {
     "short_punchy_stop",
     "insider_follow_up",
 }
+VALID_COMMENT_STYLES = {"binary_debate", "stat_provoke", "personal_impact", "curiosity_gap"}
+VALID_REPLY_STYLES = {"flip_question", "two_sides", "fact_nudge", "short_human"}
+
+
+def http_get_json(url: str) -> dict:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return {}
+
+
+def _parse_iso_ts(val: str) -> float:
+    if not val:
+        return 0.0
+    try:
+        return datetime.fromisoformat(val.replace("Z", "+00:00").replace("+0000", "+00:00")).timestamp()
+    except Exception:
+        return 0.0
 
 
 def _post_mcp(comp_key: str, name: str, arguments: dict) -> dict:
@@ -216,6 +235,12 @@ def fetch_reel_metrics(comp_key: str, p: dict, page_tok_cache: dict) -> dict:
             metrics["comments"] = len([c for c in clist if str((c.get("from") or {}).get("id", "")) != page_id])
         except Exception:
             pass
+    if not metrics["comments"] and post_id and page_tok:
+        q = urllib.parse.urlencode({"fields": "id,from", "limit": "50", "access_token": page_tok})
+        g_c = http_get_json(f"https://graph.facebook.com/v21.0/{post_id}/comments?{q}")
+        clist = g_c.get("data", [])
+        if isinstance(clist, list):
+            metrics["comments"] = len([c for c in clist if str((c.get("from") or {}).get("id", "")) != page_id])
 
     if not metrics["initial_plays"]:
         metrics["initial_plays"] = metrics["views"]
@@ -245,22 +270,30 @@ def compute_scores(m: dict) -> dict:
     else:
         score = round(views * 0.1 + m["likes"] * 2.0 + m["comments"] * 6.0, 2)
 
+    comment_rate = round(m["comments"] / max(views, 1), 6)
+    click_rate = round(m["clicks"] / max(views, 1), 6)
+    vol_mult_c = 0.35 + 0.65 * min(1.0, math.log1p(views) / 5.5)
+    comment_score = round(((comment_rate * 1000.0) * 0.60 + (click_rate * 1000.0) * 0.40) * vol_mult_c + m["comments"] * 3.0 + m["clicks"] * 1.5, 3)
+
     return {
         "avg_watch_s": avg_watch_s,
         "retention_3s": retention_3s,
         "watch_ratio": watch_ratio,
         "replay_rate": replay_rate,
+        "comment_rate": comment_rate,
+        "click_rate": click_rate,
+        "comment_score": comment_score,
         "score": score,
     }
 
 
-def pick_winner(items: list[dict], field: str, valid_set: set, default_val: str) -> str:
+def pick_winner(items: list[dict], field: str, valid_set: set, default_val: str, score_field: str = "score") -> str:
     weighted: dict[str, float] = defaultdict(float)
     counts: Counter = Counter()
     for it in items:
         val = it.get(field)
         if val in valid_set:
-            weighted[val] += float(it.get("score") or 0.0)
+            weighted[val] += float(it.get(score_field) or 0.0)
             counts[val] += 1
     if not weighted:
         return default_val
@@ -272,7 +305,13 @@ def summarize_group(items: list[dict], valid_caps: set, valid_coms: set, default
     top_n = ranked[:max(3, min(5, len(ranked)))]
 
     cap_winner = pick_winner(top_n, "caption_style", valid_caps, defaults["caption_style"])
-    com_winner = pick_winner(top_n, "comment_style", valid_coms, defaults["comment_style"])
+    com_items = [it for it in items if it.get("comment_style") in VALID_COMMENT_STYLES]
+    if com_items and any(float(it.get("comment_score") or 0.0) > 0 for it in com_items):
+        com_winner = pick_winner(com_items, "comment_style", VALID_COMMENT_STYLES, defaults["comment_style"], score_field="comment_score")
+    elif com_items:
+        com_winner = pick_winner(com_items, "comment_style", VALID_COMMENT_STYLES, defaults["comment_style"], score_field="score")
+    else:
+        com_winner = defaults["comment_style"]
     var_winner = pick_winner(top_n, "variant", VALID_VARS, defaults["variant"])
     pacing_winner = pick_winner(top_n, "pacing", VALID_PACINGS, defaults["pacing"])
     outro_winner = pick_winner(top_n, "outro_style", VALID_OUTROS, defaults["outro_style"])
@@ -303,6 +342,32 @@ def summarize_group(items: list[dict], valid_caps: set, valid_coms: set, default
             if len(avoid_hooks) >= 2:
                 break
 
+    with_fc = [
+        it for it in items
+        if (it.get("first_comment_text") or "").strip()
+    ]
+    fc_ranked = sorted(
+        with_fc,
+        key=lambda x: (float(x.get("comment_score") or 0.0), int(x.get("comments") or 0), int(x.get("clicks") or 0), int(x.get("views") or 0)),
+        reverse=True,
+    )
+    top_first_comments = []
+    for it in fc_ranked:
+        fc_clean = re.sub(r"\?utm_[^\s]+", "", (it.get("first_comment_text") or "").strip()).strip()
+        if fc_clean and fc_clean not in top_first_comments:
+            top_first_comments.append(fc_clean)
+        if len(top_first_comments) >= 3:
+            break
+
+    avoid_first_comments = []
+    if len(fc_ranked) >= 4:
+        for it in reversed(fc_ranked):
+            fc_clean = re.sub(r"\?utm_[^\s]+", "", (it.get("first_comment_text") or "").strip()).strip()
+            if fc_clean and fc_clean not in top_first_comments and fc_clean not in avoid_first_comments:
+                avoid_first_comments.append(fc_clean)
+            if len(avoid_first_comments) >= 2:
+                break
+
     top3_compact = [
         {
             "channel": t.get("channel"),
@@ -315,6 +380,10 @@ def summarize_group(items: list[dict], valid_caps: set, valid_coms: set, default
             "watch_ratio": t["watch_ratio"],
             "likes": t["likes"],
             "comments": t["comments"],
+            "clicks": t["clicks"],
+            "comment_rate": t["comment_rate"],
+            "click_rate": t["click_rate"],
+            "comment_score": t["comment_score"],
             "score": t["score"],
             "variant": t.get("variant", "breaking_explainer"),
             "pacing": t.get("pacing", ""),
@@ -338,7 +407,152 @@ def summarize_group(items: list[dict], valid_caps: set, valid_coms: set, default
         "top_categories": top_categories,
         "top_hook_narrations": top_hooks,
         "avoid_hook_narrations": avoid_hooks,
+        "top_first_comments": top_first_comments,
+        "avoid_first_comments": avoid_first_comments,
         "top3": top3_compact,
+    }
+
+
+def fetch_reply_performance(
+    comp_key: str,
+    replied_items: list,
+    channels_cfg: dict,
+    own_page_ids: set[str],
+    page_tok_cache: dict,
+    dry_run: bool = False,
+    max_age_hours: float = 168.0,
+    max_items: int = 60,
+) -> list[dict]:
+    now_ts = datetime.now(timezone.utc).timestamp()
+    recent = []
+    for item in replied_items:
+        if not isinstance(item, dict):
+            continue
+        if item.get("platform", "facebook") not in ("facebook", ""):
+            continue
+        r_style = item.get("reply_style", "")
+        if r_style not in VALID_REPLY_STYLES:
+            continue
+        r_ts = _parse_iso_ts(item.get("replied_at", ""))
+        if r_ts and (now_ts - r_ts) / 3600.0 > max_age_hours:
+            continue
+        recent.append((item, r_ts))
+
+    results = []
+    for item, r_ts in recent[-max_items:]:
+        ck = item.get("channel", "")
+        page_id = str(item.get("page_id") or channels_cfg.get(ck, {}).get("page_id", ""))
+        reply_id = str(item.get("reply_id") or "")
+        comment_id = str(item.get("comment_id") or "")
+        reactions = 0
+        reply_backs = 0
+        seen_sub_ids: set[str] = set()
+
+        if not dry_run and comp_key and page_id:
+            page_tok = get_page_token(comp_key, page_id, page_tok_cache)
+            if page_tok and reply_id:
+                q1 = urllib.parse.urlencode({
+                    "fields": "like_count,comments.limit(20){id,from,created_time}",
+                    "access_token": page_tok,
+                })
+                d1 = http_get_json(f"https://graph.facebook.com/v21.0/{reply_id}?{q1}")
+                if isinstance(d1, dict):
+                    reactions = int(d1.get("like_count") or 0)
+                    for sc in (d1.get("comments") or {}).get("data", []):
+                        sid = str(sc.get("id") or "")
+                        from_id = str((sc.get("from") or {}).get("id") or "")
+                        if sid and sid not in seen_sub_ids and from_id not in own_page_ids:
+                            seen_sub_ids.add(sid)
+                            reply_backs += 1
+            if page_tok and comment_id:
+                q2 = urllib.parse.urlencode({
+                    "fields": "id,from,created_time",
+                    "limit": "25",
+                    "access_token": page_tok,
+                })
+                d2 = http_get_json(f"https://graph.facebook.com/v21.0/{comment_id}/comments?{q2}")
+                for sc in (d2.get("data") or []) if isinstance(d2, dict) else []:
+                    sid = str(sc.get("id") or "")
+                    from_id = str((sc.get("from") or {}).get("id") or "")
+                    sc_ts = _parse_iso_ts(sc.get("created_time", ""))
+                    if (
+                        sid
+                        and sid != reply_id
+                        and sid not in seen_sub_ids
+                        and from_id not in own_page_ids
+                        and (not r_ts or not sc_ts or sc_ts >= r_ts)
+                    ):
+                        seen_sub_ids.add(sid)
+                        reply_backs += 1
+
+        reply_score = round(reply_backs * 5.0 + reactions * 2.0, 2)
+        results.append({
+            "channel": ck,
+            "reply_style": item.get("reply_style", ""),
+            "reply_text": (item.get("reply_text") or "").strip(),
+            "reply_id": reply_id,
+            "comment_id": comment_id,
+            "reactions": reactions,
+            "reply_backs": reply_backs,
+            "reply_score": reply_score,
+        })
+    return results
+
+
+def summarize_replies(reply_records: list[dict], default_style: str = "flip_question") -> dict:
+    if not reply_records:
+        return {
+            "reply_sample_size": 0,
+            "reply_backs_total": 0,
+            "reply_reactions_total": 0,
+            "top_reply_style": default_style if default_style in VALID_REPLY_STYLES else "flip_question",
+            "top_replies": [],
+            "avoid_replies": [],
+        }
+
+    style_scores: dict[str, list[float]] = defaultdict(list)
+    for r in reply_records:
+        rs = r.get("reply_style")
+        if rs in VALID_REPLY_STYLES:
+            style_scores[rs].append(float(r.get("reply_score") or 0.0))
+
+    if style_scores and any(sum(v) > 0 for v in style_scores.values()):
+        top_reply_style = max(
+            style_scores.keys(),
+            key=lambda k: (sum(style_scores[k]) / len(style_scores[k]), sum(style_scores[k]), len(style_scores[k])),
+        )
+    else:
+        top_reply_style = default_style if default_style in VALID_REPLY_STYLES else "flip_question"
+
+    ranked = sorted(
+        reply_records,
+        key=lambda r: (float(r.get("reply_score") or 0.0), int(r.get("reply_backs") or 0), int(r.get("reactions") or 0)),
+        reverse=True,
+    )
+    top_replies = []
+    for r in ranked:
+        txt = r.get("reply_text", "")
+        if txt and txt not in top_replies:
+            top_replies.append(txt)
+        if len(top_replies) >= 3:
+            break
+
+    avoid_replies = []
+    if len(ranked) >= 4:
+        for r in reversed(ranked):
+            txt = r.get("reply_text", "")
+            if txt and txt not in top_replies and txt not in avoid_replies:
+                avoid_replies.append(txt)
+            if len(avoid_replies) >= 2:
+                break
+
+    return {
+        "reply_sample_size": len(reply_records),
+        "reply_backs_total": sum(int(r.get("reply_backs") or 0) for r in reply_records),
+        "reply_reactions_total": sum(int(r.get("reactions") or 0) for r in reply_records),
+        "top_reply_style": top_reply_style,
+        "top_replies": top_replies,
+        "avoid_replies": avoid_replies,
     }
 
 
@@ -350,7 +564,9 @@ def main():
 
     posted_path = Path("data/posted_reels.json")
     posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
-    active_channels = set(json.loads(Path("channels.json").read_text(encoding="utf-8")).keys()) if Path("channels.json").exists() else set()
+    channels_cfg = json.loads(Path("channels.json").read_text(encoding="utf-8")) if Path("channels.json").exists() else {}
+    active_channels = set(channels_cfg.keys())
+    own_page_ids = {str(v.get("page_id", "")) for v in channels_cfg.values() if v.get("page_id")}
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
 
     if not posted:
@@ -404,25 +620,46 @@ def main():
     strat_path = Path("data/winning_strategy.json")
     strat = json.loads(strat_path.read_text(encoding="utf-8"))
     valid_caps = set((strat.get("caption_styles") or {}).keys())
-    valid_coms = set((strat.get("comment_styles") or {}).keys())
+    valid_coms = VALID_COMMENT_STYLES
     defaults = {
         "caption_style": strat.get("top_caption_style") if strat.get("top_caption_style") in valid_caps else next(iter(valid_caps), "question_hook"),
-        "comment_style": strat.get("top_comment_style") if strat.get("top_comment_style") in valid_coms else next(iter(valid_coms), "link_plus_question"),
+        "comment_style": strat.get("top_comment_style") if strat.get("top_comment_style") in valid_coms else "binary_debate",
         "variant": strat.get("top_variant") if strat.get("top_variant") in VALID_VARS else "breaking_explainer",
         "pacing": strat.get("top_pacing") if strat.get("top_pacing") in VALID_PACINGS else "standard_news",
         "outro_style": strat.get("top_outro_style") if strat.get("top_outro_style") in VALID_OUTROS else "debate_cliffhanger",
     }
 
-    global_summary = summarize_group(scored, valid_caps, valid_coms, defaults)
+    replied_path = Path("data/replied_comments.json")
+    replied_items = json.loads(replied_path.read_text(encoding="utf-8")) if replied_path.exists() else []
+    reply_records = fetch_reply_performance(comp_key, replied_items, channels_cfg, own_page_ids, page_tok_cache, dry_run=args.dry_run)
+    default_reply_style = strat.get("top_reply_style") if strat.get("top_reply_style") in VALID_REPLY_STYLES else "flip_question"
+    global_reply_sum = summarize_replies(reply_records, default_reply_style)
+
+    global_summary = {**summarize_group(scored, valid_caps, valid_coms, defaults), **global_reply_sum}
     by_channel = {}
-    for ck in sorted({x["channel"] for x in scored}):
+    all_chs = sorted({x["channel"] for x in scored} | {r["channel"] for r in reply_records if r.get("channel")})
+    for ck in all_chs:
         ch_items = [x for x in scored if x["channel"] == ck]
-        by_channel[ck] = summarize_group(ch_items, valid_caps, valid_coms, defaults)
+        ch_replies = [r for r in reply_records if r.get("channel") == ck]
+        ch_base = summarize_group(ch_items, valid_caps, valid_coms, defaults) if ch_items else {"sample_size": 0}
+        ch_rep = summarize_replies(ch_replies, global_reply_sum["top_reply_style"])
+        by_channel[ck] = {**ch_base, **ch_rep}
 
     strat["updated_at"] = datetime.now(timezone.utc).isoformat()
     strat["window_hours"] = [18, 168]
+    strat["comment_styles"] = {
+        "binary_debate": "{article_url}\n\nWhich side are you on here?",
+        "stat_provoke": "{article_url}\n\nLook at the numbers in this report—does that seem sustainable to you?",
+        "personal_impact": "{article_url}\n\nHow is this hitting your household budget or daily life right now?",
+        "curiosity_gap": "{article_url}\n\nThere's one key detail we couldn't fit into the clip—check the full breakdown above.",
+    }
     strat["top_caption_style"] = global_summary["top_caption_style"]
     strat["top_comment_style"] = global_summary["top_comment_style"]
+    strat["top_first_comments"] = global_summary["top_first_comments"]
+    strat["avoid_first_comments"] = global_summary["avoid_first_comments"]
+    strat["top_reply_style"] = global_summary["top_reply_style"]
+    strat["top_replies"] = global_summary["top_replies"]
+    strat["avoid_replies"] = global_summary["avoid_replies"]
     strat["top_variant"] = global_summary["top_variant"]
     strat["top_pacing"] = global_summary["top_pacing"]
     strat["top_outro_style"] = global_summary["top_outro_style"]
@@ -443,6 +680,7 @@ def main():
         f"- **Evaluation Window:** `{window_note}` | **Reels Analyzed:** `{len(scored)}`",
         f"- **Global Winning Caption Style:** `{global_summary['top_caption_style']}`",
         f"- **Global Winning First-Comment Style:** `{global_summary['top_comment_style']}`",
+        f"- **Global Winning Auto-Reply Style:** `{global_summary['top_reply_style']}` (replies={global_summary.get('reply_sample_size', 0)}, reply-backs={global_summary.get('reply_backs_total', 0)}, reactions={global_summary.get('reply_reactions_total', 0)})",
         f"- **Global Winning Variant / Pacing / Outro:** `{global_summary['top_variant']}` / `{global_summary['top_pacing']}` / `{global_summary['top_outro_style']}`",
         "",
         "## Global Top 3 Performing Reels",
@@ -461,10 +699,10 @@ def main():
     lines += ["", "## Per-Channel Strategy Breakdown", ""]
     for ck, ch_sum in by_channel.items():
         lines.append(
-            f"- **`{ck.upper()}`** (n={ch_sum['sample_size']}): caption=`{ch_sum['top_caption_style']}`, "
-            f"comment=`{ch_sum['top_comment_style']}`, variant=`{ch_sum['top_variant']}`, "
-            f"pacing=`{ch_sum['top_pacing']}`, outro=`{ch_sum['top_outro_style']}`, "
-            f"top_cats={ch_sum['top_categories']}"
+            f"- **`{ck.upper()}`** (n={ch_sum.get('sample_size', 0)}): caption=`{ch_sum.get('top_caption_style', '-')}`, "
+            f"comment=`{ch_sum.get('top_comment_style', '-')}`, reply=`{ch_sum.get('top_reply_style', '-')}` "
+            f"(rb={ch_sum.get('reply_backs_total', 0)}/rx={ch_sum.get('reply_reactions_total', 0)}), "
+            f"variant=`{ch_sum.get('top_variant', '-')}`, pacing=`{ch_sum.get('top_pacing', '-')}`, outro=`{ch_sum.get('top_outro_style', '-')}`"
         )
 
     if not args.dry_run and not args.no_write:

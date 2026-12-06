@@ -173,8 +173,31 @@ OUTRO_OPTIONS = {
     "insider_follow_up": "Insider Follow-Up: say the key documents/numbers we couldn't fit in this clip are up now on mwnwire.live.",
 }
 
+COMMENT_STYLE_OPTIONS = {
+    "binary_debate": (
+        "Binary Debate",
+        "Ask ONE short, punchy 2-sided debate question for everyday American readers, then include the exact article URL naturally.",
+        "{article_url}\n\nWhich side are you on here?",
+    ),
+    "stat_provoke": (
+        "Stat Provoke",
+        "Lead with ONE surprising or provocative concrete number/figure from the story, ask a quick opinion question, and include the exact article URL.",
+        "{article_url}\n\nLook at the numbers in this report—does that seem sustainable to you?",
+    ),
+    "personal_impact": (
+        "Personal Impact",
+        "Ask directly how this hits everyday American households, wallets, bills, or daily life, and include the exact article URL.",
+        "{article_url}\n\nHow is this hitting your household budget or daily life right now?",
+    ),
+    "curiosity_gap": (
+        "Curiosity Gap",
+        "Tease ONE concrete important detail, document, or twist not fully told in the clip, and include the exact article URL.",
+        "{article_url}\n\nThere's one key detail we couldn't fit into the clip—check the full breakdown above.",
+    ),
+}
 
-def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False, avoid_hooks: list | None = None, top_pacing: str | None = None, top_outro: str | None = None) -> dict | None:
+
+def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False, avoid_hooks: list | None = None, top_pacing: str | None = None, top_outro: str | None = None, top_first_comments: list | None = None, avoid_first_comments: list | None = None) -> dict | None:
     """Uses Gemini with multi-key rotation to write a fresh, channel-unique 4-scene Reel script + caption + first comment."""
     if not GEMINI_KEYS or all(KEY_IDX.get(m, 0) >= len(GEMINI_KEYS) for m in GEMINI_MODELS):
         return None
@@ -190,6 +213,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
     pacing_name, pacing_rule, scene_durs = PACING_OPTIONS[pacing_key]
     outro_style = OUTRO_OPTIONS[outro_key]
 
+    com_label, com_rule, _ = COMMENT_STYLE_OPTIONS.get(com_style, COMMENT_STYLE_OPTIONS["binary_debate"])
     sys_prompt = (
         "You are a viral U.S. short-form news producer creating a 9:16 vertical Reel script in English.\n"
         f"Channel: {ch['name']} | Style: {ch['writing_style']}\n"
@@ -197,9 +221,11 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         f"Ending / Outro Style (MUST follow this exact angle so no two Reels end the same way): {outro_style}\n"
         "CURIOSITY GAP RULE (CRITICAL): Do NOT spoil or summarize the entire article! Give the sharpest hook and 1-2 concrete stakes, then intentionally leave an open loop / unanswered consequence so viewers feel compelled to click mwnwire.live to read the full details.\n"
         f"Winning Caption Formula to follow: {cap_style}\n"
-        f"Winning First-Comment Formula to follow: {com_style}\n"
+        f"First-Comment Style ({com_label}): {com_rule} Keep it 1-2 short natural lines—NEVER use stiff robotic phrases like 'Read the full report & join the reader debate here' or 'Vote in the replies: YES or NO?'.\n"
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
         + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
+        + (f"Recent Top-Performing First Comments on this channel (learn the conversational tone & hook rhythm, NEVER copy verbatim): {top_first_comments[:3]}\n" if top_first_comments else "")
+        + (f"Low-Engagement First Comments to AVOID repeating: {avoid_first_comments[:2]}\n" if avoid_first_comments else "")
         + ("MWN DAILY 60-SECOND HOOK RULE: Open hook_narration within the first 5 words with a concrete dollar figure, percentage, rate, or direct American household wallet impact (e.g., 'Your mortgage rate just shifted...', 'A $X billion move just hit...'). Keep a crisp 60-second Bloomberg/Morning Brew cadence and include \"bottom_line\": \"<= 52 char wallet takeaway\" in JSON.\n" if channel_key == "mwnd" else "")
         + ("First-Comment Gear Rule: Since this story is about weather/outages/readiness, you may add ONE brief natural mention of https://elesurvivor.com/ AFTER the exact article URL.\n" if allow_gear_promo else "First-Comment Gear Rule: Do NOT promote elesurvivor.com in this comment—link ONLY the exact article URL plus a natural reader debate question.\n")
         + "STRICT RULES:\n"
@@ -450,7 +476,11 @@ def get_channel_strategy(strategy: dict, ck: str) -> dict:
     by_ch = (strategy.get("by_channel") or {}).get(ck) or {}
     if by_ch.get("sample_size", 0) >= 2:
         return {**glob, **{k: v for k, v in by_ch.items() if v}}
-    return glob
+    merged = dict(glob)
+    for k in ("top_comment_style", "top_first_comments", "avoid_first_comments"):
+        if by_ch.get(k):
+            merged[k] = by_ch[k]
+    return merged
 
 
 def pick_style(strategy: dict, ch_strat: dict, key: str, top_key: str) -> tuple[str, str]:
@@ -458,6 +488,17 @@ def pick_style(strategy: dict, ch_strat: dict, key: str, top_key: str) -> tuple[
     top = ch_strat.get(top_key)
     chosen = top if (top in styles and random.random() < 0.65) else random.choice(list(styles.keys()))
     return chosen, styles[chosen]
+
+
+def pick_comment_style(ch_strat: dict) -> tuple[str, str]:
+    valid_keys = list(COMMENT_STYLE_OPTIONS.keys())
+    top = ch_strat.get("top_comment_style")
+    if top in COMMENT_STYLE_OPTIONS and random.random() < 0.70:
+        chosen = top
+    else:
+        pool = [k for k in valid_keys if k != top] or valid_keys
+        chosen = random.choice(pool)
+    return chosen, COMMENT_STYLE_OPTIONS[chosen][2]
 
 
 def post_first_comment(comp_key: str, ck: str, page_id: str, pid: str, cmsg: str, orig_delay: int, posted: list, posted_path: Path):
@@ -704,14 +745,11 @@ def main():
                 report = reports[story["url"]]
                 article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
                 cap_name, cap_tpl = pick_style(strategy, ch_strat, "caption_styles", "top_caption_style")
-                com_name, com_tpl = pick_style(strategy, ch_strat, "comment_styles", "top_comment_style")
+                com_name, com_tpl = pick_comment_style(ch_strat)
                 article_url = with_utm(article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
                 txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
                 is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
                 allow_gear = (ck in ("usfd", "agw") and is_readiness and random.random() < 0.35)
-                if not allow_gear and com_name == "link_plus_gear":
-                    com_name = "link_plus_question"
-                    com_tpl = strategy["comment_styles"].get("link_plus_question", "Read the full report here: {article_url}")
                 ai_pkg = ai_write_reel_package(
                     ch, ck, story, report, article_url, cap_name, com_name,
                     ch_strat.get("top_hook_narrations") or ch_strat.get("top_hooks"),
@@ -719,12 +757,14 @@ def main():
                     avoid_hooks=ch_strat.get("avoid_hook_narrations"),
                     top_pacing=ch_strat.get("top_pacing"),
                     top_outro=ch_strat.get("top_outro_style"),
+                    top_first_comments=ch_strat.get("top_first_comments"),
+                    avoid_first_comments=ch_strat.get("avoid_first_comments"),
                 )
                 if ai_pkg:
                     script, caption, first_comment = ai_pkg["script"], ai_pkg["caption"], ai_pkg["first_comment"]
                     pacing_key = ai_pkg.get("pacing", "")
                     outro_key = ai_pkg.get("outro_style", "")
-                    print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']} (pacing={pacing_key}, outro={outro_key})")
+                    print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']} (pacing={pacing_key}, outro={outro_key}, comment_style={com_name})")
                 else:
                     script = build_channel_script(ck, story, report)
                     pacing_key, outro_key = "standard_news", ""
@@ -812,6 +852,7 @@ def main():
                         "pacing": pacing_key,
                         "outro_style": outro_key,
                         "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
+                        "first_comment_text": clean_comment,
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
                     posted_path.write_text(json.dumps(posted[-600:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

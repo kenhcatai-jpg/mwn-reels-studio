@@ -1,8 +1,8 @@
-name: Every-3-Days Top 3 Reels Analyzer
+name: Every-2-Days Top 3 Reels & Comment/Reply Analyzer
 
 on:
   schedule:
-    - cron: "29 3 */3 * *"
+    - cron: "29 3 */2 * *"
   workflow_dispatch:
 
 concurrency:
