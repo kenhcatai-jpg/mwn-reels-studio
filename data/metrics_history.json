@@ -13,17 +13,6 @@
       "posts_recent": 7
     },
     {
-      "channel": "aw",
-      "name": "The American Wire",
-      "page_id": "1401313029732748",
-      "url": "https://www.facebook.com/1401313029732748",
-      "reach": 987,
-      "views": 1137,
-      "engagement": 2,
-      "followers": 0,
-      "posts_recent": 7
-    },
-    {
       "channel": "usfd",
       "name": "US Frontline Dispatch",
       "page_id": "1484406524758332",
@@ -60,20 +49,14 @@
   "daily": [
     {
       "date": "2026-12-05",
-      "reach": 1096,
-      "views": 1295,
-      "engagement": 2,
+      "reach": 718,
+      "views": 857,
+      "engagement": 0,
       "followers": 0,
       "by_page": {
         "1531460410046280": {
           "reach": 327,
           "views": 407,
-          "engagement": 0,
-          "followers": 0
-        },
-        "1401313029732748": {
-          "reach": 378,
-          "views": 438,
           "engagement": 0,
           "followers": 0
         },
@@ -87,9 +70,9 @@
     },
     {
       "date": "2026-12-06",
-      "reach": 4207,
-      "views": 4989,
-      "engagement": 13,
+      "reach": 3220,
+      "views": 3852,
+      "engagement": 11,
       "followers": 7,
       "by_page": {
         "1531460410046280": {
@@ -97,12 +80,6 @@
           "views": 1821,
           "engagement": 6,
           "followers": 5
-        },
-        "1401313029732748": {
-          "reach": 987,
-          "views": 1137,
-          "engagement": 2,
-          "followers": 0
         },
         "1484406524758332": {
           "reach": 1140,

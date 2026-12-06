@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 5 Facebook Fanpages + Bluesky).
-- Scans real reader comments directly on each Reel's video ID (post_id) across all 5 Fanpages
+Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 4 Facebook Fanpages + Bluesky).
+- Scans real reader comments directly on each Reel's video ID (post_id) across all 4 Fanpages
   using each Page's own live Graph API token (with Composio fallback).
 - Sends TRUE nested replies directly under each reader's comment using each Page's own live Graph API token
   (fetched in memory from FACEBOOK_LIST_MANAGED_PAGES) so every reply appears under the exact Author Page.
@@ -30,7 +30,7 @@ KEY_IDX = {m: 0 for m in GEMINI_MODELS}
 OWN_PAGE_IDS = (
     {str(v.get("page_id", "")) for v in json.loads(Path("channels.json").read_text(encoding="utf-8")).values() if v.get("page_id")}
     if Path("channels.json").exists()
-    else {"1531460410046280", "1401313029732748", "1484406524758332", "1375529128986682", "1489084377623417"}
+    else {"1531460410046280", "1484406524758332", "1375529128986682", "1489084377623417"}
 )
 MAX_REPLIES_PER_RUN = 6
 
@@ -206,6 +206,8 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool) ->
     for item in posted[-30:]:
         pid = str(item.get("post_id") or "")
         ck = item.get("channel", "mwn")
+        if ck not in channels:
+            continue
         page_id = str(item.get("page_id") or channels.get(ck, {}).get("page_id", ""))
         brand = channels.get(ck, {}).get("name", "Meridian World News")
         if not pid or not page_id:

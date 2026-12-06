@@ -612,7 +612,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "aw", "usfd", "agw", "atw"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)

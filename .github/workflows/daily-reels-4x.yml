@@ -9,9 +9,9 @@ on:
         default: false
         type: boolean
       channels:
-        description: "Comma-separated channels (default: all 5)"
+        description: "Comma-separated channels (default: all 4)"
         required: false
-        default: "mwn,aw,usfd,agw,atw"
+        default: "mwn,usfd,agw,atw"
         type: string
 
 concurrency:
@@ -32,7 +32,7 @@ jobs:
           python-version: "3.11"
       - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
         run: pip install -r requirements.txt
-      - name: Run 5-channel Reels pipeline (natural jitter + 5-10m page stagger)
+      - name: Run 4-channel Reels pipeline (natural jitter + 5-10m page stagger)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -42,7 +42,7 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           CHS="${{ inputs.channels }}"
-          if [ -z "$CHS" ]; then CHS="mwn,aw,usfd,agw,atw"; fi
+          if [ -z "$CHS" ]; then CHS="mwn,usfd,agw,atw"; fi
           if [ "${{ inputs.immediate }}" = "true" ]; then
             python3 scripts/auto_pipeline.py --channels "$CHS" --jitter-max-sec 0 --page-stagger-max-sec 180 --min-gap-hours 0
           else

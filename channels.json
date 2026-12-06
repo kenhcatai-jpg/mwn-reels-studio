@@ -18,31 +18,6 @@
       "sub_accent": "#38BDF8"
     }
   },
-  "aw": {
-    "name": "The American Wire",
-    "badge": "THE AMERICAN WIRE",
-    "page_id": "1401313029732748",
-    "kokoro_voice": "af_heart",
-    "kokoro_speed": 1.06,
-    "preferred_categories": [
-      "Business",
-      "US & Canada",
-      "Innovation"
-    ],
-    "writing_style": "Fast-paced Wall Street / Axios brief: punchy hooks, focus on U.S. economy, jobs, and everyday wallet impact.",
-    "cta_line": "Follow The American Wire · Live at mwnwire.live",
-    "niche_rule": "ONLY U.S. economy, inflation, Federal Reserve, jobs, taxes, stock market, consumer prices, tariffs, housing, or U.S. business/policy impacting American wallets. STRICTLY REJECT foreign soccer/sports (e.g. Premier League, Man Utd), celebrity gossip, or non-U.S. local news.",
-    "theme": {
-      "mode": "light_paper",
-      "bg": "#F4F1EA",
-      "card_bg": "#0F172A",
-      "card_text": "#F8FAFC",
-      "accent": "#D97706",
-      "highlight": "#F59E0B",
-      "sub_bg": "#111827",
-      "sub_accent": "#FBBF24"
-    }
-  },
   "usfd": {
     "name": "US Frontline Dispatch",
     "badge": "USFD · ALERT DESK",

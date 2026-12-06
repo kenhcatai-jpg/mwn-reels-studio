@@ -20,13 +20,6 @@ PAGES = [
         "description": "Meridian World News delivers fast, clear U.S. and global news briefings across geopolitics, business, tech, and climate. Full reports: https://mwnwire.live/ | Preparedness gear partner: https://elesurvivor.com/",
     },
     {
-        "page_id": "1401313029732748",
-        "name": "The American Wire",
-        "website": "https://mwnwire.live/",
-        "about": "Fast U.S. economy, jobs, tech, and everyday wallet briefings — read the full wire at mwnwire.live.",
-        "description": "The American Wire breaks down U.S. markets, jobs, inflation, and policy shifts in 60 seconds. Full coverage: https://mwnwire.live/ | Field-tested U.S. readiness gear: https://elesurvivor.com/",
-    },
-    {
         "page_id": "1484406524758332",
         "name": "US Frontline Dispatch",
         "website": "https://mwnwire.live/",

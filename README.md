@@ -5,7 +5,6 @@ Automatically transforms stories from `https://mwnwire.live/` into **3 completel
 | Channel | Fanpage | Visual Theme | Writing Angle | Kokoro-ONNX Voice |
 | :--- | :--- | :--- | :--- | :--- |
 | `mwn` | Meridian World News | Dark Navy + White Cards + Crimson Highlighter | Analytical Global Correspondent | `bm_george` (British Male) |
-| `aw` | The American Wire | Broadsheet Paper + Navy Cards + Gold Highlighter | Fast U.S. Market & Wallet Brief | `af_heart` (American Female) |
 | `usfd` | US Frontline Dispatch | Tactical Charcoal + Olive Cards + Red/Orange Alerts | High-Urgency Readiness + `elesurvivor.com` CTA | `am_michael` (American Male) |
 
 ## Quick Start (Windows / Linux)

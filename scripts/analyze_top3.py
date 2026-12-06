@@ -40,6 +40,7 @@ def main():
 
     posted_path = Path("data/posted_reels.json")
     posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+    active_channels = set(json.loads(Path("channels.json").read_text(encoding="utf-8")).keys()) if Path("channels.json").exists() else set()
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
 
     if not posted:
@@ -48,6 +49,8 @@ def main():
 
     scored = []
     for p in posted[-40:]:
+        if active_channels and p.get("channel") not in active_channels:
+            continue
         pid = p.get("composite_id") or p.get("post_id")
         page_id = str(p.get("page_id", ""))
         views, likes, comments = 0, 0, 0

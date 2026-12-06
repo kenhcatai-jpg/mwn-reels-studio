@@ -205,9 +205,6 @@ def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
     if channel_key == "mwn":
         kicker, heading, callout = "GLOBAL BRIEFING", "3 KEY TAKEAWAYS", "Why It Matters Globally"
         outro = "Read the full report at Meridian World News."
-    elif channel_key == "aw":
-        kicker, heading, callout = "U.S. MARKET FLASH", "WHAT IT MEANS FOR YOU", "Direct Impact on Americans"
-        outro = "Follow The American Wire for daily U.S. updates."
     elif channel_key == "agw":
         kicker, heading, callout = "GRID & STORM ALERT", "HOW TO PREPARE NOW", "Power & Weather Impact"
         outro = "Full readiness guide at mwnwire.live."
@@ -356,7 +353,7 @@ def pick_style(strategy: dict, key: str, top_key: str) -> tuple[str, str]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channels", default="mwn,aw,usfd,agw,atw")
+    ap.add_argument("--channels", default="mwn,usfd,agw,atw")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     ap.add_argument("--page-stagger-max-sec", type=int, default=0)
