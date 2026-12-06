@@ -158,25 +158,37 @@ def cleanup_old_release_assets(max_age_hours: int = 24) -> None:
         print(f"[CLEANUP WARN] {e}")
 
 
-def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False) -> dict | None:
+PACING_OPTIONS = {
+    "fast_flash": ("FAST FLASH (13-16s total)", "1 ultra-short punchy sentence per scene (8-14 words max).", [3.2, 3.4, 3.8, 2.2]),
+    "standard_news": ("STANDARD NEWS (18-22s total)", "1 crisp spoken sentence per scene (14-20 words).", [4.2, 4.5, 5.0, 2.8]),
+    "deep_teaser": ("DEEP TEASER (24-30s total)", "2 tight analytical sentences on scenes 2 & 3 (22-30 words) to build tension before the cliffhanger.", [4.5, 6.2, 6.8, 3.2]),
+}
+
+OUTRO_OPTIONS = {
+    "debate_cliffhanger": "Debate Cliffhanger: end with a sharp 2-sided question inviting viewers to weigh in and read the full breakdown on mwnwire.live.",
+    "missing_detail": "Missing-Detail Tease: tell viewers the biggest twist or full timeline is waiting in the full report at mwnwire.live.",
+    "first_comment_pointer": "First-Comment Pointer: point viewers naturally to the link in the first comment to read the full story.",
+    "household_impact": "Household-Impact Hook: tease what this means next for everyday Americans and direct them to mwnwire.live.",
+    "short_punchy_stop": "Short Punchy Stop: end with ONE blunt 7-10 word question that sparks debate (do NOT say 'Read the full report').",
+    "insider_follow_up": "Insider Follow-Up: say the key documents/numbers we couldn't fit in this clip are up now on mwnwire.live.",
+}
+
+
+def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False, avoid_hooks: list | None = None, top_pacing: str | None = None, top_outro: str | None = None) -> dict | None:
     """Uses Gemini with multi-key rotation to write a fresh, channel-unique 4-scene Reel script + caption + first comment."""
     if not GEMINI_KEYS or all(KEY_IDX.get(m, 0) >= len(GEMINI_KEYS) for m in GEMINI_MODELS):
         return None
 
-    pacing = random.choice([
-        ("FAST FLASH (13-16s total)", "1 ultra-short punchy sentence per scene (8-14 words max).", [3.2, 3.4, 3.8, 2.2]),
-        ("STANDARD NEWS (18-22s total)", "1 crisp spoken sentence per scene (14-20 words).", [4.2, 4.5, 5.0, 2.8]),
-        ("DEEP TEASER (24-30s total)", "2 tight analytical sentences on scenes 2 & 3 (22-30 words) to build tension before the cliffhanger.", [4.5, 6.2, 6.8, 3.2]),
-    ])
-    outro_style = random.choice([
-        "Debate Cliffhanger: end with a sharp 2-sided question inviting viewers to weigh in and read the full breakdown on mwnwire.live.",
-        "Missing-Detail Tease: tell viewers the biggest twist or full timeline is waiting in the full report at mwnwire.live.",
-        "First-Comment Pointer: point viewers naturally to the link in the first comment to read the full story.",
-        "Household-Impact Hook: tease what this means next for everyday Americans and direct them to mwnwire.live.",
-        "Short Punchy Stop: end with ONE blunt 7-10 word question that sparks debate (do NOT say 'Read the full report').",
-        "Insider Follow-Up: say the key documents/numbers we couldn't fit in this clip are up now on mwnwire.live.",
-    ])
-    pacing_name, pacing_rule, scene_durs = pacing
+    if top_pacing in PACING_OPTIONS and random.random() < 0.70:
+        pacing_key = top_pacing
+    else:
+        pacing_key = random.choice(list(PACING_OPTIONS.keys()))
+    if top_outro in OUTRO_OPTIONS and random.random() < 0.70:
+        outro_key = top_outro
+    else:
+        outro_key = random.choice(list(OUTRO_OPTIONS.keys()))
+    pacing_name, pacing_rule, scene_durs = PACING_OPTIONS[pacing_key]
+    outro_style = OUTRO_OPTIONS[outro_key]
 
     sys_prompt = (
         "You are a viral U.S. short-form news producer creating a 9:16 vertical Reel script in English.\n"
@@ -187,6 +199,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         f"Winning Caption Formula to follow: {cap_style}\n"
         f"Winning First-Comment Formula to follow: {com_style}\n"
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
+        + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
         + ("MWN DAILY 60-SECOND HOOK RULE: Open hook_narration within the first 5 words with a concrete dollar figure, percentage, rate, or direct American household wallet impact (e.g., 'Your mortgage rate just shifted...', 'A $X billion move just hit...'). Keep a crisp 60-second Bloomberg/Morning Brew cadence and include \"bottom_line\": \"<= 52 char wallet takeaway\" in JSON.\n" if channel_key == "mwnd" else "")
         + ("First-Comment Gear Rule: Since this story is about weather/outages/readiness, you may add ONE brief natural mention of https://elesurvivor.com/ AFTER the exact article URL.\n" if allow_gear_promo else "First-Comment Gear Rule: Do NOT promote elesurvivor.com in this comment—link ONLY the exact article URL plus a natural reader debate question.\n")
         + "STRICT RULES:\n"
@@ -244,7 +257,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                         {"type": "outro", "duration": scene_durs[3], "narration": parsed["outro_narration"]},
                     ],
                 }
-                return {"script": script, "caption": parsed["caption"], "first_comment": parsed["first_comment"]}
+                return {"script": script, "caption": parsed["caption"], "first_comment": parsed["first_comment"], "pacing": pacing_key, "outro_style": outro_key}
             except urllib.error.HTTPError as e:
                 if e.code in (429, 403):
                     print(f"[ROTATE] {model} key #{idx + 1} hit HTTP {e.code}, switching...")
@@ -380,7 +393,7 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
     return script
 
 
-def ai_pick_niche_story(ch: dict, candidates: list[dict]) -> dict | None:
+def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list | None = None) -> dict | None:
     """Uses Gemini as a strict editorial gatekeeper (PASS/FAIL) to pick the best genuine niche story."""
     rule = ch.get("niche_rule", "")
     if not rule or not candidates or not GEMINI_KEYS:
@@ -392,7 +405,8 @@ def ai_pick_niche_story(ch: dict, candidates: list[dict]) -> dict | None:
     sys_prompt = (
         f"You are the strict editorial gatekeeper for '{ch['name']}'.\n"
         f"CHANNEL NICHE RULE: {rule}\n"
-        "Evaluate the numbered news candidates below. Pick the SINGLE best index that genuinely PASSES the niche rule.\n"
+        + (f"RETENTION TIE-BREAKER: If multiple candidates strictly pass the niche rule, slightly prefer categories that recently achieved high viewer retention on this channel: {top_categories}.\n" if top_categories else "")
+        + "Evaluate the numbered news candidates below. Pick the SINGLE best index that genuinely PASSES the niche rule.\n"
         "Never fall for wordplay (e.g., a politician named 'Waters' is NOT about water; 'powerful committee' is NOT about power grids).\n"
         "Reject (-1) any candidate involving graphic violence, executions, shootings, kidnappings, terrorism, suicide, or generic stub headlines.\n"
         'Return ONLY valid JSON: {"best_index": <int or -1 if none pass>, "reason": "brief reason"}'
@@ -430,10 +444,18 @@ def ai_pick_niche_story(ch: dict, candidates: list[dict]) -> dict | None:
     return None
 
 
-def pick_style(strategy: dict, key: str, top_key: str) -> tuple[str, str]:
+def get_channel_strategy(strategy: dict, ck: str) -> dict:
+    glob = strategy.get("global") or strategy
+    by_ch = (strategy.get("by_channel") or {}).get(ck) or {}
+    if by_ch.get("sample_size", 0) >= 2:
+        return {**glob, **{k: v for k, v in by_ch.items() if v}}
+    return glob
+
+
+def pick_style(strategy: dict, ch_strat: dict, key: str, top_key: str) -> tuple[str, str]:
     styles = strategy[key]
-    top = strategy.get(top_key)
-    chosen = top if (top in styles and random.random() < 0.60) else random.choice(list(styles.keys()))
+    top = ch_strat.get(top_key)
+    chosen = top if (top in styles and random.random() < 0.65) else random.choice(list(styles.keys()))
     return chosen, styles[chosen]
 
 
@@ -563,6 +585,7 @@ def main():
                 time.sleep(min(20.0, rem_sleep))
         try:
             ch = channels[ck]
+            ch_strat = get_channel_strategy(strategy, ck)
             ch_q = ai_queue.get(ck, [])
             q_item = None
             while ch_q:
@@ -587,6 +610,8 @@ def main():
                 cap_name = q_item.get("caption_style", "ai_queue")
                 com_name = q_item.get("comment_style", "ai_queue")
                 variant = q_item.get("video_variant", "ai_custom")
+                pacing_key = q_item.get("pacing", "")
+                outro_key = q_item.get("outro_style", "")
                 article_url = with_utm(raw_article_url, "facebook", "reel_comment", ck, cap_name)
                 if raw_article_url and raw_article_url in first_comment and "utm_source=" not in first_comment:
                     first_comment = first_comment.replace(raw_article_url, article_url)
@@ -605,19 +630,23 @@ def main():
                     print(f"[{ck.upper()}] [SKIP] No unique safe story available (zero-duplicate policy)")
                     continue
                 pref_cats = ch.get("preferred_categories") or []
-                cat_first = [a for a in base_pool if a.get("category") in pref_cats]
-                rest_pool = [a for a in base_pool if a.get("category") not in pref_cats]
-                ranked_candidates = (cat_first + rest_pool)[:18]
-                story = ai_pick_niche_story(ch, ranked_candidates) if ch.get("niche_rule") else None
+                top_cats = ch_strat.get("top_categories") or []
+                cat_top = [a for a in base_pool if a.get("category") in pref_cats and a.get("category") in top_cats]
+                cat_rest = [a for a in base_pool if a.get("category") in pref_cats and a.get("category") not in top_cats]
+                other_top = [a for a in base_pool if a.get("category") not in pref_cats and a.get("category") in top_cats]
+                rest_pool = [a for a in base_pool if a.get("category") not in pref_cats and a.get("category") not in top_cats]
+                cat_first = cat_top + cat_rest
+                ranked_candidates = (cat_first + other_top + rest_pool)[:18]
+                story = ai_pick_niche_story(ch, ranked_candidates, top_cats) if ch.get("niche_rule") else None
                 if story is None:
-                    pool = cat_first if cat_first else base_pool
+                    pool = cat_first if cat_first else (other_top + rest_pool)
                     story = random.choice(pool[:8])
                 used_urls_this_run.add(story["url"])
                 used_titles_this_run.add(normalize_title(story.get("title", "")))
                 report = reports[story["url"]]
                 article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
-                cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
-                com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
+                cap_name, cap_tpl = pick_style(strategy, ch_strat, "caption_styles", "top_caption_style")
+                com_name, com_tpl = pick_style(strategy, ch_strat, "comment_styles", "top_comment_style")
                 article_url = with_utm(article_url, "facebook", "reel_comment", ck, cap_name)
                 txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
                 is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
@@ -625,12 +654,22 @@ def main():
                 if not allow_gear and com_name == "link_plus_gear":
                     com_name = "link_plus_question"
                     com_tpl = strategy["comment_styles"].get("link_plus_question", "Read the full report here: {article_url}")
-                ai_pkg = ai_write_reel_package(ch, ck, story, report, article_url, cap_name, com_name, strategy.get("top_hooks"), allow_gear)
+                ai_pkg = ai_write_reel_package(
+                    ch, ck, story, report, article_url, cap_name, com_name,
+                    ch_strat.get("top_hook_narrations") or ch_strat.get("top_hooks"),
+                    allow_gear,
+                    avoid_hooks=ch_strat.get("avoid_hook_narrations"),
+                    top_pacing=ch_strat.get("top_pacing"),
+                    top_outro=ch_strat.get("top_outro_style"),
+                )
                 if ai_pkg:
                     script, caption, first_comment = ai_pkg["script"], ai_pkg["caption"], ai_pkg["first_comment"]
-                    print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']}")
+                    pacing_key = ai_pkg.get("pacing", "")
+                    outro_key = ai_pkg.get("outro_style", "")
+                    print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']} (pacing={pacing_key}, outro={outro_key})")
                 else:
                     script = build_channel_script(ck, story, report)
+                    pacing_key, outro_key = "standard_news", ""
                     cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
                     caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
                     first_comment = com_tpl.format(article_url=article_url)
@@ -638,7 +677,7 @@ def main():
                 prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
                 channel_variants = ALL_VARIANTS + ["daily_60s_brief"] if ck == "mwnd" else ALL_VARIANTS
                 avail_v = [v for v in channel_variants if v not in used_variants_this_run and v != prev_v] or [v for v in channel_variants if v not in used_variants_this_run] or channel_variants
-                top_v = strategy.get("top_variant")
+                top_v = ch_strat.get("top_variant")
                 if ck == "mwnd" and "daily_60s_brief" in avail_v and random.random() < 0.55:
                     variant = "daily_60s_brief"
                 elif top_v in avail_v and random.random() < 0.50:
@@ -661,6 +700,7 @@ def main():
             timings = json.loads((out_dir / f"{ck}_timings.json").read_text())
             for sc, tm in zip(script["scenes"], timings["scenes"]):
                 sc["duration"] = tm["duration"]
+            duration_sec = round(sum(float(tm.get("duration", 0)) for tm in timings.get("scenes", [])), 2)
             script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
             mp4_path = out_dir / f"{ck}_{int(time.time())}.mp4"
@@ -702,8 +742,13 @@ def main():
                     posted.append({
                         "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
                         "story_url": story["url"], "article_url": article_url, "title": story["title"],
+                        "category": story.get("category", ""),
                         "variant": script.get("variant", "breaking_explainer"),
                         "hook": (script.get("scenes") or [{}])[0].get("headline", ""),
+                        "hook_narration": (script.get("scenes") or [{}])[0].get("narration", ""),
+                        "duration_sec": duration_sec,
+                        "pacing": pacing_key,
+                        "outro_style": outro_key,
                         "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
