@@ -41,7 +41,7 @@ PAGES = [
         "description": "American Tech Wire delivers fast U.S. technology, AI, chip war, and cybersecurity briefings. Full reports: https://mwnwire.live/",
     },
     {
-        "page_id": "61597440264380",
+        "page_id": "1382397188299767",
         "name": "MWN Daily",
         "website": "https://mwnwire.live/",
         "about": "Daily US & world headlines, economy shifts, and breaking news in 60 seconds. mwnwire.live | Contact: contact@mwnwire.live",
