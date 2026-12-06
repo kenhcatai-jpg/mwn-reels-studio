@@ -26,9 +26,18 @@ from PIL import Image
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_BASE = "https://mwnwire.live"
 BSKY_PDS = "https://bsky.social/xrpc"
-GEMINI_KEYS = [k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()]
+GEMINI_KEYS = list(dict.fromkeys(k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()))
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-KEY_IDX = [0]
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
+KEY_IDX = {m: 0 for m in GEMINI_MODELS}
+
+
+def extract_gemini_text(data: dict) -> str:
+    cand = (data.get("candidates") or [{}])[0]
+    parts = cand.get("content", {}).get("parts") or []
+    return " ".join(
+        p.get("text", "").strip() for p in parts if not p.get("thought") and p.get("text")
+    ).strip()
 
 # 3 high-signal hashtags per category to enter Bluesky Custom News Feeds
 CAT_TAGS = {
@@ -113,7 +122,7 @@ def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: lis
     tags = CAT_TAGS.get(story.get("category", "World"), ["#USNews", "#BreakingNews", "#WorldNews"])
     tag_str = " ".join(tags[:3])
     fallback = f"{story['title'][:175]} — What's your take?\n\n{tag_str}"
-    if not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
+    if not GEMINI_KEYS:
         return fallback
 
     sys_prompt = (
@@ -130,38 +139,43 @@ def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: lis
     )
     body_txt = "\n".join(report.get("paragraphs", [])) or story.get("summary", "")
     user_txt = f"Category: {story['category']}\nTitle: {story['title']}\nArticle:\n{body_txt[:1000]}"
-    payload = {
-        "systemInstruction": {"parts": [{"text": sys_prompt}]},
-        "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
-        "generationConfig": {"temperature": 0.75, "maxOutputTokens": 1024},
-    }
-    while KEY_IDX[0] < len(GEMINI_KEYS):
-        key = GEMINI_KEYS[KEY_IDX[0]]
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
-        try:
-            res = http_json(url, payload)
-            txt = res["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"').strip()
-            txt = re.sub(r"https?://\S+", "", txt).strip()
-            txt = re.sub(r"#\w+", "", txt).strip()
-            max_body = 294 - len(tag_str) - 2
-            if len(txt) > max_body:
-                cut = txt[:max_body]
-                last_end = max(cut.rfind("?"), cut.rfind("!"), cut.rfind("."))
-                if last_end >= 45:
-                    txt = cut[:last_end + 1].strip()
-                else:
-                    txt = cut.rsplit(" ", 1)[0].rstrip(",;:- ") + "."
-            # Reject truncated fragments (e.g., < 45 chars or missing terminal punctuation)
-            if len(txt) < 45 or txt[-1] not in ".?!…":
-                return fallback
-            return f"{txt}\n\n{tag_str}"
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 403):
-                KEY_IDX[0] += 1
-                continue
-            return fallback
-        except Exception:
-            return fallback
+    for model in GEMINI_MODELS:
+        gen_cfg: dict = {"temperature": 0.75, "maxOutputTokens": 1024}
+        if "gemini-3-flash" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        payload = {
+            "systemInstruction": {"parts": [{"text": sys_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
+            "generationConfig": gen_cfg,
+        }
+        start_idx = KEY_IDX.get(model, 0)
+        for idx in range(start_idx, len(GEMINI_KEYS)):
+            key = GEMINI_KEYS[idx]
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            try:
+                res = http_json(url, payload)
+                txt = extract_gemini_text(res).strip('"').strip()
+                txt = re.sub(r"https?://\S+", "", txt).strip()
+                txt = re.sub(r"#\w+", "", txt).strip()
+                max_body = 294 - len(tag_str) - 2
+                if len(txt) > max_body:
+                    cut = txt[:max_body]
+                    last_end = max(cut.rfind("?"), cut.rfind("!"), cut.rfind("."))
+                    if last_end >= 45:
+                        txt = cut[:last_end + 1].strip()
+                    else:
+                        txt = cut.rsplit(" ", 1)[0].rstrip(",;:- ") + "."
+                # Reject truncated fragments (e.g., < 45 chars or missing terminal punctuation)
+                if len(txt) < 45 or txt[-1] not in ".?!…":
+                    return fallback
+                return f"{txt}\n\n{tag_str}"
+            except urllib.error.HTTPError as e:
+                if e.code in (429, 403):
+                    KEY_IDX[model] = idx + 1
+                    continue
+                break
+            except Exception:
+                break
     return fallback
 
 
@@ -190,6 +204,10 @@ def analyze_top3(identifier: str, app_password: str):
             # Discover rewards replies & quotes heavily over passive likes
             score = likes + replies * 5 + reposts * 4 + quotes * 6
             scored.append({**p, "likes": likes, "replies": replies, "reposts": reposts, "quotes": quotes, "score": score})
+
+    if not scored:
+        print("[BSKY ANALYZE] No valid scored Bluesky posts.")
+        return
 
     scored.sort(key=lambda x: x["score"], reverse=True)
     top3 = scored[:3]

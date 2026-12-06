@@ -35,6 +35,17 @@ OWN_PAGE_IDS = (
 MAX_REPLIES_PER_RUN = 6
 
 
+def is_composio_success(resp: dict) -> bool:
+    if not isinstance(resp, dict):
+        return False
+    if resp.get("successful") is True:
+        return True
+    try:
+        return bool((resp.get("data", {}).get("results") or [{}])[0].get("response", {}).get("successful") is True)
+    except Exception:
+        return False
+
+
 def http_json(url: str, data: dict | None = None, headers: dict | None = None, method: str | None = None):
     hdrs = {"User-Agent": UA, "Accept": "application/json"}
     if headers:
@@ -307,7 +318,7 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool) ->
             if not ok:
                 bare_cid = cid.split("_")[-1] if "_" in cid else cid
                 r_res = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": bare_cid, "message": reply_txt})
-                ok = '"successful":true' in str(r_res) or r_res.get("successful") is True
+                ok = is_composio_success(r_res)
                 print(f"[FB FALLBACK NESTED REPLY] {brand} bare_cid={bare_cid} -> ok={ok}")
         if ok:
             mark_seen(cid)

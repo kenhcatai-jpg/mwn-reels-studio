@@ -77,14 +77,19 @@ def pick_best_with_ai_vision(headline: str, candidates: list[dict]) -> dict:
         for key in GEMINI_KEYS:
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
+                gen_cfg: dict = {"temperature": 0.2, "responseMimeType": "application/json"}
+                if "gemini-3-flash" in GEMINI_MODEL:
+                    gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
                 payload = json.dumps({
                     "contents": [{"role": "user", "parts": parts}],
-                    "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
+                    "generationConfig": gen_cfg,
                 }).encode("utf-8")
                 req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
                 with urllib.request.urlopen(req, timeout=25) as r:
                     d = json.loads(r.read().decode("utf-8"))
-                ans = json.loads(d["candidates"][0]["content"]["parts"][0]["text"])
+                raw_parts = (d.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
+                txt = " ".join(p.get("text", "").strip() for p in raw_parts if not p.get("thought") and p.get("text")).strip()
+                ans = json.loads(txt)
                 bi = int(ans.get("best_index", 0))
                 if 0 <= bi < len(candidates):
                     print(f"[AI VISION PICK] #{bi} (inspected {loaded} thumbs) | reason: {ans.get('reason', '')}")

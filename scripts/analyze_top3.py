@@ -79,6 +79,10 @@ def main():
         score = views + likes * 5 + comments * 15
         scored.append({**p, "views": views, "likes": likes, "comments": comments, "score": score})
 
+    if not scored:
+        print("No active-channel posted Reels to analyze.")
+        return
+
     scored.sort(key=lambda x: x["score"], reverse=True)
     top3 = scored[:3]
 

@@ -15,9 +15,36 @@ REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
 
 RAW_KEYS = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")
-GEMINI_KEYS = [k.strip() for k in RAW_KEYS.split(",") if k.strip()]
+GEMINI_KEYS = list(dict.fromkeys(k.strip() for k in RAW_KEYS.split(",") if k.strip()))
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-KEY_IDX = [0]
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
+KEY_IDX = {m: 0 for m in GEMINI_MODELS}
+
+
+def extract_gemini_text(data: dict) -> str:
+    cand = (data.get("candidates") or [{}])[0]
+    parts = cand.get("content", {}).get("parts") or []
+    return " ".join(
+        p.get("text", "").strip() for p in parts if not p.get("thought") and p.get("text")
+    ).strip()
+
+
+def is_composio_success(resp: dict) -> bool:
+    if not isinstance(resp, dict):
+        return False
+    if resp.get("successful") is True:
+        return True
+    inner = resp
+    try:
+        txt = resp.get("result", {}).get("content", [{}])[0].get("text")
+        if isinstance(txt, str) and txt.strip():
+            inner = json.loads(txt)
+    except Exception:
+        pass
+    try:
+        return bool((inner.get("data", {}).get("results") or [{}])[0].get("response", {}).get("successful") is True)
+    except Exception:
+        return False
 
 
 def with_utm(url: str, source: str, medium: str, campaign: str, content: str = "") -> str:
@@ -182,45 +209,50 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         f"CTA Brand Line: {ch['cta_line']}\n"
         f"Article Text:\n{body_txt[:1500]}"
     )
-    payload = json.dumps({
-        "systemInstruction": {"parts": [{"text": sys_prompt}]},
-        "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
-        "generationConfig": {"temperature": 0.75, "responseMimeType": "application/json"},
-    }).encode("utf-8")
+    for model in GEMINI_MODELS:
+        gen_cfg: dict = {"temperature": 0.75, "responseMimeType": "application/json"}
+        if "gemini-3-flash" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        payload = json.dumps({
+            "systemInstruction": {"parts": [{"text": sys_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
+            "generationConfig": gen_cfg,
+        }).encode("utf-8")
 
-    while KEY_IDX[0] < len(GEMINI_KEYS):
-        key = GEMINI_KEYS[KEY_IDX[0]]
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
-        req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                data = json.loads(r.read().decode("utf-8"))
-            parsed = json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
-            script = {
-                "channel": channel_key,
-                "source": story["source"],
-                "title": story.get("title", ""),
-                "main_subject": parsed.get("main_subject", ""),
-                "secondary_visual": parsed.get("secondary_visual", ""),
-                "image": story.get("image", ""),
-                "scenes": [
-                    {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
-                    {"type": "evidence", "duration": scene_durs[1], "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
-                    {"type": "points", "duration": scene_durs[2], "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
-                    {"type": "outro", "duration": scene_durs[3], "narration": parsed["outro_narration"]},
-                ],
-            }
-            return {"script": script, "caption": parsed["caption"], "first_comment": parsed["first_comment"]}
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 403):
-                print(f"[ROTATE] Gemini key #{KEY_IDX[0] + 1} hit HTTP {e.code}, switching...")
-                KEY_IDX[0] += 1
-                continue
-            print(f"[WARN] Gemini HTTP {e.code}")
-            return None
-        except Exception as e:
-            print(f"[WARN] Gemini parse failed: {e}")
-            return None
+        start_idx = KEY_IDX.get(model, 0)
+        for idx in range(start_idx, len(GEMINI_KEYS)):
+            key = GEMINI_KEYS[idx]
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                parsed = json.loads(extract_gemini_text(data))
+                script = {
+                    "channel": channel_key,
+                    "source": story["source"],
+                    "title": story.get("title", ""),
+                    "main_subject": parsed.get("main_subject", ""),
+                    "secondary_visual": parsed.get("secondary_visual", ""),
+                    "image": story.get("image", ""),
+                    "scenes": [
+                        {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
+                        {"type": "evidence", "duration": scene_durs[1], "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
+                        {"type": "points", "duration": scene_durs[2], "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
+                        {"type": "outro", "duration": scene_durs[3], "narration": parsed["outro_narration"]},
+                    ],
+                }
+                return {"script": script, "caption": parsed["caption"], "first_comment": parsed["first_comment"]}
+            except urllib.error.HTTPError as e:
+                if e.code in (429, 403):
+                    print(f"[ROTATE] {model} key #{idx + 1} hit HTTP {e.code}, switching...")
+                    KEY_IDX[model] = idx + 1
+                    continue
+                print(f"[WARN] Gemini HTTP {e.code}")
+                break
+            except Exception as e:
+                print(f"[WARN] Gemini parse failed ({model}): {e}")
+                break
     return None
 
 
@@ -333,7 +365,7 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
 def ai_pick_niche_story(ch: dict, candidates: list[dict]) -> dict | None:
     """Uses Gemini as a strict editorial gatekeeper (PASS/FAIL) to pick the best genuine niche story."""
     rule = ch.get("niche_rule", "")
-    if not rule or not candidates or not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
+    if not rule or not candidates or not GEMINI_KEYS:
         return None
     listing = "\n".join(
         f"[{i}] ({c.get('category', '')}) {c.get('title', '')} — {(c.get('summary') or '')[:110]}"
@@ -347,31 +379,36 @@ def ai_pick_niche_story(ch: dict, candidates: list[dict]) -> dict | None:
         "Reject (-1) any candidate involving graphic violence, executions, shootings, kidnappings, terrorism, suicide, or generic stub headlines.\n"
         'Return ONLY valid JSON: {"best_index": <int or -1 if none pass>, "reason": "brief reason"}'
     )
-    payload = json.dumps({
-        "systemInstruction": {"parts": [{"text": sys_prompt}]},
-        "contents": [{"role": "user", "parts": [{"text": listing}]}],
-        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json", "maxOutputTokens": 512},
-    }).encode("utf-8")
-    while KEY_IDX[0] < len(GEMINI_KEYS):
-        key = GEMINI_KEYS[KEY_IDX[0]]
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
-        req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
-        try:
-            with urllib.request.urlopen(req, timeout=25) as r:
-                data = json.loads(r.read().decode("utf-8"))
-            parsed = json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
-            idx = int(parsed.get("best_index", -1))
-            if 0 <= idx < len(candidates[:18]):
-                print(f"  [GEMINI GATEKEEPER PASS] {ch['name']} -> [{idx}] {candidates[idx]['title'][:65]} ({parsed.get('reason', '')})")
-                return candidates[idx]
-            return None
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 403):
-                KEY_IDX[0] += 1
-                continue
-            return None
-        except Exception:
-            return None
+    for model in GEMINI_MODELS:
+        gen_cfg: dict = {"temperature": 0.1, "responseMimeType": "application/json", "maxOutputTokens": 512}
+        if "gemini-3-flash" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        payload = json.dumps({
+            "systemInstruction": {"parts": [{"text": sys_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": listing}]}],
+            "generationConfig": gen_cfg,
+        }).encode("utf-8")
+        start_idx = KEY_IDX.get(model, 0)
+        for idx_k in range(start_idx, len(GEMINI_KEYS)):
+            key = GEMINI_KEYS[idx_k]
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
+            try:
+                with urllib.request.urlopen(req, timeout=25) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                parsed = json.loads(extract_gemini_text(data))
+                idx = int(parsed.get("best_index", -1))
+                if 0 <= idx < len(candidates[:18]):
+                    print(f"  [GEMINI GATEKEEPER PASS] {ch['name']} -> [{idx}] {candidates[idx]['title'][:65]} ({parsed.get('reason', '')})")
+                    return candidates[idx]
+                return None
+            except urllib.error.HTTPError as e:
+                if e.code in (429, 403):
+                    KEY_IDX[model] = idx_k + 1
+                    continue
+                break
+            except Exception:
+                break
     return None
 
 
@@ -380,6 +417,58 @@ def pick_style(strategy: dict, key: str, top_key: str) -> tuple[str, str]:
     top = strategy.get(top_key)
     chosen = top if (top in styles and random.random() < 0.60) else random.choice(list(styles.keys()))
     return chosen, styles[chosen]
+
+
+def post_first_comment(comp_key: str, ck: str, page_id: str, pid: str, cmsg: str, orig_delay: int, posted: list, posted_path: Path):
+    target_obj_id = pid
+    try:
+        gp = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": page_id, "limit": 3})
+        gtxt = gp.get("result", {}).get("content", [{}])[0].get("text", "")
+        gposts = json.loads(gtxt)["data"]["results"][0]["response"]["data"].get("data", [])
+        for gp_item in gposts:
+            gpid = str(gp_item.get("id", ""))
+            ct = gp_item.get("created_time", "")
+            if gpid.startswith(f"{page_id}_") and ct:
+                age_sec = abs(time.time() - datetime.fromisoformat(ct.replace("Z", "+00:00").replace("+0000", "+00:00")).timestamp())
+                if age_sec < 3600:
+                    target_obj_id = gpid
+                    for rec in reversed(posted):
+                        if rec.get("post_id") == pid:
+                            rec["composite_id"] = gpid
+                            break
+                    posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
+                    break
+    except Exception as e:
+        print(f"[{ck.upper()}] [COMPOSITE ID WARN] {e}")
+
+    for retry_wait in (0, 20, 30):
+        if retry_wait:
+            time.sleep(retry_wait)
+        cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"page_id": page_id, "object_id": target_obj_id, "message": cmsg})
+        if is_composio_success(cres):
+            print(f"[{ck.upper()}] [COMMENT OK] posted as author ({target_obj_id}) after ~{orig_delay}s")
+            return
+        if target_obj_id != pid:
+            target_obj_id = pid
+        print(f"[{ck.upper()}] [COMMENT RETRY] waiting {retry_wait or 20}s...")
+
+
+def flush_due_comments(pending_comments: list, comp_key: str, posted: list, posted_path: Path):
+    if not pending_comments or not comp_key:
+        return
+    now = time.time()
+    due = [item for item in pending_comments if item[0] <= now]
+    if not due:
+        return
+    due.sort(key=lambda x: x[0])
+    for item in due:
+        pending_comments.remove(item)
+        _, ck, page_id, pid, cmsg, orig_delay = item
+        try:
+            post_first_comment(comp_key, ck, page_id, pid, cmsg, orig_delay, posted, posted_path)
+        except Exception as exc:
+            print(f"[{ck.upper()}] [COMMENT ERROR] {exc}")
 
 
 def main():
@@ -434,8 +523,8 @@ def main():
     out_dir.mkdir(exist_ok=True)
 
     pending_comments = []
-    global_posted_urls = {p.get("story_url", "").strip() for p in posted if p.get("story_url")}
-    global_posted_titles = {normalize_title(p.get("title", "")) for p in posted if p.get("title")}
+    global_posted_urls = {p.get("story_url", "").strip() for p in posted if p.get("post_id") and p.get("story_url")}
+    global_posted_titles = {normalize_title(p.get("title", "")) for p in posted if p.get("post_id") and p.get("title")}
     used_urls_this_run = set()
     used_titles_this_run = set()
     used_variants_this_run = set()
@@ -447,152 +536,163 @@ def main():
             lo = min(args.page_stagger_min_sec, args.page_stagger_max_sec)
             st_s = random.randint(max(0, lo), args.page_stagger_max_sec)
             print(f"Staggering next page by {st_s}s (~{st_s/60:.1f}m)...")
-            time.sleep(st_s)
-        ch = channels[ck]
-        ch_q = ai_queue.get(ck, [])
-        q_item = None
-        while ch_q:
-            cand = ch_q.pop(0) if not args.dry_run else ch_q[0]
-            c_url = (cand.get("story_url") or "").strip()
-            c_title = cand.get("title") or ""
-            c_norm = normalize_title(c_title)
-            safe_ok, _ = is_safe_story({"title": c_title, "summary": ""})
-            if safe_ok and c_url not in (global_posted_urls | used_urls_this_run) and c_norm not in (global_posted_titles | used_titles_this_run):
-                q_item = cand
-                break
+            wake_ts = time.time() + st_s
+            while time.time() < wake_ts:
+                flush_due_comments(pending_comments, comp_key, posted, posted_path)
+                rem_sleep = wake_ts - time.time()
+                if rem_sleep <= 0:
+                    break
+                time.sleep(min(20.0, rem_sleep))
+        try:
+            ch = channels[ck]
+            ch_q = ai_queue.get(ck, [])
+            q_item = None
+            while ch_q:
+                cand = ch_q.pop(0) if not args.dry_run else ch_q[0]
+                c_url = (cand.get("story_url") or "").strip()
+                c_title = cand.get("title") or ""
+                c_norm = normalize_title(c_title)
+                safe_ok, _ = is_safe_story({"title": c_title, "summary": ""})
+                if safe_ok and c_url not in (global_posted_urls | used_urls_this_run) and c_norm not in (global_posted_titles | used_titles_this_run):
+                    q_item = cand
+                    break
+                if args.dry_run:
+                    break
+            if not args.dry_run and ck in ai_queue:
+                queue_path.write_text(json.dumps(ai_queue, indent=2, ensure_ascii=False), encoding="utf-8")
+            if q_item:
+                story = {"url": q_item["story_url"], "title": q_item["title"], "source": q_item["script"]["source"], "image": q_item["script"].get("image", ""), "category": "News"}
+                raw_article_url = q_item.get("article_url") or SITE_BASE
+                script = q_item["script"]
+                caption = q_item["caption"]
+                first_comment = q_item["first_comment"]
+                cap_name = q_item.get("caption_style", "ai_queue")
+                com_name = q_item.get("comment_style", "ai_queue")
+                variant = q_item.get("video_variant", "ai_custom")
+                article_url = with_utm(raw_article_url, "facebook", "reel_comment", ck, cap_name)
+                if raw_article_url and raw_article_url in first_comment and "utm_source=" not in first_comment:
+                    first_comment = first_comment.replace(raw_article_url, article_url)
+                used_urls_this_run.add(story["url"])
+                used_titles_this_run.add(normalize_title(story.get("title", "")))
+                used_variants_this_run.add(variant)
+                print(f"[{ck.upper()}] FROM AI QUEUE: {story['title'][:70]} | Variant: {variant}")
+            else:
+                blocked_urls = global_posted_urls | used_urls_this_run
+                blocked_titles = global_posted_titles | used_titles_this_run
+                base_pool = [
+                    a for a in safe_eligible
+                    if a["url"] not in blocked_urls and normalize_title(a.get("title", "")) not in blocked_titles
+                ]
+                if not base_pool:
+                    print(f"[{ck.upper()}] [SKIP] No unique safe story available (zero-duplicate policy)")
+                    continue
+                pref_cats = ch.get("preferred_categories") or []
+                cat_first = [a for a in base_pool if a.get("category") in pref_cats]
+                rest_pool = [a for a in base_pool if a.get("category") not in pref_cats]
+                ranked_candidates = (cat_first + rest_pool)[:18]
+                story = ai_pick_niche_story(ch, ranked_candidates) if ch.get("niche_rule") else None
+                if story is None:
+                    pool = cat_first if cat_first else base_pool
+                    story = random.choice(pool[:8])
+                used_urls_this_run.add(story["url"])
+                used_titles_this_run.add(normalize_title(story.get("title", "")))
+                report = reports[story["url"]]
+                article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
+                cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
+                com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
+                article_url = with_utm(article_url, "facebook", "reel_comment", ck, cap_name)
+                txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
+                is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
+                allow_gear = (ck in ("usfd", "agw") and is_readiness and random.random() < 0.35)
+                if not allow_gear and com_name == "link_plus_gear":
+                    com_name = "link_plus_question"
+                    com_tpl = strategy["comment_styles"].get("link_plus_question", "Read the full report here: {article_url}")
+                ai_pkg = ai_write_reel_package(ch, ck, story, report, article_url, cap_name, com_name, strategy.get("top_hooks"), allow_gear)
+                if ai_pkg:
+                    script, caption, first_comment = ai_pkg["script"], ai_pkg["caption"], ai_pkg["first_comment"]
+                    print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']}")
+                else:
+                    script = build_channel_script(ck, story, report)
+                    cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
+                    caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
+                    first_comment = com_tpl.format(article_url=article_url)
+                    print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
+                prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
+                avail_v = [v for v in ALL_VARIANTS if v not in used_variants_this_run and v != prev_v] or [v for v in ALL_VARIANTS if v not in used_variants_this_run] or ALL_VARIANTS
+                top_v = strategy.get("top_variant")
+                if top_v in avail_v and random.random() < 0.50:
+                    variant = top_v
+                else:
+                    cand_v = pick_video_variant(story, prev_v)
+                    variant = cand_v if cand_v in avail_v else random.choice(avail_v)
+                used_variants_this_run.add(variant)
+                script = adapt_script_to_variant(variant, script, story, report)
+                print(f"  Variant: {variant}")
+            script_path = out_dir / f"{ck}_auto_script.json"
+            script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
+
             if args.dry_run:
-                break
-        if not args.dry_run and ck in ai_queue:
-            queue_path.write_text(json.dumps(ai_queue, indent=2, ensure_ascii=False), encoding="utf-8")
-        if q_item:
-            story = {"url": q_item["story_url"], "title": q_item["title"], "source": q_item["script"]["source"], "image": q_item["script"].get("image", ""), "category": "News"}
-            raw_article_url = q_item.get("article_url") or SITE_BASE
-            script = q_item["script"]
-            caption = q_item["caption"]
-            first_comment = q_item["first_comment"]
-            cap_name = q_item.get("caption_style", "ai_queue")
-            com_name = q_item.get("comment_style", "ai_queue")
-            variant = q_item.get("video_variant", "ai_custom")
-            article_url = with_utm(raw_article_url, "facebook", "reel_comment", ck, cap_name)
-            if raw_article_url and raw_article_url in first_comment and "utm_source=" not in first_comment:
-                first_comment = first_comment.replace(raw_article_url, article_url)
-            used_urls_this_run.add(story["url"])
-            used_titles_this_run.add(normalize_title(story.get("title", "")))
-            used_variants_this_run.add(variant)
-            print(f"[{ck.upper()}] FROM AI QUEUE: {story['title'][:70]} | Variant: {variant}")
-        else:
-            blocked_urls = global_posted_urls | used_urls_this_run
-            blocked_titles = global_posted_titles | used_titles_this_run
-            base_pool = [
-                a for a in safe_eligible
-                if a["url"] not in blocked_urls and normalize_title(a.get("title", "")) not in blocked_titles
-            ]
-            if not base_pool:
-                print(f"[{ck.upper()}] [SKIP] No unique safe story available (zero-duplicate policy)")
                 continue
-            pref_cats = ch.get("preferred_categories") or []
-            cat_first = [a for a in base_pool if a.get("category") in pref_cats]
-            rest_pool = [a for a in base_pool if a.get("category") not in pref_cats]
-            ranked_candidates = (cat_first + rest_pool)[:18]
-            story = ai_pick_niche_story(ch, ranked_candidates) if ch.get("niche_rule") else None
-            if story is None:
-                pool = cat_first if cat_first else base_pool
-                story = random.choice(pool[:8])
-            used_urls_this_run.add(story["url"])
-            used_titles_this_run.add(normalize_title(story.get("title", "")))
-            report = reports[story["url"]]
-            article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
-            cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
-            com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
-            article_url = with_utm(article_url, "facebook", "reel_comment", ck, cap_name)
-            txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
-            is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
-            allow_gear = (ck in ("usfd", "agw") and is_readiness and random.random() < 0.35)
-            if not allow_gear and com_name == "link_plus_gear":
-                com_name = "link_plus_question"
-                com_tpl = strategy["comment_styles"].get("link_plus_question", "Read the full report here: {article_url}")
-            ai_pkg = ai_write_reel_package(ch, ck, story, report, article_url, cap_name, com_name, strategy.get("top_hooks"), allow_gear)
-            if ai_pkg:
-                script, caption, first_comment = ai_pkg["script"], ai_pkg["caption"], ai_pkg["first_comment"]
-                print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']}")
-            else:
-                script = build_channel_script(ck, story, report)
-                cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
-                caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
-                first_comment = com_tpl.format(article_url=article_url)
-                print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
-            prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
-            avail_v = [v for v in ALL_VARIANTS if v not in used_variants_this_run and v != prev_v] or [v for v in ALL_VARIANTS if v not in used_variants_this_run] or ALL_VARIANTS
-            top_v = strategy.get("top_variant")
-            if top_v in avail_v and random.random() < 0.50:
-                variant = top_v
-            else:
-                cand_v = pick_video_variant(story, prev_v)
-                variant = cand_v if cand_v in avail_v else random.choice(avail_v)
-            used_variants_this_run.add(variant)
-            script = adapt_script_to_variant(variant, script, story, report)
-            print(f"  Variant: {variant}")
-        script_path = out_dir / f"{ck}_auto_script.json"
-        script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        if args.dry_run:
-            continue
+            subprocess.run(["python3", "scripts/tts_kokoro.py", "--download-models", "--script", str(script_path),
+                            "--voice", ch["kokoro_voice"], "--speed", str(ch["kokoro_speed"]), "--out-dir", "out"], check=True)
+            wav_path = out_dir / f"{ck}_narration.wav"
+            timings = json.loads((out_dir / f"{ck}_timings.json").read_text())
+            for sc, tm in zip(script["scenes"], timings["scenes"]):
+                sc["duration"] = tm["duration"]
+            script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        subprocess.run(["python3", "scripts/tts_kokoro.py", "--download-models", "--script", str(script_path),
-                        "--voice", ch["kokoro_voice"], "--speed", str(ch["kokoro_speed"]), "--out-dir", "out"], check=True)
-        wav_path = out_dir / f"{ck}_narration.wav"
-        timings = json.loads((out_dir / f"{ck}_timings.json").read_text())
-        for sc, tm in zip(script["scenes"], timings["scenes"]):
-            sc["duration"] = tm["duration"]
-        script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
+            mp4_path = out_dir / f"{ck}_{int(time.time())}.mp4"
+            broll_base = out_dir / f"{ck}_broll.mp4"
+            for old_c in out_dir.glob(f"{ck}_broll_*.mp4"):
+                old_c.unlink(missing_ok=True)
+            subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_base), "--count", "3"], check=False)
+            clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
+            render_cmd = ["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
+                          "--audio", str(wav_path), "--out", str(mp4_path)]
+            if clips:
+                render_cmd += ["--broll-list", ",".join(str(c) for c in clips)]
+            subprocess.run(render_cmd, check=True)
 
-        mp4_path = out_dir / f"{ck}_{int(time.time())}.mp4"
-        broll_base = out_dir / f"{ck}_broll.mp4"
-        for old_c in out_dir.glob(f"{ck}_broll_*.mp4"):
-            old_c.unlink(missing_ok=True)
-        subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_base), "--count", "3"], check=False)
-        clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
-        render_cmd = ["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
-                      "--audio", str(wav_path), "--out", str(mp4_path)]
-        if clips:
-            render_cmd += ["--broll-list", ",".join(str(c) for c in clips)]
-        subprocess.run(render_cmd, check=True)
-
-        if comp_key and os.environ.get("GH_TOKEN"):
-            video_url = upload_mp4_to_release(mp4_path)
-            print(f"  [UPLOADED] {video_url}")
-            pub = mcp_exec(comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", {
-                "page_id": ch["page_id"],
-                "file_url": video_url,
-                "title": story["title"][:255],
-                "description": caption,
-                "video_state": "PUBLISHED",
-            })
-            post_id = ""
-            try:
-                inner = json.loads(pub["result"]["content"][0]["text"])
-                pdata = inner["data"]["results"][0]["response"]["data"]
-                post_id = str(pdata.get("id") or pdata.get("video_id") or "")
-            except Exception:
-                pass
-            print(f"  [PUBLISHED REEL] post_id={post_id}")
-            if post_id:
-                clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
-                delay_s = random.randint(10, 1800)  # Random 10 seconds to 30 minutes
-                target_ts = time.time() + delay_s
-                pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
-                print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
-            posted.append({
-                "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
-                "story_url": story["url"], "article_url": article_url, "title": story["title"],
-                "variant": script.get("variant", "breaking_explainer"),
-                "hook": (script.get("scenes") or [{}])[0].get("headline", ""),
-                "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
-                "posted_at": datetime.now(timezone.utc).isoformat()
-            })
-            posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False), encoding="utf-8")
+            if comp_key and os.environ.get("GH_TOKEN"):
+                video_url = upload_mp4_to_release(mp4_path)
+                print(f"  [UPLOADED] {video_url}")
+                pub = mcp_exec(comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", {
+                    "page_id": ch["page_id"],
+                    "file_url": video_url,
+                    "title": story["title"][:255],
+                    "description": caption,
+                    "video_state": "PUBLISHED",
+                })
+                post_id = ""
+                try:
+                    inner = json.loads(pub["result"]["content"][0]["text"])
+                    pdata = inner["data"]["results"][0]["response"]["data"]
+                    post_id = str(pdata.get("id") or pdata.get("video_id") or "")
+                except Exception:
+                    pass
+                print(f"  [PUBLISHED REEL] post_id={post_id}")
+                if post_id:
+                    clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
+                    delay_s = random.randint(10, 1800)  # Random 10 seconds to 30 minutes
+                    target_ts = time.time() + delay_s
+                    pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                    print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
+                    posted.append({
+                        "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
+                        "story_url": story["url"], "article_url": article_url, "title": story["title"],
+                        "variant": script.get("variant", "breaking_explainer"),
+                        "hook": (script.get("scenes") or [{}])[0].get("headline", ""),
+                        "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
+                        "posted_at": datetime.now(timezone.utc).isoformat()
+                    })
+                    posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                else:
+                    print(f"  [PUBLISH FAILED] {ck.upper()} returned empty post_id; skipping posted_reels.json log")
 
 
+        except Exception as exc:
+            print(f"[{ck.upper()}] [CHANNEL ERROR] {exc}")
     if os.environ.get("GH_TOKEN") and not args.dry_run:
         cleanup_old_release_assets(max_age_hours=24)
 
@@ -603,38 +703,10 @@ def main():
             if rem > 0:
                 print(f"[{ck.upper()}] Waiting {int(rem)}s before natural first comment...")
                 time.sleep(rem)
-            target_obj_id = pid
             try:
-                gp = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": page_id, "limit": 3})
-                gtxt = gp.get("result", {}).get("content", [{}])[0].get("text", "")
-                gposts = json.loads(gtxt)["data"]["results"][0]["response"]["data"].get("data", [])
-                for gp_item in gposts:
-                    gpid = str(gp_item.get("id", ""))
-                    ct = gp_item.get("created_time", "")
-                    if gpid.startswith(f"{page_id}_") and ct:
-                        age_sec = abs(time.time() - datetime.fromisoformat(ct.replace("Z", "+00:00").replace("+0000", "+00:00")).timestamp())
-                        if age_sec < 3600:
-                            target_obj_id = gpid
-                            for rec in reversed(posted):
-                                if rec.get("post_id") == pid:
-                                    rec["composite_id"] = gpid
-                                    break
-                            posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False), encoding="utf-8")
-                            print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
-                            break
-            except Exception as e:
-                print(f"[{ck.upper()}] [COMPOSITE ID WARN] {e}")
-
-            for retry_wait in (0, 20, 30):
-                if retry_wait:
-                    time.sleep(retry_wait)
-                cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"page_id": page_id, "object_id": target_obj_id, "message": cmsg})
-                if '"successful":true' in str(cres):
-                    print(f"[{ck.upper()}] [COMMENT OK] posted as author ({target_obj_id}) after ~{orig_delay}s")
-                    break
-                if target_obj_id != pid:
-                    target_obj_id = pid
-                print(f"[{ck.upper()}] [COMMENT RETRY] waiting {retry_wait or 20}s...")
+                post_first_comment(comp_key, ck, page_id, pid, cmsg, orig_delay, posted, posted_path)
+            except Exception as exc:
+                print(f"[{ck.upper()}] [COMMENT ERROR] {exc}")
 
 
 if __name__ == "__main__":
