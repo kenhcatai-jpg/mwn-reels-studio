@@ -409,5 +409,20 @@
     "video_variant": "versus_conflict",
     "posted_at": "2026-12-06T18:10:31.527263+00:00",
     "composite_id": "1375529128986682_122106176211564861"
+  },
+  {
+    "channel": "mwnd",
+    "page_id": "1382397188299767",
+    "post_id": "1127003993542109",
+    "story_url": "https://www.bbc.co.uk/news/articles/c5y4jgzp8n3mo?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/surprise-6-000-fall-in-us-jobs-in-november-ahead-of-fed-rate-dec-ad5fff.html?utm_source=facebook&utm_medium=reel_comment&utm_campaign=mwnd&utm_content=question_hook",
+    "title": "Surprise 6,000 fall in US jobs in November ahead of Fed rate decision",
+    "variant": "daily_60s_brief",
+    "hook": "U.S. Payrolls Drop by 6,000 in November Job Market Miss",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "daily_60s_brief",
+    "posted_at": "2026-12-06T20:25:43.290915+00:00",
+    "composite_id": "1382397188299767_122094428277581342"
   }
 ]
