@@ -161,12 +161,16 @@ def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: 
             print(f"[FB REPLY] {brand} -> {reply_txt}")
             if not dry_run:
                 time.sleep(random.randint(5, 18))
+                story_part = cid.split("_")[0] if "_" in cid else pid
+                target_obj = f"{page_id}_{story_part}"
                 r_res = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {
-                    "object_id": cid,
+                    "object_id": target_obj,
                     "message": reply_txt,
                 })
                 ok = '"successful":true' in str(r_res) or r_res.get("successful") is True
-                print(f"[FB REPLY SENT] {brand} cid={cid} -> ok={ok}")
+                print(f"[FB REPLY SENT] {brand} target={target_obj} -> ok={ok}")
+                if not ok:
+                    print(f"[FB REPLY ERR] {str(r_res)[:220]}")
             replied_cnt += 1
     return replied_cnt
 
