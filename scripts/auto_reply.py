@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
 Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 5 Facebook Fanpages + Bluesky).
-- Scans real reader comments directly on each Reel's video ID (post_id) across all 5 Fanpages.
+- Scans real reader comments directly on each Reel's video ID (post_id) across all 5 Fanpages
+  using each Page's own live Graph API token (with Composio fallback).
 - Sends TRUE nested replies directly under each reader's comment using each Page's own live Graph API token
   (fetched in memory from FACEBOOK_LIST_MANAGED_PAGES) so every reply appears under the exact Author Page.
-- Selective random reply rate: 20% to 40% per run; filters out spam, links, and toxic/profanity comments.
-- Generates calm, concise 1-2 sentence U.S. newsroom replies via gemini-3-flash-preview (4-key rotation).
+- Adaptive selective reply rate: 100% when comment volume is small (<=3), 55-75% for 4-8, 25-45% for >8.
+- Generates calm, concise 1-2 sentence U.S. newsroom replies via gemini-3-flash-preview (key rotation).
 """
 import argparse
 import json
@@ -117,7 +118,15 @@ def ai_write_reply(platform: str, brand_name: str, story_title: str, reader_comm
     return None
 
 
-def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: bool) -> int:
+def adaptive_reply_prob(candidate_count: int) -> float:
+    if candidate_count <= 3:
+        return 1.0
+    if candidate_count <= 8:
+        return random.uniform(0.55, 0.75)
+    return random.uniform(0.25, 0.45)
+
+
+def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool) -> int:
     posted_path = Path("data/posted_reels.json")
     channels_path = Path("channels.json")
     if not posted_path.exists() or not channels_path.exists():
@@ -143,74 +152,120 @@ def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: 
             if not paging.get("next") or not next_after or next_after == after_cursor:
                 break
             after_cursor = next_after
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"[AUTO-REPLY WARN] Failed to list managed pages: {str(e)[:140]}")
 
-    replied_cnt = 0
-    for item in posted[-20:]:
-        if replied_cnt >= MAX_REPLIES_PER_RUN:
-            break
-        # On Facebook Reels, reader comments live on the bare Reel video ID (post_id)
+    matched_channels = sum(1 for v in channels.values() if str(v.get("page_id", "")) in page_tokens)
+    print(f"[AUTO-REPLY] Matched page tokens: {matched_channels}/{len(channels)}")
+
+    scanned_reels = 0
+    candidates = []
+    for item in posted[-30:]:
         pid = str(item.get("post_id") or "")
         ck = item.get("channel", "mwn")
         page_id = str(item.get("page_id") or channels.get(ck, {}).get("page_id", ""))
         brand = channels.get(ck, {}).get("name", "Meridian World News")
         if not pid or not page_id:
             continue
-        try:
-            res = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": pid})
-            comments = res.get("data", {}).get("results", [{}])[0].get("response", {}).get("data", {}).get("data", [])
-        except Exception:
-            continue
+        scanned_reels += 1
+        ptok = page_tokens.get(page_id, "")
+        comments = []
+        fetched = False
+        if ptok:
+            try:
+                q = urllib.parse.urlencode({
+                    "fields": "id,from,message,created_time,comments.limit(10){from}",
+                    "limit": "50",
+                    "access_token": ptok,
+                })
+                g_res = http_json(f"https://graph.facebook.com/v21.0/{pid}/comments?{q}")
+                comments = g_res.get("data", [])
+                fetched = True
+            except Exception as ge:
+                print(f"[FB GRAPH READ WARN] {brand} pid={pid}: {str(ge)[:140]}")
+        if not fetched:
+            try:
+                res = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": pid})
+                comments = res.get("data", {}).get("results", [{}])[0].get("response", {}).get("data", {}).get("data", [])
+            except Exception as ce:
+                print(f"[FB MCP READ WARN] {brand} pid={pid}: {str(ce)[:140]}")
+                continue
 
         for c in comments:
-            if replied_cnt >= MAX_REPLIES_PER_RUN:
-                break
             cid = str(c.get("id", ""))
             if not cid or cid in seen:
                 continue
-            seen.add(cid)
             author_id = str((c.get("from") or {}).get("id", ""))
+            if author_id in OWN_PAGE_IDS:
+                continue
+            existing_replies = (c.get("comments") or {}).get("data", [])
+            if any(str((r.get("from") or {}).get("id", "")) in OWN_PAGE_IDS for r in existing_replies):
+                mark_seen(cid)
+                continue
             msg = c.get("message", "")
-            if author_id in OWN_PAGE_IDS or not is_worthy_comment(msg):
+            if not is_worthy_comment(msg):
+                mark_seen(cid)
                 continue
-            # Selective 20-40% random reply roll
-            if random.random() > reply_prob:
-                print(f"[FB SKIP {int(reply_prob*100)}%] {brand}: {msg[:60]}")
-                continue
-            reply_txt = ai_write_reply("Facebook", brand, item.get("title", ""), msg)
-            if not reply_txt:
-                continue
-            print(f"[FB REPLY] {brand} -> {reply_txt}")
-            if not dry_run:
-                time.sleep(random.randint(5, 18))
-                ptok = page_tokens.get(page_id, "")
-                ok = False
-                if ptok:
-                    try:
-                        form = urllib.parse.urlencode({"message": reply_txt, "access_token": ptok}).encode("utf-8")
-                        greq = urllib.request.Request(
-                            f"https://graph.facebook.com/v21.0/{cid}/comments",
-                            data=form,
-                            method="POST",
-                            headers={"User-Agent": UA},
-                        )
-                        with urllib.request.urlopen(greq, timeout=25) as gr:
-                            gres = json.loads(gr.read().decode("utf-8"))
-                        ok = bool(gres.get("id"))
-                        print(f"[FB NESTED REPLY SENT] {brand} cid={cid} -> ok={ok} reply_id={gres.get('id', '')}")
-                    except Exception as ge:
-                        print(f"[FB GRAPH REPLY WARN] {brand} cid={cid}: {str(ge)[:140]}")
-                if not ok:
-                    bare_cid = cid.split("_")[-1] if "_" in cid else cid
-                    r_res = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": bare_cid, "message": reply_txt})
-                    ok = '"successful":true' in str(r_res) or r_res.get("successful") is True
-                    print(f"[FB FALLBACK NESTED REPLY] {brand} bare_cid={bare_cid} -> ok={ok}")
+            candidates.append({
+                "cid": cid,
+                "page_id": page_id,
+                "brand": brand,
+                "title": item.get("title", ""),
+                "msg": msg,
+            })
+
+    eff_prob = adaptive_reply_prob(len(candidates))
+    print(f"[FB SCAN] scanned_reels={scanned_reels} eligible_comments={len(candidates)} reply_rate={int(eff_prob * 100)}%")
+
+    replied_cnt = 0
+    for cand in candidates:
+        if replied_cnt >= MAX_REPLIES_PER_RUN:
+            break
+        cid = cand["cid"]
+        brand = cand["brand"]
+        page_id = cand["page_id"]
+        msg = cand["msg"]
+        if random.random() > eff_prob:
+            print(f"[FB SKIP {int(eff_prob * 100)}%] {brand}: {msg[:60]}")
+            mark_seen(cid)
+            continue
+        reply_txt = ai_write_reply("Facebook", brand, cand["title"], msg)
+        if not reply_txt:
+            print(f"[FB AI SKIP] {brand}: {msg[:60]}")
+            continue
+        print(f"[FB REPLY] {brand} -> {reply_txt}")
+        ok = dry_run
+        if not dry_run:
+            time.sleep(random.randint(5, 18))
+            ptok = page_tokens.get(page_id, "")
+            ok = False
+            if ptok:
+                try:
+                    form = urllib.parse.urlencode({"message": reply_txt, "access_token": ptok}).encode("utf-8")
+                    greq = urllib.request.Request(
+                        f"https://graph.facebook.com/v21.0/{cid}/comments",
+                        data=form,
+                        method="POST",
+                        headers={"User-Agent": UA},
+                    )
+                    with urllib.request.urlopen(greq, timeout=25) as gr:
+                        gres = json.loads(gr.read().decode("utf-8"))
+                    ok = bool(gres.get("id"))
+                    print(f"[FB NESTED REPLY SENT] {brand} cid={cid} -> ok={ok} reply_id={gres.get('id', '')}")
+                except Exception as ge:
+                    print(f"[FB GRAPH REPLY WARN] {brand} cid={cid}: {str(ge)[:140]}")
+            if not ok:
+                bare_cid = cid.split("_")[-1] if "_" in cid else cid
+                r_res = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": bare_cid, "message": reply_txt})
+                ok = '"successful":true' in str(r_res) or r_res.get("successful") is True
+                print(f"[FB FALLBACK NESTED REPLY] {brand} bare_cid={bare_cid} -> ok={ok}")
+        if ok:
+            mark_seen(cid)
             replied_cnt += 1
     return replied_cnt
 
 
-def process_bluesky(handle: str, app_pw: str, seen: set[str], reply_prob: float, dry_run: bool) -> int:
+def process_bluesky(handle: str, app_pw: str, seen: set[str], mark_seen, dry_run: bool) -> int:
     try:
         sess = http_json(f"{BSKY_PDS}/com.atproto.server.createSession", {"identifier": handle, "password": app_pw})
         jwt, my_did = sess["accessJwt"], sess["did"]
@@ -222,10 +277,8 @@ def process_bluesky(handle: str, app_pw: str, seen: set[str], reply_prob: float,
         print(f"[BSKY REPLY WARN] {e}")
         return 0
 
-    replied_cnt = 0
+    candidates = []
     for n in notifs:
-        if replied_cnt >= MAX_REPLIES_PER_RUN:
-            break
         if n.get("reason") != "reply":
             continue
         uri = n.get("uri", "")
@@ -233,18 +286,33 @@ def process_bluesky(handle: str, app_pw: str, seen: set[str], reply_prob: float,
         author_did = (n.get("author") or {}).get("did", "")
         if not uri or uri in seen:
             continue
-        seen.add(uri)
         if author_did == my_did:
             continue
         rec = n.get("record") or {}
         msg = rec.get("text", "")
         if not is_worthy_comment(msg):
+            mark_seen(uri)
             continue
-        if random.random() > reply_prob:
-            print(f"[BSKY SKIP {int(reply_prob*100)}%] {msg[:60]}")
+        candidates.append({"uri": uri, "cid": cid, "rec": rec, "msg": msg})
+
+    eff_prob = adaptive_reply_prob(len(candidates))
+    print(f"[BSKY SCAN] eligible_comments={len(candidates)} reply_rate={int(eff_prob * 100)}%")
+
+    replied_cnt = 0
+    for cand in candidates:
+        if replied_cnt >= MAX_REPLIES_PER_RUN:
+            break
+        uri = cand["uri"]
+        cid = cand["cid"]
+        rec = cand["rec"]
+        msg = cand["msg"]
+        if random.random() > eff_prob:
+            print(f"[BSKY SKIP {int(eff_prob * 100)}%] {msg[:60]}")
+            mark_seen(uri)
             continue
         reply_txt = ai_write_reply("Bluesky", "Meridian World News", "MWN News Story", msg)
         if not reply_txt:
+            print(f"[BSKY AI SKIP] {msg[:60]}")
             continue
         print(f"[BSKY REPLY] -> {reply_txt}")
         if not dry_run:
@@ -266,6 +334,7 @@ def process_bluesky(handle: str, app_pw: str, seen: set[str], reply_prob: float,
                 },
                 headers={"Authorization": f"Bearer {jwt}"},
             )
+        mark_seen(uri)
         replied_cnt += 1
     return replied_cnt
 
@@ -278,23 +347,27 @@ def main():
     state_path = Path("data/replied_comments.json")
     seen_list = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else []
     seen = set(seen_list)
+    dirty = [False]
 
-    reply_prob = random.uniform(0.20, 0.40)
-    print(f"[AUTO-REPLY] Target selective reply rate this run: {int(reply_prob * 100)}%")
+    def mark_seen(item_id: str):
+        if item_id and item_id not in seen:
+            seen.add(item_id)
+            seen_list.append(item_id)
+            dirty[0] = True
 
     total = 0
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
     if comp_key:
-        total += process_facebook(comp_key, seen, reply_prob, args.dry_run)
+        total += process_facebook(comp_key, seen, mark_seen, args.dry_run)
 
     b_handle = os.environ.get("BSKY_HANDLE", "").strip()
     b_pw = os.environ.get("BSKY_APP_PASSWORD", "").strip()
     if b_handle and b_pw:
-        total += process_bluesky(b_handle, b_pw, seen, reply_prob, args.dry_run)
+        total += process_bluesky(b_handle, b_pw, seen, mark_seen, args.dry_run)
 
-    if not args.dry_run:
+    if not args.dry_run and dirty[0]:
         state_path.parent.mkdir(parents=True, exist_ok=True)
-        state_path.write_text(json.dumps(list(seen)[-2000:], indent=2), encoding="utf-8")
+        state_path.write_text(json.dumps(seen_list[-2000:], indent=2) + "\n", encoding="utf-8")
     print(f"[AUTO-REPLY] Finished. Sent {total} natural newsroom replies.")
 
 
