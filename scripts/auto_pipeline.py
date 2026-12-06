@@ -293,6 +293,50 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
     return script
 
 
+def ai_pick_niche_story(ch: dict, candidates: list[dict]) -> dict | None:
+    """Uses Gemini as a strict editorial gatekeeper (PASS/FAIL) to pick the best genuine niche story."""
+    rule = ch.get("niche_rule", "")
+    if not rule or not candidates or not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
+        return None
+    listing = "\n".join(
+        f"[{i}] ({c.get('category', '')}) {c.get('title', '')} — {(c.get('summary') or '')[:110]}"
+        for i, c in enumerate(candidates[:18])
+    )
+    sys_prompt = (
+        f"You are the strict editorial gatekeeper for '{ch['name']}'.\n"
+        f"CHANNEL NICHE RULE: {rule}\n"
+        "Evaluate the numbered news candidates below. Pick the SINGLE best index that genuinely PASSES the niche rule.\n"
+        "Never fall for wordplay (e.g., a politician named 'Waters' is NOT about water; 'powerful committee' is NOT about power grids).\n"
+        'Return ONLY valid JSON: {"best_index": <int or -1 if none pass>, "reason": "brief reason"}'
+    )
+    payload = json.dumps({
+        "systemInstruction": {"parts": [{"text": sys_prompt}]},
+        "contents": [{"role": "user", "parts": [{"text": listing}]}],
+        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json", "maxOutputTokens": 512},
+    }).encode("utf-8")
+    while KEY_IDX[0] < len(GEMINI_KEYS):
+        key = GEMINI_KEYS[KEY_IDX[0]]
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
+        req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            parsed = json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
+            idx = int(parsed.get("best_index", -1))
+            if 0 <= idx < len(candidates[:18]):
+                print(f"  [GEMINI GATEKEEPER PASS] {ch['name']} -> [{idx}] {candidates[idx]['title'][:65]} ({parsed.get('reason', '')})")
+                return candidates[idx]
+            return None
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 403):
+                KEY_IDX[0] += 1
+                continue
+            return None
+        except Exception:
+            return None
+    return None
+
+
 def pick_style(strategy: dict, key: str, top_key: str) -> tuple[str, str]:
     styles = strategy[key]
     top = strategy.get(top_key)
@@ -374,18 +418,13 @@ def main():
             already_urls = {p["story_url"] for p in posted if p.get("channel") == ck} | used_urls_this_run
             base_pool = [a for a in eligible if a["url"] not in already_urls] or [a for a in eligible if a["url"] not in used_urls_this_run] or eligible
             pref_cats = ch.get("preferred_categories") or []
-            pref_kws = [k.lower() for k in (ch.get("preferred_keywords") or [])]
-            if pref_cats or pref_kws:
-                def _matches_niche(art):
-                    if art.get("category") in pref_cats:
-                        return True
-                    blob = (art.get("title", "") + " " + art.get("summary", "")).lower()
-                    return any(k in blob for k in pref_kws)
-                niche_pool = [a for a in base_pool if _matches_niche(a)]
-                pool = niche_pool if niche_pool else base_pool
-            else:
-                pool = base_pool
-            story = random.choice(pool[:8])
+            cat_first = [a for a in base_pool if a.get("category") in pref_cats]
+            rest_pool = [a for a in base_pool if a.get("category") not in pref_cats]
+            ranked_candidates = (cat_first + rest_pool)[:18]
+            story = ai_pick_niche_story(ch, ranked_candidates) if ch.get("niche_rule") else None
+            if story is None:
+                pool = cat_first if cat_first else base_pool
+                story = random.choice(pool[:8])
             used_urls_this_run.add(story["url"])
             report = reports[story["url"]]
             article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
