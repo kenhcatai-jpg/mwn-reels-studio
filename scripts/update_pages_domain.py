@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-One-shot helper to update website, about, and description for all 3 Facebook Fanpages
+One-shot helper to update website, about, and description for all 5 Facebook Fanpages
 to the new custom domain https://mwnwire.live/ (plus https://elesurvivor.com/) via Composio MCP.
 Uses the existing COMPOSIO_API_KEY from GitHub Secrets.
 """
@@ -25,6 +25,27 @@ PAGES = [
         "website": "https://mwnwire.live/",
         "about": "Breaking U.S. severe weather, infrastructure, national security & emergency readiness briefings — mwnwire.live.",
         "description": "US Frontline Dispatch tracks extreme weather, grid & security alerts, and practical 72-hour readiness across America. Full briefings: https://mwnwire.live/ | Official gear store: https://elesurvivor.com/",
+    },
+    {
+        "page_id": "1375529128986682",
+        "name": "American Grid Watch",
+        "website": "https://mwnwire.live/",
+        "about": "US power grid, energy prices, severe weather & outage readiness briefings — mwnwire.live.",
+        "description": "American Grid Watch tracks U.S. grid reliability, utility costs, outages, and practical resilience. Full briefings: https://mwnwire.live/ | Preparedness gear: https://elesurvivor.com/",
+    },
+    {
+        "page_id": "1489084377623417",
+        "name": "American Tech Wire",
+        "website": "https://mwnwire.live/",
+        "about": "Breaking AI, semiconductors, Big Tech, cybersecurity & US innovation news — mwnwire.live.",
+        "description": "American Tech Wire delivers fast U.S. technology, AI, chip war, and cybersecurity briefings. Full reports: https://mwnwire.live/",
+    },
+    {
+        "page_id": "61597440264380",
+        "name": "MWN Daily",
+        "website": "https://mwnwire.live/",
+        "about": "Daily US & world headlines, economy shifts, and breaking news in 60 seconds. mwnwire.live | Contact: contact@mwnwire.live",
+        "description": "MWN Daily delivers fast 60-second U.S. & world headlines, economy shifts, and breaking news updates every day. Full stories: https://mwnwire.live/ | Contact: contact@mwnwire.live",
     },
 ]
 

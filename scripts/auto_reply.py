@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 4 Facebook Fanpages + Bluesky).
-- Scans real reader comments directly on each Reel's video ID (post_id) across all 4 Fanpages
+Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 5 Facebook Fanpages + Bluesky).
+- Scans real reader comments directly on each Reel's video ID (post_id) across all 5 Fanpages
   using each Page's own live Graph API token (with Composio fallback).
 - Sends TRUE nested replies directly under each reader's comment using each Page's own live Graph API token
   (fetched in memory from FACEBOOK_LIST_MANAGED_PAGES) so every reply appears under the exact Author Page.

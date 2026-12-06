@@ -1,4 +1,4 @@
-name: Sync New Domain to 3 Facebook Fanpages
+name: Sync New Domain to 5 Facebook Fanpages
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Update website, about & description on all 3 Fanpages
+      - name: Update website, about & description on all 5 Fanpages
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
         run: python3 scripts/update_pages_domain.py
