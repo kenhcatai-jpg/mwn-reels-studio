@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Selective Human-Like Newsroom Auto-Reply Engine for MWN (Facebook 3 Fanpages + Bluesky).
-- Only replies to REAL reader comments/replies on our own posts (never comments on other accounts).
-- Selective random reply rate: 20% to 40% per run (skipped comments are marked seen so they are never re-rolled).
-- Ignores our own Pages/DID, spam links, and ultra-short (<12 char) comments.
-- Generates calm, concise 1-2 sentence U.S. newsroom replies via gemini-3-flash-preview (3-key rotation).
+Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 5 Facebook Fanpages + Bluesky).
+- Scans real reader comments directly on each Reel's video ID (post_id) across all 5 Fanpages.
+- Sends TRUE nested replies directly under each reader's comment using each Page's own live Graph API token
+  (fetched in memory from FACEBOOK_LIST_MANAGED_PAGES) so every reply appears under the exact Author Page.
+- Selective random reply rate: 20% to 40% per run; filters out spam, links, and toxic/profanity comments.
+- Generates calm, concise 1-2 sentence U.S. newsroom replies via gemini-3-flash-preview (4-key rotation).
 """
 import argparse
 import json
@@ -12,6 +13,7 @@ import os
 import random
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -66,12 +68,12 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
 
 def is_worthy_comment(text: str) -> bool:
     t = (text or "").strip()
-    if len(t) < 12 or "http://" in t.lower() or "https://" in t.lower():
+    low = t.lower()
+    if len(t) < 12 or "http://" in low or "https://" in low:
         return False
-    # Skip obvious spam keywords
-    if "mwnwire.live" in t.lower() or "elesurvivor.com" in t.lower():
+    if "mwnwire.live" in low or "elesurvivor.com" in low:
         return False
-    if any(w in t.lower() for w in ("whatsapp", "telegram", "crypto signal", "dm me for", "forex", "invest now", "burn in hell", "kill yourself", "aatankwadi", "saale")):
+    if any(w in low for w in ("whatsapp", "telegram", "crypto signal", "dm me for", "forex", "invest now", "burn in hell", "kill yourself", "aatankwadi", "saale")):
         return False
     return True
 
@@ -81,7 +83,7 @@ def ai_write_reply(platform: str, brand_name: str, story_title: str, reader_comm
         return None
     sys_prompt = (
         f"You are a calm, sharp social media editor at {brand_name}, an independent American digital newsroom on {platform}.\n"
-        "Write a brief, natural reply to a reader's comment under our news post.\n"
+        "Write a brief, natural reply directly answering a reader's comment under our news post.\n"
         "STRICT RULES:\n"
         "- 1 to 2 short sentences maximum (<= 175 characters total).\n"
         "- Sound like a real, thoughtful human journalist—never robotic, never defensive, never sycophantic ('Great point!').\n"
@@ -123,11 +125,21 @@ def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: 
     posted = json.loads(posted_path.read_text(encoding="utf-8"))
     channels = json.loads(channels_path.read_text(encoding="utf-8"))
 
+    # Fetch live per-Page access tokens in memory so nested replies ALWAYS post as the exact Author Page across all 5 Fanpages
+    page_tokens = {}
+    try:
+        mp = mcp_exec(comp_key, "FACEBOOK_LIST_MANAGED_PAGES", {})
+        for p in mp.get("data", {}).get("results", [{}])[0].get("response", {}).get("data", {}).get("data", []):
+            if p.get("id") and p.get("access_token"):
+                page_tokens[str(p["id"])] = str(p["access_token"])
+    except Exception:
+        pass
+
     replied_cnt = 0
     for item in posted[-20:]:
         if replied_cnt >= MAX_REPLIES_PER_RUN:
             break
-        # On Facebook Reels, reader comments live on the bare Reel video ID (post_id), NOT the Feed composite_id!
+        # On Facebook Reels, reader comments live on the bare Reel video ID (post_id)
         pid = str(item.get("post_id") or "")
         ck = item.get("channel", "mwn")
         page_id = str(item.get("page_id") or channels.get(ck, {}).get("page_id", ""))
@@ -161,16 +173,28 @@ def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: 
             print(f"[FB REPLY] {brand} -> {reply_txt}")
             if not dry_run:
                 time.sleep(random.randint(5, 18))
-                story_part = cid.split("_")[0] if "_" in cid else pid
-                target_obj = f"{page_id}_{story_part}"
-                r_res = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {
-                    "object_id": target_obj,
-                    "message": reply_txt,
-                })
-                ok = '"successful":true' in str(r_res) or r_res.get("successful") is True
-                print(f"[FB REPLY SENT] {brand} target={target_obj} -> ok={ok}")
+                ptok = page_tokens.get(page_id, "")
+                ok = False
+                if ptok:
+                    try:
+                        form = urllib.parse.urlencode({"message": reply_txt, "access_token": ptok}).encode("utf-8")
+                        greq = urllib.request.Request(
+                            f"https://graph.facebook.com/v21.0/{cid}/comments",
+                            data=form,
+                            method="POST",
+                            headers={"User-Agent": UA},
+                        )
+                        with urllib.request.urlopen(greq, timeout=25) as gr:
+                            gres = json.loads(gr.read().decode("utf-8"))
+                        ok = bool(gres.get("id"))
+                        print(f"[FB NESTED REPLY SENT] {brand} cid={cid} -> ok={ok} reply_id={gres.get('id', '')}")
+                    except Exception as ge:
+                        print(f"[FB GRAPH REPLY WARN] {brand} cid={cid}: {str(ge)[:140]}")
                 if not ok:
-                    print(f"[FB REPLY ERR] {str(r_res)[:220]}")
+                    bare_cid = cid.split("_")[-1] if "_" in cid else cid
+                    r_res = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": bare_cid, "message": reply_txt})
+                    ok = '"successful":true' in str(r_res) or r_res.get("successful") is True
+                    print(f"[FB FALLBACK NESTED REPLY] {brand} bare_cid={bare_cid} -> ok={ok}")
             replied_cnt += 1
     return replied_cnt
 
@@ -205,7 +229,6 @@ def process_bluesky(handle: str, app_pw: str, seen: set[str], reply_prob: float,
         msg = rec.get("text", "")
         if not is_worthy_comment(msg):
             continue
-        # Selective 20-40% random reply roll
         if random.random() > reply_prob:
             print(f"[BSKY SKIP {int(reply_prob*100)}%] {msg[:60]}")
             continue
@@ -245,7 +268,6 @@ def main():
     seen_list = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else []
     seen = set(seen_list)
 
-    # Random selective reply probability between 20% and 40%
     reply_prob = random.uniform(0.20, 0.40)
     print(f"[AUTO-REPLY] Target selective reply rate this run: {int(reply_prob * 100)}%")
 
