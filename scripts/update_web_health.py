@@ -33,7 +33,7 @@ SOCIAL_DOMAINS = (
     "bsky.app", "bsky.social", "bluesky", "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "pinterest.", "threads.net"
 )
 SOCIAL_EXACT = (
-    "facebook", "instagram", "twitter", "x", "bluesky", "reddit", "tiktok", "youtube", "linkedin", "pinterest", "threads"
+    "facebook", "instagram", "twitter", "x", "bluesky", "bsky", "reddit", "tiktok", "youtube", "linkedin", "pinterest", "threads"
 )
 
 
