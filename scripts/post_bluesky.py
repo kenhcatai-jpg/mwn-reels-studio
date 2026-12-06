@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Automated Self-Optimizing Bluesky News Publisher & Top-3 Analyzer for MWN (V2 — Custom Feeds + Discover Optimized).
-- Targets Bluesky's 3 real distribution layers:
-  1. Custom Feeds (0-follower goldmine): explicitly preserves concrete U.S. entity/topic keywords + 3 clickable hashtag facets.
-  2. Discover Feed (reply-driven): ends every post with a crisp 1-line debate/reply question to spark early replies in 30-60m.
-  3. Native 1200x630 External Link Card: zero external-link penalty on Bluesky, clicks straight to https://mwnwire.live/articles/...
-- Run with --analyze every 3 days to score real likes/replies/reposts/quotes (reply-weighted for Discover)
-  and automatically update data/bsky_strategy.json.
+Automated Self-Optimizing Bluesky News Publisher & Top-3 Analyzer for MWN (V3).
+- Anti-garbage / thin-article / 48h event-dedup filters.
+- Bluesky Trending Topics boost + concrete-entity/freshness candidate scoring.
+- Authentic U.S. wire-desk journalist voice (mandatory proper noun/number in sentence 1,
+  0-1 niche hashtag, zero generic bot tags, clean fallback without "What's your take?").
+- Clean utm_source=bsky link card + optional context reply on Trending matches.
+- Public-API --analyze with lazy Pillow import & engagement threshold.
 """
 import argparse
 import io
@@ -19,17 +19,61 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from PIL import Image
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_BASE = "https://mwnwire.live"
 BSKY_PDS = "https://bsky.social/xrpc"
-GEMINI_KEYS = list(dict.fromkeys(k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()))
+BSKY_PUBLIC_API = "https://public.api.bsky.app/xrpc"
+GEMINI_KEYS = list(dict.fromkeys(
+    k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()
+))
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
 GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
 KEY_IDX = {m: 0 for m in GEMINI_MODELS}
+
+BANNED_TAGS = {
+    "breakingnews", "usnews", "worldnews", "news", "uspolitics", "politics",
+    "businessnews", "technews", "sportsnews", "breaking", "update", "updates",
+}
+
+NICHE_TAG_HINTS = {
+    "US & Canada": "#USSenate, #Congress, #SCOTUS, #WhiteHouse, #Immigration",
+    "World": "#Ukraine, #MiddleEast, #China, #NATO, #Geopolitics",
+    "Business": "#Fed, #WallStreet, #Inflation, #Markets, #Tariffs",
+    "Innovation": "#AI, #Semiconductors, #Cybersecurity, #Space, #Biotech",
+    "Earth": "#USGrid, #Weather, #Climate, #Wildfire, #Energy",
+    "Readiness": "#USGrid, #PowerOutage, #Preparedness, #Weather",
+    "Culture": "#Media, #Hollywood, #Streaming",
+    "Sport": "#NFL, #NBA, #MLB, #Olympics",
+}
+
+STYLES = {
+    "wire_sharp": "Open sentence 1 with the exact named person, institution, or number and what just happened, like an AP or Politico desk reporter. Add 1 crisp sentence on the immediate stakes or political/economic fallout.",
+    "stakes_brief": "Lead sentence 1 with the concrete figure, ruling, or policy shift while naming the key player explicitly. Follow with 1 tight sentence on who wins, loses, or faces the consequences.",
+    "household_impact": "Start sentence 1 with the exact named event, company, or agency and connect it directly to everyday American wallets, safety, or privacy in plain spoken English. Optionally end with 1 natural, specific question.",
+    "tension_point": "State the exact named development in sentence 1, then surface the sharpest contradiction or overlooked catch in sentence 2 so readers want the full report on the link card.",
+}
+
+LIVEBLOG_TITLE_RE = re.compile(
+    r"\b(here['’]?s the latest|live updates?|latest updates?|what to know|watch live|"
+    r"as it happened|morning briefing|evening briefing|in photos|photo gallery|daily quiz)\b",
+    re.IGNORECASE,
+)
+LIVEBLOG_URL_RE = re.compile(r"/(live|live-updates|podcasts|video)/", re.IGNORECASE)
+
+STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "into", "over", "after",
+    "about", "more", "than", "have", "has", "had", "been", "were", "was", "are",
+    "will", "would", "could", "should", "what", "when", "where", "which", "their",
+    "there", "they", "them", "amid", "says", "said", "tells", "told", "new", "york",
+    "times", "report", "reports", "heres", "latest", "updates", "live", "news",
+    "just", "now", "how", "why", "who", "its", "his", "her", "our", "out", "off",
+    "all", "but", "not", "can", "may", "one", "two", "three", "year", "years",
+    "day", "days", "week", "month", "first", "last", "next", "make", "makes",
+    "made", "take", "takes", "took", "keep", "keeps", "push", "pushes", "set",
+}
 
 
 def extract_gemini_text(data: dict) -> str:
@@ -39,26 +83,8 @@ def extract_gemini_text(data: dict) -> str:
         p.get("text", "").strip() for p in parts if not p.get("thought") and p.get("text")
     ).strip()
 
-# 3 high-signal hashtags per category to enter Bluesky Custom News Feeds
-CAT_TAGS = {
-    "US & Canada": ["#USNews", "#BreakingNews", "#USPolitics"],
-    "World": ["#WorldNews", "#BreakingNews", "#Geopolitics"],
-    "Business": ["#Markets", "#USEconomy", "#BusinessNews"],
-    "Innovation": ["#TechNews", "#AI", "#SiliconValley"],
-    "Earth": ["#Weather", "#USGrid", "#Preparedness"],
-    "Culture": ["#Culture", "#Media", "#Entertainment"],
-    "Sport": ["#Sports", "#SportsNews", "#BreakingNews"],
-}
 
-STYLES = {
-    "keyword_debate": "State the core breaking fact with exact concrete keywords/names (no vague clickbait), then end with 1 sharp debate question to trigger replies.",
-    "stat_reply": "Lead with the sharpest concrete figure or stake from the story, leave the deeper twist for the link card, and end with a 2-sided question.",
-    "wallet_impact": "Explain in 1 crisp sentence how this hits everyday Americans (wallet, privacy, or safety), then ask readers how they are reacting.",
-    "contrast_check": "Contrast the official headline vs. the overlooked catch, keeping exact entity keywords clear, and close with a blunt question for replies.",
-}
-
-
-def http_json(url: str, data: dict | None = None, headers: dict | None = None, method: str | None = None):
+def http_json(url: str, data: dict | None = None, headers: dict | None = None, method: str | None = None, timeout: int = 25):
     hdrs = {"User-Agent": UA, "Accept": "application/json"}
     if headers:
         hdrs.update(headers)
@@ -67,7 +93,7 @@ def http_json(url: str, data: dict | None = None, headers: dict | None = None, m
         body = json.dumps(data).encode("utf-8")
         hdrs["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=body, method=method or ("POST" if data is not None else "GET"), headers=hdrs)
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
@@ -82,6 +108,8 @@ def upload_thumb_blob(jwt: str, img_url: str) -> dict | None:
     if not img_url or not img_url.startswith("http"):
         return None
     try:
+        from PIL import Image  # Lazy import so --analyze / --dry-run work without Pillow
+
         req = urllib.request.Request(img_url, headers={"User-Agent": UA})
         raw = urllib.request.urlopen(req, timeout=15).read()
         im = Image.open(io.BytesIO(raw)).convert("RGB")
@@ -118,29 +146,193 @@ def build_hashtag_facets(text: str) -> list[dict]:
     return facets
 
 
+def extract_content_tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]{3,}", (text or "").lower())
+    return {w for w in words if w not in STOPWORDS}
+
+
+def extract_proper_nouns(text: str) -> set[str]:
+    if not text:
+        return set()
+    # Match capitalized words (including acronyms like F-16, AI, GOP, US)
+    candidates = re.findall(r"\b[A-Z][A-Za-z0-9.\-]{2,}\b", text)
+    out = set()
+    for c in candidates:
+        clean = c.strip(".,:;!?'\"").lower()
+        if len(clean) >= 4 and clean not in STOPWORDS:
+            out.add(clean)
+    return out
+
+
+def slug_tokens(url: str) -> set[str]:
+    path = urllib.parse.urlparse(url or "").path
+    return extract_content_tokens(re.sub(r"[-_/]+", " ", path))
+
+
+def is_garbage_or_thin(story: dict, report: dict) -> tuple[bool, str]:
+    title = (story.get("title") or "").strip()
+    url = (story.get("url") or "").strip()
+    if len(title) < 28 or len(title.split()) < 5:
+        return True, f"short_title({len(title)}c)"
+    if LIVEBLOG_TITLE_RE.search(title):
+        return True, "liveblog_title"
+    if LIVEBLOG_URL_RE.search(url):
+        return True, "liveblog_url"
+    paragraphs = [p.strip() for p in (report.get("paragraphs") or []) if p and p.strip()]
+    total_chars = sum(len(p) for p in paragraphs)
+    if len(paragraphs) < 3 or total_chars < 600:
+        return True, f"thin_body({len(paragraphs)}p,{total_chars}c)"
+    return False, ""
+
+
+def is_duplicate_event(story: dict, posted: list[dict], hours: int = 48) -> tuple[bool, str]:
+    url = (story.get("url") or "").strip()
+    if any((p.get("story_url") or "").strip() == url for p in posted):
+        return True, "exact_url"
+
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=hours)
+    recent_posts = []
+    for p in posted[-30:]:
+        ts_raw = p.get("posted_at") or ""
+        try:
+            ts = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+            if ts >= cutoff:
+                recent_posts.append(p)
+        except Exception:
+            recent_posts.append(p)
+    if not recent_posts:
+        recent_posts = posted[-20:]
+
+    cur_tokens = extract_content_tokens(story.get("title", "")) | slug_tokens(url)
+    cur_nouns = extract_proper_nouns(story.get("title", ""))
+
+    for prev in recent_posts:
+        prev_title = prev.get("title") or ""
+        prev_url = prev.get("story_url") or ""
+        prev_tokens = extract_content_tokens(prev_title) | slug_tokens(prev_url)
+        prev_nouns = extract_proper_nouns(prev_title)
+
+        if cur_tokens and prev_tokens:
+            overlap = len(cur_tokens & prev_tokens)
+            union = len(cur_tokens | prev_tokens)
+            jacc = overlap / union if union else 0.0
+            if jacc >= 0.35 or overlap >= 4:
+                return True, f"similar_topic(jacc={jacc:.2f},ov={overlap})"
+
+        noun_ov = len(cur_nouns & prev_nouns)
+        if noun_ov >= 2:
+            return True, f"same_entities({','.join(sorted(cur_nouns & prev_nouns))})"
+
+    return False, ""
+
+
+def fetch_bsky_trending() -> list[dict]:
+    try:
+        res = http_json(f"{BSKY_PUBLIC_API}/app.bsky.unspecced.getTrendingTopics?limit=15", timeout=10)
+        topics = res.get("topics") or []
+        parsed = []
+        for t in topics:
+            label = (t.get("topic") or t.get("displayName") or "").strip()
+            desc = (t.get("description") or "").strip()
+            if label:
+                parsed.append({
+                    "topic": label,
+                    "description": desc,
+                    "tokens": extract_content_tokens(f"{label} {desc}"),
+                })
+        return parsed
+    except Exception as e:
+        print(f"[BSKY] Trending fetch skipped: {e}")
+        return []
+
+
+def score_story(story: dict, report: dict, rank_idx: int, trending: list[dict], top_cats: list[str]) -> tuple[float, int, str]:
+    title = story.get("title") or ""
+    summary = story.get("summary") or ""
+    story_tokens = extract_content_tokens(f"{title} {summary}")
+    title_nouns = extract_proper_nouns(title)
+
+    score = max(0.0, 6.0 - rank_idx * 0.35)
+    best_trend_ov = 0
+    matched_topic = ""
+    for t in trending:
+        ov_tokens = story_tokens & t["tokens"]
+        ov = len(ov_tokens)
+        if ov > best_trend_ov:
+            best_trend_ov = ov
+            matched_topic = t["topic"]
+
+    if best_trend_ov >= 2:
+        score += 6.0
+    elif best_trend_ov == 1 and any(tok in title_nouns for tok in story_tokens):
+        score += 2.5
+
+    if re.search(r"(\$\d+|\d+%|\b\d{2,}\b)", title) or len(title_nouns) >= 2:
+        score += 2.0
+
+    if story.get("category") in top_cats:
+        score += 1.5
+
+    return round(score, 2), best_trend_ov, matched_topic
+
+
+def sanitize_hashtags(text: str) -> str:
+    kept_niche: list[str] = []
+
+    def _repl(m: re.Match) -> str:
+        tag = m.group(1)
+        if tag.lower() in BANNED_TAGS:
+            return ""
+        if not kept_niche:
+            kept_niche.append(f"#{tag}")
+            return f"#{tag}"
+        return ""
+
+    cleaned = re.sub(r"(?<!\w)#([A-Za-z0-9_]+)", _repl, text)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    return cleaned
+
+
+def build_clean_fallback(story: dict, report: dict) -> str:
+    title = (story.get("title") or "").strip().rstrip(".")
+    paras = [p.strip() for p in (report.get("paragraphs") or []) if p and p.strip()]
+    first_sent = ""
+    if paras:
+        m = re.split(r"(?<=[.!?])\s+", paras[0])
+        first_sent = m[0].strip() if m else ""
+    if first_sent and first_sent.lower()[:25] != title.lower()[:25] and len(title) + len(first_sent) + 2 <= 275:
+        return f"{title}. {first_sent}"
+    return f"{title}."[:275]
+
+
 def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: list[str]) -> str:
-    tags = CAT_TAGS.get(story.get("category", "World"), ["#USNews", "#BreakingNews", "#WorldNews"])
-    tag_str = " ".join(tags[:3])
-    fallback = f"{story['title'][:175]} — What's your take?\n\n{tag_str}"
+    fallback = build_clean_fallback(story, report)
     if not GEMINI_KEYS:
+        print("[WARN] No GEMINI_API_KEYS configured; using clean journalist fallback.")
         return fallback
 
+    cat = story.get("category", "World")
+    niche_hint = NICHE_TAG_HINTS.get(cat, "#Geopolitics, #Markets, #AI")
     sys_prompt = (
-        "You are a sharp U.S. breaking news editor writing a Bluesky post optimized for Bluesky Custom Feeds & Discover.\n"
+        "You are an experienced U.S. wire-desk journalist (AP / Reuters / Politico) writing a Bluesky post.\n"
         f"Style formula: {STYLES[style_key]}\n"
-        + (f"Recent top-performing Bluesky hooks on this account: {top_hooks[:3]}\n" if top_hooks else "")
-        + "BLUESKY REACH RULES (CRITICAL):\n"
-        "1. EXPLICIT KEYWORDS FOR CUSTOM FEEDS: Never write vague clickbait. Explicitly include the key proper nouns/topic keywords from the story (e.g., Nvidia, Congress, Winter Storm, US Grid, Fed, Strait of Hormuz) so Bluesky keyword Feeds surface the post to non-followers.\n"
-        "2. REPLY-SPARKING ENDING FOR DISCOVER: ALWAYS end with 1 short, specific question (8-14 words) that naturally invites Americans to reply and debate.\n"
-        "3. OPEN LOOP: Do NOT summarize the entire article—give the sharpest stake so readers click the attached 1200x630 Link Card.\n"
-        "4. LENGTH: Strictly <= 215 characters total (do NOT include URLs or hashtags—hashtags are appended automatically).\n"
-        "5. VOICE: Crisp, human American newsroom prose. Zero AI clichés ('delve', 'pivotal', 'underscore', 'landscape'). Never invent facts or quotes.\n"
+        + (f"Recent high-performing Bluesky hooks on this account: {top_hooks[:3]}\n" if top_hooks else "")
+        + "STRICT NEWSROOM RULES:\n"
+        "1. MANDATORY NAMED ENTITIES IN SENTENCE 1: Sentence 1 MUST explicitly name the key person, institution, company, or concrete number from the story (e.g., 'Chuck Schumer', 'Nvidia', 'Senate', '$4.2B'). NEVER replace a real name with vague phrasing like 'a veteran lawmaker', 'a major tech giant', or 'a top official'.\n"
+        "2. AUTHENTIC JOURNALIST VOICE: Write crisp, natural American newsroom prose. Zero AI clichés ('delve', 'pivotal', 'underscore', 'landscape', 'sparks debate', 'remains to be seen'). NEVER write 'What's your take?'.\n"
+        "3. OPEN LOOP: Give the sharpest concrete fact and immediate stake so readers click the attached 1200x630 Link Card.\n"
+        "4. LENGTH: Strictly <= 260 characters total (do NOT include URLs).\n"
+        f"5. HASHTAGS (0 OR 1 MAX): Use 0 hashtags by default, or at most 1 specific niche hashtag at the very end ONLY if it genuinely fits (e.g., {niche_hint}). NEVER use generic bot hashtags (#BreakingNews, #USNews, #WorldNews, #USPolitics, #News).\n"
         "6. Return ONLY plain text."
     )
     body_txt = "\n".join(report.get("paragraphs", [])) or story.get("summary", "")
-    user_txt = f"Category: {story['category']}\nTitle: {story['title']}\nArticle:\n{body_txt[:1000]}"
+    user_txt = f"Category: {cat}\nTitle: {story['title']}\nArticle:\n{body_txt[:1200]}"
+    title_nouns = extract_proper_nouns(story.get("title", ""))
+
     for model in GEMINI_MODELS:
-        gen_cfg: dict = {"temperature": 0.75, "maxOutputTokens": 1024}
+        gen_cfg: dict = {"temperature": 0.65, "maxOutputTokens": 1024}
         if "gemini-3-flash" in model:
             gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
         payload = {
@@ -153,78 +345,138 @@ def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: lis
             key = GEMINI_KEYS[idx]
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
             try:
-                res = http_json(url, payload)
+                res = http_json(url, payload, timeout=20)
                 txt = extract_gemini_text(res).strip('"').strip()
                 txt = re.sub(r"https?://\S+", "", txt).strip()
-                txt = re.sub(r"#\w+", "", txt).strip()
-                max_body = 294 - len(tag_str) - 2
-                if len(txt) > max_body:
-                    cut = txt[:max_body]
+                txt = sanitize_hashtags(txt)
+
+                if len(txt) > 290:
+                    cut = txt[:290]
                     last_end = max(cut.rfind("?"), cut.rfind("!"), cut.rfind("."))
-                    if last_end >= 45:
+                    if last_end >= 50:
                         txt = cut[:last_end + 1].strip()
                     else:
                         txt = cut.rsplit(" ", 1)[0].rstrip(",;:- ") + "."
-                # Reject truncated fragments (e.g., < 45 chars or missing terminal punctuation)
-                if len(txt) < 45 or txt[-1] not in ".?!…":
-                    return fallback
-                return f"{txt}\n\n{tag_str}"
-            except urllib.error.HTTPError as e:
-                if e.code in (429, 403):
-                    KEY_IDX[model] = idx + 1
+
+                if len(txt) < 50 or txt[-1] not in ".?!…" and not re.search(r"#[A-Za-z0-9_]+$", txt):
+                    print(f"[WARN] Gemini output rejected (fragment): {txt!r}")
                     continue
-                break
-            except Exception:
-                break
+
+                if title_nouns and not any(n in txt.lower() for n in title_nouns):
+                    print(f"[WARN] Gemini output missed title proper nouns {sorted(title_nouns)[:3]}; retrying...")
+                    continue
+
+                return txt
+            except urllib.error.HTTPError as e:
+                err_body = ""
+                try:
+                    err_body = e.read().decode("utf-8", errors="ignore")[:180]
+                except Exception:
+                    pass
+                print(f"[WARN] Gemini HTTPError model={model} key_idx={idx} code={e.code}: {err_body}")
+                KEY_IDX[model] = idx + 1
+                continue
+            except Exception as e:
+                print(f"[WARN] Gemini error model={model} key_idx={idx}: {e}")
+                KEY_IDX[model] = idx + 1
+                continue
+
+    print("[WARN] All Gemini attempts failed; using clean journalist fallback.")
     return fallback
 
 
-def analyze_top3(identifier: str, app_password: str):
+def analyze_top3(identifier: str):
     posted_path = Path("data/bsky_posted.json")
     posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
     if not posted:
         print("[BSKY ANALYZE] No Bluesky posts yet.")
         return
 
-    sess = bsky_login(identifier, app_password)
-    jwt = sess["accessJwt"]
+    handle = (identifier or "").strip() or "mwnwire.live"
+    followers_count = 0
+    posts_count = 0
+    try:
+        prof = http_json(f"{BSKY_PUBLIC_API}/app.bsky.actor.getProfile?actor={urllib.parse.quote(handle)}")
+        followers_count = int(prof.get("followersCount", 0))
+        posts_count = int(prof.get("postsCount", 0))
+    except Exception as e:
+        print(f"[WARN] getProfile failed for {handle}: {e}")
+
     recent = [p for p in posted[-40:] if p.get("uri")]
     scored = []
     for i in range(0, len(recent), 25):
         chunk = recent[i:i + 25]
         qs = "&".join(f"uris={urllib.parse.quote(p['uri'], safe='')}" for p in chunk)
-        res = http_json(f"{BSKY_PDS}/app.bsky.feed.getPosts?{qs}", headers={"Authorization": f"Bearer {jwt}"})
+        res = http_json(f"{BSKY_PUBLIC_API}/app.bsky.feed.getPosts?{qs}")
         by_uri = {x["uri"]: x for x in res.get("posts", [])}
         for p in chunk:
-            st = by_uri.get(p["uri"], {})
+            if p["uri"] not in by_uri:
+                continue  # Skip deleted posts
+            st = by_uri[p["uri"]]
             likes = int(st.get("likeCount", 0))
             replies = int(st.get("replyCount", 0))
             reposts = int(st.get("repostCount", 0))
             quotes = int(st.get("quoteCount", 0))
-            # Discover rewards replies & quotes heavily over passive likes
             score = likes + replies * 5 + reposts * 4 + quotes * 6
             scored.append({**p, "likes": likes, "replies": replies, "reposts": reposts, "quotes": quotes, "score": score})
 
+    strat_path = Path("data/bsky_strategy.json")
+    prev_strat = json.loads(strat_path.read_text(encoding="utf-8")) if strat_path.exists() else {}
+    hist = list(prev_strat.get("followers_history") or [])
+    hist.append({
+        "at": datetime.now(timezone.utc).isoformat(),
+        "followers": followers_count,
+        "posts": posts_count,
+    })
+
     if not scored:
-        print("[BSKY ANALYZE] No valid scored Bluesky posts.")
+        print("[BSKY ANALYZE] No live Bluesky posts found.")
         return
 
     scored.sort(key=lambda x: x["score"], reverse=True)
-    top3 = scored[:3]
-    top_style = Counter(x.get("style", "keyword_debate") for x in top3).most_common(1)[0][0]
-    top_cats = [c for c, _ in Counter(x.get("category", "US & Canada") for x in top3).most_common(2)]
-    top_hooks = [x.get("text", "").splitlines()[0][:140] for x in top3 if x.get("text")]
+    learnable = [x for x in scored if "What's your take?" not in (x.get("text") or "")]
+    top3 = (learnable or scored)[:3]
 
-    strat_path = Path("data/bsky_strategy.json")
+    top_style = "wire_sharp"
+    top_cats = ["US & Canada", "Innovation", "Business"]
+    top_hooks: list[str] = []
+    learning_status = "waiting_for_min_engagement_score_3"
+
+    if learnable and learnable[0]["score"] >= 3:
+        cand_style = Counter(x.get("style", "wire_sharp") for x in top3).most_common(1)[0][0]
+        if cand_style in STYLES:
+            top_style = cand_style
+        top_cats = [c for c, _ in Counter(x.get("category", "US & Canada") for x in top3).most_common(2)]
+        top_hooks = [x.get("text", "").splitlines()[0][:140] for x in top3 if x.get("text") and x["score"] >= 3]
+        learning_status = "active"
+
     strat = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
+        "learning_status": learning_status,
+        "followers_count": followers_count,
+        "posts_count": posts_count,
+        "followers_history": hist[-30:],
         "top_style": top_style,
         "top_categories": top_cats,
         "top_hooks": top_hooks,
-        "top3": [{"title": t["title"], "style": t.get("style"), "category": t.get("category"), "score": t["score"], "likes": t["likes"], "reposts": t["reposts"], "replies": t["replies"]} for t in top3],
+        "top3": [
+            {
+                "title": t["title"],
+                "style": t.get("style"),
+                "category": t.get("category"),
+                "score": t["score"],
+                "likes": t["likes"],
+                "reposts": t["reposts"],
+                "replies": t["replies"],
+            }
+            for t in top3
+        ],
     }
     strat_path.write_text(json.dumps(strat, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[BSKY ANALYZE] Done. Winner style={top_style} | top_cats={top_cats} | top_score={top3[0]['score']}")
+    print(
+        f"[BSKY ANALYZE] Done. followers={followers_count} | status={learning_status} | "
+        f"style={top_style} | top_cats={top_cats} | top_score={top3[0]['score']}"
+    )
 
 
 def main():
@@ -234,14 +486,15 @@ def main():
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     args = ap.parse_args()
 
-    handle = os.environ.get("BSKY_HANDLE", "").strip()
+    handle = os.environ.get("BSKY_HANDLE", "").strip() or "mwnwire.live"
     app_pw = os.environ.get("BSKY_APP_PASSWORD", "").strip()
-    if not handle or not app_pw:
-        raise SystemExit("BSKY_HANDLE and BSKY_APP_PASSWORD are required")
 
     if args.analyze:
-        analyze_top3(handle, app_pw)
+        analyze_top3(handle)
         return
+
+    if not args.dry_run and (not os.environ.get("BSKY_HANDLE", "").strip() or not app_pw):
+        raise SystemExit("BSKY_HANDLE and BSKY_APP_PASSWORD are required")
 
     if args.jitter_max_sec > 0 and not args.dry_run:
         w = random.randint(0, args.jitter_max_sec)
@@ -257,25 +510,50 @@ def main():
     strat_path = Path("data/bsky_strategy.json")
     strat = json.loads(strat_path.read_text(encoding="utf-8")) if strat_path.exists() else {}
 
-    seen_urls = {p.get("story_url") for p in posted}
-    eligible = [a for a in news.get("articles", []) if a["url"] in reports and a.get("image") and a["url"] not in seen_urls]
-    if not eligible:
-        print("[BSKY] No fresh unposted articles right now.")
+    trending = fetch_bsky_trending()
+    top_cats = strat.get("top_categories") or ["US & Canada", "Innovation", "Business"]
+
+    candidates = []
+    skipped_counts: Counter = Counter()
+    for idx, a in enumerate(news.get("articles", [])[:35]):
+        url = a.get("url", "")
+        if url not in reports or not a.get("image"):
+            continue
+        rep = reports[url]
+        bad, reason = is_garbage_or_thin(a, rep)
+        if bad:
+            skipped_counts[reason.split("(")[0]] += 1
+            continue
+        dup, dup_reason = is_duplicate_event(a, posted, hours=48)
+        if dup:
+            skipped_counts[dup_reason.split("(")[0]] += 1
+            continue
+        sc, trend_ov, matched_topic = score_story(a, rep, idx, trending, top_cats)
+        candidates.append((sc, trend_ov, matched_topic, a, rep))
+
+    if skipped_counts:
+        print(f"[BSKY] Filtered out: {dict(skipped_counts)}")
+    if not candidates:
+        print("[BSKY] No fresh quality articles right now.")
         return
 
-    top_cats = strat.get("top_categories") or []
-    preferred = [a for a in eligible[:15] if a.get("category") in top_cats]
-    story = random.choice(preferred[:5]) if (preferred and random.random() < 0.55) else eligible[0]
-    report = reports[story["url"]]
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    if len(candidates) >= 2 and (candidates[0][0] - candidates[1][0]) <= 1.5 and random.random() < 0.25:
+        chosen = candidates[1]
+    else:
+        chosen = candidates[0]
+
+    sc, trend_ov, matched_topic, story, report = chosen
     article_url = f"{SITE_BASE}/{slugs[story['url']]}" if story["url"] in slugs else SITE_BASE
+    if article_url.startswith(SITE_BASE):
+        sep = "&" if "?" in article_url else "?"
+        article_url = f"{article_url}{sep}utm_source=bsky"
 
     top_style = strat.get("top_style")
     style_key = top_style if (top_style in STYLES and random.random() < 0.55) else random.choice(list(STYLES.keys()))
-    if article_url.startswith(SITE_BASE):
-        sep = "&" if "?" in article_url else "?"
-        article_url = f"{article_url}{sep}{urllib.parse.urlencode({'utm_source': 'bluesky', 'utm_medium': 'link_card', 'utm_campaign': 'mwn_bsky', 'utm_content': style_key})}"
     post_text = ai_write_bsky_post(story, report, style_key, strat.get("top_hooks") or [])
-    print(f"[BSKY] Selected: {story['title'][:70]} | style={style_key} | url={article_url}")
+    print(f"[BSKY] Selected (score={sc}, trend_ov={trend_ov}, topic={matched_topic!r}): {story['title'][:75]} | style={style_key}")
+    print(f"[BSKY] URL: {article_url}")
     print(f"[BSKY] Post text:\n{post_text}")
 
     if args.dry_run:
@@ -308,11 +586,45 @@ def main():
         {"repo": did, "collection": "app.bsky.feed.post", "record": record},
         headers={"Authorization": f"Bearer {jwt}"},
     )
-    print(f"[BSKY PUBLISHED] uri={res.get('uri')}")
+    root_uri = res.get("uri", "")
+    root_cid = res.get("cid", "")
+    print(f"[BSKY PUBLISHED] uri={root_uri}")
+
+    # Optional context reply on strong Trending matches to spark early thread activity + follows
+    if trend_ov >= 2 and root_uri and root_cid:
+        paras = [p.strip() for p in (report.get("paragraphs") or []) if p and p.strip()]
+        if len(paras) >= 2:
+            try:
+                ctx_sent = re.split(r"(?<=[.!?])\s+", paras[1])[0].strip()
+                if len(ctx_sent) > 180:
+                    ctx_sent = ctx_sent[:177].rsplit(" ", 1)[0].rstrip(",;:- ") + "."
+                reply_text = f"{ctx_sent} Follow @mwnwire.live for live updates."[:240]
+                time.sleep(15)
+                http_json(
+                    f"{BSKY_PDS}/com.atproto.repo.createRecord",
+                    {
+                        "repo": did,
+                        "collection": "app.bsky.feed.post",
+                        "record": {
+                            "$type": "app.bsky.feed.post",
+                            "text": reply_text,
+                            "reply": {
+                                "root": {"uri": root_uri, "cid": root_cid},
+                                "parent": {"uri": root_uri, "cid": root_cid},
+                            },
+                            "langs": ["en"],
+                            "createdAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                        },
+                    },
+                    headers={"Authorization": f"Bearer {jwt}"},
+                )
+                print("[BSKY REPLY] Context follow-up posted.")
+            except Exception as e:
+                print(f"[WARN] Context reply skipped: {e}")
 
     posted.append({
-        "uri": res.get("uri", ""),
-        "cid": res.get("cid", ""),
+        "uri": root_uri,
+        "cid": root_cid,
         "story_url": story["url"],
         "article_url": article_url,
         "title": story["title"],

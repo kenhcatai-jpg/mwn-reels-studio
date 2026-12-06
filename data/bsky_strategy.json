@@ -1,7 +1,40 @@
 {
-  "updated_at": "2026-12-05T13:40:00Z",
-  "top_style": "breaking_take",
-  "top_categories": ["US & Canada", "Innovation"],
+  "updated_at": "2026-12-06T21:09:03.735495+00:00",
+  "learning_status": "waiting_for_min_engagement_score_3",
+  "followers_count": 13,
+  "posts_count": 9,
+  "followers_history": [
+    {
+      "at": "2026-12-06T21:09:03.735495+00:00",
+      "followers": 13,
+      "posts": 9
+    }
+  ],
+  "top_style": "wire_sharp",
+  "top_categories": [
+    "US & Canada",
+    "Innovation",
+    "Business"
+  ],
   "top_hooks": [],
-  "top3": []
+  "top3": [
+    {
+      "title": "Facing a Younger Challenger, Maxine Waters, 88, Pushes to Keep Her Post",
+      "style": "stat_reply",
+      "category": "US & Canada",
+      "score": 0,
+      "likes": 0,
+      "reposts": 0,
+      "replies": 0
+    },
+    {
+      "title": "G.O.P. Leadership Fight Reveals the Party’s Trump Conundrum",
+      "style": "wallet_impact",
+      "category": "US & Canada",
+      "score": 0,
+      "likes": 0,
+      "reposts": 0,
+      "replies": 0
+    }
+  ]
 }

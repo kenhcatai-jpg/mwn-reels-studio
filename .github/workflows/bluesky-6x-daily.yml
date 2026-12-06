@@ -2,6 +2,12 @@ name: Daily 6x Bluesky News Link Cards (Self-Optimizing)
 
 on:
   workflow_dispatch:
+    inputs:
+      immediate:
+        description: "Skip natural jitter and post immediately"
+        type: boolean
+        default: false
+        required: false
 
 concurrency:
   group: mwn-data-write
@@ -26,10 +32,10 @@ jobs:
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            python3 scripts/post_bluesky.py --jitter-max-sec 1200
-          else
+          if [ "${{ inputs.immediate }}" = "true" ]; then
             python3 scripts/post_bluesky.py
+          else
+            python3 scripts/post_bluesky.py --jitter-max-sec 900
           fi
       - name: Commit updated Bluesky post log
         run: |
