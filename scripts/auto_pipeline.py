@@ -412,13 +412,16 @@ def main():
         if ch_q:
             q_item = ch_q.pop(0) if not args.dry_run else ch_q[0]
             story = {"url": q_item["story_url"], "title": q_item["title"], "source": q_item["script"]["source"], "image": q_item["script"].get("image", ""), "category": "News"}
-            article_url = q_item.get("article_url") or SITE_BASE
+            raw_article_url = q_item.get("article_url") or SITE_BASE
             script = q_item["script"]
             caption = q_item["caption"]
             first_comment = q_item["first_comment"]
             cap_name = q_item.get("caption_style", "ai_queue")
             com_name = q_item.get("comment_style", "ai_queue")
             variant = q_item.get("video_variant", "ai_custom")
+            article_url = with_utm(raw_article_url, "facebook", "reel_comment", ck, cap_name)
+            if raw_article_url and raw_article_url in first_comment and "utm_source=" not in first_comment:
+                first_comment = first_comment.replace(raw_article_url, article_url)
             if not args.dry_run:
                 queue_path.write_text(json.dumps(ai_queue, indent=2, ensure_ascii=False), encoding="utf-8")
             used_urls_this_run.add(story["url"])

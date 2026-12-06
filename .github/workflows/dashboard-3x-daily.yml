@@ -3,6 +3,10 @@ name: Update Fanpage Reach & Web Health Dashboard (3x Daily)
 on:
   workflow_dispatch:
 
+concurrency:
+  group: mwn-data-write
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

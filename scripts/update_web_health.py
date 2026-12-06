@@ -27,7 +27,7 @@ SEARCH_DOMAINS = (
 )
 SOCIAL_DOMAINS = (
     "facebook.", "fb.com", "m.facebook.", "l.facebook.", "lm.facebook.", "instagram.", "t.co", "twitter.", "x.com",
-    "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "pinterest.", "threads.net"
+    "bsky.app", "bsky.social", "bluesky", "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "pinterest.", "threads.net"
 )
 
 

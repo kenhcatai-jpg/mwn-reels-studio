@@ -3,6 +3,10 @@ name: Daily 6x Bluesky News Link Cards (Self-Optimizing)
 on:
   workflow_dispatch:
 
+concurrency:
+  group: mwn-data-write
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

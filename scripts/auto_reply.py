@@ -125,13 +125,24 @@ def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: 
     posted = json.loads(posted_path.read_text(encoding="utf-8"))
     channels = json.loads(channels_path.read_text(encoding="utf-8"))
 
-    # Fetch live per-Page access tokens in memory so nested replies ALWAYS post as the exact Author Page across all 5 Fanpages
+    # Fetch live per-Page access tokens in memory (paginated across all managed pages)
     page_tokens = {}
     try:
-        mp = mcp_exec(comp_key, "FACEBOOK_LIST_MANAGED_PAGES", {})
-        for p in mp.get("data", {}).get("results", [{}])[0].get("response", {}).get("data", {}).get("data", []):
-            if p.get("id") and p.get("access_token"):
-                page_tokens[str(p["id"])] = str(p["access_token"])
+        after_cursor = None
+        for _ in range(10):
+            args_mp = {"fields": "id,access_token", "limit": 100}
+            if after_cursor:
+                args_mp["after"] = after_cursor
+            mp = mcp_exec(comp_key, "FACEBOOK_LIST_MANAGED_PAGES", args_mp)
+            resp_data = mp.get("data", {}).get("results", [{}])[0].get("response", {}).get("data", {})
+            for p in resp_data.get("data", []):
+                if p.get("id") and p.get("access_token"):
+                    page_tokens[str(p["id"])] = str(p["access_token"])
+            paging = resp_data.get("paging") or {}
+            next_after = (paging.get("cursors") or {}).get("after")
+            if not paging.get("next") or not next_after or next_after == after_cursor:
+                break
+            after_cursor = next_after
     except Exception:
         pass
 
