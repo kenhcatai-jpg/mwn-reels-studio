@@ -13,6 +13,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -48,6 +49,13 @@ def http_get(url: str, headers: dict | None = None, timeout: int = 20):
             body = resp.read().decode("utf-8", errors="ignore")
             ms = int((time.perf_counter() - t0) * 1000)
             return resp.status, ms, body
+    except urllib.error.HTTPError as e:
+        ms = int((time.perf_counter() - t0) * 1000)
+        try:
+            err_body = e.read().decode("utf-8", errors="ignore")
+        except Exception:
+            err_body = str(e)
+        return e.code, ms, err_body or str(e)
     except Exception as e:
         ms = int((time.perf_counter() - t0) * 1000)
         return 0, ms, str(e)
@@ -134,12 +142,33 @@ def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
     })
     hdrs = {"Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"}
 
+    req_count = 0
+
+    def gc_request(url: str, label: str, max_retries: int = 3) -> dict:
+        nonlocal req_count
+        if req_count > 0:
+            time.sleep(0.6)
+        req_count += 1
+        for attempt in range(max_retries):
+            code, _, body = http_get(url, headers=hdrs, timeout=25)
+            if code == 200:
+                return json.loads(body)
+            if code == 429 and attempt < max_retries - 1:
+                wait_s = 1.5 * (attempt + 1)
+                print(f"[WEB] GoatCounter {label} HTTP 429, retrying in {wait_s:.1f}s")
+                time.sleep(wait_s)
+                continue
+            if code in (0, 500, 502, 503, 504) and attempt < max_retries - 1:
+                wait_s = 1.0 * (attempt + 1)
+                print(f"[WEB] GoatCounter {label} HTTP {code}, retrying in {wait_s:.1f}s")
+                time.sleep(wait_s)
+                continue
+            raise RuntimeError(f"GoatCounter {label} HTTP {code}: {body[:200]}")
+        raise RuntimeError(f"GoatCounter {label} failed after {max_retries} retries")
+
     def gc_get(path: str, extra: str = ""):
         url = f"{base}{path}?{qs}" + (f"&{extra}" if extra else "")
-        code, _, body = http_get(url, headers=hdrs, timeout=25)
-        if code != 200:
-            raise RuntimeError(f"GoatCounter {path} HTTP {code}: {body[:200]}")
-        return json.loads(body)
+        return gc_request(url, path)
 
     tot_res = gc_get("/stats/total")
     hits_res = gc_get("/stats/hits", "limit=50&daily=true")
@@ -211,17 +240,13 @@ def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
         fb_visits = 0
         try:
             day_qs = urllib.parse.urlencode({"start": day_str, "end": next_day_str, "limit": 50})
-            code, _, body = http_get(f"{base}/stats/toprefs?{day_qs}", headers=hdrs, timeout=25)
-            if code == 200:
-                day_refs = json.loads(body)
-                for r in day_refs.get("stats", []):
-                    if is_fb_referrer(r.get("name") or ""):
-                        fb_visits += int(r.get("count", 0))
-            else:
-                print(f"[WEB] GoatCounter /stats/toprefs {day_str} HTTP {code}")
+            day_refs = gc_request(f"{base}/stats/toprefs?{day_qs}", f"/stats/toprefs {day_str}")
+            for r in day_refs.get("stats", []):
+                if is_fb_referrer(r.get("name") or ""):
+                    fb_visits += int(r.get("count", 0))
+            fb_daily.append({"date": day_str, "visits": fb_visits})
         except Exception as e:
             print(f"[WEB] GoatCounter fb_daily {day_str} error: {e}")
-        fb_daily.append({"date": day_str, "visits": fb_visits})
 
     return {
         "provider": f"GoatCounter ({site}.goatcounter.com)",
@@ -387,13 +412,30 @@ def main():
     })
     health_hist = sorted(health_hist, key=lambda x: x["date"])[-180:]
 
-    payload = {
-        "updated_at": now_vn.isoformat(timespec="seconds"),
-        "analytics_connected": analytics is not None,
-        "analytics_provider": analytics["provider"] if analytics else "Chưa kết nối (GA4 / GoatCounter)",
-        "health": health,
-        "health_history": health_hist,
-        "traffic": analytics if analytics else {
+    prev_traffic = prev.get("traffic") if isinstance(prev.get("traffic"), dict) else None
+    has_prev_traffic = bool(
+        prev_traffic and (
+            prev_traffic.get("daily")
+            or (
+                prev.get("analytics_connected")
+                and any(prev_traffic.get(k) for k in ("daily", "fb_daily", "channels", "referrers", "top_pages"))
+            )
+        )
+    )
+
+    if analytics is not None:
+        analytics_connected = True
+        analytics_provider = analytics["provider"]
+        traffic_out = analytics
+    elif has_prev_traffic:
+        analytics_connected = bool(prev.get("analytics_connected", True))
+        analytics_provider = prev.get("analytics_provider") or prev_traffic.get("provider") or "GoatCounter"
+        traffic_out = prev_traffic
+        print("[WEB] Analytics skipped/failed; preserving previous traffic data in data/web_health.json.")
+    else:
+        analytics_connected = False
+        analytics_provider = "Chưa kết nối (GA4 / GoatCounter)"
+        traffic_out = {
             "daily": [],
             "fb_daily": [],
             "channels": [],
@@ -401,7 +443,15 @@ def main():
             "devices": [],
             "countries": [],
             "top_pages": [],
-        },
+        }
+
+    payload = {
+        "updated_at": now_vn.isoformat(timespec="seconds"),
+        "analytics_connected": analytics_connected,
+        "analytics_provider": analytics_provider,
+        "health": health,
+        "health_history": health_hist,
+        "traffic": traffic_out,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
