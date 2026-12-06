@@ -30,6 +30,35 @@ def with_utm(url: str, source: str, medium: str, campaign: str, content: str = "
     return f"{url}{sep}{urllib.parse.urlencode(params)}"
 
 
+_STUB_HEADLINE_RE = re.compile(
+    r"^(here['’]s the latest|live updates?|what we know|breaking news)\b",
+    re.I,
+)
+_UNSAFE_TOPIC_RES = [
+    re.compile(r"\b(firing squad|execution|executions|executed|behead\w*|decapitat\w*|lynch\w*)\b", re.I),
+    re.compile(r"\b(massacre|mass shooting|school shooting|active shooter|gunm[ae]n|shootout|stabbing|stabbed|slaughter\w*|bloodbath)\b", re.I),
+    re.compile(r"\b(kidnap\w*|hostage\w*|abduct\w*|terroris\w*|suicide\w*|self[- ]harm|overdose)\b", re.I),
+    re.compile(r"\b(rape|raped|sexual assault|child abuse|pedophil\w*|traffick\w*)\b", re.I),
+    re.compile(r"\b(tortur\w*|mutilat\w*|corpse|dead bodies|bodies found|brutal murder|homicide|manslaughter|serial killer)\b", re.I),
+]
+
+
+def normalize_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+
+
+def is_safe_story(story: dict, report: dict | None = None) -> tuple[bool, str]:
+    title = (story.get("title") or "").strip()
+    if len(title) < 25 or _STUB_HEADLINE_RE.match(title):
+        return False, "stub/clickbait headline"
+    blob = f"{title} {story.get('summary') or ''}"
+    for rx in _UNSAFE_TOPIC_RES:
+        m = rx.search(blob)
+        if m:
+            return False, f"unsafe/violent topic ({m.group(0)})"
+    return True, ""
+
+
 def fetch_json(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=20) as r:
@@ -134,6 +163,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         + ("First-Comment Gear Rule: Since this story is about weather/outages/readiness, you may add ONE brief natural mention of https://elesurvivor.com/ AFTER the exact article URL.\n" if allow_gear_promo else "First-Comment Gear Rule: Do NOT promote elesurvivor.com in this comment—link ONLY the exact article URL plus a natural reader debate question.\n")
         + "STRICT RULES:\n"
         "- Never invent facts, quotes, or numbers not in the article.\n"
+        "- Keep headlines, narration, and captions journalistic, non-sensational, and compliant with Facebook Community Standards (no graphic violence, no clickbait deception, no incitement).\n"
         "- Write crisp, spoken-word American English narration (1 short punchy sentence per scene, <= 22 words).\n"
         "- Avoid AI clichés (no 'delve', 'tapestry', 'pivotal', 'underscore', 'landscape').\n"
         "- Return ONLY valid JSON with keys:\n"
@@ -314,6 +344,7 @@ def ai_pick_niche_story(ch: dict, candidates: list[dict]) -> dict | None:
         f"CHANNEL NICHE RULE: {rule}\n"
         "Evaluate the numbered news candidates below. Pick the SINGLE best index that genuinely PASSES the niche rule.\n"
         "Never fall for wordplay (e.g., a politician named 'Waters' is NOT about water; 'powerful committee' is NOT about power grids).\n"
+        "Reject (-1) any candidate involving graphic violence, executions, shootings, kidnappings, terrorism, suicide, or generic stub headlines.\n"
         'Return ONLY valid JSON: {"best_index": <int or -1 if none pass>, "reason": "brief reason"}'
     )
     payload = json.dumps({
@@ -356,7 +387,8 @@ def main():
     ap.add_argument("--channels", default="mwn,usfd,agw,atw")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
-    ap.add_argument("--page-stagger-max-sec", type=int, default=0)
+    ap.add_argument("--page-stagger-min-sec", type=int, default=1200)
+    ap.add_argument("--page-stagger-max-sec", type=int, default=2100)
     ap.add_argument("--min-gap-hours", type=float, default=0.0)
     args = ap.parse_args()
 
@@ -387,27 +419,52 @@ def main():
     slugs = fetch_json(f"{SITE_BASE}/data/slugs.json")
 
     eligible = [a for a in news.get("articles", []) if a["url"] in reports and a.get("image")]
-    print(f"Eligible full stories with real photos: {len(eligible)} | Gemini keys loaded: {len(GEMINI_KEYS)}")
+    safe_eligible = []
+    skipped_unsafe = 0
+    for a in eligible:
+        ok, _ = is_safe_story(a, reports.get(a["url"]))
+        if ok:
+            safe_eligible.append(a)
+        else:
+            skipped_unsafe += 1
+    print(f"Eligible full stories with real photos: {len(eligible)} (safe={len(safe_eligible)}, filtered={skipped_unsafe}) | Gemini keys loaded: {len(GEMINI_KEYS)}")
 
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
     out_dir = Path("out")
     out_dir.mkdir(exist_ok=True)
 
     pending_comments = []
+    global_posted_urls = {p.get("story_url", "").strip() for p in posted if p.get("story_url")}
+    global_posted_titles = {normalize_title(p.get("title", "")) for p in posted if p.get("title")}
     used_urls_this_run = set()
+    used_titles_this_run = set()
     used_variants_this_run = set()
     ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
     ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
     random.shuffle(ch_list)
     for ci, ck in enumerate(ch_list):
         if ci > 0 and args.page_stagger_max_sec > 0 and not args.dry_run:
-            st_s = random.randint(min(300, args.page_stagger_max_sec), args.page_stagger_max_sec)
-            print(f"Staggering next page by {st_s}s...")
+            lo = min(args.page_stagger_min_sec, args.page_stagger_max_sec)
+            st_s = random.randint(max(0, lo), args.page_stagger_max_sec)
+            print(f"Staggering next page by {st_s}s (~{st_s/60:.1f}m)...")
             time.sleep(st_s)
         ch = channels[ck]
         ch_q = ai_queue.get(ck, [])
-        if ch_q:
-            q_item = ch_q.pop(0) if not args.dry_run else ch_q[0]
+        q_item = None
+        while ch_q:
+            cand = ch_q.pop(0) if not args.dry_run else ch_q[0]
+            c_url = (cand.get("story_url") or "").strip()
+            c_title = cand.get("title") or ""
+            c_norm = normalize_title(c_title)
+            safe_ok, _ = is_safe_story({"title": c_title, "summary": ""})
+            if safe_ok and c_url not in (global_posted_urls | used_urls_this_run) and c_norm not in (global_posted_titles | used_titles_this_run):
+                q_item = cand
+                break
+            if args.dry_run:
+                break
+        if not args.dry_run and ck in ai_queue:
+            queue_path.write_text(json.dumps(ai_queue, indent=2, ensure_ascii=False), encoding="utf-8")
+        if q_item:
             story = {"url": q_item["story_url"], "title": q_item["title"], "source": q_item["script"]["source"], "image": q_item["script"].get("image", ""), "category": "News"}
             raw_article_url = q_item.get("article_url") or SITE_BASE
             script = q_item["script"]
@@ -419,14 +476,20 @@ def main():
             article_url = with_utm(raw_article_url, "facebook", "reel_comment", ck, cap_name)
             if raw_article_url and raw_article_url in first_comment and "utm_source=" not in first_comment:
                 first_comment = first_comment.replace(raw_article_url, article_url)
-            if not args.dry_run:
-                queue_path.write_text(json.dumps(ai_queue, indent=2, ensure_ascii=False), encoding="utf-8")
             used_urls_this_run.add(story["url"])
+            used_titles_this_run.add(normalize_title(story.get("title", "")))
             used_variants_this_run.add(variant)
             print(f"[{ck.upper()}] FROM AI QUEUE: {story['title'][:70]} | Variant: {variant}")
         else:
-            already_urls = {p["story_url"] for p in posted if p.get("channel") == ck} | used_urls_this_run
-            base_pool = [a for a in eligible if a["url"] not in already_urls] or [a for a in eligible if a["url"] not in used_urls_this_run] or eligible
+            blocked_urls = global_posted_urls | used_urls_this_run
+            blocked_titles = global_posted_titles | used_titles_this_run
+            base_pool = [
+                a for a in safe_eligible
+                if a["url"] not in blocked_urls and normalize_title(a.get("title", "")) not in blocked_titles
+            ]
+            if not base_pool:
+                print(f"[{ck.upper()}] [SKIP] No unique safe story available (zero-duplicate policy)")
+                continue
             pref_cats = ch.get("preferred_categories") or []
             cat_first = [a for a in base_pool if a.get("category") in pref_cats]
             rest_pool = [a for a in base_pool if a.get("category") not in pref_cats]
@@ -436,6 +499,7 @@ def main():
                 pool = cat_first if cat_first else base_pool
                 story = random.choice(pool[:8])
             used_urls_this_run.add(story["url"])
+            used_titles_this_run.add(normalize_title(story.get("title", "")))
             report = reports[story["url"]]
             article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
             cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
