@@ -1,9 +1,6 @@
-name: Selective Reader Comment Auto-Reply (FB + Bluesky, 20-40%)
+name: Selective Reader Comment Auto-Reply (FB + Bluesky)
 
 on:
-  schedule:
-    # Every 4 hours
-    - cron: "15 */4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,20 +14,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run selective 20-40% newsroom auto-reply (FB + Bluesky)
+      - name: Reply selectively (20-40%) to real reader comments on all 5 Fanpages & Bluesky
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }}
         run: python3 scripts/auto_reply.py
-      - name: Commit replied comment log
+      - name: Commit replied_comments.json state
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/replied_comments.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(reply): update selective auto-reply log $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git pull --rebase origin main
+            git commit -m "chore(reply): log replied comments $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main || true
             git push
           fi
