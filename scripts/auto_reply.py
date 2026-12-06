@@ -22,9 +22,10 @@ from pathlib import Path
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
 BSKY_PDS = "https://bsky.social/xrpc"
-GEMINI_KEYS = [k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()]
+GEMINI_KEYS = list(dict.fromkeys(k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()))
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-KEY_IDX = [0]
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
+KEY_IDX = {m: 0 for m in GEMINI_MODELS}
 
 OWN_PAGE_IDS = (
     {str(v.get("page_id", "")) for v in json.loads(Path("channels.json").read_text(encoding="utf-8")).values() if v.get("page_id")}
@@ -80,7 +81,8 @@ def is_worthy_comment(text: str) -> bool:
 
 
 def ai_write_reply(platform: str, brand_name: str, story_title: str, reader_comment: str) -> str | None:
-    if not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
+    if not GEMINI_KEYS:
+        print("[AI WARN] No Gemini API keys configured.")
         return None
     sys_prompt = (
         f"You are a calm, sharp social media editor at {brand_name}, an independent American digital newsroom on {platform}.\n"
@@ -94,27 +96,46 @@ def ai_write_reply(platform: str, brand_name: str, story_title: str, reader_comm
         "- Return ONLY plain text."
     )
     user_txt = f"Our story: {story_title}\nReader comment: {reader_comment[:400]}"
-    payload = {
-        "systemInstruction": {"parts": [{"text": sys_prompt}]},
-        "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
-        "generationConfig": {"temperature": 0.72, "maxOutputTokens": 1024},
-    }
-    while KEY_IDX[0] < len(GEMINI_KEYS):
-        key = GEMINI_KEYS[KEY_IDX[0]]
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
-        try:
-            res = http_json(url, payload)
-            txt = res["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"').strip()
-            if 15 <= len(txt) <= 240 and txt[-1] in ".?!":
-                return txt
-            return None
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 403):
-                KEY_IDX[0] += 1
+    for model in GEMINI_MODELS:
+        gen_cfg: dict = {"temperature": 0.72, "maxOutputTokens": 512}
+        if "gemini-3-flash" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        payload = {
+            "systemInstruction": {"parts": [{"text": sys_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
+            "generationConfig": gen_cfg,
+        }
+        start_idx = KEY_IDX.get(model, 0)
+        for idx in range(start_idx, len(GEMINI_KEYS)):
+            key = GEMINI_KEYS[idx]
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            try:
+                res = http_json(url, payload)
+                cand = (res.get("candidates") or [{}])[0]
+                fr = cand.get("finishReason", "NONE")
+                parts = cand.get("content", {}).get("parts") or []
+                txt = " ".join(
+                    p.get("text", "").strip() for p in parts if not p.get("thought") and p.get("text")
+                ).strip().strip('"').strip()
+                txt = " ".join(txt.split())
+                if len(txt) > 240:
+                    pos = max(txt[:240].rfind("."), txt[:240].rfind("?"), txt[:240].rfind("!"))
+                    if pos >= 14:
+                        txt = txt[: pos + 1]
+                if 15 <= len(txt) <= 240:
+                    if txt[-1] not in ".?!":
+                        txt += "."
+                    return txt
+                print(f"[AI WARN] model={model} key#{idx + 1} invalid_output finishReason={fr} len={len(txt)} preview={txt[:60]!r}")
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", errors="ignore")[:180].replace("\n", " ")
+                print(f"[AI WARN] model={model} key#{idx + 1} HTTP {e.code}: {body}")
+                if e.code in (429, 403, 400, 404, 500, 503):
+                    KEY_IDX[model] = idx + 1
+                    continue
+            except Exception as e:
+                print(f"[AI WARN] model={model} key#{idx + 1} exc={e}")
                 continue
-            return None
-        except Exception:
-            return None
     return None
 
 
