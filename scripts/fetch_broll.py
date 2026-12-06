@@ -19,6 +19,7 @@ VERIFIED_FALLBACKS = {
     "usfd": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
     "agw": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
     "atw": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
+    "mwnd": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
 }
 
 
@@ -42,6 +43,8 @@ def build_queries(headline: str, channel: str) -> tuple[str, str]:
         return "power lines storm weather", "storm clouds lightning"
     if channel == "atw":
         return "data center server technology", "futuristic circuit microchip"
+    if channel == "mwnd":
+        return "wall street finance city skyline", "city lights earth night"
     return "city skyline america", "earth at night city lights"
 
 
@@ -234,7 +237,7 @@ def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "mwnd"])
     ap.add_argument("--headline", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--count", type=int, default=1)

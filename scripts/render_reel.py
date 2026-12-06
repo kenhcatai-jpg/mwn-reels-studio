@@ -242,6 +242,28 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
         for ry in range(280, 1400, 140):
             draw.line([(10, ry), (22, ry)], fill=hi, width=3)
             draw.line([(W - 22, ry), (W - 10, ry)], fill=hi, width=3)
+    elif mode == "daily_crimson":
+        # MWN Daily 60-Second Economy Broadcast Frame: electric crimson rail + emerald pulse + side hairlines + scrolling ticker
+        draw.rectangle([0, 0, W, 6], fill=acc)
+        px = int((t_sec * 360) % (W + 240)) - 240
+        if px + 200 > 0 and px < W:
+            draw.rectangle([max(0, px), 0, min(W, px + 200), 6], fill=hi)
+        draw.line([(18, 170), (18, H - 150)], fill=acc, width=2)
+        draw.line([(W - 18, 170), (W - 18, H - 150)], fill=acc, width=2)
+        for (cx, cy, dx, dy) in [(18, 170, 1, 1), (W - 18, 170, -1, 1), (18, H - 150, 1, -1), (W - 18, H - 150, -1, -1)]:
+            draw.line([(cx, cy), (cx + dx * 28, cy)], fill=hi, width=4)
+            draw.line([(cx, cy), (cx, cy + dy * 28)], fill=hi, width=4)
+        # Bottom scrolling 60-second economy ticker bar
+        ty0, ty1 = H - 54, H - 16
+        draw.rectangle([0, ty0, W, ty1], fill=(7, 11, 24))
+        draw.rectangle([0, ty0, W, ty0 + 2], fill=acc)
+        ticker_msg = "MWN DAILY  \u2022  US ECONOMY & MARKETS  \u2022  60-SECOND BRIEFING  \u2022  MWNWIRE.LIVE  \u2022  "
+        f_tick = load_font(22, True)
+        msg_w = max(1, int(draw.textlength(ticker_msg, font=f_tick)))
+        scroll_x = -int((t_sec * 95) % msg_w)
+        while scroll_x < W:
+            draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(226, 232, 240))
+            scroll_x += msg_w
     elif mode == "tech_cyber":
         # Futuristic AI & Silicon HUD Frame: glowing cyan top rail + sleek L-brackets + circuit node dots
         draw.rectangle([0, 0, W, 8], fill=acc)
@@ -255,9 +277,31 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
 def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
     draw_channel_frame(draw, ch, t_sec)
     th = ch["theme"]
+    mode = th.get("mode", "")
     f_badge = load_font(34, True)
     text = ch["badge"]
     bx, by = 56, 72
+    if mode == "daily_crimson":
+        acc = hex_rgb(th["accent"])
+        hi = hex_rgb(th["highlight"])
+        tw = int(draw.textlength(text, font=f_badge))
+        draw.rounded_rectangle([bx, by, bx + tw + 56, by + 64], radius=10, fill=(13, 21, 40), outline=acc, width=3)
+        draw.rectangle([bx, by + 6, bx + 10, by + 58], fill=acc)
+        if "·" in text:
+            left_t, right_t = text.split("·", 1)
+            draw.text((bx + 24, by + 13), left_t, font=f_badge, fill=(255, 255, 255))
+            lw = int(draw.textlength(left_t, font=f_badge))
+            draw.text((bx + 24 + lw, by + 13), "·" + right_t, font=f_badge, fill=hi)
+        else:
+            draw.text((bx + 24, by + 13), text, font=f_badge, fill=(255, 255, 255))
+        # Top-right 60S LIVE pill
+        rx0, ry0, rx1, ry1 = W - 236, 72, W - 56, 136
+        draw.rounded_rectangle([rx0, ry0, rx1, ry1], radius=10, fill=(13, 21, 40), outline=acc, width=2)
+        dot_col = hi if int(t_sec * 2) % 2 == 0 else (52, 211, 153)
+        draw.ellipse([rx0 + 18, ry0 + 22, rx0 + 38, ry0 + 42], fill=dot_col)
+        f_live = load_font(28, True)
+        draw.text((rx0 + 50, ry0 + 16), "60S LIVE", font=f_live, fill=(255, 255, 255))
+        return
     tw = int(draw.textlength(text, font=f_badge))
     draw.rounded_rectangle([bx, by, bx + tw + 44, by + 64], radius=8, fill=hex_rgb(th["accent"]))
     draw.text((bx + 22, by + 13), text, font=f_badge, fill=(255, 255, 255))
@@ -291,12 +335,14 @@ def draw_progress_bar(draw: ImageDraw.ImageDraw, ch: dict, global_prog: float):
     draw.rectangle([0, H - 12, int(W * global_prog), H], fill=hex_rgb(ch["theme"]["accent"]))
 
 
-def draw_credit(draw: ImageDraw.ImageDraw, source: str):
+def draw_credit(draw: ImageDraw.ImageDraw, source: str, mode: str = ""):
     f_cr = load_font(24, False)
     txt = f"Source: {source} · Public-Domain Footage"
     tw = int(draw.textlength(txt, font=f_cr))
-    draw.rounded_rectangle([W - tw - 66, H - 96, W - 36, H - 46], radius=8, fill=(0, 0, 0))
-    draw.text((W - tw - 51, H - 84), txt, font=f_cr, fill=(220, 224, 230))
+    y_bot = H - 68 if mode == "daily_crimson" else H - 46
+    y_top = y_bot - 50
+    draw.rounded_rectangle([W - tw - 66, y_top, W - 36, y_bot], radius=8, fill=(0, 0, 0))
+    draw.text((W - tw - 51, y_top + 12), txt, font=f_cr, fill=(220, 224, 230))
 
 
 def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None) -> Image.Image:
@@ -310,18 +356,64 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         p = smooth_ken_burns(photo, W, top_h, t_norm, zoom_end=1.10, pan_x=0.04)
         canvas.paste(p, (0, 0))
         draw = ImageDraw.Draw(canvas)
+        if mode == "daily_crimson":
+            draw.rectangle([0, top_h - 4, W, top_h], fill=hex_rgb(th["accent"]))
         cy = 810 if mode != "light_paper" else 760
         slide = int((1.0 - min(1.0, t_norm * 4.5)) ** 2 * 40)
         draw.rounded_rectangle([54, cy + slide, W - 54, cy + 430 + slide], radius=18, fill=hex_rgb(th["card_bg"]))
-        draw.rectangle([54, cy + slide, W - 54, cy + 14 + slide], fill=hex_rgb(th["accent"]))
-        f_kicker = load_font(30, True)
-        draw.text((92, cy + 42 + slide), scene.get("kicker", "BREAKING BRIEFING").upper(), font=f_kicker, fill=hex_rgb(th["accent"]))
+        if mode == "daily_crimson":
+            draw.rectangle([54, cy + slide, 68, cy + 430 + slide], fill=hex_rgb(th["accent"]))
+            f_kicker = load_font(28, True)
+            k_txt = scene.get("kicker", "60S ECONOMY BRIEF").upper()
+            kw = int(draw.textlength(k_txt, font=f_kicker))
+            draw.rounded_rectangle([92, cy + 34 + slide, 128 + kw, cy + 82 + slide], radius=8, fill=hex_rgb(th["highlight"]))
+            draw.text((110, cy + 42 + slide), k_txt, font=f_kicker, fill=(7, 11, 24))
+        else:
+            draw.rectangle([54, cy + slide, W - 54, cy + 14 + slide], fill=hex_rgb(th["accent"]))
+            f_kicker = load_font(30, True)
+            draw.text((92, cy + 42 + slide), scene.get("kicker", "BREAKING BRIEFING").upper(), font=f_kicker, fill=hex_rgb(th["accent"]))
         f_head = load_font(56, True)
         for i, ln in enumerate(textwrap.wrap(scene["headline"], width=23)[:4]):
             draw.text((92, cy + 98 + i * 72 + slide), ln, font=f_head, fill=hex_rgb(th["card_text"]))
         draw_badge(draw, ch, t_sec)
         draw_subtitle(draw, ch, scene["narration"], t_norm)
-        draw_credit(draw, source)
+        draw_credit(draw, source, mode=mode)
+        draw_progress_bar(draw, ch, global_prog)
+        return canvas
+
+    if stype == "daily_brief":
+        top_h = 770
+        p = smooth_ken_burns(photo, W, top_h, t_norm, zoom_end=1.10, pan_x=0.04)
+        canvas.paste(p, (0, 0))
+        draw = ImageDraw.Draw(canvas)
+        draw.rectangle([0, top_h - 4, W, top_h], fill=hex_rgb(th["accent"]))
+        slide = int((1.0 - min(1.0, t_norm * 4.5)) ** 2 * 36)
+        cy = 795 + slide
+        draw.rounded_rectangle([54, cy, W - 54, cy + 460], radius=20, fill=hex_rgb(th["card_bg"]), outline=hex_rgb(th["accent"]), width=2)
+        draw.rectangle([54, cy, 68, cy + 460], fill=hex_rgb(th["accent"]))
+        # Top row: emerald kicker pill + crimson metric badge
+        f_kicker = load_font(26, True)
+        k_txt = scene.get("kicker", "60S ECONOMY BRIEF").upper()
+        kw = int(draw.textlength(k_txt, font=f_kicker))
+        draw.rounded_rectangle([92, cy + 28, 128 + kw, cy + 74], radius=8, fill=hex_rgb(th["highlight"]))
+        draw.text((110, cy + 36), k_txt, font=f_kicker, fill=(7, 11, 24))
+        stat_txt = scene.get("stat", "60S BRIEF").upper()
+        f_stat = load_font(28, True)
+        sw = int(draw.textlength(stat_txt, font=f_stat))
+        draw.rounded_rectangle([W - 92 - sw - 36, cy + 26, W - 92, cy + 76], radius=8, fill=hex_rgb(th["accent"]))
+        draw.text((W - 92 - sw - 18, cy + 35), stat_txt, font=f_stat, fill=(255, 255, 255))
+        # Headline
+        f_head = load_font(52, True)
+        for i, ln in enumerate(textwrap.wrap(scene["headline"], width=23)[:3]):
+            draw.text((92, cy + 102 + i * 72), ln, font=f_head, fill=hex_rgb(th["card_text"]))
+        # Bottom wallet impact strip
+        draw.rounded_rectangle([92, cy + 360, W - 92, cy + 432], radius=12, fill=(7, 11, 24))
+        f_bot = load_font(30, True)
+        bot_txt = "→ " + (scene.get("bottom_line") or "How this shifts American wallets")[:50]
+        draw.text((114, cy + 378), bot_txt, font=f_bot, fill=hex_rgb(th["highlight"]))
+        draw_badge(draw, ch, t_sec)
+        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
@@ -352,7 +444,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         draw.rounded_rectangle([px0 - 32, cy1 + 36, px0 + pw + 32, cy1 + 106], radius=14, fill=hex_rgb(th["accent"]))
         draw.text((px0, cy1 + 50), pill_txt, font=f_pill, fill=(255, 255, 255))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
-        draw_credit(draw, source)
+        draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
@@ -384,7 +476,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         for i, ln in enumerate(textwrap.wrap(scene["headline"], width=23)[:4]):
             draw.text((92, cy + 82 + i * 70), ln, font=f_h, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
-        draw_credit(draw, source)
+        draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
@@ -411,7 +503,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
             for j, pl in enumerate(textwrap.wrap(steps[i].get("text", ""), width=28)[:3]):
                 draw.text((220, sy + 64 + j * 42), pl, font=f_txt, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
-        draw_credit(draw, source)
+        draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
@@ -446,7 +538,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         for j, ln in enumerate(textwrap.wrap(scene.get("side_b_text", ""), width=29)[:4]):
             draw.text((104, 978 + j * 48), ln, font=f_body, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
-        draw_credit(draw, source)
+        draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
@@ -469,7 +561,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
             col = hex_rgb(th["highlight"]) if i == len(qlines) - 1 else hex_rgb(th["card_text"])
             draw.text(((W - lw) // 2, start_y + i * 82), ln, font=f_q, fill=col)
         draw_subtitle(draw, ch, scene["narration"], t_norm)
-        draw_credit(draw, source)
+        draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
@@ -492,7 +584,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
             for j, pl in enumerate(textwrap.wrap(pts[i], width=29)[:3]):
                 draw.text((216, py + 36 + j * 44), pl, font=f_pt, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
-        draw_credit(draw, source)
+        draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
@@ -527,7 +619,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         # Mode 2: Seamless loop — pure live B-roll + dynamic subtitles (no static end-card!)
         draw_subtitle(draw, ch, narr, t_norm)
 
-    draw_credit(draw, source)
+    draw_credit(draw, source, mode=mode)
     draw_progress_bar(draw, ch, global_prog)
     return canvas
 
@@ -612,7 +704,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "mwnd"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)

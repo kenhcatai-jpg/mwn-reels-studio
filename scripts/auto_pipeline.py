@@ -160,7 +160,7 @@ def cleanup_old_release_assets(max_age_hours: int = 24) -> None:
 
 def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False) -> dict | None:
     """Uses Gemini with multi-key rotation to write a fresh, channel-unique 4-scene Reel script + caption + first comment."""
-    if not GEMINI_KEYS or KEY_IDX[0] >= len(GEMINI_KEYS):
+    if not GEMINI_KEYS or all(KEY_IDX.get(m, 0) >= len(GEMINI_KEYS) for m in GEMINI_MODELS):
         return None
 
     pacing = random.choice([
@@ -187,6 +187,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         f"Winning Caption Formula to follow: {cap_style}\n"
         f"Winning First-Comment Formula to follow: {com_style}\n"
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
+        + ("MWN DAILY 60-SECOND HOOK RULE: Open hook_narration within the first 5 words with a concrete dollar figure, percentage, rate, or direct American household wallet impact (e.g., 'Your mortgage rate just shifted...', 'A $X billion move just hit...'). Keep a crisp 60-second Bloomberg/Morning Brew cadence and include \"bottom_line\": \"<= 52 char wallet takeaway\" in JSON.\n" if channel_key == "mwnd" else "")
         + ("First-Comment Gear Rule: Since this story is about weather/outages/readiness, you may add ONE brief natural mention of https://elesurvivor.com/ AFTER the exact article URL.\n" if allow_gear_promo else "First-Comment Gear Rule: Do NOT promote elesurvivor.com in this comment—link ONLY the exact article URL plus a natural reader debate question.\n")
         + "STRICT RULES:\n"
         "- Never invent facts, quotes, or numbers not in the article.\n"
@@ -234,6 +235,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                     "title": story.get("title", ""),
                     "main_subject": parsed.get("main_subject", ""),
                     "secondary_visual": parsed.get("secondary_visual", ""),
+                    "bottom_line": parsed.get("bottom_line", ""),
                     "image": story.get("image", ""),
                     "scenes": [
                         {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
@@ -273,6 +275,9 @@ def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
     elif channel_key == "atw":
         kicker, heading, callout = "AI & TECH FLASH", "WHAT CHANGES NEXT", "Impact on Jobs & Tech"
         outro = "Full tech breakdown at mwnwire.live."
+    elif channel_key == "mwnd":
+        kicker, heading, callout = "60S ECONOMY BRIEF", "3 WALLET TAKEAWAYS", "What It Means For You"
+        outro = "Read the full market breakdown at mwnwire.live."
     else:
         kicker, heading, callout = "USFD DISPATCH ALERT", "3 THINGS TO WATCH NOW", "Readiness & Security Impact"
         outro = "Full briefing on MWN and backup gear at EleSurvivor."
@@ -314,6 +319,19 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
     s0, s1, s2, s3 = script["scenes"][0], script["scenes"][1], script["scenes"][2], script["scenes"][3]
     if variant == "breaking_explainer":
         return script
+    if variant == "daily_60s_brief":
+        m = re.search(r"(\$[\d,.]+[MBKT]?|[\d,.]+\s*(?:%|BPS|JOBS|HOURS|DAYS))", story["title"] + " " + story.get("summary", ""), re.I)
+        big_stat = m.group(1).upper() if m else "60S BRIEF"
+        return {
+            **script,
+            "variant": variant,
+            "scenes": [
+                {"type": "daily_brief", "duration": s0["duration"], "kicker": s0.get("kicker", "60S ECONOMY BRIEF"), "stat": big_stat, "headline": s0["headline"], "bottom_line": script.get("bottom_line") or s1.get("callout", "What this means for your wallet"), "narration": s0["narration"]},
+                s1,
+                s2,
+                s3,
+            ],
+        }
     if variant == "stat_flash":
         m = re.search(r"(\$[\d,.]+[MBK]?|[\d,]+\s*(?:JOBS|HOURS|DAYS|%))", story["title"] + " " + story.get("summary", ""), re.I)
         big_stat = m.group(1).upper() if m else "BREAKING"
@@ -473,7 +491,7 @@ def flush_due_comments(pending_comments: list, comp_key: str, posted: list, post
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channels", default="mwn,usfd,agw,atw")
+    ap.add_argument("--channels", default="mwn,usfd,agw,atw,mwnd")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     ap.add_argument("--page-stagger-min-sec", type=int, default=1200)
@@ -528,7 +546,7 @@ def main():
     used_urls_this_run = set()
     used_titles_this_run = set()
     used_variants_this_run = set()
-    ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
+    ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash", "daily_60s_brief"]
     ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
     random.shuffle(ch_list)
     for ci, ck in enumerate(ch_list):
@@ -620,7 +638,9 @@ def main():
                 prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
                 avail_v = [v for v in ALL_VARIANTS if v not in used_variants_this_run and v != prev_v] or [v for v in ALL_VARIANTS if v not in used_variants_this_run] or ALL_VARIANTS
                 top_v = strategy.get("top_variant")
-                if top_v in avail_v and random.random() < 0.50:
+                if ck == "mwnd" and "daily_60s_brief" in avail_v and random.random() < 0.55:
+                    variant = "daily_60s_brief"
+                elif top_v in avail_v and random.random() < 0.50:
                     variant = top_v
                 else:
                     cand_v = pick_video_variant(story, prev_v)

@@ -83,5 +83,29 @@
       "sub_accent": "#22D3EE"
     },
     "niche_rule": "ONLY AI, semiconductors/chips, Big Tech (Nvidia, OpenAI, Anthropic, Apple, Google, Meta, Microsoft, Tesla), data centers, cybersecurity, robotics, or how major tech shifts impact U.S. jobs and consumer costs. STRICTLY REJECT sports, celebrity gossip, or non-tech politics."
+  },
+  "mwnd": {
+    "name": "MWN Daily",
+    "badge": "MWN DAILY · 60S",
+    "page_id": "61597440264380",
+    "kokoro_voice": "af_heart",
+    "kokoro_speed": 1.06,
+    "preferred_categories": [
+      "Business",
+      "US & Canada"
+    ],
+    "writing_style": "Crisp, fast-paced 60-second Bloomberg/CNBC morning anchor: opens with the exact dollar, rate, or pocketbook impact in the first 3 seconds, unpacks why markets and everyday Americans care, and leaves a sharp open loop to mwnwire.live.",
+    "cta_line": "Full 60-second market briefing at mwnwire.live",
+    "theme": {
+      "mode": "daily_crimson",
+      "bg": "#070B18",
+      "card_bg": "#11182C",
+      "card_text": "#F8FAFC",
+      "accent": "#E11D48",
+      "highlight": "#10B981",
+      "sub_bg": "#0A0F1F",
+      "sub_accent": "#34D399"
+    },
+    "niche_rule": "ONLY U.S. & global economy, Wall Street/markets, Federal Reserve & interest rates, inflation, consumer prices, jobs & layoffs, housing/mortgages, tariffs & trade, energy/oil prices, corporate earnings, taxes, or policy shifts that directly impact American wallets, paychecks, and cost of living. STRICTLY REJECT sports, celebrity gossip, pure weather/grid outages (covered by AGW), pure AI/gadget reviews without financial or market stakes (covered by ATW), or graphic crime/war casualties."
   }
 }
