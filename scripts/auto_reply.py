@@ -64,8 +64,20 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
     for line in raw.splitlines():
         if line.startswith("data: "):
             d = json.loads(line[6:])
+            if d.get("error"):
+                print(f"[MCP RPC WARN] {tool_slug}: {str(d.get('error'))[:180]}")
+                return d
             return json.loads(d["result"]["content"][0]["text"])
-    return {}
+    try:
+        d = json.loads(raw)
+        if d.get("error"):
+            print(f"[MCP RPC WARN] {tool_slug}: {str(d.get('error'))[:180]}")
+            return d
+        if "result" in d:
+            return json.loads(d["result"]["content"][0]["text"])
+        return d
+    except Exception:
+        return {}
 
 
 def is_worthy_comment(text: str) -> bool:
@@ -163,8 +175,18 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool) ->
             args_mp = {"fields": "id,access_token", "limit": 100}
             if after_cursor:
                 args_mp["after"] = after_cursor
-            mp = mcp_exec(comp_key, "FACEBOOK_LIST_MANAGED_PAGES", args_mp)
-            resp_data = mp.get("data", {}).get("results", [{}])[0].get("response", {}).get("data", {})
+            resp_data = {}
+            for attempt in range(1, 4):
+                mp = mcp_exec(comp_key, "FACEBOOK_LIST_MANAGED_PAGES", args_mp)
+                res0 = (mp.get("data", {}).get("results") or [{}])[0]
+                resp = res0.get("response") or {}
+                resp_data = resp.get("data") or {}
+                if resp_data.get("data") or after_cursor is not None:
+                    break
+                err_msg = str(resp.get("error") or mp.get("error") or "")[:200]
+                print(f"[AUTO-REPLY WARN] list_pages empty attempt={attempt} top_keys={list(mp.keys())} successful={resp.get('successful')} error={err_msg}")
+                if attempt < 3:
+                    time.sleep(3)
             for p in resp_data.get("data", []):
                 if p.get("id") and p.get("access_token"):
                     page_tokens[str(p["id"])] = str(p["access_token"])
@@ -207,7 +229,12 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool) ->
         if not fetched:
             try:
                 res = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": pid})
-                comments = res.get("data", {}).get("results", [{}])[0].get("response", {}).get("data", {}).get("data", [])
+                res0 = (res.get("data", {}).get("results") or [{}])[0]
+                resp = res0.get("response") or {}
+                comments = (resp.get("data") or {}).get("data", [])
+                if not comments and scanned_reels == 1:
+                    err_msg = str(resp.get("error") or res.get("error") or "")[:180]
+                    print(f"[FB MCP READ INFO] first_reel={pid} successful={resp.get('successful')} error={err_msg}")
             except Exception as ce:
                 print(f"[FB MCP READ WARN] {brand} pid={pid}: {str(ce)[:140]}")
                 continue
@@ -364,6 +391,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    print(f"[AUTO-REPLY] Loaded Gemini keys: {len(GEMINI_KEYS)}, models: {GEMINI_MODELS}")
 
     state_path = Path("data/replied_comments.json")
     seen_list = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else []
