@@ -4,7 +4,7 @@ End-to-End 3-Channel US News Reels Auto-Publisher (AI-Written + Kokoro 3 Voices 
 Supports multi-key Gemini rotation via GEMINI_API_KEYS (comma-separated) or GEMINI_API_KEY
 to write completely distinct scripts, captions & first comments per channel.
 """
-import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.request
+import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,6 +18,16 @@ RAW_KEYS = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_K
 GEMINI_KEYS = [k.strip() for k in RAW_KEYS.split(",") if k.strip()]
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
 KEY_IDX = [0]
+
+
+def with_utm(url: str, source: str, medium: str, campaign: str, content: str = "") -> str:
+    if not url or not url.startswith(SITE_BASE):
+        return url
+    params = {"utm_source": source, "utm_medium": medium, "utm_campaign": campaign}
+    if content:
+        params["utm_content"] = content
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}{urllib.parse.urlencode(params)}"
 
 
 def fetch_json(url: str):
@@ -430,6 +440,7 @@ def main():
             article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
             cap_name, cap_tpl = pick_style(strategy, "caption_styles", "top_caption_style")
             com_name, com_tpl = pick_style(strategy, "comment_styles", "top_comment_style")
+            article_url = with_utm(article_url, "facebook", "reel_comment", ck, cap_name)
             txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
             is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
             allow_gear = (ck in ("usfd", "agw") and is_readiness and random.random() < 0.35)

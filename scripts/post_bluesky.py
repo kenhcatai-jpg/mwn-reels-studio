@@ -253,6 +253,9 @@ def main():
 
     top_style = strat.get("top_style")
     style_key = top_style if (top_style in STYLES and random.random() < 0.55) else random.choice(list(STYLES.keys()))
+    if article_url.startswith(SITE_BASE):
+        sep = "&" if "?" in article_url else "?"
+        article_url = f"{article_url}{sep}{urllib.parse.urlencode({'utm_source': 'bluesky', 'utm_medium': 'link_card', 'utm_campaign': 'mwn_bsky', 'utm_content': style_key})}"
     post_text = ai_write_bsky_post(story, report, style_key, strat.get("top_hooks") or [])
     print(f"[BSKY] Selected: {story['title'][:70]} | style={style_key} | url={article_url}")
     print(f"[BSKY] Post text:\n{post_text}")

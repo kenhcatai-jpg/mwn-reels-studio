@@ -1,11 +1,6 @@
 name: Update Fanpage Reach & Web Health Dashboard (3x Daily)
 
 on:
-  schedule:
-    # 3x Daily Vietnam Time (+07:00) on odd minutes to avoid :00 GitHub Actions congestion: 07:17, 15:17, 23:17 VN
-    - cron: "17 0 * * *"
-    - cron: "17 8 * * *"
-    - cron: "17 16 * * *"
   workflow_dispatch:
 
 permissions:

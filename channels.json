@@ -24,8 +24,14 @@
     "page_id": "1401313029732748",
     "kokoro_voice": "af_heart",
     "kokoro_speed": 1.06,
+    "preferred_categories": [
+      "Business",
+      "US & Canada",
+      "Innovation"
+    ],
     "writing_style": "Fast-paced Wall Street / Axios brief: punchy hooks, focus on U.S. economy, jobs, and everyday wallet impact.",
     "cta_line": "Follow The American Wire · Live at mwnwire.live",
+    "niche_rule": "ONLY U.S. economy, inflation, Federal Reserve, jobs, taxes, stock market, consumer prices, tariffs, housing, or U.S. business/policy impacting American wallets. STRICTLY REJECT foreign soccer/sports (e.g. Premier League, Man Utd), celebrity gossip, or non-U.S. local news.",
     "theme": {
       "mode": "light_paper",
       "bg": "#F4F1EA",
@@ -67,7 +73,7 @@
       "Earth"
     ],
     "writing_style": "Urgent, practical U.S. weather, power-grid & infrastructure analyst: clear stakes for American homes, backup power, storm readiness, and utility outages.",
-    "cta_line": "Full readiness briefing at mwnwire.live",
+    "cta_line": "Full readiness briefing at mwnwire.live · Gear: elesurvivor.com",
     "theme": {
       "mode": "grid_amber",
       "bg": "#0F1216",
@@ -78,7 +84,7 @@
       "sub_bg": "#090B0E",
       "sub_accent": "#FBBF24"
     },
-    "niche_rule": "ONLY U.S. or global severe weather, power grids, electricity outages, storms, floods, wildfires, climate/El Nino, energy/utility bills, water/food shortages, road/infrastructure disruptions, or practical household preparedness. STRICTLY REJECT partisan politics, elections, Congress committees, sports, celebrity, or criminal trials."
+    "niche_rule": "ONLY U.S. or North America severe weather, power grids, electricity outages, storms, floods, wildfires, utility bills, infrastructure disruptions, or practical U.S. household preparedness (or major global climate events with direct U.S. impact). STRICTLY REJECT unrelated foreign local disasters (e.g. Nepal/Asia/Europe local floods), partisan politics, elections, sports, celebrity, or criminal trials."
   },
   "atw": {
     "name": "American Tech Wire",

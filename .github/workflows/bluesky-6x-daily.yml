@@ -1,14 +1,6 @@
 name: Daily 6x Bluesky News Link Cards (Self-Optimizing)
 
 on:
-  schedule:
-    # 6 US/Global peak slots (UTC): 12:30, 15:30, 18:30, 21:30, 00:30, 03:30
-    - cron: "30 12 * * *"
-    - cron: "30 15 * * *"
-    - cron: "30 18 * * *"
-    - cron: "30 21 * * *"
-    - cron: "30 0 * * *"
-    - cron: "30 3 * * *"
   workflow_dispatch:
 
 permissions:

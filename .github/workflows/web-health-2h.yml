@@ -1,8 +1,6 @@
 name: Update Website Health & Traffic (Every 2 Hours)
 
 on:
-  schedule:
-    - cron: "11 */2 * * *"
   workflow_dispatch:
 
 permissions:
