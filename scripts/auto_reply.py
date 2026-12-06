@@ -23,7 +23,11 @@ GEMINI_KEYS = [k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.e
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
 KEY_IDX = [0]
 
-OWN_PAGE_IDS = {"1531460410046280", "1401313029732748", "1484406524758332"}
+OWN_PAGE_IDS = (
+    {str(v.get("page_id", "")) for v in json.loads(Path("channels.json").read_text(encoding="utf-8")).values() if v.get("page_id")}
+    if Path("channels.json").exists()
+    else {"1531460410046280", "1401313029732748", "1484406524758332", "1375529128986682", "1489084377623417"}
+)
 MAX_REPLIES_PER_RUN = 6
 
 
