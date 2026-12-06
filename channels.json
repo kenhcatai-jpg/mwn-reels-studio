@@ -78,37 +78,7 @@
       "sub_bg": "#090B0E",
       "sub_accent": "#FBBF24"
     },
-    "preferred_keywords": [
-      "grid",
-      "power",
-      "outage",
-      "blackout",
-      "storm",
-      "weather",
-      "flood",
-      "wildfire",
-      "el niño",
-      "el nino",
-      "climate",
-      "energy",
-      "utility",
-      "electric",
-      "water",
-      "freeze",
-      "hurricane",
-      "earthquake",
-      "infrastructure",
-      "shortage",
-      "grocery",
-      "oil",
-      "gas",
-      "road",
-      "bridge",
-      "emergency",
-      "heat",
-      "drought",
-      "winter"
-    ]
+    "niche_rule": "ONLY U.S. or global severe weather, power grids, electricity outages, storms, floods, wildfires, climate/El Nino, energy/utility bills, water/food shortages, road/infrastructure disruptions, or practical household preparedness. STRICTLY REJECT partisan politics, elections, Congress committees, sports, celebrity, or criminal trials."
   },
   "atw": {
     "name": "American Tech Wire",
@@ -131,27 +101,6 @@
       "sub_bg": "#040914",
       "sub_accent": "#22D3EE"
     },
-    "preferred_keywords": [
-      "ai",
-      "artificial intelligence",
-      "chip",
-      "nvidia",
-      "openai",
-      "anthropic",
-      "google",
-      "apple",
-      "meta",
-      "microsoft",
-      "tech",
-      "data center",
-      "robot",
-      "cyber",
-      "software",
-      "semiconductor",
-      "startup",
-      "silicon",
-      "tesla",
-      "spacex"
-    ]
+    "niche_rule": "ONLY AI, semiconductors/chips, Big Tech (Nvidia, OpenAI, Anthropic, Apple, Google, Meta, Microsoft, Tesla), data centers, cybersecurity, robotics, or how major tech shifts impact U.S. jobs and consumer costs. STRICTLY REJECT sports, celebrity gossip, or non-tech politics."
   }
 }
