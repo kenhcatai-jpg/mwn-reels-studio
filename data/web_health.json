@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-07T00:11:19+07:00",
+  "updated_at": "2026-12-07T01:39:33+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 198,
+    "ttfb_ms": 210,
     "seo_score": 100,
-    "published_articles": 65,
-    "sitemap_urls": 66,
+    "published_articles": 68,
+    "sitemap_urls": 69,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 198
+        "ms": 210
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 49,
-        "detail": "66 URL"
+        "ms": 302,
+        "detail": "69 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 53
+        "ms": 168
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 42,
+        "ms": 118,
         "detail": "20 mục"
       },
       {
@@ -80,10 +80,10 @@
     {
       "date": "2026-12-07",
       "status_code": 200,
-      "ttfb_ms": 198,
+      "ttfb_ms": 210,
       "seo_score": 100,
-      "published_articles": 65,
-      "sitemap_urls": 66
+      "published_articles": 68,
+      "sitemap_urls": 69
     }
   ],
   "traffic": {
@@ -546,22 +546,22 @@
       },
       {
         "date": "2026-12-07",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 5,
+        "pageviews": 5
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 1
+        "visits": 3
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 10
+        "visits": 12
       },
       {
         "name": "Direct",
-        "visits": 13
+        "visits": 14
       },
       {
         "name": "Referral",
@@ -572,16 +572,21 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 13
+        "visits": 14
       },
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 9
+        "visits": 11
+      },
+      {
+        "source": "Facebook",
+        "channel": "Referral",
+        "visits": 2
       },
       {
         "source": "Google",
-        "channel": "Referral",
+        "channel": "Organic Search",
         "visits": 2
       },
       {
@@ -607,11 +612,11 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 30
+        "visits": 34
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 5
+        "visits": 6
       }
     ],
     "countries": [
@@ -623,21 +628,26 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 12
+        "visits": 13
       },
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 3
+        "visits": 4
       },
       {
-        "code": "AT",
-        "name": "Austria",
-        "visits": 1
+        "code": "IE",
+        "name": "Ireland",
+        "visits": 3
       },
       {
         "code": "CA",
         "name": "Canada",
+        "visits": 2
+      },
+      {
+        "code": "AT",
+        "name": "Austria",
         "visits": 1
       },
       {
@@ -656,11 +666,6 @@
         "visits": 1
       },
       {
-        "code": "IE",
-        "name": "Ireland",
-        "visits": 1
-      },
-      {
         "code": "IN",
         "name": "India",
         "visits": 1
@@ -675,8 +680,20 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 20,
+        "views": 21,
         "url": "https://mwnwire.live/"
+      },
+      {
+        "path": "/articles/heres-the-latest-86753d.html",
+        "title": "Here’s the latest. — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/heres-the-latest-86753d.html"
+      },
+      {
+        "path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
+        "title": "Trump administration releases hundreds of unredacted USAID documents — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
       },
       {
         "path": "/articles/keep-ai-under-human-control-or-risk-extinction-anthropic-investo-6ec4de.html",
@@ -731,18 +748,6 @@
         "title": "Record El Niño Intensity: How U.S. Households Should Prep for Grid Strain and Floods — MWN",
         "views": 1,
         "url": "https://mwnwire.live/articles/record-el-nino-intensity-how-u-s-households-should-prep-for-grid-c81350.html"
-      },
-      {
-        "path": "/articles/record-el-ni-o-intensity-how-u-s-households-should-prep-for-grid-c81350.html",
-        "title": "Record El Niño Intensity: How U.S. Households Should Prep for Grid Strain and Floods — MWN",
-        "views": 1,
-        "url": "https://mwnwire.live/articles/record-el-ni-o-intensity-how-u-s-households-should-prep-for-grid-c81350.html"
-      },
-      {
-        "path": "/articles/three-foreigners-among-eight-killed-in-militant-attack-on-pakist-45e073.html",
-        "title": "Three foreigners among eight killed in militant attack on Pakistan mine — MWN",
-        "views": 1,
-        "url": "https://mwnwire.live/articles/three-foreigners-among-eight-killed-in-militant-attack-on-pakist-45e073.html"
       }
     ]
   }
