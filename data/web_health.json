@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-06T22:11:13+07:00",
+  "updated_at": "2026-12-06T23:18:47+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 405,
+    "ttfb_ms": 152,
     "seo_score": 100,
     "published_articles": 65,
     "sitemap_urls": 66,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 405
+        "ms": 152
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 151,
+        "ms": 125,
         "detail": "66 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 165
+        "ms": 118
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 200,
+        "ms": 127,
         "detail": "20 mục"
       },
       {
@@ -72,7 +72,7 @@
     {
       "date": "2026-12-06",
       "status_code": 200,
-      "ttfb_ms": 405,
+      "ttfb_ms": 152,
       "seo_score": 100,
       "published_articles": 65,
       "sitemap_urls": 66
@@ -549,7 +549,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 9
+        "visits": 10
       },
       {
         "name": "Direct",
@@ -557,7 +557,7 @@
       },
       {
         "name": "Referral",
-        "visits": 4
+        "visits": 3
       }
     ],
     "referrers": [
@@ -583,7 +583,7 @@
       },
       {
         "source": "go.bsky.app",
-        "channel": "Referral",
+        "channel": "Social (Facebook/MXH)",
         "visits": 1
       },
       {

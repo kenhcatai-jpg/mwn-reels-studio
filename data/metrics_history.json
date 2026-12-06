@@ -1,60 +1,60 @@
 {
-  "updated_at": "2026-12-06T15:17:13+07:00",
+  "updated_at": "2026-12-06T23:17:13+07:00",
   "pages": [
     {
       "channel": "mwn",
       "name": "Meridian World News",
       "page_id": "1531460410046280",
       "url": "https://www.facebook.com/1531460410046280",
-      "reach": 1072,
-      "views": 1255,
+      "reach": 1504,
+      "views": 1821,
       "engagement": 6,
-      "followers": 2,
-      "posts_recent": 6
+      "followers": 5,
+      "posts_recent": 7
     },
     {
       "channel": "aw",
       "name": "The American Wire",
       "page_id": "1401313029732748",
       "url": "https://www.facebook.com/1401313029732748",
-      "reach": 976,
-      "views": 1104,
+      "reach": 987,
+      "views": 1137,
       "engagement": 2,
       "followers": 0,
-      "posts_recent": 6
+      "posts_recent": 7
     },
     {
       "channel": "usfd",
       "name": "US Frontline Dispatch",
       "page_id": "1484406524758332",
       "url": "https://www.facebook.com/1484406524758332",
-      "reach": 1074,
-      "views": 1222,
+      "reach": 1140,
+      "views": 1348,
       "engagement": 5,
       "followers": 1,
-      "posts_recent": 6
+      "posts_recent": 7
     },
     {
       "channel": "agw",
       "name": "American Grid Watch",
       "page_id": "1375529128986682",
       "url": "https://www.facebook.com/1375529128986682",
-      "reach": 180,
-      "views": 211,
+      "reach": 200,
+      "views": 232,
       "engagement": 0,
       "followers": 0,
-      "posts_recent": 2
+      "posts_recent": 3
     },
     {
       "channel": "atw",
       "name": "American Tech Wire",
       "page_id": "1489084377623417",
       "url": "https://www.facebook.com/1489084377623417",
-      "reach": 311,
-      "views": 363,
+      "reach": 376,
+      "views": 451,
       "engagement": 0,
-      "followers": 0,
-      "posts_recent": 2
+      "followers": 1,
+      "posts_recent": 3
     }
   ],
   "daily": [
@@ -87,40 +87,40 @@
     },
     {
       "date": "2026-12-06",
-      "reach": 3613,
-      "views": 4155,
+      "reach": 4207,
+      "views": 4989,
       "engagement": 13,
-      "followers": 3,
+      "followers": 7,
       "by_page": {
         "1531460410046280": {
-          "reach": 1072,
-          "views": 1255,
+          "reach": 1504,
+          "views": 1821,
           "engagement": 6,
-          "followers": 2
+          "followers": 5
         },
         "1401313029732748": {
-          "reach": 976,
-          "views": 1104,
+          "reach": 987,
+          "views": 1137,
           "engagement": 2,
           "followers": 0
         },
         "1484406524758332": {
-          "reach": 1074,
-          "views": 1222,
+          "reach": 1140,
+          "views": 1348,
           "engagement": 5,
           "followers": 1
         },
         "1375529128986682": {
-          "reach": 180,
-          "views": 211,
+          "reach": 200,
+          "views": 232,
           "engagement": 0,
           "followers": 0
         },
         "1489084377623417": {
-          "reach": 311,
-          "views": 363,
+          "reach": 376,
+          "views": 451,
           "engagement": 0,
-          "followers": 0
+          "followers": 1
         }
       }
     }
