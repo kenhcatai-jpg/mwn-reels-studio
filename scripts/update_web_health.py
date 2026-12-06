@@ -117,6 +117,11 @@ def check_site_health() -> dict:
     }
 
 
+def is_fb_referrer(name: str) -> bool:
+    ref = (name or "").strip().lower()
+    return ("facebook" in ref) or ref.startswith("fb_")
+
+
 def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
     """Pull real analytics from GoatCounter REST API v0."""
     site = site.strip().replace("https://", "").replace("http://", "").split(".")[0]
@@ -197,9 +202,31 @@ def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
             "visits": int(loc.get("count", 0)),
         })
 
+    # Facebook-only daily referrals (last 7 days)
+    fb_daily = []
+    for offset in range(6, -1, -1):
+        day_dt = (end_dt - timedelta(days=offset)).date()
+        day_str = day_dt.strftime("%Y-%m-%d")
+        next_day_str = (day_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+        fb_visits = 0
+        try:
+            day_qs = urllib.parse.urlencode({"start": day_str, "end": next_day_str, "limit": 50})
+            code, _, body = http_get(f"{base}/stats/toprefs?{day_qs}", headers=hdrs, timeout=25)
+            if code == 200:
+                day_refs = json.loads(body)
+                for r in day_refs.get("stats", []):
+                    if is_fb_referrer(r.get("name") or ""):
+                        fb_visits += int(r.get("count", 0))
+            else:
+                print(f"[WEB] GoatCounter /stats/toprefs {day_str} HTTP {code}")
+        except Exception as e:
+            print(f"[WEB] GoatCounter fb_daily {day_str} error: {e}")
+        fb_daily.append({"date": day_str, "visits": fb_visits})
+
     return {
         "provider": f"GoatCounter ({site}.goatcounter.com)",
         "daily": daily,
+        "fb_daily": fb_daily,
         "channels": [{"name": k, "visits": v} for k, v in chan_map.items() if v > 0],
         "referrers": top_refs[:12],
         "devices": [{"name": k, "visits": v} for k, v in dev_map.items() if v > 0],
@@ -337,6 +364,18 @@ def main():
 
     out_path = Path("data/web_health.json")
     prev = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
+    if analytics is not None:
+        prev_fb = {
+            item["date"]: int(item.get("visits", 0))
+            for item in (prev.get("traffic", {}) or {}).get("fb_daily", [])
+            if isinstance(item, dict) and item.get("date")
+        }
+        for item in analytics.get("fb_daily", []):
+            if item.get("date"):
+                prev_fb[item["date"]] = int(item.get("visits", 0))
+        analytics["fb_daily"] = [
+            {"date": d, "visits": prev_fb[d]} for d in sorted(prev_fb.keys())
+        ][-90:]
     health_hist = [h for h in prev.get("health_history", []) if h.get("date") != now_vn.strftime("%Y-%m-%d")]
     health_hist.append({
         "date": now_vn.strftime("%Y-%m-%d"),
@@ -356,6 +395,7 @@ def main():
         "health_history": health_hist,
         "traffic": analytics if analytics else {
             "daily": [],
+            "fb_daily": [],
             "channels": [],
             "referrers": [],
             "devices": [],
