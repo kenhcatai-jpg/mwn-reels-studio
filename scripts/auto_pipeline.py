@@ -636,7 +636,8 @@ def main():
                     first_comment = com_tpl.format(article_url=article_url)
                     print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
                 prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
-                avail_v = [v for v in ALL_VARIANTS if v not in used_variants_this_run and v != prev_v] or [v for v in ALL_VARIANTS if v not in used_variants_this_run] or ALL_VARIANTS
+                channel_variants = ALL_VARIANTS + ["daily_60s_brief"] if ck == "mwnd" else ALL_VARIANTS
+                avail_v = [v for v in channel_variants if v not in used_variants_this_run and v != prev_v] or [v for v in channel_variants if v not in used_variants_this_run] or channel_variants
                 top_v = strategy.get("top_variant")
                 if ck == "mwnd" and "daily_60s_brief" in avail_v and random.random() < 0.55:
                     variant = "daily_60s_brief"
