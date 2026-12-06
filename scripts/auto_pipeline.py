@@ -5,7 +5,7 @@ Supports multi-key Gemini rotation via GEMINI_API_KEYS (comma-separated) or GEMI
 to write completely distinct scripts, captions & first comments per channel.
 """
 import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.parse, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
@@ -393,7 +393,7 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
     return script
 
 
-def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list | None = None) -> dict | None:
+def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list | None = None) -> dict | str | None:
     """Uses Gemini as a strict editorial gatekeeper (PASS/FAIL) to pick the best genuine niche story."""
     rule = ch.get("niche_rule", "")
     if not rule or not candidates or not GEMINI_KEYS:
@@ -433,7 +433,8 @@ def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list |
                 if 0 <= idx < len(candidates[:18]):
                     print(f"  [GEMINI GATEKEEPER PASS] {ch['name']} -> [{idx}] {candidates[idx]['title'][:65]} ({parsed.get('reason', '')})")
                     return candidates[idx]
-                return None
+                print(f"  [GEMINI GATEKEEPER REJECT] {ch['name']} -> no candidate passed ({parsed.get('reason', '')})")
+                return "REJECTED"
             except urllib.error.HTTPError as e:
                 if e.code in (429, 403):
                     KEY_IDX[model] = idx_k + 1
@@ -476,7 +477,7 @@ def post_first_comment(comp_key: str, ck: str, page_id: str, pid: str, cmsg: str
                         if rec.get("post_id") == pid:
                             rec["composite_id"] = gpid
                             break
-                    posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    posted_path.write_text(json.dumps(posted[-600:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                     print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
                     break
     except Exception as e:
@@ -511,13 +512,59 @@ def flush_due_comments(pending_comments: list, comp_key: str, posted: list, post
             print(f"[{ck.upper()}] [COMMENT ERROR] {exc}")
 
 
+def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None = None) -> dict:
+    """Computes daily post cap and outbound-link comment probability for warming-up channels."""
+    now_utc = now_utc or datetime.now(timezone.utc)
+    today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
+    warmup_until = ch.get("warmup_until") or ""
+    if not warmup_until or today_vn >= warmup_until:
+        return {
+            "active": False,
+            "max_daily_posts": None,
+            "recent_24h": 0,
+            "skip": False,
+            "link_comment_prob": 1.0,
+        }
+
+    recent_24h = 0
+    for item in posted:
+        if item.get("channel") != ck:
+            continue
+        ts_raw = item.get("posted_at") or item.get("timestamp") or ""
+        if not ts_raw:
+            continue
+        try:
+            ts = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+            if ts.tzinfo is None:
+                ts = ts.replace(tzinfo=timezone.utc)
+            if 0 <= (now_utc - ts).total_seconds() < 86400:
+                recent_24h += 1
+        except Exception:
+            continue
+
+    max_daily = int(ch.get("warmup_max_daily_posts") or 2)
+    no_link_until = ch.get("warmup_no_link_until") or ""
+    if no_link_until and today_vn < no_link_until:
+        link_prob = 0.0
+    else:
+        link_prob = float(ch.get("warmup_link_comment_prob", 0.5))
+
+    return {
+        "active": True,
+        "max_daily_posts": max_daily,
+        "recent_24h": recent_24h,
+        "skip": recent_24h >= max_daily,
+        "link_comment_prob": link_prob,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--channels", default="mwn,usfd,agw,atw,mwnd")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
-    ap.add_argument("--page-stagger-min-sec", type=int, default=1200)
-    ap.add_argument("--page-stagger-max-sec", type=int, default=2100)
+    ap.add_argument("--page-stagger-min-sec", type=int, default=900)
+    ap.add_argument("--page-stagger-max-sec", type=int, default=1500)
     ap.add_argument("--min-gap-hours", type=float, default=0.0)
     args = ap.parse_args()
 
@@ -568,10 +615,19 @@ def main():
     used_urls_this_run = set()
     used_titles_this_run = set()
     used_variants_this_run = set()
-    ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash", "daily_60s_brief"]
+    ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
     ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
     random.shuffle(ch_list)
     for ci, ck in enumerate(ch_list):
+        ch = channels[ck]
+        warmup = get_warmup_state(ch, posted, ck)
+        if warmup["skip"]:
+            print(
+                f"[{ck.upper()}] [WARMUP] Skipping {ck.upper()}: "
+                f"{warmup['recent_24h']}/{warmup['max_daily_posts']} posts in last 24h "
+                f"(warmup until {ch.get('warmup_until')})"
+            )
+            continue
         if ci > 0 and args.page_stagger_max_sec > 0 and not args.dry_run:
             lo = min(args.page_stagger_min_sec, args.page_stagger_max_sec)
             st_s = random.randint(max(0, lo), args.page_stagger_max_sec)
@@ -584,7 +640,6 @@ def main():
                     break
                 time.sleep(min(20.0, rem_sleep))
         try:
-            ch = channels[ck]
             ch_strat = get_channel_strategy(strategy, ck)
             ch_q = ai_queue.get(ck, [])
             q_item = None
@@ -612,7 +667,7 @@ def main():
                 variant = q_item.get("video_variant", "ai_custom")
                 pacing_key = q_item.get("pacing", "")
                 outro_key = q_item.get("outro_style", "")
-                article_url = with_utm(raw_article_url, "facebook", "reel_comment", ck, cap_name)
+                article_url = with_utm(raw_article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
                 if raw_article_url and raw_article_url in first_comment and "utm_source=" not in first_comment:
                     first_comment = first_comment.replace(raw_article_url, article_url)
                 used_urls_this_run.add(story["url"])
@@ -638,6 +693,9 @@ def main():
                 cat_first = cat_top + cat_rest
                 ranked_candidates = (cat_first + other_top + rest_pool)[:18]
                 story = ai_pick_niche_story(ch, ranked_candidates, top_cats) if ch.get("niche_rule") else None
+                if story == "REJECTED":
+                    print(f"[{ck.upper()}] [SKIP] No story passed strict niche_rule — skipping channel")
+                    continue
                 if story is None:
                     pool = cat_first if cat_first else (other_top + rest_pool)
                     story = random.choice(pool[:8])
@@ -647,7 +705,7 @@ def main():
                 article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
                 cap_name, cap_tpl = pick_style(strategy, ch_strat, "caption_styles", "top_caption_style")
                 com_name, com_tpl = pick_style(strategy, ch_strat, "comment_styles", "top_comment_style")
-                article_url = with_utm(article_url, "facebook", "reel_comment", ck, cap_name)
+                article_url = with_utm(article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
                 txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
                 is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
                 allow_gear = (ck in ("usfd", "agw") and is_readiness and random.random() < 0.35)
@@ -734,11 +792,15 @@ def main():
                     pass
                 print(f"  [PUBLISHED REEL] post_id={post_id}")
                 if post_id:
-                    clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
-                    delay_s = random.randint(10, 1800)  # Random 10 seconds to 30 minutes
-                    target_ts = time.time() + delay_s
-                    pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
-                    print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
+                    link_prob = warmup["link_comment_prob"]
+                    if link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
+                        clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
+                        delay_s = random.randint(10, 1800)  # Random 10 seconds to 30 minutes
+                        target_ts = time.time() + delay_s
+                        pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                        print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
+                    else:
+                        print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
                     posted.append({
                         "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
                         "story_url": story["url"], "article_url": article_url, "title": story["title"],
@@ -752,7 +814,7 @@ def main():
                         "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
-                    posted_path.write_text(json.dumps(posted[-300:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    posted_path.write_text(json.dumps(posted[-600:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                 else:
                     print(f"  [PUBLISH FAILED] {ck.upper()} returned empty post_id; skipping posted_reels.json log")
 

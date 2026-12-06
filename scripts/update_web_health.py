@@ -62,7 +62,7 @@ def classify_channel(referrer: str) -> str:
     for d in SEARCH_DOMAINS:
         if d in ref:
             return "Organic Search"
-    if ref in SOCIAL_EXACT:
+    if ref in SOCIAL_EXACT or ref.startswith("fb_"):
         return "Social (Facebook/MXH)"
     for d in SOCIAL_DOMAINS:
         if d in ref:

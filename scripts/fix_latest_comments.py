@@ -10,7 +10,7 @@ COMP_URL = "https://connect.composio.dev/mcp"
 OWN_PAGE_IDS = (
     {str(v.get("page_id", "")) for v in json.loads(Path("channels.json").read_text(encoding="utf-8")).values() if v.get("page_id")}
     if Path("channels.json").exists()
-    else {"1531460410046280", "1484406524758332", "1375529128986682", "1489084377623417"}
+    else {"1531460410046280", "1484406524758332", "1375529128986682", "1489084377623417", "1382397188299767"}
 )
 
 
@@ -42,11 +42,12 @@ def main():
     posted = json.loads(Path("data/posted_reels.json").read_text(encoding="utf-8"))
     # Latest 1 Reel per channel from the most recent batch
     latest_by_ch = {}
+    target_channels = len(json.loads(Path("channels.json").read_text(encoding="utf-8"))) if Path("channels.json").exists() else 5
     for p in reversed(posted):
         ck = p.get("channel")
         if ck and ck not in latest_by_ch and p.get("post_id"):
             latest_by_ch[ck] = p
-        if len(latest_by_ch) == 3:
+        if len(latest_by_ch) >= target_channels:
             break
 
     for ck, item in latest_by_ch.items():

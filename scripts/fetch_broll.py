@@ -13,6 +13,7 @@ UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/craw
 RAW_GKEYS = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")
 GEMINI_KEYS = [k.strip() for k in RAW_GKEYS.split(",") if k.strip()]
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
 
 VERIFIED_FALLBACKS = {
     "mwn": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
@@ -77,33 +78,34 @@ def pick_best_with_ai_vision(headline: str, candidates: list[dict]) -> dict:
                 except Exception:
                     pass
 
-        for key in GEMINI_KEYS:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
-                gen_cfg: dict = {"temperature": 0.2, "responseMimeType": "application/json"}
-                if "gemini-3-flash" in GEMINI_MODEL:
-                    gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
-                payload = json.dumps({
-                    "contents": [{"role": "user", "parts": parts}],
-                    "generationConfig": gen_cfg,
-                }).encode("utf-8")
-                req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
-                with urllib.request.urlopen(req, timeout=25) as r:
-                    d = json.loads(r.read().decode("utf-8"))
-                raw_parts = (d.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
-                txt = " ".join(p.get("text", "").strip() for p in raw_parts if not p.get("thought") and p.get("text")).strip()
-                ans = json.loads(txt)
-                bi = int(ans.get("best_index", 0))
-                if 0 <= bi < len(candidates):
-                    print(f"[AI VISION PICK] #{bi} (inspected {loaded} thumbs) | reason: {ans.get('reason', '')}")
-                    return candidates[bi]
-            except urllib.error.HTTPError as e:
-                if e.code in (429, 403):
-                    continue
-                break
-            except Exception as e:
-                print(f"[WARN] AI Vision pick skipped: {e}")
-                break
+        for model in GEMINI_MODELS:
+            gen_cfg: dict = {"temperature": 0.2, "responseMimeType": "application/json"}
+            if "gemini-3-flash" in model:
+                gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+            payload = json.dumps({
+                "contents": [{"role": "user", "parts": parts}],
+                "generationConfig": gen_cfg,
+            }).encode("utf-8")
+            for key in GEMINI_KEYS:
+                try:
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+                    req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
+                    with urllib.request.urlopen(req, timeout=25) as r:
+                        d = json.loads(r.read().decode("utf-8"))
+                    raw_parts = (d.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
+                    txt = " ".join(p.get("text", "").strip() for p in raw_parts if not p.get("thought") and p.get("text")).strip()
+                    ans = json.loads(txt)
+                    bi = int(ans.get("best_index", 0))
+                    if 0 <= bi < len(candidates):
+                        print(f"[AI VISION PICK] #{bi} ({model}, inspected {loaded} thumbs) | reason: {ans.get('reason', '')}")
+                        return candidates[bi]
+                except urllib.error.HTTPError as e:
+                    if e.code in (429, 403):
+                        continue
+                    break
+                except Exception as e:
+                    print(f"[WARN] AI Vision pick skipped ({model}): {e}")
+                    break
 
     # Deterministic tag-overlap fallback if Gemini is unavailable
     h_words = set(re.findall(r"[a-z]{3,}", headline.lower()))
