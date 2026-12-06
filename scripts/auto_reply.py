@@ -69,7 +69,9 @@ def is_worthy_comment(text: str) -> bool:
     if len(t) < 12 or "http://" in t.lower() or "https://" in t.lower():
         return False
     # Skip obvious spam keywords
-    if any(w in t.lower() for w in ("whatsapp", "telegram", "crypto signal", "dm me for", "forex", "invest now")):
+    if "mwnwire.live" in t.lower() or "elesurvivor.com" in t.lower():
+        return False
+    if any(w in t.lower() for w in ("whatsapp", "telegram", "crypto signal", "dm me for", "forex", "invest now", "burn in hell", "kill yourself", "aatankwadi", "saale")):
         return False
     return True
 
@@ -122,18 +124,15 @@ def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: 
     channels = json.loads(channels_path.read_text(encoding="utf-8"))
 
     replied_cnt = 0
-    for item in posted[-12:]:
+    for item in posted[-20:]:
         if replied_cnt >= MAX_REPLIES_PER_RUN:
             break
-        pid = item.get("composite_id") or item.get("post_id", "")
+        # On Facebook Reels, reader comments live on the bare Reel video ID (post_id), NOT the Feed composite_id!
+        pid = str(item.get("post_id") or "")
         ck = item.get("channel", "mwn")
         page_id = str(item.get("page_id") or channels.get(ck, {}).get("page_id", ""))
         brand = channels.get(ck, {}).get("name", "Meridian World News")
         if not pid or not page_id:
-            continue
-        # Composio FACEBOOK_CREATE_COMMENT on bare comment IDs defaults to USFD (1484406524758332);
-        # skip non-default pages so USFD never replies under MWN/AW posts by mistake.
-        if page_id != "1484406524758332":
             continue
         try:
             res = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": pid})
@@ -161,12 +160,13 @@ def process_facebook(comp_key: str, seen: set[str], reply_prob: float, dry_run: 
                 continue
             print(f"[FB REPLY] {brand} -> {reply_txt}")
             if not dry_run:
-                time.sleep(random.randint(8, 35))
-                mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {
-                    "page_id": page_id,
+                time.sleep(random.randint(5, 18))
+                r_res = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {
                     "object_id": cid,
                     "message": reply_txt,
                 })
+                ok = '"successful":true' in str(r_res) or r_res.get("successful") is True
+                print(f"[FB REPLY SENT] {brand} cid={cid} -> ok={ok}")
             replied_cnt += 1
     return replied_cnt
 
