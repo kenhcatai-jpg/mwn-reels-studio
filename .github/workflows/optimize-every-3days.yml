@@ -36,6 +36,15 @@ jobs:
           git add data/winning_strategy.json data/bsky_strategy.json reports/top3_latest.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(opt): update winning caption/comment strategy from Top 3 Reels"
-            git pull --rebase origin main || true
-            git push
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" -eq 5 ]; then
+                echo "Failed to rebase/push after 5 attempts" >&2
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
           fi

@@ -22,6 +22,9 @@ UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/craw
 SITE_URL = "https://mwnwire.live"
 VN_TZ = timezone(timedelta(hours=7))
 
+SEARCH_EXACT = (
+    "google", "bing", "duckduckgo", "yahoo", "ecosia", "yandex", "baidu", "brave", "brave search", "google search"
+)
 SEARCH_DOMAINS = (
     "google.", "bing.", "duckduckgo.", "yahoo.", "ecosia.", "yandex.", "baidu.", "search.brave.", "ask.com", "aol."
 )
@@ -51,6 +54,8 @@ def classify_channel(referrer: str) -> str:
     ref = (referrer or "").strip().lower()
     if not ref or ref in ("direct", "(direct)", "(none)", "-", "none"):
         return "Direct"
+    if ref in SEARCH_EXACT or ref.startswith("google "):
+        return "Organic Search"
     for d in SEARCH_DOMAINS:
         if d in ref:
             return "Organic Search"
