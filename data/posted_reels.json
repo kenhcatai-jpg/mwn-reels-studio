@@ -247,5 +247,35 @@
     "video_variant": "breaking_explainer",
     "posted_at": "2026-12-05T22:35:57.753401+00:00",
     "composite_id": "1401313029732748_122118907569541760"
+  },
+  {
+    "channel": "agw",
+    "page_id": "1375529128986682",
+    "post_id": "1823547818882585",
+    "story_url": "https://www.nytimes.com/2026/12/05/us/politics/execution-nidal-hasan-firing-squad-fort-hood.html",
+    "article_url": "https://mwnwire.live/articles/army-set-to-execute-nidal-hasan-by-firing-squad-92dd8d.html",
+    "title": "Army Set to Execute Nidal Hasan by Firing Squad",
+    "variant": "breaking_explainer",
+    "hook": "Army Set to Execute Nidal Hasan by Firing Squad",
+    "caption_style": "stat_shock",
+    "comment_style": "link_plus_question",
+    "video_variant": "breaking_explainer",
+    "posted_at": "2026-12-05T23:43:49.771865+00:00",
+    "composite_id": "1375529128986682_122105311443564861"
+  },
+  {
+    "channel": "atw",
+    "page_id": "1489084377623417",
+    "post_id": "1855500578909893",
+    "story_url": "https://www.bbc.co.uk/news/articles/cm4gn0k3yl1do?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/trump-defends-jensen-huang-day-after-nvidia-ceo-s-grilling-in-co-14f7fb.html",
+    "title": "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
+    "variant": "timeline_chronicle",
+    "hook": "",
+    "caption_style": "question_hook",
+    "comment_style": "link_plus_question",
+    "video_variant": "timeline_chronicle",
+    "posted_at": "2026-12-05T23:48:02.772736+00:00",
+    "composite_id": "1489084377623417_122103416343567503"
   }
 ]
