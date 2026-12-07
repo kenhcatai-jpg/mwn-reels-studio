@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-08T00:11:15+07:00",
+  "updated_at": "2026-12-08T02:11:13+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 368,
+    "ttfb_ms": 181,
     "seo_score": 100,
-    "published_articles": 109,
-    "sitemap_urls": 112,
+    "published_articles": 117,
+    "sitemap_urls": 120,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 368
+        "ms": 181
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 204,
-        "detail": "112 URL"
+        "ms": 187,
+        "detail": "120 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 290
+        "ms": 315
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 155,
+        "ms": 166,
         "detail": "20 mục"
       },
       {
@@ -97,10 +97,10 @@
     {
       "date": "2026-12-08",
       "status_code": 200,
-      "ttfb_ms": 368,
+      "ttfb_ms": 181,
       "seo_score": 100,
-      "published_articles": 109,
-      "sitemap_urls": 112
+      "published_articles": 117,
+      "sitemap_urls": 120
     }
   ],
   "traffic": {
@@ -563,8 +563,8 @@
       },
       {
         "date": "2026-12-08",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 4,
+        "pageviews": 4
       }
     ],
     "fb_daily": [
@@ -598,7 +598,7 @@
       },
       {
         "date": "2026-12-07",
-        "visits": 2
+        "visits": 6
       }
     ],
     "channels": [
@@ -608,7 +608,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 23
+        "visits": 27
       },
       {
         "name": "Direct",
@@ -628,10 +628,15 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 15
+        "visits": 17
       },
       {
         "source": "Facebook",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 3
+      },
+      {
+        "source": "fb_atw",
         "channel": "Social (Facebook/MXH)",
         "visits": 3
       },
@@ -641,7 +646,7 @@
         "visits": 2
       },
       {
-        "source": "fb_atw",
+        "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
         "visits": 2
       },
@@ -664,11 +669,6 @@
         "source": "kenhcatai-jpg.github.io",
         "channel": "Referral",
         "visits": 1
-      },
-      {
-        "source": "fb_agw",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 1
       }
     ],
     "devices": [
@@ -678,7 +678,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 48
+        "visits": 52
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -689,7 +689,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 21
+        "visits": 24
       },
       {
         "code": "VN",
@@ -699,7 +699,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 6
+        "visits": 7
       },
       {
         "code": "IE",
@@ -761,6 +761,18 @@
         "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
       },
       {
+        "path": "/articles/tech-workers-say-ai-means-more-work-more-stress-1867c9.html",
+        "title": "Tech workers say AI means more work, more stress — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/tech-workers-say-ai-means-more-work-more-stress-1867c9.html"
+      },
+      {
+        "path": "/articles/multiple-tornadoes-as-storm-system-pushes-across-south-4afe11.html",
+        "title": "Multiple tornadoes as storm system pushes across South — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/multiple-tornadoes-as-storm-system-pushes-across-south-4afe11.html"
+      },
+      {
         "path": "/articles/infosys-founder-says-not-hiring-entry-level-staff-due-to-ai-is-a-ff179c.html",
         "title": "Infosys founder says not hiring entry-level staff due to AI is a business-killer — MWN",
         "views": 2,
@@ -807,18 +819,6 @@
         "title": "Privacy Policy — Meridian World News (MWN)",
         "views": 2,
         "url": "https://mwnwire.live/privacy.html"
-      },
-      {
-        "path": "/editorial-policy.html",
-        "title": "Editorial Policy & Standards — Meridian World News (MWN)",
-        "views": 2,
-        "url": "https://mwnwire.live/editorial-policy.html"
-      },
-      {
-        "path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
-        "title": "Hamas military chief killed in overnight Gaza strike — MWN",
-        "views": 1,
-        "url": "https://mwnwire.live/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html"
       }
     ]
   }
