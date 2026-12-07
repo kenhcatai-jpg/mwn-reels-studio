@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-07T10:11:13+07:00",
+  "updated_at": "2026-12-07T12:11:14+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 190,
+    "ttfb_ms": 265,
     "seo_score": 100,
-    "published_articles": 66,
-    "sitemap_urls": 71,
+    "published_articles": 73,
+    "sitemap_urls": 78,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 190
+        "ms": 265
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 183,
-        "detail": "71 URL"
+        "ms": 49,
+        "detail": "78 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 155
+        "ms": 79
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 170,
+        "ms": 56,
         "detail": "20 mục"
       },
       {
@@ -80,10 +80,10 @@
     {
       "date": "2026-12-07",
       "status_code": 200,
-      "ttfb_ms": 190,
+      "ttfb_ms": 265,
       "seo_score": 100,
-      "published_articles": 66,
-      "sitemap_urls": 71
+      "published_articles": 73,
+      "sitemap_urls": 78
     }
   ],
   "traffic": {
@@ -541,8 +541,8 @@
       },
       {
         "date": "2026-12-07",
-        "visits": 13,
-        "pageviews": 13
+        "visits": 14,
+        "pageviews": 14
       },
       {
         "date": "2026-12-08",
@@ -595,7 +595,7 @@
       },
       {
         "name": "Direct",
-        "visits": 14
+        "visits": 15
       },
       {
         "name": "Referral",
@@ -606,7 +606,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 14
+        "visits": 15
       },
       {
         "source": "www.facebook.com",
@@ -661,7 +661,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 42
+        "visits": 43
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -677,7 +677,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 15
+        "visits": 16
       },
       {
         "code": "SE",
@@ -738,6 +738,12 @@
         "url": "https://mwnwire.live/"
       },
       {
+        "path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
+        "title": "Trump administration releases hundreds of unredacted USAID documents — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
+      },
+      {
         "path": "/articles/the-public-interrogation-of-jensen-huang-94a997.html",
         "title": "The Public Interrogation of Jensen Huang — MWN",
         "views": 2,
@@ -760,12 +766,6 @@
         "title": "Here’s the latest. — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/heres-the-latest-86753d.html"
-      },
-      {
-        "path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
-        "title": "Trump administration releases hundreds of unredacted USAID documents — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
       },
       {
         "path": "/articles/keep-ai-under-human-control-or-risk-extinction-anthropic-investo-6ec4de.html",
