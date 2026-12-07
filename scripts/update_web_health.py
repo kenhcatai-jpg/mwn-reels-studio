@@ -31,10 +31,10 @@ SEARCH_DOMAINS = (
 )
 SOCIAL_DOMAINS = (
     "facebook.", "fb.com", "m.facebook.", "l.facebook.", "lm.facebook.", "instagram.", "t.co", "twitter.", "x.com",
-    "bsky.app", "bsky.social", "bluesky", "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "pinterest.", "threads.net"
+    "bsky.app", "bsky.social", "bluesky", "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "pinterest.", "pin.it", "threads.net"
 )
 SOCIAL_EXACT = (
-    "facebook", "instagram", "twitter", "x", "bluesky", "bsky", "reddit", "tiktok", "youtube", "linkedin", "pinterest", "threads"
+    "facebook", "instagram", "twitter", "x", "bluesky", "bsky", "reddit", "tiktok", "youtube", "linkedin", "pinterest", "mwn_pin", "threads"
 )
 
 
@@ -70,7 +70,7 @@ def classify_channel(referrer: str) -> str:
     for d in SEARCH_DOMAINS:
         if d in ref:
             return "Organic Search"
-    if ref in SOCIAL_EXACT or ref.startswith("fb_"):
+    if ref in SOCIAL_EXACT or ref.startswith("fb_") or ref.startswith("pin_"):
         return "Social (Facebook/MXH)"
     for d in SOCIAL_DOMAINS:
         if d in ref:
@@ -88,6 +88,7 @@ def check_site_health() -> dict:
     sitemap_urls = len(re.findall(r"<loc>", sm_xml)) if sm_code == 200 else 0
     rss_items = len(re.findall(r"<item>", fd_xml)) if fd_code == 200 else 0
     has_gsc = "google-site-verification" in home_html if home_code == 200 else False
+    has_pinterest_verify = "p:domain_verify" in home_html if home_code == 200 else False
     has_elesurvivor = "elesurvivor.com" in home_html.lower() if home_code == 200 else False
     has_analytics_js = "analytics.js" in home_html if home_code == 200 else False
 
