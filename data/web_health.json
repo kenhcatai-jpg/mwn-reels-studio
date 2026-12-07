@@ -1,49 +1,58 @@
 {
-  "updated_at": "2026-12-07T23:18:47+07:00",
+  "updated_at": "2026-12-08T00:11:15+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 204,
+    "ttfb_ms": 368,
     "seo_score": 100,
-    "published_articles": 107,
-    "sitemap_urls": 110,
+    "published_articles": 109,
+    "sitemap_urls": 112,
     "rss_items": 20,
     "has_analytics_loader": true,
+    "has_pinterest_verify": true,
     "checks": [
       {
         "name": "Trang chủ (HTTPS)",
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 204
+        "ms": 368
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 210,
-        "detail": "110 URL"
+        "ms": 204,
+        "detail": "112 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 184
+        "ms": 290
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 238,
+        "ms": 155,
         "detail": "20 mục"
       },
       {
         "name": "Xác minh Google Search Console",
+        "url": "https://mwnwire.live/",
+        "status": 200,
+        "ok": true,
+        "ms": 0,
+        "detail": "Đã gắn thẻ"
+      },
+      {
+        "name": "Xác minh Pinterest Domain",
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
@@ -84,6 +93,14 @@
       "seo_score": 100,
       "published_articles": 107,
       "sitemap_urls": 110
+    },
+    {
+      "date": "2026-12-08",
+      "status_code": 200,
+      "ttfb_ms": 368,
+      "seo_score": 100,
+      "published_articles": 109,
+      "sitemap_urls": 112
     }
   ],
   "traffic": {
