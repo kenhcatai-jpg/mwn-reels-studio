@@ -307,42 +307,51 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
     scanned_reels = 0
     candidates = []
     for item in posted[-60:]:
-        pid = str(item.get("post_id") or "")
+        pid = str(item.get("post_id") or "").strip()
+        comp_id = str(item.get("composite_id") or item.get("object_id") or "").strip()
+        read_ids = list(dict.fromkeys(x for x in (comp_id, pid) if x))
         ck = item.get("channel", "mwn")
         if ck not in channels:
             continue
         page_id = str(item.get("page_id") or channels.get(ck, {}).get("page_id", ""))
         brand = channels.get(ck, {}).get("name", "Meridian World News")
-        if not pid or not page_id:
+        if not read_ids or not page_id:
             continue
         scanned_reels += 1
         ptok = page_tokens.get(page_id, "")
         comments = []
         fetched = False
         if ptok:
-            try:
-                q = urllib.parse.urlencode({
-                    "fields": "id,from,message,created_time,comments.limit(10){from}",
-                    "limit": "50",
-                    "access_token": ptok,
-                })
-                g_res = http_json(f"https://graph.facebook.com/v21.0/{pid}/comments?{q}")
-                comments = g_res.get("data", [])
-                fetched = True
-            except Exception as ge:
-                print(f"[FB GRAPH READ WARN] {brand} pid={pid}: {str(ge)[:140]}")
+            for obj_id in read_ids:
+                try:
+                    q = urllib.parse.urlencode({
+                        "fields": "id,from,message,created_time,comments.limit(10){from}",
+                        "limit": "50",
+                        "access_token": ptok,
+                    })
+                    g_res = http_json(f"https://graph.facebook.com/v21.0/{obj_id}/comments?{q}")
+                    comments = g_res.get("data", [])
+                    fetched = True
+                    break
+                except Exception as ge:
+                    print(f"[FB GRAPH READ WARN] {brand} id={obj_id}: {str(ge)[:140]}")
         if not fetched:
-            try:
-                res = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": pid})
-                res0 = (res.get("data", {}).get("results") or [{}])[0]
-                resp = res0.get("response") or {}
-                comments = (resp.get("data") or {}).get("data", [])
-                if not comments and scanned_reels == 1:
-                    err_msg = str(resp.get("error") or res.get("error") or "")[:180]
-                    print(f"[FB MCP READ INFO] first_reel={pid} successful={resp.get('successful')} error={err_msg}")
-            except Exception as ce:
-                print(f"[FB MCP READ WARN] {brand} pid={pid}: {str(ce)[:140]}")
-                continue
+            for obj_id in read_ids:
+                try:
+                    res = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
+                    res0 = (res.get("data", {}).get("results") or [{}])[0]
+                    resp = res0.get("response") or {}
+                    if resp.get("successful") is True:
+                        comments = (resp.get("data") or {}).get("data", [])
+                        fetched = True
+                        break
+                    if scanned_reels == 1:
+                        err_msg = str(resp.get("error") or res.get("error") or "")[:180]
+                        print(f"[FB MCP READ INFO] first_reel={obj_id} successful={resp.get('successful')} error={err_msg}")
+                except Exception as ce:
+                    print(f"[FB MCP READ WARN] {brand} id={obj_id}: {str(ce)[:140]}")
+        if not fetched:
+            continue
 
         for c in comments:
             cid = str(c.get("id", ""))

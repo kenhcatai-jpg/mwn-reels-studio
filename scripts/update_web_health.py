@@ -109,6 +109,7 @@ def check_site_health() -> dict:
         {"name": "Robots.txt", "url": f"{SITE_URL}/robots.txt", "status": rb_code, "ok": rb_code == 200, "ms": rb_ms},
         {"name": "RSS Feed (feed.xml)", "url": f"{SITE_URL}/feed.xml", "status": fd_code, "ok": fd_code == 200 and rss_items > 0, "ms": fd_ms, "detail": f"{rss_items} mục"},
         {"name": "Xác minh Google Search Console", "url": f"{SITE_URL}/", "status": 200 if has_gsc else 0, "ok": has_gsc, "ms": 0, "detail": "Đã gắn thẻ" if has_gsc else "Chưa thấy"},
+        {"name": "Xác minh Pinterest Domain", "url": f"{SITE_URL}/", "status": 200 if has_pinterest_verify else 0, "ok": has_pinterest_verify, "ms": 0, "detail": "Đã gắn thẻ" if has_pinterest_verify else "Chưa thấy"},
         {"name": "Link cửa hàng EleSurvivor", "url": "https://elesurvivor.com/", "status": 200 if has_elesurvivor else 0, "ok": has_elesurvivor, "ms": 0, "detail": "Hoạt động" if has_elesurvivor else "Thiếu link"},
     ]
 
@@ -122,6 +123,7 @@ def check_site_health() -> dict:
         "sitemap_urls": sitemap_urls,
         "rss_items": rss_items,
         "has_analytics_loader": has_analytics_js,
+        "has_pinterest_verify": has_pinterest_verify,
         "checks": checks,
     }
 
