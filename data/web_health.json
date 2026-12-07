@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-08T02:11:13+07:00",
+  "updated_at": "2026-12-08T04:11:13+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 181,
+    "ttfb_ms": 204,
     "seo_score": 100,
-    "published_articles": 117,
-    "sitemap_urls": 120,
+    "published_articles": 119,
+    "sitemap_urls": 122,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 181
+        "ms": 204
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 187,
-        "detail": "120 URL"
+        "ms": 196,
+        "detail": "122 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 315
+        "ms": 154
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 166,
+        "ms": 225,
         "detail": "20 mục"
       },
       {
@@ -97,10 +97,10 @@
     {
       "date": "2026-12-08",
       "status_code": 200,
-      "ttfb_ms": 181,
+      "ttfb_ms": 204,
       "seo_score": 100,
-      "published_articles": 117,
-      "sitemap_urls": 120
+      "published_articles": 119,
+      "sitemap_urls": 122
     }
   ],
   "traffic": {
@@ -563,8 +563,8 @@
       },
       {
         "date": "2026-12-08",
-        "visits": 4,
-        "pageviews": 4
+        "visits": 7,
+        "pageviews": 7
       }
     ],
     "fb_daily": [
@@ -612,7 +612,7 @@
       },
       {
         "name": "Direct",
-        "visits": 20
+        "visits": 23
       },
       {
         "name": "Referral",
@@ -623,7 +623,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 20
+        "visits": 23
       },
       {
         "source": "www.facebook.com",
@@ -678,7 +678,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 52
+        "visits": 55
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -689,7 +689,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 24
+        "visits": 27
       },
       {
         "code": "VN",
@@ -761,6 +761,18 @@
         "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
       },
       {
+        "path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
+        "title": "Hamas military chief killed in overnight Gaza strike — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html"
+      },
+      {
+        "path": "/editorial-policy.html",
+        "title": "Editorial Policy & Standards — Meridian World News (MWN)",
+        "views": 3,
+        "url": "https://mwnwire.live/editorial-policy.html"
+      },
+      {
         "path": "/articles/tech-workers-say-ai-means-more-work-more-stress-1867c9.html",
         "title": "Tech workers say AI means more work, more stress — MWN",
         "views": 2,
@@ -807,18 +819,6 @@
         "title": "Keep AI under human control or risk extinction, Anthropic investor warns — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/keep-ai-under-human-control-or-risk-extinction-anthropic-investo-6ec4de.html"
-      },
-      {
-        "path": "/about.html",
-        "title": "About Us — Meridian World News (MWN)",
-        "views": 2,
-        "url": "https://mwnwire.live/about.html"
-      },
-      {
-        "path": "/privacy.html",
-        "title": "Privacy Policy — Meridian World News (MWN)",
-        "views": 2,
-        "url": "https://mwnwire.live/privacy.html"
       }
     ]
   }
