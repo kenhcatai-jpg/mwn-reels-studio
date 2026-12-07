@@ -25,6 +25,8 @@ from PIL import Image, ImageDraw, ImageFont
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_BASE = "https://mwnwire.live"
 COMP_URL = "https://connect.composio.dev/mcp"
+TARGET_PINTEREST_USER_ID = "1113796689002991181"
+TARGET_PINTEREST_USERNAME = "mwnwire"
 
 BOARD_MAP = {
     "Readiness": {
@@ -266,14 +268,14 @@ def render_pin_image(img_url: str, title: str, summary: str, cfg: dict, out_path
     return jpg_bytes
 
 
-def mcp_exec(comp_key: str, tool_slug: str, arguments: dict) -> dict:
+def mcp_call(comp_key: str, tool_name: str, arguments: dict) -> dict:
     payload = json.dumps({
         "jsonrpc": "2.0",
         "id": 1,
         "method": "tools/call",
         "params": {
-            "name": "COMPOSIO_MULTI_EXECUTE_TOOL",
-            "arguments": {"tools": [{"tool_slug": tool_slug, "arguments": arguments}]},
+            "name": tool_name,
+            "arguments": arguments,
         },
     }).encode("utf-8")
     req = urllib.request.Request(
@@ -292,25 +294,86 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict) -> dict:
     for line in raw.splitlines():
         if line.startswith("data: "):
             return json.loads(line[6:])
-    return {"raw": raw}
+    try:
+        return json.loads(raw)
+    except Exception:
+        return {"raw": raw}
 
 
-def is_composio_success(resp: dict) -> bool:
+def unwrap_mcp_text(resp: dict) -> dict:
     if not isinstance(resp, dict):
-        return False
-    if resp.get("successful") is True:
-        return True
-    inner = resp
+        return {}
     try:
         txt = resp.get("result", {}).get("content", [{}])[0].get("text")
         if isinstance(txt, str) and txt.strip():
-            inner = json.loads(txt)
+            return json.loads(txt)
     except Exception:
         pass
-    try:
-        return bool((inner.get("data", {}).get("results") or [{}])[0].get("response", {}).get("successful") is True)
-    except Exception:
-        return False
+    return resp
+
+
+def resolve_pinterest_account(comp_key: str) -> str:
+    override = os.environ.get("PINTEREST_COMPOSIO_ACCOUNT", "").strip()
+    if override:
+        return override
+
+    resp = mcp_call(
+        comp_key,
+        "COMPOSIO_MANAGE_CONNECTIONS",
+        {"toolkits": [{"name": "pinterest", "action": "list"}]},
+    )
+    inner = unwrap_mcp_text(resp)
+    accounts = (
+        inner.get("data", {})
+        .get("results", {})
+        .get("pinterest", {})
+        .get("accounts", [])
+    )
+    active = [a for a in accounts if isinstance(a, dict) and a.get("status") == "active"]
+    if not active:
+        raise RuntimeError(f"No active Pinterest connection in Composio: {json.dumps(inner)[:500]}")
+
+    for acc in active:
+        u = acc.get("user_info") or {}
+        if str(u.get("id") or "") == TARGET_PINTEREST_USER_ID or (u.get("username") or "").lower() == TARGET_PINTEREST_USERNAME:
+            return str(acc["id"])
+    for acc in active:
+        if acc.get("is_default"):
+            return str(acc["id"])
+    return str(active[0]["id"])
+
+
+def mcp_exec(comp_key: str, tool_slug: str, arguments: dict, account: str = "") -> dict:
+    item = {"tool_slug": tool_slug, "arguments": arguments}
+    if account:
+        item["account"] = account
+    return mcp_call(
+        comp_key,
+        "COMPOSIO_MULTI_EXECUTE_TOOL",
+        {
+            "sync_response_to_workbench": False,
+            "tools": [item],
+        },
+    )
+
+
+def extract_pin_result(resp: dict) -> tuple[bool, dict, str]:
+    inner = unwrap_mcp_text(resp)
+    results = inner.get("data", {}).get("results") or []
+    first = results[0] if results else {}
+    tool_resp = first.get("response") or {}
+    ok = bool(
+        tool_resp.get("successful") is True
+        or (first.get("successful") is True and not first.get("error"))
+        or (inner.get("successful") is True and not inner.get("error") and tool_resp.get("data"))
+    )
+    err = (
+        tool_resp.get("error")
+        or first.get("error")
+        or inner.get("error")
+        or json.dumps(inner)
+    )
+    return ok, (tool_resp.get("data") or {}), str(err)
 
 
 def main():
@@ -384,9 +447,12 @@ def main():
         print("[PINTEREST] Dry-run complete. Skipping Composio API publish.")
         return
 
-    comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
+    comp_key = (os.environ.get("PINTEREST_COMPOSIO_API_KEY") or os.environ.get("COMPOSIO_API_KEY") or "").strip()
     if not comp_key:
         raise RuntimeError("COMPOSIO_API_KEY is missing")
+
+    account_id = resolve_pinterest_account(comp_key)
+    print(f"[PINTEREST] Composio account: {account_id}")
 
     b64_data = base64.b64encode(jpg_bytes).decode("ascii")
     pin_desc = f"{summary}\n\nRead the full briefing at Meridian World News (mwnwire.live)."[:800]
@@ -405,11 +471,21 @@ def main():
                 "data": b64_data,
             },
         },
+        account=account_id,
     )
-    if not is_composio_success(resp):
-        raise RuntimeError(f"PINTEREST_CREATE_PIN failed: {json.dumps(resp)[:500]}")
+    ok, pin_data, err = extract_pin_result(resp)
+    if not ok:
+        raise RuntimeError(f"PINTEREST_CREATE_PIN failed: {err[:1500]}")
+
+    pin_id = str(pin_data.get("id") or "")
+    pin_url = f"https://www.pinterest.com/pin/{pin_id}/" if pin_id else ""
+    print(f"[PINTEREST] Pin ID: {pin_id}")
+    print(f"[PINTEREST] Pin URL: {pin_url}")
 
     posted.append({
+        "pin_id": pin_id,
+        "pin_url": pin_url,
+        "composio_account": account_id,
         "story_url": story["url"],
         "article_url": dest_url,
         "title": title,
