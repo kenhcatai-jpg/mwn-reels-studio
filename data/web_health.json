@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-07T20:11:22+07:00",
+  "updated_at": "2026-12-07T22:11:13+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 209,
+    "ttfb_ms": 311,
     "seo_score": 100,
-    "published_articles": 100,
-    "sitemap_urls": 105,
+    "published_articles": 107,
+    "sitemap_urls": 110,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 209
+        "ms": 311
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 44,
-        "detail": "105 URL"
+        "ms": 165,
+        "detail": "110 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 42
+        "ms": 198
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 47,
+        "ms": 191,
         "detail": "20 mục"
       },
       {
@@ -80,10 +80,10 @@
     {
       "date": "2026-12-07",
       "status_code": 200,
-      "ttfb_ms": 209,
+      "ttfb_ms": 311,
       "seo_score": 100,
-      "published_articles": 100,
-      "sitemap_urls": 105
+      "published_articles": 107,
+      "sitemap_urls": 110
     }
   ],
   "traffic": {
@@ -541,8 +541,8 @@
       },
       {
         "date": "2026-12-07",
-        "visits": 18,
-        "pageviews": 18
+        "visits": 21,
+        "pageviews": 21
       },
       {
         "date": "2026-12-08",
@@ -581,7 +581,7 @@
       },
       {
         "date": "2026-12-07",
-        "visits": 0
+        "visits": 2
       }
     ],
     "channels": [
@@ -591,11 +591,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 21
+        "visits": 23
       },
       {
         "name": "Direct",
-        "visits": 19
+        "visits": 20
       },
       {
         "name": "Referral",
@@ -606,12 +606,12 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 19
+        "visits": 20
       },
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 14
+        "visits": 15
       },
       {
         "source": "Facebook",
@@ -621,6 +621,11 @@
       {
         "source": "Google",
         "channel": "Organic Search",
+        "visits": 2
+      },
+      {
+        "source": "fb_atw",
+        "channel": "Social (Facebook/MXH)",
         "visits": 2
       },
       {
@@ -647,11 +652,6 @@
         "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
         "visits": 1
-      },
-      {
-        "source": "fb_atw",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 1
       }
     ],
     "devices": [
@@ -661,7 +661,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 45
+        "visits": 48
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -670,14 +670,14 @@
     ],
     "countries": [
       {
+        "code": "US",
+        "name": "United States",
+        "visits": 21
+      },
+      {
         "code": "VN",
         "name": "Vietnam",
         "visits": 20
-      },
-      {
-        "code": "US",
-        "name": "United States",
-        "visits": 19
       },
       {
         "code": "SE",
@@ -734,7 +734,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 25,
+        "views": 26,
         "url": "https://mwnwire.live/"
       },
       {
@@ -742,6 +742,12 @@
         "title": "Trump administration releases hundreds of unredacted USAID documents — MWN",
         "views": 3,
         "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
+      },
+      {
+        "path": "/articles/infosys-founder-says-not-hiring-entry-level-staff-due-to-ai-is-a-ff179c.html",
+        "title": "Infosys founder says not hiring entry-level staff due to AI is a business-killer — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/infosys-founder-says-not-hiring-entry-level-staff-due-to-ai-is-a-ff179c.html"
       },
       {
         "path": "/articles/the-public-interrogation-of-jensen-huang-94a997.html",
@@ -796,12 +802,6 @@
         "title": "Hamas military chief killed in overnight Gaza strike — MWN",
         "views": 1,
         "url": "https://mwnwire.live/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html"
-      },
-      {
-        "path": "/articles/california-could-be-the-first-state-to-require-standards-for-pow-aadc0d.html",
-        "title": "California could be the first state to require standards for powerful AI models — MWN",
-        "views": 1,
-        "url": "https://mwnwire.live/articles/california-could-be-the-first-state-to-require-standards-for-pow-aadc0d.html"
       }
     ]
   }
