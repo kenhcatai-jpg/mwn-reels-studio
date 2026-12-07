@@ -14,6 +14,15 @@ UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/craw
 COMP_URL = "https://connect.composio.dev/mcp"
 VN_TZ = timezone(timedelta(hours=7))
 
+EXTRA_DASHBOARD_PAGES = {
+    "sd": {
+        "name": "Stateside Dispatch",
+        "page_id": "1494306517102766",
+        "url": "https://www.facebook.com/profile.php?id=61597294921875",
+        "state_file": "data/sd_posted.json",
+    }
+}
+
 
 def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
     payload = json.dumps({
@@ -77,13 +86,18 @@ def main():
     now_vn = datetime.now(VN_TZ)
     today_str = now_vn.strftime("%Y-%m-%d")
 
+    monitored_pages = dict(channels)
+    for ek, ev in EXTRA_DASHBOARD_PAGES.items():
+        if ek not in monitored_pages:
+            monitored_pages[ek] = ev
+
     pages_out = []
     total_reach_today = 0
     total_views_today = 0
     total_eng_today = 0
     total_followers = 0
 
-    for ck, ch in channels.items():
+    for ck, ch in monitored_pages.items():
         pid = ch["page_id"]
         followers = 0
         reach = 0
@@ -123,7 +137,16 @@ def main():
         except Exception:
             pdata = []
 
-        post_cnt = max(len(pdata), len([r for r in posted_reels if r.get("channel") == ck]))
+        state_file = ch.get("state_file")
+        if state_file and Path(state_file).exists():
+            try:
+                sobj = json.loads(Path(state_file).read_text(encoding="utf-8"))
+                local_cnt = len(sobj.get("posts", [])) if isinstance(sobj, dict) else len(sobj)
+            except Exception:
+                local_cnt = 0
+        else:
+            local_cnt = len([r for r in posted_reels if r.get("channel") == ck])
+        post_cnt = max(len(pdata), local_cnt)
         agg_views = 0
         agg_reach = 0
         agg_eng = 0
@@ -167,7 +190,7 @@ def main():
             "channel": ck,
             "name": ch["name"],
             "page_id": pid,
-            "url": f"https://www.facebook.com/{pid}",
+            "url": ch.get("url") or f"https://www.facebook.com/{pid}",
             "reach": reach,
             "views": views,
             "engagement": eng,
