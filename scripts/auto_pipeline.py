@@ -197,6 +197,105 @@ COMMENT_STYLE_OPTIONS = {
 }
 
 
+READINESS_KEYWORDS = (
+    "storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire",
+    "winter", "emergency", "earthquake", "earth", "readiness", "preparedness",
+    "power", "tornado", "blizzard", "heatwave", "freeze", "backup",
+)
+
+
+def is_readiness_story(story: dict) -> bool:
+    txt = (
+        f"{story.get('title', '')} {story.get('summary', '')} {story.get('category', '')}"
+    ).lower()
+    return any(k in txt for k in READINESS_KEYWORDS)
+
+
+def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: str = "USNews") -> str:
+    """Enforces 1-2 debate sentences + max 2-3 clean hashtags, with zero URLs or domain names."""
+    raw = caption or ""
+    raw_tags = re.findall(r"#[A-Za-z0-9_]+", raw)
+    clean_tags: list[str] = []
+    seen_tags: set[str] = set()
+    for tag in raw_tags:
+        low = tag.lower()
+        if "mwnwire" in low or "elesurvivor" in low or low in seen_tags:
+            continue
+        seen_tags.add(low)
+        clean_tags.append(tag)
+        if len(clean_tags) >= 3:
+            break
+
+    clean_cat = re.sub(r"[^A-Za-z0-9_]", "", cat_tag or "") or "USNews"
+    for default_tag in (f"#{clean_cat}", "#USNews", "#BreakingNews"):
+        if len(clean_tags) >= 3:
+            break
+        if len(clean_tags) >= 2 and default_tag.lower() != f"#{clean_cat}".lower():
+            break
+        if default_tag.lower() not in seen_tags:
+            seen_tags.add(default_tag.lower())
+            clean_tags.append(default_tag)
+
+    body = re.sub(r"#[A-Za-z0-9_]+", " ", raw)
+    # Strip leftover CTA clauses that reference domains
+    body = re.sub(
+        r"(?i)\b(?:read\s+the\s+full\s+report|full\s+(?:report|briefing|readiness\s+briefing|tech\s+breakdown|60-second\s+market\s+briefing))\s+(?:at|on)\b[^.!?\n]*",
+        " ",
+        body,
+    )
+    body = re.sub(r"(?i)(?:[·•|\-—]\s*)?\bgear\s*:\s*[^.!?\n]*", " ", body)
+    # Strip all URLs and domain names (.com, .live, etc.)
+    body = re.sub(r"(?i)https?://\S+|www\.\S+", " ", body)
+    body = re.sub(
+        r"(?i)\b(?:mwnwire\.live|elesurvivor\.com|[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:com|live|net|org|io|co|us|gov|edu|news))\b(?:/\S*)?",
+        " ",
+        body,
+    )
+    body = re.sub(r"(?i)\b(?:mwnwire|elesurvivor)\b", " ", body)
+    body = re.sub(r"[·•|]+", " ", body)
+    body = re.sub(r"[ \t]+", " ", body)
+    body = re.sub(r"\n{2,}", "\n", body).strip()
+
+    # Keep at most 2 concise sentences
+    chunks = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", body) if s.strip()]
+    kept: list[str] = []
+    for ch_s in chunks:
+        if len(ch_s) < 4:
+            continue
+        kept.append(ch_s)
+        if len(kept) >= 2:
+            break
+    final_body = " ".join(kept).strip()
+
+    if len(final_body) < 10:
+        fb = re.sub(r"(?i)https?://\S+|www\.\S+", " ", fallback_headline or "")
+        fb = re.sub(
+            r"(?i)\b(?:mwnwire\.live|elesurvivor\.com|[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:com|live|net|org|io|co|us|gov|edu|news))\b(?:/\S*)?",
+            " ",
+            fb,
+        )
+        fb = re.sub(r"\s+", " ", fb).strip(" .:-—")
+        final_body = f"{fb}. What's your take?" if fb else "What's your take on this?"
+
+    return f"{final_body}\n\n{' '.join(clean_tags[:3])}"
+
+
+def sanitize_first_comment(comment: str, article_url: str, allow_gear: bool) -> str:
+    """Cleans URLs in first comment and restricts elesurvivor.com to readiness-approved posts."""
+    cleaned = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", (comment or "")).strip()
+    if not allow_gear:
+        cleaned = re.sub(
+            r"(?i)\s*(?:[·•|\-—]\s*)?(?:gear\s*:\s*)?(?:https?://)?(?:www\.)?elesurvivor\.com\S*",
+            "",
+            cleaned,
+        )
+        lines = [ln.strip() for ln in cleaned.splitlines() if "elesurvivor" not in ln.lower()]
+        cleaned = "\n".join(ln for ln in lines if ln).strip()
+    if article_url and article_url not in cleaned:
+        cleaned = f"{article_url}\n\n{cleaned}".strip() if cleaned else article_url
+    return cleaned
+
+
 def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False, avoid_hooks: list | None = None, top_pacing: str | None = None, top_outro: str | None = None, top_first_comments: list | None = None, avoid_first_comments: list | None = None) -> dict | None:
     """Uses Gemini with multi-key rotation to write a fresh, channel-unique 4-scene Reel script + caption + first comment."""
     if not GEMINI_KEYS or all(KEY_IDX.get(m, 0) >= len(GEMINI_KEYS) for m in GEMINI_MODELS):
@@ -221,6 +320,10 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         f"Ending / Outro Style (MUST follow this exact angle so no two Reels end the same way): {outro_style}\n"
         "CURIOSITY GAP RULE (CRITICAL): Do NOT spoil or summarize the entire article! Give the sharpest hook and 1-2 concrete stakes, then intentionally leave an open loop / unanswered consequence so viewers feel compelled to click mwnwire.live to read the full details.\n"
         f"Winning Caption Formula to follow: {cap_style}\n"
+        "FACEBOOK REEL CAPTION RULE (CRITICAL):\n"
+        "- Caption MUST be ONLY 1-2 short debate-sparking sentences + 2-3 clean hashtags (max 3).\n"
+        "- STRICTLY FORBIDDEN in caption: any URL (http://, https://, www.), any domain name (.com, .live, .net, .org, mwnwire.live, elesurvivor.com). Facebook throttles reach when captions contain URLs or domains.\n"
+        "- ALL links (article_url, and elesurvivor.com ONLY when explicitly allowed by First-Comment Gear Rule) go ONLY in first_comment.\n"
         f"First-Comment Style ({com_label}): {com_rule} Keep it 1-2 short natural lines—NEVER use stiff robotic phrases like 'Read the full report & join the reader debate here' or 'Vote in the replies: YES or NO?'.\n"
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
         + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
@@ -239,14 +342,13 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         '"callout": "3-5 words", "evidence_narration": "...", '
         '"points_heading": "3-4 words uppercase", "points": ["point 1 <= 65 chars", "point 2", "point 3"], '
         '"points_narration": "...", "outro_narration": "...", '
-        '"caption": "engaging Facebook Reel caption with 3 hashtags", '
+        '"caption": "1-2 short debate-sparking sentences + 2-3 clean hashtags (NO URLs, NO .com/.live domains, NO mwnwire.live or elesurvivor.com)", '
         '"first_comment": "natural comment including the exact article URL"}'
     )
     body_txt = "\n".join(report.get("paragraphs", [])) or story.get("summary", "")
     user_txt = (
         f"Title: {story['title']}\nCategory: {story['category']}\nSource: {story['source']}\n"
         f"Article URL to put in first_comment: {article_url}\n"
-        f"CTA Brand Line: {ch['cta_line']}\n"
         f"Article Text:\n{body_txt[:1500]}"
     )
     for model in GEMINI_MODELS:
@@ -283,7 +385,10 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                         {"type": "outro", "duration": scene_durs[3], "narration": parsed["outro_narration"]},
                     ],
                 }
-                return {"script": script, "caption": parsed["caption"], "first_comment": parsed["first_comment"], "pacing": pacing_key, "outro_style": outro_key}
+                cat_tag = re.sub(r"[^A-Za-z0-9]", "", story.get("category", "")) or "USNews"
+                clean_cap = sanitize_reel_caption(parsed["caption"], fallback_headline=story.get("title", ""), cat_tag=cat_tag)
+                clean_com = sanitize_first_comment(parsed["first_comment"], article_url, allow_gear_promo)
+                return {"script": script, "caption": clean_cap, "first_comment": clean_com, "pacing": pacing_key, "outro_style": outro_key}
             except urllib.error.HTTPError as e:
                 if e.code in (429, 403):
                     print(f"[ROTATE] {model} key #{idx + 1} hit HTTP {e.code}, switching...")
@@ -711,6 +816,10 @@ def main():
                 article_url = with_utm(raw_article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
                 if raw_article_url and raw_article_url in first_comment and "utm_source=" not in first_comment:
                     first_comment = first_comment.replace(raw_article_url, article_url)
+                allow_gear = (
+                    ck in ("usfd", "agw")
+                    and is_readiness_story({"title": q_item.get("title", ""), "summary": q_item.get("caption", ""), "category": ""})
+                )
                 used_urls_this_run.add(story["url"])
                 used_titles_this_run.add(normalize_title(story.get("title", "")))
                 used_variants_this_run.add(variant)
@@ -747,8 +856,7 @@ def main():
                 cap_name, cap_tpl = pick_style(strategy, ch_strat, "caption_styles", "top_caption_style")
                 com_name, com_tpl = pick_comment_style(ch_strat)
                 article_url = with_utm(article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
-                txt_blob = (story.get("title", "") + " " + story.get("summary", "") + " " + story.get("category", "")).lower()
-                is_readiness = any(k in txt_blob for k in ("storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire", "winter", "emergency", "earthquake", "earth"))
+                is_readiness = is_readiness_story(story)
                 allow_gear = (ck in ("usfd", "agw") and is_readiness and random.random() < 0.35)
                 ai_pkg = ai_write_reel_package(
                     ch, ck, story, report, article_url, cap_name, com_name,
@@ -771,6 +879,8 @@ def main():
                     cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
                     caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
                     first_comment = com_tpl.format(article_url=article_url)
+                    if allow_gear and "elesurvivor.com" not in first_comment.lower():
+                        first_comment = f"{first_comment}\nBackup readiness gear: https://elesurvivor.com/"
                     print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
                 prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
                 channel_variants = ALL_VARIANTS + ["daily_60s_brief"] if ck == "mwnd" else ALL_VARIANTS
@@ -786,6 +896,9 @@ def main():
                 used_variants_this_run.add(variant)
                 script = adapt_script_to_variant(variant, script, story, report)
                 print(f"  Variant: {variant}")
+            cat_tag = re.sub(r"[^A-Za-z0-9]", "", story.get("category", "")) or "USNews"
+            caption = sanitize_reel_caption(caption, fallback_headline=story.get("title", ""), cat_tag=cat_tag)
+            first_comment = sanitize_first_comment(first_comment, article_url, allow_gear)
             script_path = out_dir / f"{ck}_auto_script.json"
             script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -832,6 +945,7 @@ def main():
                     pass
                 print(f"  [PUBLISHED REEL] post_id={post_id}")
                 if post_id:
+                    clean_comment = ""
                     link_prob = warmup["link_comment_prob"]
                     if link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
                         clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
