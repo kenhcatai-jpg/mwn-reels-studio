@@ -1,40 +1,57 @@
 {
-  "updated_at": "2026-12-06T21:09:03.735495+00:00",
-  "learning_status": "waiting_for_min_engagement_score_3",
-  "followers_count": 13,
-  "posts_count": 9,
+  "updated_at": "2026-12-07T14:03:06.904770+00:00",
+  "learning_status": "active",
+  "followers_count": 14,
+  "posts_count": 15,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
       "followers": 13,
       "posts": 9
+    },
+    {
+      "at": "2026-12-07T14:03:06.903366+00:00",
+      "followers": 14,
+      "posts": 15
     }
   ],
   "top_style": "wire_sharp",
   "top_categories": [
-    "US & Canada",
-    "Innovation",
-    "Business"
+    "World",
+    "Culture"
   ],
-  "top_hooks": [],
+  "top_hooks": [
+    "Chuck Schumer will not seek re-election in 2028, ending a half-century career that reshaped the Democratic party’s legislative strategy. His",
+    "Phillip Davies, a 22-year-old surfer, died following a shark attack off Australia’s eastern coast, a tragedy that hits home for any American",
+    "Marlyne Barrett, the longtime Chicago Med and The Wire actress, has died at age 48 following a brief illness. Her sudden passing leaves a si"
+  ],
   "top3": [
     {
-      "title": "Facing a Younger Challenger, Maxine Waters, 88, Pushes to Keep Her Post",
-      "style": "stat_reply",
-      "category": "US & Canada",
-      "score": 0,
+      "title": "Democratic Senate leader Chuck Schumer will not seek re-election in 2028",
+      "style": "wire_sharp",
+      "category": "World",
+      "score": 5,
       "likes": 0,
       "reposts": 0,
-      "replies": 0
+      "replies": 1
     },
     {
-      "title": "G.O.P. Leadership Fight Reveals the Party’s Trump Conundrum",
-      "style": "wallet_impact",
-      "category": "US & Canada",
-      "score": 0,
+      "title": "Surfer dies in shark attack in eastern Australia",
+      "style": "household_impact",
+      "category": "World",
+      "score": 5,
       "likes": 0,
       "reposts": 0,
-      "replies": 0
+      "replies": 1
+    },
+    {
+      "title": "Chicago Med star Marlyne Barrett dies aged 48",
+      "style": "wire_sharp",
+      "category": "Culture",
+      "score": 5,
+      "likes": 0,
+      "reposts": 0,
+      "replies": 1
     }
   ]
 }
