@@ -34,18 +34,21 @@ BOARD_MAP = {
         "board_name": "Emergency & Grid Readiness",
         "kicker": "GRID & READINESS",
         "accent": (194, 54, 22),
+        "hashtags": "#GridReadiness #EmergencyPreparedness #USNews",
     },
     "Business": {
         "board_id": "1113796620286031543",
         "board_name": "U.S. Economy & Smart Money",
         "kicker": "U.S. ECONOMY & SMART MONEY",
         "accent": (16, 118, 84),
+        "hashtags": "#USEconomy #PersonalFinance #MarketWatch",
     },
     "Earth": {
         "board_id": "1113796620286031544",
         "board_name": "Extreme Weather & Climate Watch",
         "kicker": "EXTREME WEATHER & CLIMATE",
         "accent": (24, 90, 168),
+        "hashtags": "#ExtremeWeather #ClimateWatch #USWeather",
     },
 }
 
@@ -200,13 +203,6 @@ def render_pin_image(img_url: str, title: str, summary: str, cfg: dict, out_path
     fonts = load_fonts()
     accent = cfg["accent"]
 
-    # Top-left category pill badge
-    badge_text = f"  {cfg['kicker']}  "
-    bb = draw.textbbox((0, 0), badge_text, font=fonts["badge"])
-    bw, bh = bb[2] - bb[0] + 24, bb[3] - bb[1] + 20
-    draw.rounded_rectangle([40, 36, 40 + bw, 36 + bh], radius=8, fill=accent)
-    draw.text((52, 44), badge_text, font=fonts["badge"], fill=(255, 255, 255))
-
     # Accent divider stripe
     draw.rectangle([0, TOP_H, W, TOP_H + STRIPE_H], fill=accent)
 
@@ -247,18 +243,15 @@ def render_pin_image(img_url: str, title: str, summary: str, cfg: dict, out_path
         draw.text((PAD_X, y_cursor), line, font=fonts["dek"], fill=(51, 65, 85))
         y_cursor += 40
 
-    # Dark navy footer bar
+    # Dark navy footer bar (centered domain only, clear of Pinterest UI buttons)
     fy = H - FOOTER_H
     draw.rectangle([0, fy, W, H], fill=(15, 23, 42))
-    draw.text((PAD_X, fy + 36), "MWNWIRE.LIVE", font=fonts["brand"], fill=(255, 255, 255))
-
-    cta_text = "READ FULL BRIEFING →"
-    cb = draw.textbbox((0, 0), cta_text, font=fonts["cta"])
-    cw, ch = cb[2] - cb[0] + 36, cb[3] - cb[1] + 22
-    cx = W - PAD_X - cw
-    cy = fy + (FOOTER_H - ch) // 2
-    draw.rounded_rectangle([cx, cy, cx + cw, cy + ch], radius=8, fill=accent)
-    draw.text((cx + 18, cy + 9), cta_text, font=fonts["cta"], fill=(255, 255, 255))
+    brand_text = "MWNWIRE.LIVE"
+    bb = draw.textbbox((0, 0), brand_text, font=fonts["brand"])
+    bw, bh = bb[2] - bb[0], bb[3] - bb[1]
+    bx = (W - bw) // 2 - bb[0]
+    by = fy + (FOOTER_H - bh) // 2 - bb[1]
+    draw.text((bx, by), brand_text, font=fonts["brand"], fill=(255, 255, 255))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     buf = io.BytesIO()
@@ -266,6 +259,59 @@ def render_pin_image(img_url: str, title: str, summary: str, cfg: dict, out_path
     jpg_bytes = buf.getvalue()
     out_path.write_bytes(jpg_bytes)
     return jpg_bytes
+
+
+ABBREV_RE = re.compile(
+    r"\b(U\.S|U\.K|E\.U|D\.C|Dr|Mr|Mrs|Ms|St|Inc|Corp|Gov|Sen|Rep|Jan|Feb|Mar|Apr|Aug|Sept|Oct|Nov|Dec)\."
+)
+
+
+def extract_complete_sentences(text: str) -> list[str]:
+    cleaned = re.sub(r"\s+", " ", (text or "")).strip()
+    if not cleaned:
+        return []
+    protected = ABBREV_RE.sub(lambda m: m.group(1) + "<DOT>", cleaned)
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z\"“'\(])", protected)
+    sentences = []
+    for p in parts:
+        s = p.replace("<DOT>", ".").strip()
+        if not s:
+            continue
+        if s.endswith(("...", "…")):
+            s = s.rstrip(".… ").rstrip(",;:") + "."
+        elif not s.endswith((".", "!", "?")):
+            s += "."
+        sentences.append(s)
+    return sentences
+
+
+def build_pin_description(report: dict, story: dict, cfg: dict, max_len: int = 480) -> str:
+    paragraphs = [p.strip() for p in (report.get("paragraphs") or []) if isinstance(p, str) and p.strip()]
+    source_text = " ".join(paragraphs) if paragraphs else (report.get("card_summary") or story.get("summary") or "")
+    sentences = extract_complete_sentences(source_text)
+
+    suffix = f"\n\nRead the full briefing at Meridian World News (mwnwire.live).\n\n{cfg['hashtags']}"
+    budget = max_len - len(suffix)
+
+    body = ""
+    if len(sentences) >= 2:
+        two = f"{sentences[0]} {sentences[1]}"
+        if len(two) <= budget:
+            body = two
+    if not body and sentences:
+        if len(sentences[0]) <= budget:
+            body = sentences[0]
+        else:
+            cut = sentences[0][: max(0, budget - 1)]
+            if "," in cut and cut.rfind(",") > budget // 2:
+                cut = cut[: cut.rfind(",")]
+            elif ";" in cut and cut.rfind(";") > budget // 2:
+                cut = cut[: cut.rfind(";")]
+            elif " " in cut:
+                cut = cut[: cut.rfind(" ")]
+            body = cut.rstrip(".,;:!? ") + "."
+
+    return f"{body}{suffix}".strip()
 
 
 def mcp_call(comp_key: str, tool_name: str, arguments: dict) -> dict:
@@ -438,10 +484,12 @@ def main():
 
     out_path = Path(args.out_image)
     jpg_bytes = render_pin_image(img_url, title, summary, cfg, out_path)
+    pin_desc = build_pin_description(report, story, cfg, max_len=480)
     print(f"[PINTEREST] Rendered {out_path} ({len(jpg_bytes)} bytes, 1000x1500px)")
     print(f"[PINTEREST] Category: {cat} -> Board: {cfg['board_name']} ({cfg['board_id']})")
     print(f"[PINTEREST] Title: {title[:100]}")
     print(f"[PINTEREST] Link: {dest_url}")
+    print(f"[PINTEREST] Description ({len(pin_desc)} chars):\n{pin_desc}")
 
     if args.dry_run:
         print("[PINTEREST] Dry-run complete. Skipping Composio API publish.")
@@ -455,7 +503,6 @@ def main():
     print(f"[PINTEREST] Composio account: {account_id}")
 
     b64_data = base64.b64encode(jpg_bytes).decode("ascii")
-    pin_desc = f"{summary}\n\nRead the full briefing at Meridian World News (mwnwire.live)."[:800]
     resp = mcp_exec(
         comp_key,
         "PINTEREST_CREATE_PIN",
