@@ -1,0 +1,809 @@
+#!/usr/bin/env python3
+"""
+Stateside Dispatch — Isolated Photo-Post Pipeline
+Completely independent from the 5-page Reels, Bluesky, and Pinterest pipelines.
+Uses only Python standard library.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+try:
+    from zoneinfo import ZoneInfo
+
+    VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+except Exception:
+    VN_TZ = timezone(timedelta(hours=7))
+
+PAGE_NAME = "Stateside Dispatch"
+PAGE_ID = "1494306517102766"  # Real Graph API Page ID
+PROFILE_URL_ID = "61597294921875"  # New Pages Experience profile URL ID (reference only)
+LAUNCH_DATE = "2026-12-08"
+
+SITE_BASE = "https://mwnwire.live"
+COMP_URL = "https://connect.composio.dev/mcp"
+GRAPH_BASE = "https://graph.facebook.com/v21.0"
+UA = "StatesideDispatchBot/1.0 (+https://www.facebook.com/61597294921875)"
+
+GEMINI_MODELS = ("gemini-3-flash-preview", "gemini-2.5-flash")
+TOPICS = ("economy", "weather", "infrastructure", "us_news")
+HOOK_STYLES = ("question", "stat", "contrast")
+
+UTM_PARAMS = {
+    "utm_source": "fb_sd",
+    "utm_medium": "social",
+    "utm_campaign": "sd",
+}
+
+LIVEBLOG_TITLE_RE = re.compile(
+    r"\b(here['’]?s the latest|live updates?|latest updates?|what to know|watch live|"
+    r"as it happened|morning briefing|evening briefing|in photos|photo gallery|daily quiz)\b",
+    re.IGNORECASE,
+)
+LIVEBLOG_URL_RE = re.compile(r"/(live|live-updates|podcasts|video)/", re.IGNORECASE)
+
+STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "into", "over", "after",
+    "about", "more", "than", "have", "has", "had", "been", "were", "was", "are",
+    "will", "would", "could", "should", "what", "when", "where", "which", "their",
+    "there", "they", "them", "amid", "says", "said", "tells", "told", "new", "york",
+    "times", "report", "reports", "heres", "latest", "updates", "live", "news",
+    "just", "now", "how", "why", "who", "its", "his", "her", "our", "out", "off",
+    "all", "but", "not", "can", "may", "one", "two", "three", "year", "years",
+    "day", "days", "week", "month", "first", "last", "next", "make", "makes",
+}
+
+US_LIFE_CATEGORY_WEIGHTS = {
+    "US & Canada": 3.0,
+    "Business": 2.6,
+    "Earth": 2.5,
+    "Readiness": 2.8,
+    "Innovation": 1.2,
+    "World": 0.4,
+}
+
+EXCLUDED_CATEGORIES = {"Sport", "Culture"}
+
+TOPIC_KEYWORDS = {
+    "economy": (
+        "economy", "jobs", "inflation", "fed", "federal reserve", "interest rate",
+        "mortgage", "housing", "grocery", "prices", "tariff", "wage", "payroll",
+        "tax", "medicare", "social security", "bank", "retail", "consumer", "cost",
+    ),
+    "weather": (
+        "storm", "hurricane", "tornado", "flood", "blizzard", "heatwave", "wildfire",
+        "drought", "snow", "winter", "freeze", "weather", "noaa", "nws", "climate",
+        "rainfall", "wind", "evacuation",
+    ),
+    "infrastructure": (
+        "power grid", "blackout", "outage", "utility", "electric", "water", "bridge",
+        "highway", "rail", "faa", "airport", "transit", "pipeline", "broadband",
+        "readiness", "emergency", "dam", "substation", "energy",
+    ),
+    "us_news": (
+        "u.s.", "us ", "america", "american", "congress", "senate", "house",
+        "white house", "supreme court", "washington", "state", "governor", "fbi",
+        "cdc", "fda", "epa", "border", "pentagon",
+    ),
+}
+
+
+def now_vn() -> datetime:
+    return datetime.now(VN_TZ)
+
+
+def now_utc_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def get_day_plan(vn_date_str: str) -> dict:
+    """Return warmup schedule limits for a given VN date (YYYY-MM-DD)."""
+    d_cur = date.fromisoformat(vn_date_str)
+    d_launch = date.fromisoformat(LAUNCH_DATE)
+    day_num = (d_cur - d_launch).days + 1
+    if day_num <= 1:
+        return {"day_num": day_num, "max_posts": 1, "max_links": 0, "auto_reply": False, "link_slots": ()}
+    if day_num == 2:
+        return {"day_num": day_num, "max_posts": 2, "max_links": 0, "auto_reply": False, "link_slots": ()}
+    if 3 <= day_num <= 5:
+        return {"day_num": day_num, "max_posts": 3, "max_links": 0, "auto_reply": False, "link_slots": ()}
+    if day_num == 6:
+        return {"day_num": day_num, "max_posts": 3, "max_links": 1, "auto_reply": True, "link_slots": (1,)}
+    return {"day_num": day_num, "max_posts": 3, "max_links": 2, "auto_reply": True, "link_slots": (1, 3)}
+
+
+def should_attach_link(plan: dict, posts_today_count: int, links_today_count: int) -> bool:
+    """Decide whether the next post today should receive a First Comment link."""
+    next_slot = posts_today_count + 1
+    return next_slot in plan["link_slots"] and links_today_count < plan["max_links"]
+
+
+def load_state(path: Path) -> dict:
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "schema_version": 1,
+        "page_name": PAGE_NAME,
+        "page_id": PAGE_ID,
+        "profile_url_id": PROFILE_URL_ID,
+        "launch_date_vn": LAUNCH_DATE,
+        "meta": {
+            "day7_reminder_sent": False,
+            "day7_reminder_at": None,
+            "last_metrics_sync_at": None,
+            "last_auto_reply_at": None,
+        },
+        "learning": {
+            "enabled": False,
+            "qualified_posts": 0,
+            "min_qualified_posts": 5,
+            "min_engagement": 3,
+            "top_topic": None,
+            "top_hook_style": None,
+            "topic_stats": {},
+            "hook_stats": {},
+            "updated_at": None,
+        },
+        "replied_comment_ids": [],
+        "posts": [],
+    }
+
+
+def save_state(path: Path, state: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def http_json(
+    url: str,
+    data: dict | None = None,
+    form_data: dict | None = None,
+    headers: dict | None = None,
+    method: str | None = None,
+    timeout: int = 25,
+) -> dict:
+    hdrs = {"User-Agent": UA, "Accept": "application/json"}
+    if headers:
+        hdrs.update(headers)
+    body = None
+    if form_data is not None:
+        body = urllib.parse.urlencode(form_data).encode("utf-8")
+        hdrs["Content-Type"] = "application/x-www-form-urlencoded"
+    elif data is not None:
+        body = json.dumps(data).encode("utf-8")
+        hdrs["Content-Type"] = "application/json"
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method=method or ("POST" if body is not None else "GET"),
+        headers=hdrs,
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def mcp_exec(comp_key: str, tool_slug: str, arguments: dict) -> dict:
+    payload = json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "COMPOSIO_MULTI_EXECUTE_TOOL",
+            "arguments": {
+                "tools": [{"tool_slug": tool_slug, "arguments": arguments}],
+                "sync_response_to_workbench": False,
+            },
+        },
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        COMP_URL,
+        data=payload,
+        method="POST",
+        headers={
+            "x-consumer-api-key": comp_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": UA,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        raw = r.read().decode("utf-8", errors="ignore")
+    for line in raw.splitlines():
+        if line.startswith("data: "):
+            d = json.loads(line[6:])
+            if d.get("error"):
+                return d
+            return json.loads(d["result"]["content"][0]["text"])
+    try:
+        d = json.loads(raw)
+        if d.get("error"):
+            return d
+        if "result" in d:
+            return json.loads(d["result"]["content"][0]["text"])
+        return d
+    except Exception:
+        return {}
+
+
+def is_composio_success(res: dict) -> bool:
+    if not isinstance(res, dict) or not res.get("successful"):
+        return False
+    results = (res.get("data") or {}).get("results") or []
+    if not results:
+        return False
+    return bool((results[0].get("response") or {}).get("successful"))
+
+
+def get_page_token(comp_key: str) -> tuple[str, dict]:
+    """Fetch live Page access_token in memory via Composio. Never logs or persists token."""
+    after_cursor = None
+    for _ in range(5):
+        args_mp: dict = {"fields": "id,name,category,access_token", "limit": 100}
+        if after_cursor:
+            args_mp["after"] = after_cursor
+        mp = mcp_exec(comp_key, "FACEBOOK_LIST_MANAGED_PAGES", args_mp)
+        res0 = (mp.get("data", {}).get("results") or [{}])[0]
+        resp_data = (res0.get("response") or {}).get("data") or {}
+        pages = resp_data.get("data") or []
+        for p in pages:
+            pid = str(p.get("id", ""))
+            pname = str(p.get("name", ""))
+            if pid == PAGE_ID or pname.strip().lower() == PAGE_NAME.lower():
+                tok = str(p.get("access_token") or "")
+                info = {"id": pid, "name": pname, "category": p.get("category", "")}
+                return tok, info
+        paging = resp_data.get("paging") or {}
+        next_after = (paging.get("cursors") or {}).get("after")
+        if not paging.get("next") or not next_after or next_after == after_cursor:
+            break
+        after_cursor = next_after
+    raise RuntimeError(f"Page '{PAGE_NAME}' (id={PAGE_ID}) not found in Composio managed pages.")
+
+
+def maybe_send_day7_reminder(state: dict, day_num: int, dry_run: bool) -> None:
+    meta = state.setdefault("meta", {})
+    if day_num < 7 or meta.get("day7_reminder_sent"):
+        return
+
+    msg = (
+        f"[REMINDER - DAY {day_num}] Stateside Dispatch ({PROFILE_URL_ID} / Graph ID {PAGE_ID}) "
+        "has reached Day 7! Please manually add Website (https://mwnwire.live) and Support Email "
+        "in the Facebook Page About/Settings section."
+    )
+    print("\n" + "=" * 72)
+    print(msg)
+    print("=" * 72 + "\n")
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        print(f"::warning::{msg}")
+        summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            try:
+                with open(summary_path, "a", encoding="utf-8") as sf:
+                    sf.write(f"\n### Day 7 Manual Action Required\n- {msg}\n")
+            except Exception:
+                pass
+
+    tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    tg_chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if tg_token and tg_chat and not dry_run:
+        try:
+            http_json(
+                f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                data={"chat_id": tg_chat, "text": msg},
+                timeout=15,
+            )
+            print("[REMINDER] Telegram notification sent.")
+        except Exception as e:
+            print(f"[REMINDER WARN] Telegram send failed: {str(e)[:140]}")
+
+    if not dry_run:
+        meta["day7_reminder_sent"] = True
+        meta["day7_reminder_at"] = now_utc_iso()
+
+
+def build_utm_url(article_url: str) -> str:
+    sep = "&" if "?" in article_url else "?"
+    return f"{article_url}{sep}{urllib.parse.urlencode(UTM_PARAMS)}"
+
+
+def title_keywords(title: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]{3,}", (title or "").lower())
+    return {w for w in words if w not in STOPWORDS}
+
+
+def is_duplicate_story(article: dict, posts: list[dict], hours: int = 72) -> bool:
+    url = article.get("url", "")
+    new_kw = title_keywords(article.get("title", ""))
+    cutoff = time.time() - hours * 3600
+    for p in posts:
+        if p.get("source_url") == url:
+            return True
+        ts = p.get("posted_ts", 0)
+        if ts and ts < cutoff:
+            continue
+        old_kw = title_keywords(p.get("title", ""))
+        if new_kw and old_kw:
+            overlap = len(new_kw & old_kw) / max(1, min(len(new_kw), len(old_kw)))
+            if overlap >= 0.55:
+                return True
+    return False
+
+
+def classify_topic(article: dict, report: dict) -> str:
+    cat = (article.get("category") or "").strip()
+    blob = " ".join([
+        article.get("title", ""),
+        article.get("summary", ""),
+        " ".join(report.get("paragraphs", [])[:2]),
+    ]).lower()
+
+    scores = {t: 0 for t in TOPICS}
+    for t, kws in TOPIC_KEYWORDS.items():
+        for kw in kws:
+            if kw in blob:
+                scores[t] += 1
+
+    if cat == "Business":
+        scores["economy"] += 2
+    elif cat == "Earth":
+        scores["weather"] += 2
+    elif cat == "Readiness":
+        scores["infrastructure"] += 2
+    elif cat == "US & Canada":
+        scores["us_news"] += 2
+
+    best = max(TOPICS, key=lambda t: scores[t])
+    return best if scores[best] > 0 else "us_news"
+
+
+def pick_hook_style(state: dict, day_num: int) -> tuple[str, str | None]:
+    """Return (hook_style, preferred_topic_or_None) respecting the 70/30 gate."""
+    learning = state.get("learning") or {}
+    enabled = bool(learning.get("enabled")) and day_num >= 7
+    if enabled:
+        top_topic = learning.get("top_topic")
+        top_hook = learning.get("top_hook_style")
+        if random.random() < 0.70 and top_hook in HOOK_STYLES:
+            return top_hook, top_topic if top_topic in TOPICS else None
+        other_hooks = [h for h in HOOK_STYLES if h != top_hook]
+        return random.choice(other_hooks), None
+
+    recent_hooks = [p.get("hook_style") for p in (state.get("posts") or [])[-6:]]
+    counts = {h: recent_hooks.count(h) for h in HOOK_STYLES}
+    min_c = min(counts.values())
+    pool = [h for h in HOOK_STYLES if counts[h] == min_c]
+    return random.choice(pool), None
+
+
+def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str] | None:
+    """Fetch mwnwire.live feeds and select the best clean US-life article."""
+    news = http_json(f"{SITE_BASE}/data/news.json")
+    reports = http_json(f"{SITE_BASE}/data/articles.json")
+    slugs = http_json(f"{SITE_BASE}/data/slugs.json")
+
+    hook_style, preferred_topic = pick_hook_style(state, day_num)
+    posts = state.get("posts") or []
+    candidates = []
+
+    for idx, art in enumerate(news.get("articles", [])[:45]):
+        url = art.get("url", "")
+        cat = (art.get("category") or "").strip()
+        title = (art.get("title") or "").strip()
+        img = (art.get("image") or "").strip()
+        if not url or url not in reports or url not in slugs:
+            continue
+        if not img.startswith("http"):
+            continue
+        if cat in EXCLUDED_CATEGORIES:
+            continue
+        if LIVEBLOG_TITLE_RE.search(title) or LIVEBLOG_URL_RE.search(url):
+            continue
+        rep = reports[url]
+        paras = rep.get("paragraphs") or []
+        if len(paras) < 2:
+            continue
+        if is_duplicate_story(art, posts, hours=72):
+            continue
+
+        topic = classify_topic(art, rep)
+        score = US_LIFE_CATEGORY_WEIGHTS.get(cat, 0.5)
+        score += max(0.0, 2.0 - idx * 0.05)
+        if preferred_topic and topic == preferred_topic:
+            score += 1.8
+        candidates.append((score, art, rep, slugs[url], topic))
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    _, art, rep, slug_path, topic = candidates[0]
+    article_url = f"{SITE_BASE}/{slug_path.lstrip('/')}"
+    return art, rep, article_url, topic, hook_style
+
+
+def sanitize_caption(text: str) -> str:
+    clean = re.sub(r"https?://\S+", "", text or "")
+    clean = re.sub(r"\b(MWN|Meridian World News|mwnwire\.live)\b", "our desk", clean, flags=re.IGNORECASE)
+    lines = [ln.strip() for ln in clean.splitlines() if ln.strip()]
+    if len(lines) > 4:
+        lines = lines[:4]
+    out = "\n".join(lines).strip()
+    if out and not out.endswith("?"):
+        out = out.rstrip(".!") + "\nHow is this playing out in your state?"
+    return out
+
+
+def gemini_keys_from_env() -> list[str]:
+    raw = os.getenv("GEMINI_API_KEYS", "") + "," + os.getenv("GEMINI_API_KEY", "")
+    return [k.strip() for k in raw.split(",") if k.strip()]
+
+
+def call_gemini(sys_prompt: str, user_prompt: str, max_tokens: int = 360) -> str | None:
+    keys = gemini_keys_from_env()
+    if not keys:
+        return None
+    for model in GEMINI_MODELS:
+        for key in keys:
+            cfg: dict = {"temperature": 0.65, "maxOutputTokens": max_tokens}
+            if "gemini-3-flash" in model:
+                cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+            payload = {
+                "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+                "generationConfig": cfg,
+            }
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            try:
+                res = http_json(url, data=payload, timeout=25)
+                parts = ((res.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+                txt = " ".join(p.get("text", "").strip() for p in parts if not p.get("thought") and p.get("text")).strip()
+                if txt:
+                    return txt
+            except Exception:
+                continue
+    return None
+
+
+def generate_caption(art: dict, rep: dict, topic: str, hook_style: str) -> str:
+    hook_guides = {
+        "question": "Open line 1 with a sharp, grounded question tied directly to the headline.",
+        "stat": "Open line 1 with the most concrete figure, dollar amount, or measurable fact from the story.",
+        "contrast": "Open line 1 with the sharpest tension or contrast between official expectations and reality.",
+    }
+    sys_prompt = (
+        "You are a senior newsroom editor at Stateside Dispatch, an independent American newspaper wire.\n"
+        "Write a crisp 3-4 line Facebook photo-post caption.\n"
+        f"HOOK STYLE ({hook_style}): {hook_guides[hook_style]}\n"
+        "STRICT RULES:\n"
+        "- Exactly 3 to 4 short lines.\n"
+        "- Neutral, factual American newspaper tone.\n"
+        "- NEVER mention 'MWN', 'Meridian World News', or 'mwnwire.live'.\n"
+        "- NEVER include any URL or link.\n"
+        "- End the final line with 1 short open-ended question inviting readers to share their state or local perspective.\n"
+        "- Return plain text only."
+    )
+    paras = " ".join((rep.get("paragraphs") or [])[:3])
+    user_prompt = (
+        f"Topic: {topic}\n"
+        f"Headline: {art.get('title', '')}\n"
+        f"Summary: {art.get('summary', '')}\n"
+        f"Details: {paras[:700]}"
+    )
+    ai_txt = call_gemini(sys_prompt, user_prompt, max_tokens=320)
+    if ai_txt:
+        return sanitize_caption(ai_txt)
+
+    # Deterministic fallback if Gemini is unavailable
+    title = (art.get("title") or "").strip()
+    summary = (art.get("summary") or (rep.get("paragraphs") or [""])[0]).strip()
+    fallback = f"{title}\n{summary[:180].rstrip('.')}.\nWhat are you seeing on the ground in your state?"
+    return sanitize_caption(fallback)
+
+
+def publish_photo_post(page_token: str, image_url: str, caption: str) -> tuple[str, str]:
+    res = http_json(
+        f"{GRAPH_BASE}/{PAGE_ID}/photos",
+        form_data={
+            "url": image_url,
+            "caption": caption,
+            "published": "true",
+            "access_token": page_token,
+        },
+        timeout=35,
+    )
+    photo_id = str(res.get("id") or "")
+    composite_id = str(res.get("post_id") or "")
+    if not composite_id:
+        try:
+            q = urllib.parse.urlencode({"fields": "id,created_time", "limit": "3", "access_token": page_token})
+            posts_res = http_json(f"{GRAPH_BASE}/{PAGE_ID}/posts?{q}", timeout=20)
+            for item in posts_res.get("data", []):
+                gid = str(item.get("id") or "")
+                if gid.startswith(f"{PAGE_ID}_"):
+                    composite_id = gid
+                    break
+        except Exception:
+            pass
+    return photo_id, composite_id
+
+
+def post_first_comment(page_token: str, comp_key: str, composite_id: str, post_id: str, message: str) -> bool:
+    targets = [x for x in dict.fromkeys((composite_id, post_id)) if x]
+    for wait_s in (0, 20, 30):
+        if wait_s:
+            time.sleep(wait_s)
+        for obj_id in targets:
+            try:
+                res = http_json(
+                    f"{GRAPH_BASE}/{obj_id}/comments",
+                    form_data={"message": message, "access_token": page_token},
+                    timeout=20,
+                )
+                if res.get("id"):
+                    print(f"[SD] First comment posted on {obj_id}")
+                    return True
+            except Exception:
+                pass
+        for obj_id in targets:
+            cres = mcp_exec(
+                comp_key,
+                "FACEBOOK_CREATE_COMMENT",
+                {"page_id": PAGE_ID, "object_id": obj_id, "message": message},
+            )
+            if is_composio_success(cres):
+                print(f"[SD] First comment posted via Composio on {obj_id}")
+                return True
+    return False
+
+
+def sync_metrics_and_learning(state: dict, page_token: str, day_num: int, dry_run: bool) -> int:
+    """Sync reactions/comments/shares for posts 24-72h old and recompute 70/30 learning."""
+    now_ts = time.time()
+    updated = 0
+    for p in state.get("posts", []):
+        posted_ts = p.get("posted_ts", 0)
+        if not posted_ts:
+            continue
+        age_h = (now_ts - posted_ts) / 3600.0
+        if age_h < 24.0 or age_h > 72.0:
+            continue
+        metrics = p.setdefault("metrics", {"reactions": 0, "comments": 0, "shares": 0, "engagement": 0, "checks": 0, "checked_at": None})
+        checks = int(metrics.get("checks", 0))
+        if checks >= 2:
+            continue
+        if dry_run:
+            continue
+
+        read_ids = [x for x in dict.fromkeys((p.get("composite_id"), p.get("post_id"))) if x]
+        for obj_id in read_ids:
+            try:
+                q = urllib.parse.urlencode({
+                    "fields": "reactions.summary(true),comments.summary(true),shares",
+                    "access_token": page_token,
+                })
+                g = http_json(f"{GRAPH_BASE}/{obj_id}?{q}", timeout=20)
+                rx = int(((g.get("reactions") or {}).get("summary") or {}).get("total_count", 0))
+                cm = int(((g.get("comments") or {}).get("summary") or {}).get("total_count", 0))
+                sh = int((g.get("shares") or {}).get("count", 0))
+                metrics["reactions"] = rx
+                metrics["comments"] = cm
+                metrics["shares"] = sh
+                metrics["engagement"] = rx + cm + sh
+                metrics["checks"] = checks + 1
+                metrics["checked_at"] = now_utc_iso()
+                updated += 1
+                break
+            except Exception:
+                continue
+
+    # Recompute safe 70/30 learning gate
+    posts = state.get("posts", [])
+    qualified = sum(1 for p in posts if (p.get("metrics") or {}).get("engagement", 0) >= 3)
+    topic_totals: dict[str, list[int]] = {}
+    hook_totals: dict[str, list[int]] = {}
+    for p in posts:
+        m = p.get("metrics") or {}
+        if m.get("checks", 0) <= 0:
+            continue
+        eng = int(m.get("engagement", 0))
+        t = p.get("topic")
+        h = p.get("hook_style")
+        if t in TOPICS:
+            topic_totals.setdefault(t, []).append(eng)
+        if h in HOOK_STYLES:
+            hook_totals.setdefault(h, []).append(eng)
+
+    topic_stats = {k: round(sum(v) / len(v), 2) for k, v in topic_totals.items() if v}
+    hook_stats = {k: round(sum(v) / len(v), 2) for k, v in hook_totals.items() if v}
+    top_topic = max(topic_stats, key=topic_stats.get) if topic_stats else None
+    top_hook = max(hook_stats, key=hook_stats.get) if hook_stats else None
+
+    state["learning"] = {
+        "enabled": (day_num >= 7) and (qualified >= 5),
+        "qualified_posts": qualified,
+        "min_qualified_posts": 5,
+        "min_engagement": 3,
+        "top_topic": top_topic,
+        "top_hook_style": top_hook,
+        "topic_stats": topic_stats,
+        "hook_stats": hook_stats,
+        "updated_at": now_utc_iso(),
+    }
+    if not dry_run:
+        state.setdefault("meta", {})["last_metrics_sync_at"] = now_utc_iso()
+    return updated
+
+
+def run_sd_auto_reply(state: dict, page_token: str, day_num: int, dry_run: bool) -> int:
+    """Auto-reply strictly gated to Day 6+ with neutral Stateside Dispatch voice."""
+    if day_num < 6:
+        print(f"[SD AUTO-REPLY] Disabled on Day {day_num} (enabled from Day 6+).")
+        return 0
+    if dry_run:
+        print("[SD AUTO-REPLY] Dry-run: skipped live comment replies.")
+        return 0
+
+    replied_ids = set(state.get("replied_comment_ids") or [])
+    replied_now = 0
+    for p in (state.get("posts") or [])[-15:]:
+        if replied_now >= 3:
+            break
+        read_ids = [x for x in dict.fromkeys((p.get("composite_id"), p.get("post_id"))) if x]
+        comments = []
+        for obj_id in read_ids:
+            try:
+                q = urllib.parse.urlencode({"fields": "id,from,message,created_time", "limit": "25", "access_token": page_token})
+                comments = http_json(f"{GRAPH_BASE}/{obj_id}/comments?{q}", timeout=20).get("data", [])
+                break
+            except Exception:
+                continue
+        for c in comments:
+            if replied_now >= 3:
+                break
+            cid = str(c.get("id") or "")
+            from_id = str((c.get("from") or {}).get("id") or "")
+            msg = (c.get("message") or "").strip()
+            if not cid or cid in replied_ids or from_id == PAGE_ID:
+                continue
+            low = msg.lower()
+            if len(msg) < 12 or "http://" in low or "https://" in low or "whatsapp" in low or "telegram" in low:
+                continue
+            reply_txt = call_gemini(
+                "You are a neutral, concise editor at Stateside Dispatch. Reply in 1-2 short sentences (<160 chars). "
+                "No URLs, no 'MWN', no AI clichés ('Great point!', 'Thanks for sharing!').",
+                f"Story: {p.get('title', '')}\nReader comment: {msg[:300]}",
+                max_tokens=120,
+            )
+            if not reply_txt:
+                continue
+            reply_txt = re.sub(r"https?://\S+", "", reply_txt).strip()[:180]
+            try:
+                http_json(
+                    f"{GRAPH_BASE}/{cid}/comments",
+                    form_data={"message": reply_txt, "access_token": page_token},
+                    timeout=20,
+                )
+                replied_ids.add(cid)
+                replied_now += 1
+            except Exception:
+                continue
+
+    state["replied_comment_ids"] = list(replied_ids)[-500:]
+    state.setdefault("meta", {})["last_auto_reply_at"] = now_utc_iso()
+    return replied_now
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Stateside Dispatch isolated photo pipeline")
+    parser.add_argument("--dry-run", action="store_true", help="Verify connection, day plan, and article selection without posting")
+    parser.add_argument("--immediate", action="store_true", help="Skip pre-post random jitter")
+    parser.add_argument("--jitter-min-sec", type=int, default=300)
+    parser.add_argument("--jitter-max-sec", type=int, default=900)
+    parser.add_argument("--comment-delay-min-sec", type=int, default=900)
+    parser.add_argument("--comment-delay-max-sec", type=int, default=1200)
+    parser.add_argument("--mode", choices=("full", "post", "metrics", "auto_reply"), default="full")
+    parser.add_argument("--date-override", default="", help="Override VN date (YYYY-MM-DD) for testing")
+    args = parser.parse_args()
+
+    comp_key = os.getenv("COMPOSIO_API_KEY", "").strip()
+    if not comp_key:
+        print("[ERROR] COMPOSIO_API_KEY is not set.", file=sys.stderr)
+        return 1
+
+    vn_date = args.date_override.strip() or now_vn().strftime("%Y-%m-%d")
+    plan = get_day_plan(vn_date)
+    day_num = plan["day_num"]
+
+    state_path = Path("data/sd_posted.json")
+    state = load_state(state_path)
+
+    page_token, page_info = get_page_token(comp_key)
+    print(f"[SD] Connected via Composio: {page_info['name']} | graph_page_id={page_info['id']} | profile_url_id={PROFILE_URL_ID}")
+    print(f"[SD] VN Date={vn_date} | Day {day_num} | max_posts={plan['max_posts']} | max_links={plan['max_links']} | auto_reply={plan['auto_reply']}")
+
+    maybe_send_day7_reminder(state, day_num, args.dry_run)
+
+    if args.mode in ("full", "metrics"):
+        synced = sync_metrics_and_learning(state, page_token, day_num, args.dry_run)
+        print(f"[SD] Metrics synced={synced} | learning_enabled={state['learning']['enabled']} | qualified={state['learning']['qualified_posts']}/5")
+
+    if args.mode in ("full", "auto_reply"):
+        replied = run_sd_auto_reply(state, page_token, day_num, args.dry_run)
+        if day_num >= 6:
+            print(f"[SD] Auto-reply sent={replied}")
+
+    if args.mode in ("full", "post"):
+        posts_today = [p for p in state.get("posts", []) if p.get("vn_date") == vn_date]
+        links_today = sum(1 for p in posts_today if p.get("has_link"))
+        if len(posts_today) >= plan["max_posts"]:
+            print(f"[SD] Daily quota reached ({len(posts_today)}/{plan['max_posts']}). Skipping post.")
+        else:
+            picked = select_article(state, day_num)
+            if not picked:
+                print("[SD] No eligible US-life article found right now.")
+            else:
+                art, rep, article_url, topic, hook_style = picked
+                attach_link = should_attach_link(plan, len(posts_today), links_today)
+                caption = generate_caption(art, rep, topic, hook_style)
+                comment_url = build_utm_url(article_url) if attach_link else None
+
+                print(f"[SD] Selected: {art.get('title')} ({art.get('category')}) | topic={topic} | hook={hook_style} | attach_link={attach_link}")
+                print(f"[SD] Image: {art.get('image')}")
+                print(f"[SD] Caption preview:\n{caption}")
+                if comment_url:
+                    print(f"[SD] First comment URL: {comment_url}")
+
+                if not args.dry_run:
+                    if not args.immediate and args.jitter_max_sec > 0:
+                        j = random.randint(max(0, args.jitter_min_sec), max(args.jitter_min_sec, args.jitter_max_sec))
+                        print(f"[SD] Pre-post jitter: sleeping {j}s...")
+                        time.sleep(j)
+
+                    photo_id, composite_id = publish_photo_post(page_token, art["image"], caption)
+                    print(f"[SD] Published photo post: photo_id={photo_id} composite_id={composite_id}")
+
+                    comment_posted = False
+                    if attach_link and comment_url:
+                        delay_s = random.randint(max(0, args.comment_delay_min_sec), max(args.comment_delay_min_sec, args.comment_delay_max_sec))
+                        print(f"[SD] Waiting {delay_s}s before First Comment...")
+                        time.sleep(delay_s)
+                        comment_msg = f"Full report: {comment_url}"
+                        comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
+
+                    state.setdefault("posts", []).append({
+                        "vn_date": vn_date,
+                        "day_num": day_num,
+                        "posted_at": now_utc_iso(),
+                        "posted_ts": int(time.time()),
+                        "post_id": photo_id,
+                        "composite_id": composite_id,
+                        "source_url": art.get("url"),
+                        "article_url": article_url,
+                        "title": art.get("title"),
+                        "category": art.get("category"),
+                        "topic": topic,
+                        "hook_style": hook_style,
+                        "has_link": bool(attach_link),
+                        "comment_posted": comment_posted,
+                        "metrics": {"reactions": 0, "comments": 0, "shares": 0, "engagement": 0, "checks": 0, "checked_at": None},
+                    })
+                    state["posts"] = state["posts"][-600:]
+
+    if not args.dry_run:
+        save_state(state_path, state)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,82 @@
+name: Stateside Dispatch — Isolated Photo Pipeline
+
+on:
+  schedule:
+    # 3 US prime-time windows (~20:30, ~01:30, ~06:30 VN time)
+    - cron: "30 13 * * *"
+    - cron: "30 18 * * *"
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run in dry-run mode (no Facebook post, no state mutation)"
+        type: boolean
+        default: false
+        required: false
+      immediate:
+        description: "Skip pre-post random jitter (300-900s)"
+        type: boolean
+        default: false
+        required: false
+      mode:
+        description: "Pipeline mode"
+        type: choice
+        options:
+          - full
+          - post
+          - metrics
+          - auto_reply
+        default: full
+        required: false
+
+concurrency:
+  group: mwn-data-write
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  stateside-photo-dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Stateside Dispatch photo pipeline
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          ARGS="--mode ${{ inputs.mode || 'full' }}"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ "${{ inputs.immediate }}" = "true" ]; then
+            ARGS="$ARGS --immediate"
+          fi
+          python3 scripts/post_stateside_photo.py $ARGS
+      - name: Commit updated Stateside Dispatch state
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sd_posted.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(stateside): update sd_posted.json $(date -u +'%Y-%m-%d %H:%M UTC')"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" -eq 5 ]; then
+                echo "Failed to rebase/push after 5 attempts" >&2
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
+          fi

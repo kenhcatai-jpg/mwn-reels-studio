@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "page_name": "Stateside Dispatch",
+  "page_id": "1494306517102766",
+  "profile_url_id": "61597294921875",
+  "launch_date_vn": "2026-12-08",
+  "meta": {
+    "day7_reminder_sent": false,
+    "day7_reminder_at": null,
+    "last_metrics_sync_at": null,
+    "last_auto_reply_at": null
+  },
+  "learning": {
+    "enabled": false,
+    "qualified_posts": 0,
+    "min_qualified_posts": 5,
+    "min_engagement": 3,
+    "top_topic": null,
+    "top_hook_style": null,
+    "topic_stats": {},
+    "hook_stats": {},
+    "updated_at": null
+  },
+  "replied_comment_ids": [],
+  "posts": []
+}
