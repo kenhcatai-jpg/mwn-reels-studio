@@ -31,6 +31,8 @@ PAGE_NAME = "Stateside Dispatch"
 PAGE_ID = "1494306517102766"  # Real Graph API Page ID
 PROFILE_URL_ID = "61597294921875"  # New Pages Experience profile URL ID (reference only)
 LAUNCH_DATE = "2026-12-08"
+DAY7_TARGET_WEBSITE = "https://mwnwire.live"
+DAY7_TARGET_EMAILS = ["contact@mwnwire.live"]
 
 SITE_BASE = "https://mwnwire.live"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -140,6 +142,9 @@ def load_state(path: Path) -> dict:
         "profile_url_id": PROFILE_URL_ID,
         "launch_date_vn": LAUNCH_DATE,
         "meta": {
+            "day7_profile_updated": False,
+            "day7_profile_updated_at": None,
+            "day7_profile_last_alert_vn_date": None,
             "day7_reminder_sent": False,
             "day7_reminder_at": None,
             "last_metrics_sync_at": None,
@@ -272,26 +277,18 @@ def get_page_token(comp_key: str) -> tuple[str, dict]:
     raise RuntimeError(f"Page '{PAGE_NAME}' (id={PAGE_ID}) not found in Composio managed pages.")
 
 
-def maybe_send_day7_reminder(state: dict, day_num: int, dry_run: bool) -> None:
-    meta = state.setdefault("meta", {})
-    if day_num < 7 or meta.get("day7_reminder_sent"):
-        return
-
-    msg = (
-        f"[REMINDER - DAY {day_num}] Stateside Dispatch ({PROFILE_URL_ID} / Graph ID {PAGE_ID}) "
-        "has reached Day 7! Please manually add Website (https://mwnwire.live) and Support Email "
-        "in the Facebook Page About/Settings section."
-    )
+def _notify_day7_event(msg: str, summary_title: str, dry_run: bool, is_warning: bool = False) -> None:
     print("\n" + "=" * 72)
     print(msg)
     print("=" * 72 + "\n")
     if os.getenv("GITHUB_ACTIONS") == "true":
-        print(f"::warning::{msg}")
+        level = "warning" if is_warning else "notice"
+        print(f"::{level}::{msg}")
         summary_path = os.getenv("GITHUB_STEP_SUMMARY")
         if summary_path:
             try:
                 with open(summary_path, "a", encoding="utf-8") as sf:
-                    sf.write(f"\n### Day 7 Manual Action Required\n- {msg}\n")
+                    sf.write(f"\n### {summary_title}\n- {msg}\n")
             except Exception:
                 pass
 
@@ -304,13 +301,132 @@ def maybe_send_day7_reminder(state: dict, day_num: int, dry_run: bool) -> None:
                 data={"chat_id": tg_chat, "text": msg},
                 timeout=15,
             )
-            print("[REMINDER] Telegram notification sent.")
+            print("[DAY7] Telegram notification sent.")
         except Exception as e:
-            print(f"[REMINDER WARN] Telegram send failed: {str(e)[:140]}")
+            print(f"[DAY7 WARN] Telegram send failed: {str(e)[:140]}")
 
-    if not dry_run:
+
+def _read_page_profile_fields(page_token: str) -> tuple[bool, dict, str]:
+    qs = urllib.parse.urlencode({"fields": "id,name,website,emails", "access_token": page_token})
+    url = f"https://graph.facebook.com/v22.0/{PAGE_ID}?{qs}"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return True, json.loads(resp.read().decode("utf-8")), ""
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")[:300]
+        return False, {}, f"HTTP {e.code}: {body}"
+    except Exception as e:
+        return False, {}, str(e)[:200]
+
+
+def _profile_fields_match(data: dict) -> bool:
+    website = str(data.get("website") or "").strip().rstrip("/").lower()
+    emails = {str(e).strip().lower() for e in (data.get("emails") or [])}
+    return website in {"https://mwnwire.live", "http://mwnwire.live", "mwnwire.live"} and "contact@mwnwire.live" in emails
+
+
+def maybe_update_day7_profile(
+    state: dict,
+    comp_key: str,
+    page_token: str,
+    day_num: int,
+    vn_date: str,
+    dry_run: bool,
+) -> None:
+    meta = state.setdefault("meta", {})
+    if day_num < 7 or meta.get("day7_profile_updated"):
+        return
+
+    if dry_run:
+        print(
+            f"[SD][DRY-RUN] Day {day_num} >= 7 & day7_profile_updated=False: "
+            f"would update Page {PAGE_ID} website={DAY7_TARGET_WEBSITE}, emails={DAY7_TARGET_EMAILS} "
+            f"via FACEBOOK_UPDATE_PAGE_SETTINGS and verify with GET /{PAGE_ID}?fields=website,emails."
+        )
+        return
+
+    err_parts: list[str] = []
+    ok = False
+    try:
+        res = mcp_exec(
+            comp_key,
+            "FACEBOOK_UPDATE_PAGE_SETTINGS",
+            {
+                "page_id": PAGE_ID,
+                "website": DAY7_TARGET_WEBSITE,
+                "emails": DAY7_TARGET_EMAILS,
+            },
+        )
+        res0 = (res.get("data", {}).get("results") or [{}])[0]
+        resp = res0.get("response") or {}
+        ok = bool(resp.get("successful"))
+        if not ok:
+            err_parts.append(f"Composio: {str(resp.get('error') or res.get('error') or 'unsuccessful')[:200]}")
+    except Exception as e:
+        err_parts.append(f"Composio exc: {str(e)[:200]}")
+
+    if not ok:
+        try:
+            form = urllib.parse.urlencode(
+                {
+                    "website": DAY7_TARGET_WEBSITE,
+                    "emails": json.dumps(DAY7_TARGET_EMAILS),
+                    "access_token": page_token,
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                f"https://graph.facebook.com/v22.0/{PAGE_ID}",
+                data=form,
+                method="POST",
+                headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA},
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                fb_res = json.loads(resp.read().decode("utf-8"))
+                ok = bool(fb_res.get("success", True))
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            try:
+                err_obj = (json.loads(body) or {}).get("error") or {}
+                err_parts.append(
+                    f"Graph HTTP {e.code} code={err_obj.get('code')} subcode={err_obj.get('error_subcode')}: {str(err_obj.get('message', ''))[:160]}"
+                )
+            except Exception:
+                err_parts.append(f"Graph HTTP {e.code}: {body[:160]}")
+        except Exception as e:
+            err_parts.append(f"Graph exc: {str(e)[:160]}")
+
+    v_ok, v_data, v_err = _read_page_profile_fields(page_token)
+    if v_ok and _profile_fields_match(v_data):
+        now_iso = now_utc_iso()
+        meta["day7_profile_updated"] = True
+        meta["day7_profile_updated_at"] = now_iso
         meta["day7_reminder_sent"] = True
-        meta["day7_reminder_at"] = now_utc_iso()
+        meta["day7_reminder_at"] = now_iso
+        msg = (
+            f"[DAY {day_num} AUTO-UPDATE OK] Stateside Dispatch ({PAGE_ID}) verified on Facebook: "
+            f"website={v_data.get('website')}, emails={v_data.get('emails')}."
+        )
+        _notify_day7_event(msg, "Day 7 Profile Auto-Updated", dry_run=False, is_warning=False)
+        return
+
+    meta["day7_profile_updated"] = False
+    if v_err:
+        err_parts.append(f"Verify GET: {v_err}")
+    elif not _profile_fields_match(v_data):
+        err_parts.append(f"Verify mismatch: website={v_data.get('website')}, emails={v_data.get('emails')}")
+    err_summary = " | ".join(err_parts) or "Unknown error"
+
+    if meta.get("day7_profile_last_alert_vn_date") != vn_date:
+        msg = (
+            f"[DAY {day_num} AUTO-UPDATE FAILED] Stateside Dispatch ({PROFILE_URL_ID} / Graph ID {PAGE_ID}) "
+            f"could not update website ({DAY7_TARGET_WEBSITE}) & email ({DAY7_TARGET_EMAILS[0]}). "
+            f"Error: {err_summary}. Please update manually on Facebook."
+        )
+        _notify_day7_event(msg, "Day 7 Profile Update Failed (Manual Action Needed)", dry_run=False, is_warning=True)
+        meta["day7_profile_last_alert_vn_date"] = vn_date
+    else:
+        print(f"[DAY7 WARN] Auto-update still failing ({err_summary}); daily alert already sent for {vn_date}.")
 
 
 def build_utm_url(article_url: str) -> str:
@@ -732,7 +848,7 @@ def main() -> int:
     print(f"[SD] Connected via Composio: {page_info['name']} | graph_page_id={page_info['id']} | profile_url_id={PROFILE_URL_ID}")
     print(f"[SD] VN Date={vn_date} | Day {day_num} | max_posts={plan['max_posts']} | max_links={plan['max_links']} | auto_reply={plan['auto_reply']}")
 
-    maybe_send_day7_reminder(state, day_num, args.dry_run)
+    maybe_update_day7_profile(state, comp_key, page_token, day_num, vn_date, args.dry_run)
 
     if args.mode in ("full", "metrics"):
         synced = sync_metrics_and_learning(state, page_token, day_num, args.dry_run)

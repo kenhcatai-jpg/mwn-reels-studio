@@ -5,6 +5,9 @@
   "profile_url_id": "61597294921875",
   "launch_date_vn": "2026-12-08",
   "meta": {
+    "day7_profile_updated": false,
+    "day7_profile_updated_at": null,
+    "day7_profile_last_alert_vn_date": null,
     "day7_reminder_sent": false,
     "day7_reminder_at": null,
     "last_metrics_sync_at": null,
