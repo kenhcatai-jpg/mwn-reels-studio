@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-08T23:19:08+07:00",
+  "updated_at": "2026-12-09T00:11:31+07:00",
   "analytics_connected": true,
-  "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
+  "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 206,
+    "ttfb_ms": 185,
     "seo_score": 100,
     "published_articles": 152,
     "sitemap_urls": 156,
@@ -18,14 +18,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 206
+        "ms": 185
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 152,
+        "ms": 162,
         "detail": "156 URL"
       },
       {
@@ -33,14 +33,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 149
+        "ms": 132
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 133,
+        "ms": 130,
         "detail": "20 mục"
       },
       {
@@ -98,6 +98,14 @@
       "date": "2026-12-08",
       "status_code": 200,
       "ttfb_ms": 206,
+      "seo_score": 100,
+      "published_articles": 152,
+      "sitemap_urls": 156
+    },
+    {
+      "date": "2026-12-09",
+      "status_code": 200,
+      "ttfb_ms": 185,
       "seo_score": 100,
       "published_articles": 152,
       "sitemap_urls": 156
@@ -837,15 +845,15 @@
     ]
   },
   "ga4": {
-    "connected": false,
-    "status": "error_fallback",
-    "has_data": false,
-    "updated_at": "2026-12-08T23:19:23+07:00",
+    "connected": true,
+    "status": "ok",
+    "has_data": true,
+    "updated_at": "2026-12-09T00:11:49+07:00",
     "summary": {
-      "total_views": 0,
-      "total_sessions": 0,
-      "total_engaged_sessions": 0,
-      "avg_session_duration_sec": 0.0,
+      "total_views": 14,
+      "total_sessions": 14,
+      "total_engaged_sessions": 5,
+      "avg_session_duration_sec": 12.47,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -853,10 +861,128 @@
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 0,
+      "deep_read_pages": 2,
       "quick_bounce_pages": 0
     },
-    "top_quality_pages": [],
+    "top_quality_pages": [
+      {
+        "page_path": "/",
+        "screen_page_views": 5,
+        "sessions": 5,
+        "engaged_sessions": 1,
+        "average_session_duration": 1.04,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 87.05,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/dusty-baker-bruce-bochy-elected-to-baseball-s-hall-of-fame-5005a4.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 56.63,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 12.0,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/texas-has-a-plan-to-commercialize-advanced-nuclear-f82e65.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 7.31,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 0,
+        "average_session_duration": 3.18,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 0,
+        "average_session_duration": 0.0,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 0,
+        "average_session_duration": 0.0,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/editorial-policy.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 0,
+        "average_session_duration": 0.0,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      }
+    ],
     "utm_channels": {
       "fb_mwn": {
         "sessions": 0,
@@ -866,10 +992,10 @@
         "conversions": 0
       },
       "fb_usfd": {
-        "sessions": 0,
+        "sessions": 2,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "event_count": 6,
         "conversions": 0
       },
       "fb_atw": {
@@ -901,10 +1027,10 @@
         "conversions": 0
       },
       "bsky": {
-        "sessions": 0,
-        "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 87.05,
+        "event_count": 4,
         "conversions": 0
       },
       "pinterest": {

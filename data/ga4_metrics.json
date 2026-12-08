@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-08T22:11:31+07:00",
+  "updated_at": "2026-12-09T00:11:49+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 13,
-    "total_sessions": 13,
-    "total_engaged_sessions": 4,
-    "avg_session_duration_sec": 6.73,
+    "total_views": 14,
+    "total_sessions": 14,
+    "total_engaged_sessions": 5,
+    "avg_session_duration_sec": 12.47,
     "scroll_events": 0,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -16,7 +16,7 @@
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 1,
+    "deep_read_pages": 2,
     "quick_bounce_pages": 0
   },
   "pages": [
@@ -26,6 +26,19 @@
       "sessions": 5,
       "engaged_sessions": 1,
       "average_session_duration": 1.04,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 87.05,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -177,10 +190,10 @@
       "conversions": 0
     },
     "bsky": {
-      "sessions": 0,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 87.05,
+      "event_count": 4,
       "conversions": 0
     },
     "pinterest": {
@@ -199,6 +212,15 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 2.36,
       "event_count": 28,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "referral",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 87.05,
+      "event_count": 4,
       "conversions": 0
     },
     {
