@@ -594,6 +594,12 @@ def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str
 
     hook_style, preferred_topic = pick_hook_style(state, day_num)
     posts = state.get("posts") or []
+    try:
+        from fetch_ga4_metrics import load_dual_web_signals, compute_dual_web_bonus
+        _wh, _ga4 = load_dual_web_signals()
+    except Exception:
+        _wh, _ga4 = {}, {}
+        compute_dual_web_bonus = None
     candidates = []
 
     for idx, art in enumerate(news.get("articles", [])[:80]):
@@ -625,6 +631,8 @@ def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str
         score += max(0.0, 2.0 - idx * 0.05)
         if preferred_topic and topic == preferred_topic:
             score += 1.8
+        if compute_dual_web_bonus is not None:
+            score += compute_dual_web_bonus(slugs[url], "fb_sd", _wh, _ga4)
         candidates.append((score, art, rep, slugs[url], topic))
 
     if not candidates:
@@ -811,15 +819,24 @@ def sync_metrics_and_learning(state: dict, page_token: str, day_num: int, dry_ru
                 continue
 
     # Recompute safe 70/30 learning gate
+    try:
+        from fetch_ga4_metrics import load_dual_web_signals, compute_dual_web_bonus
+        _wh, _ga4 = load_dual_web_signals()
+    except Exception:
+        _wh, _ga4 = {}, {}
+        compute_dual_web_bonus = None
+
     posts = state.get("posts", [])
     qualified = sum(1 for p in posts if (p.get("metrics") or {}).get("engagement", 0) >= 3)
-    topic_totals: dict[str, list[int]] = {}
-    hook_totals: dict[str, list[int]] = {}
+    topic_totals: dict[str, list[float]] = {}
+    hook_totals: dict[str, list[float]] = {}
     for p in posts:
         m = p.get("metrics") or {}
         if m.get("checks", 0) <= 0:
             continue
-        eng = int(m.get("engagement", 0))
+        eng = float(m.get("engagement", 0))
+        if compute_dual_web_bonus is not None:
+            eng += compute_dual_web_bonus(p.get("article_url", ""), "fb_sd", _wh, _ga4)
         t = p.get("topic")
         h = p.get("hook_style")
         if t in TOPICS:

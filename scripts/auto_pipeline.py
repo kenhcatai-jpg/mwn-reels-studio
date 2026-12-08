@@ -970,10 +970,21 @@ def main():
                     continue
                 pref_cats = ch.get("preferred_categories") or []
                 top_cats = ch_strat.get("top_categories") or []
-                cat_top = [a for a in filtered_pool if a.get("category") in pref_cats and a.get("category") in top_cats]
-                cat_rest = [a for a in filtered_pool if a.get("category") in pref_cats and a.get("category") not in top_cats]
-                other_top = [a for a in filtered_pool if a.get("category") not in pref_cats and a.get("category") in top_cats]
-                rest_pool = [a for a in filtered_pool if a.get("category") not in pref_cats and a.get("category") not in top_cats]
+                try:
+                    from fetch_ga4_metrics import load_dual_web_signals, compute_dual_web_bonus
+                    _wh, _ga4 = load_dual_web_signals()
+                    _sort_bucket = lambda items: sorted(
+                        items,
+                        key=lambda a: compute_dual_web_bonus(slugs.get(a.get("url", ""), ""), f"fb_{ck}", _wh, _ga4),
+                        reverse=True,
+                    )
+                    print(f"[LEARN] Dual-signal: GoatCounter={bool(_wh.get('analytics_connected'))}, GA4={_ga4.get('status', 'none')}")
+                except Exception:
+                    _sort_bucket = lambda items: items
+                cat_top = _sort_bucket([a for a in filtered_pool if a.get("category") in pref_cats and a.get("category") in top_cats])
+                cat_rest = _sort_bucket([a for a in filtered_pool if a.get("category") in pref_cats and a.get("category") not in top_cats])
+                other_top = _sort_bucket([a for a in filtered_pool if a.get("category") not in pref_cats and a.get("category") in top_cats])
+                rest_pool = _sort_bucket([a for a in filtered_pool if a.get("category") not in pref_cats and a.get("category") not in top_cats])
                 cat_first = cat_top + cat_rest
                 ranked_candidates = (cat_first + other_top + rest_pool)[:18]
                 story = ai_pick_niche_story(ch, ranked_candidates, top_cats, reports=reports) if ch.get("niche_rule") else None

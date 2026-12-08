@@ -377,18 +377,40 @@ def main():
     gc_site = os.environ.get("GOATCOUNTER_SITE", "").strip()
     gc_token = os.environ.get("GOATCOUNTER_TOKEN", "").strip()
 
-    if ga4_prop and ga4_sa:
-        try:
-            analytics = fetch_ga4(ga4_prop, ga4_sa)
-            print(f"[WEB] Pulled GA4 analytics ({len(analytics['daily'])} days).")
-        except Exception as e:
-            print(f"[WEB] GA4 error: {e}")
-    elif gc_site and gc_token:
+    if gc_site and gc_token:
         try:
             analytics = fetch_goatcounter(gc_site, gc_token)
             print(f"[WEB] Pulled GoatCounter analytics ({len(analytics['daily'])} days).")
         except Exception as e:
             print(f"[WEB] GoatCounter error: {e}")
+
+    # Parallel GA4 Data API collection (behavioral & UTM conversion quality)
+    ga4_summary_block = {
+        "connected": False,
+        "status": "not_configured",
+        "has_data": False,
+        "updated_at": now_vn.isoformat(timespec="seconds"),
+        "summary": {},
+        "top_quality_pages": [],
+        "utm_channels": {},
+    }
+    if ga4_prop and ga4_sa:
+        try:
+            from fetch_ga4_metrics import fetch_ga4_metrics, save_ga4_metrics
+            ga4_data = fetch_ga4_metrics(ga4_prop, ga4_sa, days=7)
+            save_ga4_metrics(ga4_data, Path("data/ga4_metrics.json"))
+            ga4_summary_block = {
+                "connected": ga4_data.get("status") != "error_fallback",
+                "status": ga4_data.get("status", "pending_data"),
+                "has_data": bool(ga4_data.get("has_data")),
+                "updated_at": ga4_data.get("updated_at", now_vn.isoformat(timespec="seconds")),
+                "summary": ga4_data.get("summary", {}),
+                "top_quality_pages": (ga4_data.get("pages") or [])[:10],
+                "utm_channels": ga4_data.get("utm_channels", {}),
+            }
+            print(f"[WEB] Pulled GA4 metrics: status={ga4_summary_block['status']}, pages={len(ga4_data.get('pages', []))}")
+        except Exception as e:
+            print(f"[WEB] GA4 fallback (using 100% GoatCounter): {e}")
 
     out_path = Path("data/web_health.json")
     prev = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
@@ -428,7 +450,11 @@ def main():
 
     if analytics is not None:
         analytics_connected = True
-        analytics_provider = analytics["provider"]
+        analytics_provider = (
+            "GoatCounter (Realtime) + GA4 (Quality)"
+            if ga4_summary_block.get("connected")
+            else analytics["provider"]
+        )
         traffic_out = analytics
     elif has_prev_traffic:
         analytics_connected = bool(prev.get("analytics_connected", True))
@@ -455,6 +481,7 @@ def main():
         "health": health,
         "health_history": health_hist,
         "traffic": traffic_out,
+        "ga4": ga4_summary_block,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")

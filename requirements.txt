@@ -3,3 +3,4 @@ kokoro-onnx
 soundfile
 numpy
 imageio-ffmpeg
+google-analytics-data
