@@ -1,22 +1,111 @@
 {
-  "updated_at": "2026-12-08T20:36:37+07:00",
+  "updated_at": "2026-12-08T21:05:34+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
-  "status": "error_fallback",
-  "has_data": false,
+  "status": "ok",
+  "has_data": true,
   "summary": {
-    "total_views": 0,
-    "total_sessions": 0,
-    "total_engaged_sessions": 0,
-    "avg_session_duration_sec": 0.0,
+    "total_views": 13,
+    "total_sessions": 13,
+    "total_engaged_sessions": 4,
+    "avg_session_duration_sec": 6.73,
     "scroll_events": 0,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
-    "deep_read_pages": 0,
+    "deep_read_pages": 1,
     "quick_bounce_pages": 0
   },
-  "pages": [],
+  "pages": [
+    {
+      "page_path": "/",
+      "screen_page_views": 5,
+      "sessions": 5,
+      "engaged_sessions": 1,
+      "average_session_duration": 1.04,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0
+    },
+    {
+      "page_path": "/articles/dusty-baker-bruce-bochy-elected-to-baseball-s-hall-of-fame-5005a4.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 56.63,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0
+    },
+    {
+      "page_path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 12.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0
+    },
+    {
+      "page_path": "/articles/texas-has-a-plan-to-commercialize-advanced-nuclear-f82e65.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 7.31,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0
+    },
+    {
+      "page_path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 3.18,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0
+    },
+    {
+      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0
+    },
+    {
+      "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0
+    },
+    {
+      "page_path": "/editorial-policy.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0
+    }
+  ],
   "utm_channels": {
     "fb_mwn": {
       "sessions": 0,
@@ -26,10 +115,10 @@
       "conversions": 0
     },
     "fb_usfd": {
-      "sessions": 0,
+      "sessions": 2,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "event_count": 6,
       "conversions": 0
     },
     "fb_atw": {
@@ -75,6 +164,42 @@
       "conversions": 0
     }
   },
-  "utm_rows": [],
-  "error": "403 User does not have sufficient permissions for this property. To learn more about Property ID, see https://developers.google.com/analytics/devguides/reporting/data/v1/property-id."
+  "utm_rows": [
+    {
+      "source": "(direct)",
+      "medium": "(none)",
+      "sessions": 8,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 2.36,
+      "event_count": 28,
+      "conversions": 0
+    },
+    {
+      "source": "facebook.com",
+      "medium": "referral",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 56.63,
+      "event_count": 4,
+      "conversions": 0
+    },
+    {
+      "source": "google",
+      "medium": "organic",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 12.0,
+      "event_count": 4,
+      "conversions": 0
+    },
+    {
+      "source": "fb_usfd",
+      "medium": "reel_comment",
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 6,
+      "conversions": 0
+    }
+  ]
 }
