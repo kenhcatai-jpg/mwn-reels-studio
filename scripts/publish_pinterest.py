@@ -440,7 +440,7 @@ def main():
     slugs = http_json(f"{SITE_BASE}/data/slugs.json")
 
     posted_path = Path("data/pinterest_posted.json")
-    posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+    posted = json.loads(posted_path.read_text(encoding="utf-8-sig")) if posted_path.exists() else []
     posted_urls = {p.get("story_url") for p in posted if p.get("story_url")}
     posted_titles = {normalize_title(p.get("title", "")) for p in posted if p.get("title")}
 
