@@ -10,7 +10,7 @@
     "day7_profile_last_alert_vn_date": null,
     "day7_reminder_sent": false,
     "day7_reminder_at": null,
-    "last_metrics_sync_at": null,
+    "last_metrics_sync_at": "2026-12-08T00:14:12Z",
     "last_auto_reply_at": null
   },
   "learning": {
@@ -22,8 +22,33 @@
     "top_hook_style": null,
     "topic_stats": {},
     "hook_stats": {},
-    "updated_at": null
+    "updated_at": "2026-12-08T00:14:12Z"
   },
   "replied_comment_ids": [],
-  "posts": []
+  "posts": [
+    {
+      "vn_date": "2026-12-08",
+      "day_num": 1,
+      "posted_at": "2026-12-08T00:14:18Z",
+      "posted_ts": 1796688858,
+      "post_id": "122098770855576497",
+      "composite_id": "1494306517102766_122098770915576497",
+      "source_url": "https://www.cbsnews.com/news/cleveland-guardians-pitcher-emmanuel-clase-bribes-luiz-ortiz/",
+      "article_url": "https://mwnwire.live/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
+      "title": "2 Guardians pitchers convicted in gambling conspiracy case",
+      "category": "US & Canada",
+      "topic": "us_news",
+      "hook_style": "contrast",
+      "has_link": false,
+      "comment_posted": false,
+      "metrics": {
+        "reactions": 0,
+        "comments": 0,
+        "shares": 0,
+        "engagement": 0,
+        "checks": 0,
+        "checked_at": null
+      }
+    }
+  ]
 }
