@@ -274,7 +274,7 @@ def scan_ready_episodes(
     session: requests.Session,
     drive_auth: dict[str, str],
     queue_folder_id: str,
-) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]:
+) -> tuple[list[tuple[dict[str, Any], list[dict[str, Any]]]], list[str]]:
     children = drive_list_files(
         session,
         drive_auth,
@@ -289,6 +289,7 @@ def scan_ready_episodes(
     subfolders.sort(key=lambda x: (x.get("createdTime") or "", x.get("name") or ""))
 
     ready: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
+    pending_without_ready: list[str] = []
     for folder in subfolders:
         files = drive_list_files(
             session,
@@ -298,7 +299,9 @@ def scan_ready_episodes(
         has_ready = any(f.get("name") == "_READY.txt" for f in files)
         if has_ready:
             ready.append((folder, files))
-    return ready
+        else:
+            pending_without_ready.append(str(folder.get("name") or folder.get("id")))
+    return ready, pending_without_ready
 
 
 def _composio_drive_download_url(session: requests.Session, comp_key: str, file_id: str) -> str:
@@ -755,6 +758,7 @@ def upload_youtube_video_resumable(
     comp_key: str,
     mp4_path: Path,
     meta: dict[str, Any],
+    privacy_status: str = "public",
 ) -> str:
     file_size = mp4_path.stat().st_size
     init_resp = composio_mcp_call(
@@ -778,7 +782,7 @@ def upload_youtube_video_resumable(
                     "categoryId": meta["category_id"],
                 },
                 "status": {
-                    "privacyStatus": "public",
+                    "privacyStatus": privacy_status,
                     "selfDeclaredMadeForKids": False,
                 },
             },
@@ -882,6 +886,7 @@ def main() -> int:
     ap.add_argument("--jitter-max-sec", type=int, default=1500)
     ap.add_argument("--queue-folder-name", default=os.environ.get("GDRIVE_QUEUE_FOLDER_NAME", "MWN_YouTube_Queue"))
     ap.add_argument("--queue-folder-id", default=os.environ.get("GDRIVE_QUEUE_FOLDER_ID", ""))
+    ap.add_argument("--privacy-status", choices=["public", "unlisted"], default=(os.environ.get("YOUTUBE_PRIVACY_STATUS") or "public").strip().lower(), help="YouTube video privacy status (default: public; use unlisted for manual review).")
     ap.add_argument("--dry-run", action="store_true", help="Assemble and verify locally without uploading or deleting.")
     args = ap.parse_args()
 
@@ -906,18 +911,33 @@ def main() -> int:
 
         current_step = "gdrive_scan"
         queue_id = find_queue_folder_id(session, drive_auth, args.queue_folder_name, args.queue_folder_id)
-        ready_episodes = scan_ready_episodes(session, drive_auth, queue_id)
+        ready_episodes, pending_without_ready = scan_ready_episodes(session, drive_auth, queue_id)
         if not ready_episodes:
+            print(f"[QUEUE] No _READY.txt found in '{args.queue_folder_name}'. Pending subfolders without _READY.txt: {pending_without_ready} (no Telegram alert; visible to 6x/day audit).")
             payload = {
                 "status": "no_ready_episodes",
                 "drive_email": drive_email,
                 "queue_folder": args.queue_folder_name,
+                "ready_count": 0,
+                "pending_folders_without_ready": pending_without_ready,
+                "schedule_status": "active_daily_16h_vn_from_2026-12-10",
+                "telegram_notified": False,
                 "jitter_seconds": jitter_seconds,
                 "timestamp": utc_now_iso(),
             }
             emit_json_result(payload)
+            pending_str = ", ".join(f"`{name}`" for name in pending_without_ready) if pending_without_ready else "_none_"
             write_step_summary(
-                f"### YouTube Queue Publisher — Idle\n- No `_READY.txt` episode folders found in `{args.queue_folder_name}`.\n- **Jitter (s):** `{jitter_seconds}`"
+                "\n".join([
+                    "### YouTube Queue Publisher — Idle (No `_READY.txt`)",
+                    f"- **Drive Account:** `{drive_email}`",
+                    f"- **Queue Folder:** `{args.queue_folder_name}`",
+                    f"- **Pending Subfolders (missing `_READY.txt`):** {pending_str}",
+                    "- **Schedule:** Daily `16:00 Asia/Ho_Chi_Minh` (active from Thu `10/12/2026`, random jitter 300–1500s)",
+                    "- **Notifications:** No Telegram alert (logged cleanly for 6x/day audit inspection)",
+                    f"- **Jitter (s):** `{jitter_seconds}`",
+                    f"- **Timestamp (UTC):** `{payload['timestamp']}`",
+                ])
             )
             return 0
 
@@ -957,10 +977,11 @@ def main() -> int:
             )
 
             current_step = "upload_youtube_video"
+            privacy_status = args.privacy_status
             video_id = upload_youtube_video_resumable(
-                session, comp_key, prepared["mp4_path"], prepared["meta"]
+                session, comp_key, prepared["mp4_path"], prepared["meta"], privacy_status=privacy_status
             )
-            print(f"[YOUTUBE] Video uploaded (public): video_id={video_id}")
+            print(f"[YOUTUBE] Video uploaded ({privacy_status}): video_id={video_id}")
 
             current_step = "upload_youtube_thumbnail"
             upload_youtube_thumbnail_resumable(
@@ -969,6 +990,7 @@ def main() -> int:
             print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
 
             channel_label = yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"]
+            prepared["meta"]["privacy_status"] = privacy_status
             record_published_episode(video_id, episode_name, prepared["meta"], channel_label)
             print(f"[REGISTRY] Recorded {video_id} in data/youtube_episodes.json")
 
@@ -983,7 +1005,7 @@ def main() -> int:
             "video_id": video_id,
             "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
             "watch_url": f"https://youtu.be/{video_id}",
-            "privacy_status": "public",
+            "privacy_status": privacy_status,
             "channel": yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"],
             "thumbnail_file": prepared["thumb_name"],
             "drive_deleted": True,

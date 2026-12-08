@@ -8,6 +8,14 @@ on:
         type: boolean
         default: false
         required: false
+      privacy_status:
+        description: "YouTube privacy status (public for scheduled cron, unlisted for manual review)"
+        type: choice
+        options:
+          - public
+          - unlisted
+        default: public
+        required: false
 
 concurrency:
   group: mwn-youtube-queue-publisher
@@ -41,8 +49,13 @@ jobs:
         run: |
           ARGS=""
           if [ "${{ inputs.skip_jitter }}" = "true" ]; then
-            ARGS="--skip-jitter"
+            ARGS="$ARGS --skip-jitter"
           fi
+          PRIVACY="${{ inputs.privacy_status }}"
+          if [ -z "$PRIVACY" ]; then
+            PRIVACY="public"
+          fi
+          ARGS="$ARGS --privacy-status $PRIVACY"
           python3 scripts/youtube_queue_publisher.py $ARGS
       - name: Commit updated youtube_episodes.json
         run: |
