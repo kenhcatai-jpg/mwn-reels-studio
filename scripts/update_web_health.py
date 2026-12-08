@@ -393,6 +393,14 @@ def main():
         "summary": {},
         "top_quality_pages": [],
         "utm_channels": {},
+        "pwa_metrics": {
+            "install_clicks": 0,
+            "app_installed": 0,
+            "return_sessions": 0,
+            "top_articles": [],
+            "by_category": {},
+            "by_desk": {},
+        },
     }
     if ga4_prop and ga4_sa:
         try:
@@ -407,6 +415,7 @@ def main():
                 "summary": ga4_data.get("summary", {}),
                 "top_quality_pages": (ga4_data.get("pages") or [])[:10],
                 "utm_channels": ga4_data.get("utm_channels", {}),
+                "pwa_metrics": ga4_data.get("pwa_metrics", {}),
             }
             print(f"[WEB] Pulled GA4 metrics: status={ga4_summary_block['status']}, pages={len(ga4_data.get('pages', []))}")
         except Exception as e:

@@ -980,11 +980,22 @@ def main():
                 try:
                     from fetch_ga4_metrics import load_dual_web_signals, compute_dual_web_bonus
                     _wh, _ga4 = load_dual_web_signals()
-                    _sort_bucket = lambda items: sorted(
-                        items,
-                        key=lambda a: compute_dual_web_bonus(slugs.get(a.get("url", ""), ""), f"fb_{ck}", _wh, _ga4),
-                        reverse=True,
-                    )
+                    def _score_item(a: dict) -> float:
+                        reasons: list[str] = []
+                        sc = compute_dual_web_bonus(
+                            slugs.get(a.get("url", ""), ""),
+                            f"fb_{ck}",
+                            _wh,
+                            _ga4,
+                            category=a.get("category", ""),
+                            desk=(reports.get(a.get("url", "")) or {}).get("byline", ""),
+                            reasons_out=reasons,
+                        )
+                        if reasons:
+                            print(f"[LEARN][PWA-BOOST] {(a.get('title') or '')[:60]}: {'; '.join(reasons)}")
+                        return sc
+
+                    _sort_bucket = lambda items: sorted(items, key=_score_item, reverse=True)
                     print(f"[LEARN] Dual-signal: GoatCounter={bool(_wh.get('analytics_connected'))}, GA4={_ga4.get('status', 'none')}")
                 except Exception:
                     _sort_bucket = lambda items: items

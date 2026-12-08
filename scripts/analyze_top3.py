@@ -602,8 +602,16 @@ def main():
         print("No active-channel posted Reels in the 6h-7d evaluation window.")
         return
 
+    try:
+        from fetch_ga4_metrics import load_dual_web_signals, compute_pwa_conversion_bonus
+        _, _ga4_metrics = load_dual_web_signals()
+    except Exception:
+        _ga4_metrics = {}
+        compute_pwa_conversion_bonus = None
+
     page_tok_cache: dict[str, str] = {}
     scored = []
+    pwa_boost_reasons: list[str] = []
     for p, age_h in candidates:
         if args.dry_run:
             m = {
@@ -615,6 +623,19 @@ def main():
         else:
             m = fetch_reel_metrics(comp_key, p, page_tok_cache)
         sc = compute_scores(m)
+        if compute_pwa_conversion_bonus is not None:
+            pwa_bonus, reasons = compute_pwa_conversion_bonus(
+                p.get("article_url", ""),
+                _ga4_metrics,
+                category=p.get("category", ""),
+                desk=p.get("desk", ""),
+            )
+            if pwa_bonus > 0:
+                sc["score"] = round(sc["score"] + pwa_bonus, 2)
+                for r in reasons:
+                    if r not in pwa_boost_reasons:
+                        pwa_boost_reasons.append(r)
+                print(f"[TOP3][PWA-BOOST] {(p.get('title') or '')[:60]}: {'; '.join(reasons)}")
         scored.append({**p, **m, **sc, "age_hours": round(age_h, 1)})
 
     strat_path = Path("data/winning_strategy.json")
@@ -647,6 +668,7 @@ def main():
 
     strat["updated_at"] = datetime.now(timezone.utc).isoformat()
     strat["window_hours"] = [18, 168]
+    strat["pwa_boost_reasons"] = pwa_boost_reasons[:20]
     strat["comment_styles"] = {
         "binary_debate": "{article_url}\n\nWhich side are you on here?",
         "stat_provoke": "{article_url}\n\nLook at the numbers in this report—does that seem sustainable to you?",

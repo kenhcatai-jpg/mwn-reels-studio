@@ -13,6 +13,7 @@ or transient API errors.
 import argparse
 import json
 import os
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -49,10 +50,21 @@ def empty_ga4_payload(status: str = "not_configured", error: str | None = None, 
             "outbound_clicks": 0,
             "elesurvivor_clicks": 0,
             "lead_events": 0,
+            "pwa_install_clicks": 0,
+            "pwa_app_installed": 0,
+            "pwa_return_sessions": 0,
             "deep_read_pages": 0,
             "quick_bounce_pages": 0,
         },
         "pages": [],
+        "pwa_metrics": {
+            "install_clicks": 0,
+            "app_installed": 0,
+            "return_sessions": 0,
+            "top_articles": [],
+            "by_category": {},
+            "by_desk": {},
+        },
         "utm_channels": {ch: {"sessions": 0, "engaged_sessions": 0, "avg_duration_sec": 0.0, "event_count": 0, "conversions": 0} for ch in TRACKED_UTM_CHANNELS},
         "utm_rows": [],
     }
@@ -74,6 +86,47 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
     if "stateside" in s or ("facebook" in s and "stateside" in m):
         return "fb_sd"
     return None
+
+
+def _load_mwn_article_catalog() -> dict[str, dict]:
+    """Fetch mwnwire.live article metadata to resolve slug, title, category, and desk by path."""
+    catalog: dict[str, dict] = {}
+    base = "https://mwnwire.live"
+
+    def _get_json(url: str):
+        req = urllib.request.Request(url, headers={"User-Agent": "MWN-GA4-Collector/1.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="ignore"))
+
+    try:
+        news_data = _get_json(f"{base}/data/news.json")
+        slugs_data = _get_json(f"{base}/data/slugs.json")
+        articles_data = _get_json(f"{base}/data/articles.json")
+    except Exception:
+        return catalog
+
+    news_list = news_data.get("articles", []) if isinstance(news_data, dict) else []
+    slug_map = slugs_data if isinstance(slugs_data, dict) else {}
+    rep_map = articles_data if isinstance(articles_data, dict) else {}
+
+    for item in news_list:
+        if not isinstance(item, dict):
+            continue
+        url = (item.get("url") or "").strip()
+        slug_path = (slug_map.get(url) or "").strip()
+        if not slug_path:
+            continue
+        norm_path = _normalize_page_path(slug_path)
+        slug_name = norm_path.split("/")[-1].removesuffix(".html")
+        rep = rep_map.get(url) if isinstance(rep_map.get(url), dict) else {}
+        desk = (rep.get("byline") or "").strip() or f"MWN {(item.get('category') or 'News').strip()} Desk"
+        catalog[norm_path] = {
+            "slug": slug_name,
+            "title": (item.get("title") or "").strip(),
+            "category": (item.get("category") or "General").strip(),
+            "desk": desk,
+        }
+    return catalog
 
 
 def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None, days: int = 7) -> dict:
@@ -131,6 +184,8 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 "outbound_clicks": 0,
                 "elesurvivor_clicks": 0,
                 "lead_events": 0,
+                "pwa_install_clicks": 0,
+                "pwa_app_installed": 0,
             }
 
         # 1B. Event counts per pagePath (scroll, click, generate_lead, newsletter_signup)
@@ -158,6 +213,8 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                     "outbound_clicks": 0,
                     "elesurvivor_clicks": 0,
                     "lead_events": 0,
+                    "pwa_install_clicks": 0,
+                    "pwa_app_installed": 0,
                 },
             )
             if ev_name == "scroll":
@@ -166,6 +223,10 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 entry["outbound_clicks"] += ev_count
             elif ev_name in ("generate_lead", "newsletter_signup"):
                 entry["lead_events"] += ev_count
+            elif ev_name == "pwa_install_click":
+                entry["pwa_install_clicks"] += ev_count
+            elif ev_name == "pwa_app_installed":
+                entry["pwa_app_installed"] += ev_count
 
         # 1C. Optional outbound linkDomain breakdown for elesurvivor.com
         try:
@@ -183,6 +244,26 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 cnt = int(float(row.metric_values[0].value or 0))
                 if "elesurvivor.com" in domain and path in pages_map:
                     pages_map[path]["elesurvivor_clicks"] += cnt
+        except Exception:
+            pass
+
+        # 1D. Optional pageTitle breakdown for PWA install events
+        page_titles: dict[str, str] = {}
+        try:
+            req_pwa_titles = RunReportRequest(
+                property=prop_name,
+                dimensions=[Dimension(name="pagePath"), Dimension(name="pageTitle"), Dimension(name="eventName")],
+                metrics=[Metric(name="eventCount")],
+                date_ranges=date_range,
+                limit=500,
+            )
+            resp_pwa_titles = client.run_report(req_pwa_titles)
+            for row in resp_pwa_titles.rows:
+                path = row.dimension_values[0].value or "/"
+                title = (row.dimension_values[1].value or "").strip()
+                ev_name = (row.dimension_values[2].value or "").strip().lower()
+                if ev_name in ("pwa_install_click", "pwa_app_installed") and title and path not in page_titles:
+                    page_titles[path] = title
         except Exception:
             pass
 
@@ -258,6 +339,62 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             if tot_s > 0:
                 utm_channels[ch]["avg_duration_sec"] = round(sum(d * s for d, s in pairs) / tot_s, 2)
 
+        pwa_return_sessions = sum(
+            int(r.get("sessions") or 0)
+            for r in utm_rows
+            if (r.get("source") or "").strip().lower() == "pwa"
+        )
+
+        catalog = _load_mwn_article_catalog()
+        pwa_articles: list[dict] = []
+        pwa_by_category: dict[str, dict] = {}
+        pwa_by_desk: dict[str, dict] = {}
+
+        for p in pages:
+            clicks = int(p.get("pwa_install_clicks") or 0)
+            installed = int(p.get("pwa_app_installed") or 0)
+            if clicks <= 0 and installed <= 0:
+                continue
+            raw_path = p.get("page_path", "/")
+            norm_path = _normalize_page_path(raw_path)
+            meta = catalog.get(norm_path) or {}
+            slug_name = meta.get("slug") or (norm_path.split("/")[-1].removesuffix(".html") if norm_path.startswith("/articles/") else "")
+            title = meta.get("title") or page_titles.get(raw_path) or raw_path
+            cat = meta.get("category") or ("Alerts & Tool" if norm_path == "/alerts.html" else "General")
+            desk = meta.get("desk") or (f"MWN {cat} Desk" if cat not in ("General", "Alerts & Tool") else "MWN Wire")
+
+            pwa_articles.append({
+                "page_path": raw_path,
+                "slug": slug_name,
+                "title": title,
+                "category": cat,
+                "desk": desk,
+                "install_clicks": clicks,
+                "app_installed": installed,
+                "url": f"https://mwnwire.live{raw_path}" if raw_path.startswith("/") else f"https://mwnwire.live/{raw_path}",
+            })
+            c_bucket = pwa_by_category.setdefault(cat, {"install_clicks": 0, "app_installed": 0, "articles": 0})
+            c_bucket["install_clicks"] += clicks
+            c_bucket["app_installed"] += installed
+            c_bucket["articles"] += 1
+
+            d_bucket = pwa_by_desk.setdefault(desk, {"install_clicks": 0, "app_installed": 0, "articles": 0})
+            d_bucket["install_clicks"] += clicks
+            d_bucket["app_installed"] += installed
+            d_bucket["articles"] += 1
+
+        pwa_articles.sort(key=lambda x: (x["install_clicks"], x["app_installed"]), reverse=True)
+        pwa_install_clicks_total = sum(p.get("pwa_install_clicks", 0) for p in pages)
+        pwa_app_installed_total = sum(p.get("pwa_app_installed", 0) for p in pages)
+        pwa_metrics = {
+            "install_clicks": pwa_install_clicks_total,
+            "app_installed": pwa_app_installed_total,
+            "return_sessions": pwa_return_sessions,
+            "top_articles": pwa_articles[:20],
+            "by_category": pwa_by_category,
+            "by_desk": pwa_by_desk,
+        }
+
         has_data = bool(pages or utm_rows)
         tot_views = sum(p["screen_page_views"] for p in pages)
         tot_sess = sum(p["sessions"] for p in pages)
@@ -283,10 +420,14 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 "outbound_clicks": sum(p["outbound_clicks"] for p in pages),
                 "elesurvivor_clicks": sum(p["elesurvivor_clicks"] for p in pages),
                 "lead_events": sum(p["lead_events"] for p in pages),
+                "pwa_install_clicks": pwa_install_clicks_total,
+                "pwa_app_installed": pwa_app_installed_total,
+                "pwa_return_sessions": pwa_return_sessions,
                 "deep_read_pages": sum(1 for p in pages if p["average_session_duration"] >= 30.0),
                 "quick_bounce_pages": sum(1 for p in pages if p["screen_page_views"] >= 3 and p["average_session_duration"] < 5.0 and p["engaged_sessions"] == 0),
             },
             "pages": pages,
+            "pwa_metrics": pwa_metrics,
             "utm_channels": utm_channels,
             "utm_rows": sorted(utm_rows, key=lambda x: (x["engaged_sessions"], x["sessions"]), reverse=True)[:50],
         }
@@ -342,11 +483,73 @@ def _normalize_page_path(path_or_url: str) -> str:
     return s.rstrip("/") or "/"
 
 
+def compute_pwa_conversion_bonus(
+    path_or_url: str,
+    ga4_metrics: dict,
+    category: str = "",
+    desk: str = "",
+) -> tuple[float, list[str]]:
+    """
+    High-intent PWA conversion bonus with anti-noise minimum thresholds:
+      - Article level: requires >= 3 install clicks or >= 2 app_installed events
+      - Category level: requires >= 5 install clicks across >= 2 articles
+      - Desk voice level: requires >= 5 install clicks across >= 2 articles
+    Returns (bonus, explicit_reasons). Never raises.
+    """
+    if not (ga4_metrics or {}).get("has_data"):
+        return 0.0, []
+
+    bonus = 0.0
+    reasons: list[str] = []
+    norm_path = _normalize_page_path(path_or_url)
+    pwa = (ga4_metrics or {}).get("pwa_metrics") or {}
+
+    # 1. Article-level high-intent conversion bonus
+    art_clicks = 0
+    art_installed = 0
+    for gp in (ga4_metrics or {}).get("pages") or []:
+        if _normalize_page_path(gp.get("page_path", "")) == norm_path:
+            art_clicks = int(gp.get("pwa_install_clicks") or 0)
+            art_installed = int(gp.get("pwa_app_installed") or 0)
+            break
+    if art_clicks >= 3 or art_installed >= 2:
+        pts = min(min(art_clicks, 15) * 0.6 + min(art_installed, 10) * 1.2, 6.0)
+        bonus += pts
+        reasons.append(f"pwa_install_click(article={norm_path}: clicks={art_clicks}, installed={art_installed}, +{pts:.2f})")
+
+    # 2. Category-level high-intent conversion bonus
+    cat_key = (category or "").strip()
+    if cat_key:
+        cat_bucket = (pwa.get("by_category") or {}).get(cat_key) or {}
+        cat_clicks = int(cat_bucket.get("install_clicks") or 0)
+        cat_articles = int(cat_bucket.get("articles") or 0)
+        if cat_clicks >= 5 and cat_articles >= 2:
+            pts = min((cat_clicks - 4) * 0.25, 2.0)
+            bonus += pts
+            reasons.append(f"pwa_install_click(category={cat_key}: clicks={cat_clicks}, articles={cat_articles}, +{pts:.2f})")
+
+    # 3. Desk-voice-level high-intent conversion bonus
+    desk_key = (desk or "").strip()
+    if desk_key:
+        desk_bucket = (pwa.get("by_desk") or {}).get(desk_key) or {}
+        desk_clicks = int(desk_bucket.get("install_clicks") or 0)
+        desk_articles = int(desk_bucket.get("articles") or 0)
+        if desk_clicks >= 5 and desk_articles >= 2:
+            pts = min((desk_clicks - 4) * 0.20, 1.5)
+            bonus += pts
+            reasons.append(f"pwa_install_click(desk={desk_key}: clicks={desk_clicks}, articles={desk_articles}, +{pts:.2f})")
+
+    return round(bonus, 3), reasons
+
+
 def compute_dual_web_bonus(
     path_or_url: str,
     channel_key: str,
     web_health: dict,
     ga4_metrics: dict,
+    category: str = "",
+    desk: str = "",
+    reasons_out: list[str] | None = None,
 ) -> float:
     """
     Blend GoatCounter fast hourly click signal with GA4 deep engagement & conversion quality.
@@ -400,6 +603,14 @@ def compute_dual_web_bonus(
             bonus += min(ch_eng, 25) * 0.04
         if ch_conv > 0:
             bonus += min(ch_conv, 10) * 0.3
+
+        pwa_bonus, pwa_reasons = compute_pwa_conversion_bonus(
+            path_or_url, ga4_metrics, category=category, desk=desk
+        )
+        if pwa_bonus > 0:
+            bonus += pwa_bonus
+            if reasons_out is not None:
+                reasons_out.extend(pwa_reasons)
 
     return round(bonus, 3)
 

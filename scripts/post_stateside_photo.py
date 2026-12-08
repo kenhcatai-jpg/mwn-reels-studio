@@ -642,7 +642,12 @@ def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str
         if preferred_topic and topic == preferred_topic:
             score += 1.8
         if compute_dual_web_bonus is not None:
-            score += compute_dual_web_bonus(slugs[url], "fb_sd", _wh, _ga4)
+            pwa_reasons: list[str] = []
+            score += compute_dual_web_bonus(
+                slugs[url], "fb_sd", _wh, _ga4, category=cat, desk=rep.get("byline", ""), reasons_out=pwa_reasons
+            )
+            if pwa_reasons:
+                print(f"[SD][LEARN][PWA-BOOST] {title[:60]}: {'; '.join(pwa_reasons)}")
         candidates.append((score, art, rep, slugs[url], topic))
 
     if not candidates:
@@ -840,13 +845,26 @@ def sync_metrics_and_learning(state: dict, page_token: str, day_num: int, dry_ru
     qualified = sum(1 for p in posts if (p.get("metrics") or {}).get("engagement", 0) >= 3)
     topic_totals: dict[str, list[float]] = {}
     hook_totals: dict[str, list[float]] = {}
+    pwa_boost_reasons: list[str] = []
     for p in posts:
         m = p.get("metrics") or {}
         if m.get("checks", 0) <= 0:
             continue
         eng = float(m.get("engagement", 0))
         if compute_dual_web_bonus is not None:
-            eng += compute_dual_web_bonus(p.get("article_url", ""), "fb_sd", _wh, _ga4)
+            reasons: list[str] = []
+            eng += compute_dual_web_bonus(
+                p.get("article_url", ""),
+                "fb_sd",
+                _wh,
+                _ga4,
+                category=p.get("category", ""),
+                desk=p.get("desk", ""),
+                reasons_out=reasons,
+            )
+            for r in reasons:
+                if r not in pwa_boost_reasons:
+                    pwa_boost_reasons.append(r)
         t = p.get("topic")
         h = p.get("hook_style")
         if t in TOPICS:
@@ -868,6 +886,7 @@ def sync_metrics_and_learning(state: dict, page_token: str, day_num: int, dry_ru
         "top_hook_style": top_hook,
         "topic_stats": topic_stats,
         "hook_stats": hook_stats,
+        "pwa_boost_reasons": pwa_boost_reasons[:20],
         "updated_at": now_utc_iso(),
     }
     if not dry_run:
