@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T02:11:39+07:00",
+  "updated_at": "2026-12-09T04:11:35+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 29,
-    "total_sessions": 24,
-    "total_engaged_sessions": 11,
-    "avg_session_duration_sec": 71.85,
+    "total_views": 41,
+    "total_sessions": 33,
+    "total_engaged_sessions": 15,
+    "avg_session_duration_sec": 70.46,
     "scroll_events": 0,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -16,10 +16,23 @@
     "pwa_install_clicks": 1,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 5,
-    "quick_bounce_pages": 0
+    "deep_read_pages": 6,
+    "quick_bounce_pages": 1
   },
   "pages": [
+    {
+      "page_path": "/",
+      "screen_page_views": 10,
+      "sessions": 9,
+      "engaged_sessions": 2,
+      "average_session_duration": 2.65,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
     {
       "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
       "screen_page_views": 4,
@@ -34,11 +47,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
-      "screen_page_views": 2,
+      "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
+      "screen_page_views": 3,
       "sessions": 2,
       "engaged_sessions": 2,
-      "average_session_duration": 30.91,
+      "average_session_duration": 286.64,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -47,11 +60,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/",
-      "screen_page_views": 6,
-      "sessions": 6,
-      "engaged_sessions": 1,
-      "average_session_duration": 0.86,
+      "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 30.91,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -83,6 +96,19 @@
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 1,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/christians-unite-against-ais-potential-threats-to-humanity-1c567f.html",
+      "screen_page_views": 2,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 8.95,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
     {
@@ -138,6 +164,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/texas-approves-500m-gas-plant-for-meta-what-it-means-for-u-s-pow-d610bf.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -177,7 +216,7 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/texas-approves-500m-gas-plant-for-meta-what-it-means-for-u-s-pow-d610bf.html",
+      "page_path": "/articles/with-increased-food-costs-and-snap-cuts-food-banks-see-rise-in-d-04f87d.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -257,10 +296,10 @@
       "conversions": 0
     },
     "fb_agw": {
-      "sessions": 0,
+      "sessions": 2,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "event_count": 6,
       "conversions": 0
     },
     "fb_mwnd": {
@@ -296,10 +335,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 9,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 151.09,
-      "event_count": 37,
+      "sessions": 13,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 150.82,
+      "event_count": 60,
       "conversions": 0
     },
     {
@@ -348,7 +387,16 @@
       "conversions": 0
     },
     {
-      "source": "fb_usfd",
+      "source": "m.facebook.com",
+      "medium": "referral",
+      "sessions": 3,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 9,
+      "conversions": 0
+    },
+    {
+      "source": "fb_agw",
       "medium": "reel_comment",
       "sessions": 2,
       "engaged_sessions": 0,
@@ -357,8 +405,8 @@
       "conversions": 0
     },
     {
-      "source": "m.facebook.com",
-      "medium": "referral",
+      "source": "fb_usfd",
+      "medium": "reel_comment",
       "sessions": 2,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,

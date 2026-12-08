@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T02:11:26+07:00",
+  "updated_at": "2026-12-09T04:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 79,
+    "ttfb_ms": 151,
     "seo_score": 100,
-    "published_articles": 158,
-    "sitemap_urls": 162,
+    "published_articles": 164,
+    "sitemap_urls": 168,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 79
+        "ms": 151
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 45,
-        "detail": "162 URL"
+        "ms": 160,
+        "detail": "168 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 53
+        "ms": 153
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 51,
+        "ms": 129,
         "detail": "20 mục"
       },
       {
@@ -105,10 +105,10 @@
     {
       "date": "2026-12-09",
       "status_code": 200,
-      "ttfb_ms": 79,
+      "ttfb_ms": 151,
       "seo_score": 100,
-      "published_articles": 158,
-      "sitemap_urls": 162
+      "published_articles": 164,
+      "sitemap_urls": 168
     }
   ],
   "traffic": {
@@ -571,8 +571,8 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 13,
-        "pageviews": 13
+        "visits": 20,
+        "pageviews": 20
       }
     ],
     "fb_daily": [
@@ -610,7 +610,7 @@
       },
       {
         "date": "2026-12-08",
-        "visits": 11
+        "visits": 13
       }
     ],
     "channels": [
@@ -620,11 +620,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 45
+        "visits": 51
       },
       {
         "name": "Direct",
-        "visits": 28
+        "visits": 29
       },
       {
         "name": "Referral",
@@ -635,12 +635,17 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 28
+        "visits": 29
       },
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 23
+        "visits": 24
+      },
+      {
+        "source": "YouTube",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 8
       },
       {
         "source": "fb_atw",
@@ -650,11 +655,6 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 4
-      },
-      {
-        "source": "YouTube",
-        "channel": "Social (Facebook/MXH)",
         "visits": 4
       },
       {
@@ -696,11 +696,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 11
+        "visits": 12
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 78
+        "visits": 84
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -711,12 +711,12 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 43
+        "visits": 45
       },
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 28
+        "visits": 33
       },
       {
         "code": "SE",
@@ -773,13 +773,13 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 35,
+        "views": 38,
         "url": "https://mwnwire.live/"
       },
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 4,
+        "views": 6,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -813,6 +813,12 @@
         "url": "https://mwnwire.live/articles/koreas-national-ai-datacenter-cracked-through-an-insecure-nvidia-06fcc5.html"
       },
       {
+        "path": "pwa_install_click/alerts-tool",
+        "title": "pwa_install_click (Alerts & Tool)",
+        "views": 2,
+        "url": "https://mwnwire.live"
+      },
+      {
         "path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
         "title": "Tesla, SpaceX call off merger discussions, regulatory filing says — MWN",
         "views": 2,
@@ -835,12 +841,6 @@
         "title": "Texas has a plan to commercialize advanced nuclear — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/texas-has-a-plan-to-commercialize-advanced-nuclear-f82e65.html"
-      },
-      {
-        "path": "/articles/nearly-5-million-under-tornado-watch-in-us-amid-severe-weather-i-72429d.html",
-        "title": "Nearly 5 million under tornado watch in US amid severe weather in south — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/nearly-5-million-under-tornado-watch-in-us-amid-severe-weather-i-72429d.html"
       }
     ]
   },
@@ -848,12 +848,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-09T02:11:39+07:00",
+    "updated_at": "2026-12-09T04:11:35+07:00",
     "summary": {
-      "total_views": 29,
-      "total_sessions": 24,
-      "total_engaged_sessions": 11,
-      "avg_session_duration_sec": 71.85,
+      "total_views": 41,
+      "total_sessions": 33,
+      "total_engaged_sessions": 15,
+      "avg_session_duration_sec": 70.46,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -861,10 +861,23 @@
       "pwa_install_clicks": 1,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 5,
-      "quick_bounce_pages": 0
+      "deep_read_pages": 6,
+      "quick_bounce_pages": 1
     },
     "top_quality_pages": [
+      {
+        "page_path": "/",
+        "screen_page_views": 10,
+        "sessions": 9,
+        "engaged_sessions": 2,
+        "average_session_duration": 2.65,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
       {
         "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
         "screen_page_views": 4,
@@ -879,11 +892,11 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
-        "screen_page_views": 2,
+        "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
+        "screen_page_views": 3,
         "sessions": 2,
         "engaged_sessions": 2,
-        "average_session_duration": 30.91,
+        "average_session_duration": 286.64,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -892,11 +905,11 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/",
-        "screen_page_views": 6,
-        "sessions": 6,
-        "engaged_sessions": 1,
-        "average_session_duration": 0.86,
+        "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 2,
+        "average_session_duration": 30.91,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -928,6 +941,19 @@
         "elesurvivor_clicks": 0,
         "lead_events": 0,
         "pwa_install_clicks": 1,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/christians-unite-against-ais-potential-threats-to-humanity-1c567f.html",
+        "screen_page_views": 2,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 8.95,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
         "pwa_app_installed": 0
       },
       {
@@ -968,32 +994,6 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/texas-has-a-plan-to-commercialize-advanced-nuclear-f82e65.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 1,
-        "average_session_duration": 7.31,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 0,
-        "average_session_duration": 3.18,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
@@ -1019,10 +1019,10 @@
         "conversions": 0
       },
       "fb_agw": {
-        "sessions": 0,
+        "sessions": 2,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "event_count": 6,
         "conversions": 0
       },
       "fb_mwnd": {
