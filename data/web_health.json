@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-08T21:05:18+07:00",
+  "updated_at": "2026-12-08T22:06:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 162,
+    "ttfb_ms": 183,
     "seo_score": 100,
-    "published_articles": 140,
-    "sitemap_urls": 143,
+    "published_articles": 146,
+    "sitemap_urls": 150,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 162
+        "ms": 183
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 167,
-        "detail": "143 URL"
+        "ms": 423,
+        "detail": "150 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 158
+        "ms": 180
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 158,
+        "ms": 227,
         "detail": "20 mục"
       },
       {
@@ -97,10 +97,10 @@
     {
       "date": "2026-12-08",
       "status_code": 200,
-      "ttfb_ms": 162,
+      "ttfb_ms": 183,
       "seo_score": 100,
-      "published_articles": 140,
-      "sitemap_urls": 143
+      "published_articles": 146,
+      "sitemap_urls": 150
     }
   ],
   "traffic": {
@@ -558,8 +558,8 @@
       },
       {
         "date": "2026-12-08",
-        "visits": 21,
-        "pageviews": 21
+        "visits": 23,
+        "pageviews": 23
       },
       {
         "date": "2026-12-09",
@@ -602,7 +602,7 @@
       },
       {
         "date": "2026-12-08",
-        "visits": 6
+        "visits": 7
       }
     ],
     "channels": [
@@ -612,7 +612,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 36
+        "visits": 37
       },
       {
         "name": "Direct",
@@ -620,7 +620,7 @@
       },
       {
         "name": "Referral",
-        "visits": 1
+        "visits": 2
       }
     ],
     "referrers": [
@@ -655,6 +655,16 @@
         "visits": 3
       },
       {
+        "source": "fb_mwn",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 2
+      },
+      {
+        "source": "PWA",
+        "channel": "Referral",
+        "visits": 1
+      },
+      {
         "source": "bing.com",
         "channel": "Organic Search",
         "visits": 1
@@ -673,22 +683,12 @@
         "source": "go.bsky.app",
         "channel": "Social (Facebook/MXH)",
         "visits": 1
-      },
-      {
-        "source": "kenhcatai-jpg.github.io",
-        "channel": "Referral",
-        "visits": 1
-      },
-      {
-        "source": "fb_mwn",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 1
       }
     ],
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 9
+        "visits": 11
       },
       {
         "name": "Máy tính (Desktop)",
@@ -703,7 +703,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 37
+        "visits": 39
       },
       {
         "code": "VN",
@@ -793,6 +793,12 @@
         "url": "https://mwnwire.live/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html"
       },
       {
+        "path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
+        "title": "2 Guardians pitchers convicted in gambling conspiracy case — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html"
+      },
+      {
         "path": "/articles/extended-interview-tourist-describes-surreal-moment-when-he-foug-e9006b.html",
         "title": "Extended interview: Tourist describes \"surreal\" moment when he fought off crocodile in Mexico — MWN",
         "views": 2,
@@ -827,12 +833,6 @@
         "title": "Infosys founder says not hiring entry-level staff due to AI is a business-killer — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/infosys-founder-says-not-hiring-entry-level-staff-due-to-ai-is-a-ff179c.html"
-      },
-      {
-        "path": "/articles/the-public-interrogation-of-jensen-huang-94a997.html",
-        "title": "The Public Interrogation of Jensen Huang — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/the-public-interrogation-of-jensen-huang-94a997.html"
       }
     ]
   },
@@ -840,7 +840,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-08T21:05:34+07:00",
+    "updated_at": "2026-12-08T22:06:40+07:00",
     "summary": {
       "total_views": 13,
       "total_sessions": 13,
