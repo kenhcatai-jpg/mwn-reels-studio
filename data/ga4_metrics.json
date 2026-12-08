@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T04:11:35+07:00",
+  "updated_at": "2026-12-09T06:11:25+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 41,
-    "total_sessions": 33,
+    "total_views": 43,
+    "total_sessions": 35,
     "total_engaged_sessions": 15,
-    "avg_session_duration_sec": 70.46,
+    "avg_session_duration_sec": 66.62,
     "scroll_events": 0,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 10,
-      "sessions": 9,
+      "screen_page_views": 11,
+      "sessions": 10,
       "engaged_sessions": 2,
-      "average_session_duration": 2.65,
+      "average_session_duration": 3.04,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -216,6 +216,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/with-increased-food-costs-and-snap-cuts-food-banks-see-rise-in-d-04f87d.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -335,19 +348,19 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 13,
+      "sessions": 14,
       "engaged_sessions": 4,
-      "avg_duration_sec": 150.82,
-      "event_count": 60,
+      "avg_duration_sec": 140.51,
+      "event_count": 63,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 3,
+      "sessions": 4,
       "engaged_sessions": 2,
-      "avg_duration_sec": 29.1,
-      "event_count": 11,
+      "avg_duration_sec": 21.82,
+      "event_count": 14,
       "conversions": 0
     },
     {
