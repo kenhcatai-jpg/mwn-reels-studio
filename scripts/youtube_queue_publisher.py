@@ -429,6 +429,20 @@ def select_thumbnail_file(files: list[dict[str, Any]]) -> dict[str, Any] | None:
     return None
 
 
+def _infer_format(meta: dict[str, Any], episode: str, resolution: str) -> str:
+    fmt = str(meta.get("format") or "").strip().lower()
+    if "9:16" in fmt or "short" in fmt or "vertical" in fmt:
+        return "9:16"
+    if "16:9" in fmt or "long" in fmt or "horizontal" in fmt:
+        return "16:9"
+    m = re.match(r"^\s*(\d+)\s*x\s*(\d+)\s*$", resolution or "", re.IGNORECASE)
+    if m and int(m.group(1)) < int(m.group(2)):
+        return "9:16"
+    if episode.upper().startswith("SH"):
+        return "9:16"
+    return "16:9"
+
+
 def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
     meta = json.loads(raw_bytes.decode("utf-8-sig"))
     title = str(meta.get("title") or "").strip()
@@ -450,13 +464,115 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
         or meta.get("file_sha256")
         or ""
     ).strip().lower()
+
+    episode = str(meta.get("episode") or meta.get("episode_id") or "").strip()
+    date_str = str(meta.get("date") or "").strip()
+    scheduled_publish_at = str(meta.get("scheduled_publish_at") or meta.get("publish_at") or "").strip()
+    privacy_status = str(meta.get("privacy_status") or "unlisted").strip()
+    resolution = str(meta.get("resolution") or "").strip()
+    raw_dur = meta.get("duration_seconds")
+    duration_seconds = float(raw_dur) if isinstance(raw_dur, (int, float)) else None
+    fmt = _infer_format(meta, episode, resolution)
+    parent_episode = (
+        str(
+            meta.get("parent_episode")
+            or meta.get("source_episode")
+            or meta.get("related_episode")
+            or meta.get("longform_episode")
+            or ""
+        ).strip()
+        or None
+    )
+    rule_70_30 = meta.get("rule_70_30_variation") if isinstance(meta.get("rule_70_30_variation"), dict) else {}
+    topic_arc = str(meta.get("topic_arc") or meta.get("topic") or rule_70_30.get("topic_arc") or "").strip()
+    intro_style = str(meta.get("intro_style") or rule_70_30.get("intro_style") or "").strip()
+    stat_card_position = str(meta.get("stat_card_position") or rule_70_30.get("stat_card_position") or "").strip()
+    utm_campaign = str(meta.get("utm_campaign") or "").strip()
+    if not utm_campaign:
+        m_utm = re.search(r"utm_campaign=([A-Za-z0-9._-]+)", description)
+        if m_utm:
+            utm_campaign = m_utm.group(1)
+
     return {
         "title": title[:100],
         "description": description[:5000],
         "tags": tags,
         "category_id": category_id,
         "expected_sha256": expected_sha256,
+        "episode": episode,
+        "date": date_str,
+        "scheduled_publish_at": scheduled_publish_at,
+        "privacy_status": privacy_status,
+        "resolution": resolution,
+        "duration_seconds": duration_seconds,
+        "format": fmt,
+        "parent_episode": parent_episode,
+        "topic_arc": topic_arc,
+        "intro_style": intro_style,
+        "stat_card_position": stat_card_position,
+        "utm_campaign": utm_campaign,
     }
+
+
+def record_published_episode(
+    video_id: str,
+    episode_name: str,
+    meta: dict[str, Any],
+    channel: str,
+    registry_path: Path = Path("data/youtube_episodes.json"),
+) -> None:
+    registry_path.parent.mkdir(parents=True, exist_ok=True)
+    if registry_path.exists():
+        try:
+            data = json.loads(registry_path.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    else:
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    episodes = data.get("episodes") if isinstance(data.get("episodes"), list) else []
+
+    ep_code = (meta.get("episode") or "").strip()
+    if not ep_code and episode_name:
+        ep_code = episode_name.split("_")[0].strip()
+
+    now_iso = utc_now_iso()
+    record = {
+        "video_id": video_id,
+        "episode": ep_code,
+        "format": meta.get("format") or "16:9",
+        "parent_episode": meta.get("parent_episode"),
+        "published_at": meta.get("scheduled_publish_at") or now_iso,
+        "uploaded_at": now_iso,
+        "title": meta.get("title") or "",
+        "topic_arc": meta.get("topic_arc") or "",
+        "intro_style": meta.get("intro_style") or "",
+        "stat_card_position": meta.get("stat_card_position") or "",
+        "utm_campaign": meta.get("utm_campaign") or "",
+        "duration_seconds": meta.get("duration_seconds"),
+        "resolution": meta.get("resolution") or "",
+        "privacy_status": meta.get("privacy_status") or "unlisted",
+        "channel": channel,
+        "watch_url": f"https://youtu.be/{video_id}",
+    }
+
+    idx = next(
+        (
+            i for i, item in enumerate(episodes)
+            if isinstance(item, dict) and (item.get("video_id") == video_id or (ep_code and item.get("episode") == ep_code))
+        ),
+        None,
+    )
+    if idx is not None:
+        episodes[idx] = record
+    else:
+        episodes.append(record)
+
+    data["updated_at"] = now_iso
+    data["channel_handle"] = "@mwnwire"
+    data["episodes"] = episodes
+    registry_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def download_and_prepare_episode(
@@ -851,6 +967,10 @@ def main() -> int:
                 session, comp_key, video_id, prepared["thumb_path"], prepared["thumb_mime"]
             )
             print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
+
+            channel_label = yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"]
+            record_published_episode(video_id, episode_name, prepared["meta"], channel_label)
+            print(f"[REGISTRY] Recorded {video_id} in data/youtube_episodes.json")
 
         current_step = "gdrive_cleanup"
         drive_delete_folder(session, drive_auth, episode_folder_id)

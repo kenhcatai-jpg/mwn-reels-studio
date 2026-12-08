@@ -1,0 +1,204 @@
+{
+  "updated_at": "2026-12-09T02:45:59+07:00",
+  "channel": {
+    "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
+    "handle": "@mwnwire",
+    "title": "Meridian World News",
+    "url": "https://www.youtube.com/@mwnwire"
+  },
+  "window_days": 28,
+  "sources": {
+    "youtube_analytics": {
+      "connected": true,
+      "status": "ok"
+    },
+    "youtube_data_api": {
+      "connected": true,
+      "status": "playlist_http_403"
+    },
+    "ga4": {
+      "connected": false,
+      "status": "not_configured"
+    }
+  },
+  "impressions_api_available": false,
+  "impressions_note": "YouTube Analytics API v2 không cấp Impressions/CTR công khai; hiển thị từ data/youtube_studio_overrides.json nếu có.",
+  "overview": {
+    "subscribers_total": 1,
+    "subscribers_gained_28d": 0,
+    "subscribers_lost_28d": 0,
+    "views_28d": 0,
+    "watch_hours_28d": 0.0,
+    "watch_minutes_28d": 0,
+    "avg_view_duration_sec_28d": 0,
+    "avg_view_percentage_28d": 0.0,
+    "likes_28d": 0,
+    "comments_28d": 0,
+    "web_visits_28d": 0,
+    "web_users_28d": 0,
+    "web_engaged_28d": 0,
+    "alerts_visits_28d": 0,
+    "alerts_users_28d": 0,
+    "alerts_pageviews_28d": 0
+  },
+  "daily_28d": [
+    {
+      "date": "2026-11-10",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-11",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-12",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-13",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-14",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-15",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-16",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-17",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-18",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-19",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-20",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-21",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-22",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-23",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-24",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-25",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-26",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-27",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-28",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-29",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-11-30",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-12-01",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-12-02",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-12-03",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-12-04",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    },
+    {
+      "date": "2026-12-05",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subscribers_gained": 0
+    }
+  ],
+  "videos": [],
+  "ga4_youtube_campaigns": []
+}

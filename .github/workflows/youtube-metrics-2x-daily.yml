@@ -1,0 +1,49 @@
+name: Update YouTube Metrics & GA4 Attribution (2x Daily)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: mwn-data-write
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update-youtube-metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install --no-cache-dir requests google-analytics-data
+      - name: Collect YouTube (@mwnwire) & GA4 metrics
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          YOUTUBE_COMPOSIO_API_KEY: ${{ secrets.YOUTUBE_COMPOSIO_API_KEY }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/update_youtube_metrics.py
+      - name: Commit updated youtube_metrics.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/youtube_metrics.json
+          if [ -f data/youtube_episodes.json ]; then git add data/youtube_episodes.json; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(youtube-metrics): 2x daily YouTube & GA4 update $(date -u +'%Y-%m-%d %H:%M UTC')"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" -eq 5 ]; then
+                echo "Failed to rebase/push after 5 attempts" >&2
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
+          fi
