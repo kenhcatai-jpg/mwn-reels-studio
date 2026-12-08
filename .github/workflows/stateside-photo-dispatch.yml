@@ -1,11 +1,6 @@
 name: Stateside Dispatch — Isolated Photo Pipeline
 
 on:
-  schedule:
-    # 3 US prime-time windows (~20:30, ~01:30, ~06:30 VN time)
-    - cron: "30 13 * * *"
-    - cron: "30 18 * * *"
-    - cron: "30 23 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
