@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T18:11:32+07:00",
+  "updated_at": "2026-12-08T20:04:00+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "error_fallback",
@@ -76,5 +76,5 @@
     }
   },
   "utm_rows": [],
-  "error": "403 Google Analytics Data API has not been used in project 556581716815 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/analyticsdata.googleapis.com/overview?project=556581716815 then retry. If you enabled this API recently, wait a few minutes for the a"
+  "error": "403 User does not have sufficient permissions for this property. To learn more about Property ID, see https://developers.google.com/analytics/devguides/reporting/data/v1/property-id."
 }
