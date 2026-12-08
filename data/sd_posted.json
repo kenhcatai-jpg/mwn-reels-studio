@@ -10,7 +10,7 @@
     "day7_profile_last_alert_vn_date": null,
     "day7_reminder_sent": false,
     "day7_reminder_at": null,
-    "last_metrics_sync_at": "2026-12-08T18:38:12Z",
+    "last_metrics_sync_at": "2026-12-08T23:30:32Z",
     "last_auto_reply_at": null
   },
   "learning": {
@@ -23,7 +23,7 @@
     "topic_stats": {},
     "hook_stats": {},
     "pwa_boost_reasons": [],
-    "updated_at": "2026-12-08T18:38:12Z"
+    "updated_at": "2026-12-08T23:30:32Z"
   },
   "replied_comment_ids": [],
   "posts": [
@@ -64,6 +64,30 @@
       "category": "Business",
       "topic": "economy",
       "hook_style": "question",
+      "has_link": false,
+      "comment_posted": false,
+      "metrics": {
+        "reactions": 0,
+        "comments": 0,
+        "shares": 0,
+        "engagement": 0,
+        "checks": 0,
+        "checked_at": null
+      }
+    },
+    {
+      "vn_date": "2026-12-09",
+      "day_num": 2,
+      "posted_at": "2026-12-08T23:39:43Z",
+      "posted_ts": 1796773183,
+      "post_id": "122099620905576497",
+      "composite_id": "1494306517102766_122099620935576497",
+      "source_url": "https://www.nytimes.com/2026/12/08/climate/california-solar-tax-deduction-ending.html",
+      "article_url": "https://mwnwire.live/articles/solar-savings-may-vanish-for-many-californians-amid-new-tax-hit-29576b.html",
+      "title": "Solar Savings May Vanish for Many Californians Amid New Tax Hit",
+      "category": "Earth",
+      "topic": "economy",
+      "hook_style": "stat",
       "has_link": false,
       "comment_posted": false,
       "metrics": {
