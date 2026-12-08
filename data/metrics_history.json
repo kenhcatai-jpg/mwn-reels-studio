@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-08T07:17:13+07:00",
+  "updated_at": "2026-12-08T15:17:20+07:00",
   "pages": [
     {
       "channel": "mwn",
       "name": "Meridian World News",
       "page_id": "1531460410046280",
       "url": "https://www.facebook.com/1531460410046280",
-      "reach": 1117,
-      "views": 1117,
-      "engagement": 19,
+      "reach": 1594,
+      "views": 1594,
+      "engagement": 23,
       "followers": 5,
-      "posts_recent": 12
+      "posts_recent": 13
     },
     {
       "channel": "usfd",
@@ -19,50 +19,50 @@
       "url": "https://www.facebook.com/1484406524758332",
       "reach": 1026,
       "views": 1026,
-      "engagement": 19,
-      "followers": 3,
-      "posts_recent": 12
+      "engagement": 22,
+      "followers": 4,
+      "posts_recent": 13
     },
     {
       "channel": "agw",
       "name": "American Grid Watch",
       "page_id": "1375529128986682",
       "url": "https://www.facebook.com/1375529128986682",
-      "reach": 929,
-      "views": 1037,
-      "engagement": 3,
+      "reach": 1174,
+      "views": 1319,
+      "engagement": 5,
       "followers": 0,
-      "posts_recent": 9
+      "posts_recent": 10
     },
     {
       "channel": "atw",
       "name": "American Tech Wire",
       "page_id": "1489084377623417",
       "url": "https://www.facebook.com/1489084377623417",
-      "reach": 888,
-      "views": 1006,
-      "engagement": 5,
+      "reach": 1024,
+      "views": 1154,
+      "engagement": 6,
       "followers": 1,
-      "posts_recent": 9
+      "posts_recent": 10
     },
     {
       "channel": "mwnd",
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 423,
-      "views": 472,
-      "engagement": 0,
+      "reach": 749,
+      "views": 826,
+      "engagement": 4,
       "followers": 0,
-      "posts_recent": 3
+      "posts_recent": 4
     },
     {
       "channel": "sd",
       "name": "Stateside Dispatch",
       "page_id": "1494306517102766",
       "url": "https://www.facebook.com/profile.php?id=61597294921875",
-      "reach": 0,
-      "views": 0,
+      "reach": 1,
+      "views": 7,
       "engagement": 0,
       "followers": 0,
       "posts_recent": 1
@@ -166,42 +166,42 @@
       "date": "2026-12-08",
       "reach": 6308,
       "views": 7266,
-      "engagement": 46,
-      "followers": 9,
+      "engagement": 60,
+      "followers": 10,
       "by_page": {
         "1531460410046280": {
-          "reach": 1117,
-          "views": 1117,
-          "engagement": 19,
+          "reach": 1594,
+          "views": 1594,
+          "engagement": 23,
           "followers": 5
         },
         "1484406524758332": {
           "reach": 1026,
           "views": 1026,
-          "engagement": 19,
-          "followers": 3
+          "engagement": 22,
+          "followers": 4
         },
         "1375529128986682": {
-          "reach": 929,
-          "views": 1037,
-          "engagement": 3,
+          "reach": 1174,
+          "views": 1319,
+          "engagement": 5,
           "followers": 0
         },
         "1489084377623417": {
-          "reach": 888,
-          "views": 1006,
-          "engagement": 5,
+          "reach": 1024,
+          "views": 1154,
+          "engagement": 6,
           "followers": 1
         },
         "1382397188299767": {
-          "reach": 423,
-          "views": 472,
-          "engagement": 0,
+          "reach": 749,
+          "views": 826,
+          "engagement": 4,
           "followers": 0
         },
         "1494306517102766": {
-          "reach": 0,
-          "views": 0,
+          "reach": 1,
+          "views": 7,
           "engagement": 0,
           "followers": 0
         }
