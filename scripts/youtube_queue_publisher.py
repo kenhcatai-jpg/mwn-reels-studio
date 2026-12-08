@@ -1,0 +1,804 @@
+#!/usr/bin/env python3
+"""
+Automated Google Drive (MWN_YouTube_Queue on kenhcat.ai) -> Composio YouTube
+Publisher (@mwnwire / Meridian World News).
+
+Features:
+- Natural jitter (300-1500s) unless --skip-jitter is passed.
+- Scans MWN_YouTube_Queue for subfolders containing _READY.txt (ignoring
+  secrets.json and briefing_state.json).
+- Supports single .mp4 or multi-part *.part001, *.part002... binary merge with
+  strict SHA-256 verification against meta.json.
+- Uploads video as 'unlisted' and sets custom thumbnail via Composio YouTube API.
+- Deletes the Drive episode subfolder ONLY when both video and thumbnail succeed.
+- Writes structured JSON to stdout and Markdown to $GITHUB_STEP_SUMMARY.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import random
+import re
+import sys
+import tempfile
+import time
+import traceback
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import requests
+
+GDRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
+GDRIVE_ABOUT_URL = "https://www.googleapis.com/drive/v3/about"
+OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
+
+IGNORED_QUEUE_NAMES = {"secrets.json", "briefing_state.json"}
+PART_RE = re.compile(r"\.part(\d+)$", re.IGNORECASE)
+UPLOAD_CHUNK_SIZE = 8 * 1024 * 1024  # 8 MiB
+DRIVE_CHUNK_SIZE = 4 * 1024 * 1024   # 4 MiB
+MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024  # 2 MiB YouTube limit
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def write_step_summary(markdown_text: str) -> None:
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if not summary_path:
+        return
+    try:
+        with open(summary_path, "a", encoding="utf-8") as f:
+            f.write(markdown_text.rstrip() + "\n\n")
+    except Exception as exc:
+        print(f"[WARN] Could not write GITHUB_STEP_SUMMARY: {exc}", file=sys.stderr)
+
+
+def emit_json_result(payload: dict[str, Any]) -> None:
+    print("=== YOUTUBE_QUEUE_PUBLISHER_RESULT_JSON ===")
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    print("=== END_RESULT_JSON ===")
+
+
+def format_success_summary(payload: dict[str, Any]) -> str:
+    return "\n".join([
+        "### YouTube Queue Publisher — Success",
+        f"- **Episode:** `{payload.get('episode')}`",
+        f"- **Channel:** `{payload.get('channel')}`",
+        f"- **Video ID:** `{payload.get('video_id')}`",
+        f"- **Privacy:** `{payload.get('privacy_status')}`",
+        f"- **Studio URL:** {payload.get('studio_url')}",
+        f"- **Watch URL:** {payload.get('watch_url')}",
+        f"- **Thumbnail:** `{payload.get('thumbnail_file')}`",
+        f"- **Drive Folder Deleted:** `{payload.get('drive_deleted')}`",
+        f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
+        f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
+    ])
+
+
+def format_failure_summary(payload: dict[str, Any]) -> str:
+    tb = (payload.get("traceback") or "").strip()
+    return "\n".join([
+        "### YouTube Queue Publisher — Failed",
+        f"- **Episode:** `{payload.get('episode') or 'N/A'}`",
+        f"- **Step Failed:** `{payload.get('step_failed')}`",
+        f"- **Error:** `{payload.get('error_message')}`",
+        f"- **Drive Folder Deleted:** `{payload.get('drive_deleted')}`",
+        f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
+        f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
+        "",
+        "<details><summary>Traceback</summary>",
+        "",
+        "```text",
+        tb[-3000:],
+        "```",
+        "</details>",
+    ])
+
+
+# ---------------------------------------------------------------------------
+# Google Drive OAuth2 + API v3 Helpers
+# ---------------------------------------------------------------------------
+
+def _parse_token_json(raw: str) -> dict[str, Any]:
+    raw = raw.strip()
+    if not raw:
+        return {}
+    if not raw.startswith("{"):
+        try:
+            raw = base64.b64decode(raw).decode("utf-8")
+        except Exception:
+            pass
+    return json.loads(raw)
+
+
+def get_gdrive_access_token(session: requests.Session) -> str:
+    token_json_raw = os.environ.get("GDRIVE_TOKEN_JSON", "").strip()
+    client_id = os.environ.get("GDRIVE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("GDRIVE_CLIENT_SECRET", "").strip()
+    refresh_token = os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
+    token_uri = OAUTH_TOKEN_URL
+
+    if token_json_raw:
+        data = _parse_token_json(token_json_raw)
+        refresh_token = str(data.get("refresh_token") or refresh_token).strip()
+        client_id = str(data.get("client_id") or client_id).strip()
+        client_secret = str(data.get("client_secret") or client_secret).strip()
+        token_uri = str(data.get("token_uri") or token_uri).strip()
+
+    if not (refresh_token and client_id and client_secret):
+        raise RuntimeError(
+            "Missing Google Drive OAuth2 credentials. Configure GDRIVE_TOKEN_JSON "
+            "(OAuth2 token JSON of kenhcat.ai containing refresh_token, client_id, client_secret) "
+            "or GDRIVE_CLIENT_ID / GDRIVE_CLIENT_SECRET / GDRIVE_REFRESH_TOKEN."
+        )
+
+    resp = session.post(
+        token_uri,
+        data={
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+        },
+        timeout=30,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"Google OAuth2 token refresh failed ({resp.status_code}): {resp.text[:500]}")
+    tok = resp.json().get("access_token")
+    if not tok:
+        raise RuntimeError(f"Google OAuth2 response missing access_token: {resp.text[:500]}")
+    return tok
+
+
+def drive_headers(access_token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {access_token}"}
+
+
+def verify_drive_account(session: requests.Session, access_token: str) -> str:
+    resp = session.get(
+        GDRIVE_ABOUT_URL,
+        params={"fields": "user(emailAddress,displayName)"},
+        headers=drive_headers(access_token),
+        timeout=30,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"Drive about.get failed ({resp.status_code}): {resp.text[:400]}")
+    user = resp.json().get("user") or {}
+    email = str(user.get("emailAddress") or "").strip()
+    expected = os.environ.get("GDRIVE_EXPECTED_EMAIL", "").strip()
+    if expected and email.lower() != expected.lower():
+        raise RuntimeError(f"Drive account mismatch: expected {expected}, got {email}")
+    print(f"[DRIVE] Authenticated as: {email or user.get('displayName', 'unknown')}")
+    return email
+
+
+def drive_list_files(
+    session: requests.Session,
+    access_token: str,
+    q: str,
+    fields: str = "nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime)",
+    order_by: str | None = None,
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    page_token: str | None = None
+    while True:
+        params: dict[str, Any] = {
+            "q": q,
+            "fields": fields,
+            "pageSize": 1000,
+            "supportsAllDrives": "true",
+            "includeItemsFromAllDrives": "true",
+        }
+        if order_by:
+            params["orderBy"] = order_by
+        if page_token:
+            params["pageToken"] = page_token
+        resp = session.get(GDRIVE_FILES_URL, params=params, headers=drive_headers(access_token), timeout=30)
+        if resp.status_code != 200:
+            raise RuntimeError(f"Drive files.list failed ({resp.status_code}): {resp.text[:500]}")
+        data = resp.json()
+        items.extend(data.get("files") or [])
+        page_token = data.get("nextPageToken")
+        if not page_token:
+            break
+    return items
+
+
+def find_queue_folder_id(session: requests.Session, access_token: str, folder_name: str, folder_id: str) -> str:
+    if folder_id:
+        return folder_id
+    safe_name = folder_name.replace("'", "\\'")
+    q = f"name = '{safe_name}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
+    matches = drive_list_files(session, access_token, q=q, order_by="createdTime asc")
+    if not matches:
+        raise RuntimeError(f"Google Drive folder '{folder_name}' not found.")
+    if len(matches) > 1:
+        print(f"[DRIVE] Found {len(matches)} folders named '{folder_name}', using oldest: {matches[0]['id']}")
+    return str(matches[0]["id"])
+
+
+def scan_ready_episodes(
+    session: requests.Session,
+    access_token: str,
+    queue_folder_id: str,
+) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]:
+    children = drive_list_files(
+        session,
+        access_token,
+        q=f"'{queue_folder_id}' in parents and trashed = false",
+        order_by="createdTime asc",
+    )
+    subfolders = [
+        item for item in children
+        if item.get("name", "").lower() not in IGNORED_QUEUE_NAMES
+        and item.get("mimeType") == "application/vnd.google-apps.folder"
+    ]
+    subfolders.sort(key=lambda x: (x.get("createdTime") or "", x.get("name") or ""))
+
+    ready: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
+    for folder in subfolders:
+        files = drive_list_files(
+            session,
+            access_token,
+            q=f"'{folder['id']}' in parents and trashed = false",
+        )
+        has_ready = any(f.get("name") == "_READY.txt" for f in files)
+        if has_ready:
+            ready.append((folder, files))
+    return ready
+
+
+def drive_download_bytes(session: requests.Session, access_token: str, file_id: str) -> bytes:
+    url = f"{GDRIVE_FILES_URL}/{file_id}"
+    resp = session.get(
+        url,
+        params={"alt": "media", "supportsAllDrives": "true"},
+        headers=drive_headers(access_token),
+        timeout=60,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"Drive download failed for {file_id} ({resp.status_code}): {resp.text[:400]}")
+    return resp.content
+
+
+def drive_stream_to_file(
+    session: requests.Session,
+    access_token: str,
+    file_id: str,
+    out_file,
+    hasher: hashlib._Hash | None = None,
+) -> int:
+    url = f"{GDRIVE_FILES_URL}/{file_id}"
+    total = 0
+    with session.get(
+        url,
+        params={"alt": "media", "supportsAllDrives": "true"},
+        headers=drive_headers(access_token),
+        stream=True,
+        timeout=120,
+    ) as resp:
+        if resp.status_code != 200:
+            raise RuntimeError(f"Drive stream download failed for {file_id} ({resp.status_code}): {resp.text[:400]}")
+        for chunk in resp.iter_content(chunk_size=DRIVE_CHUNK_SIZE):
+            if chunk:
+                out_file.write(chunk)
+                if hasher is not None:
+                    hasher.update(chunk)
+                total += len(chunk)
+    return total
+
+
+def drive_delete_folder(session: requests.Session, access_token: str, folder_id: str) -> None:
+    url = f"{GDRIVE_FILES_URL}/{folder_id}"
+    resp = session.delete(
+        url,
+        params={"supportsAllDrives": "true"},
+        headers=drive_headers(access_token),
+        timeout=30,
+    )
+    if resp.status_code not in (200, 204):
+        raise RuntimeError(f"Drive delete folder failed for {folder_id} ({resp.status_code}): {resp.text[:400]}")
+
+
+# ---------------------------------------------------------------------------
+# Episode Assembly & Verification
+# ---------------------------------------------------------------------------
+
+def sort_part_files(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    matched: list[tuple[int, dict[str, Any]]] = []
+    for f in files:
+        m = PART_RE.search(f.get("name") or "")
+        if m:
+            matched.append((int(m.group(1)), f))
+    matched.sort(key=lambda pair: pair[0])
+    return [pair[1] for pair in matched]
+
+
+def select_thumbnail_file(files: list[dict[str, Any]]) -> dict[str, Any] | None:
+    candidates = [
+        f for f in files
+        if f.get("mimeType") != "application/vnd.google-apps.folder"
+    ]
+    patterns = [
+        lambda n: n.endswith("_thumbnail.jpg") or n == "thumbnail.jpg",
+        lambda n: n.endswith("_thumbnail.jpeg") or n == "thumbnail.jpeg",
+        lambda n: n.endswith("_thumbnail.png") or n == "thumbnail.png",
+    ]
+    for pred in patterns:
+        for f in candidates:
+            if pred((f.get("name") or "").lower()):
+                return f
+    return None
+
+
+def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
+    meta = json.loads(raw_bytes.decode("utf-8-sig"))
+    title = str(meta.get("title") or "").strip()
+    if not title:
+        raise RuntimeError("meta.json is missing required non-empty 'title'")
+    description = str(meta.get("description") or "").strip()
+    raw_tags = meta.get("tags") or []
+    if isinstance(raw_tags, str):
+        tags = [t.strip() for t in raw_tags.split(",") if t.strip()]
+    elif isinstance(raw_tags, list):
+        tags = [str(t).strip() for t in raw_tags if str(t).strip()]
+    else:
+        tags = []
+    category_id = str(meta.get("category_id") or meta.get("categoryId") or "25").strip()
+    expected_sha256 = str(
+        meta.get("sha256")
+        or meta.get("video_sha256")
+        or meta.get("mp4_sha256")
+        or meta.get("file_sha256")
+        or ""
+    ).strip().lower()
+    return {
+        "title": title[:100],
+        "description": description[:5000],
+        "tags": tags,
+        "category_id": category_id,
+        "expected_sha256": expected_sha256,
+    }
+
+
+def download_and_prepare_episode(
+    session: requests.Session,
+    access_token: str,
+    files: list[dict[str, Any]],
+    work_dir: Path,
+) -> dict[str, Any]:
+    meta_file = next((f for f in files if (f.get("name") or "").lower() == "meta.json"), None)
+    if not meta_file:
+        raise RuntimeError("Missing meta.json in episode folder.")
+    meta = parse_meta_json(drive_download_bytes(session, access_token, meta_file["id"]))
+
+    part_files = sort_part_files(files)
+    mp4_path = work_dir / "episode.mp4"
+    hasher = hashlib.sha256()
+
+    if part_files:
+        print(f"[ASSEMBLE] Merging {len(part_files)} part files in order...")
+        with open(mp4_path, "wb") as out_f:
+            for pf in part_files:
+                print(f"  - Downloading {pf['name']} ({pf.get('size', '?')} bytes)")
+                drive_stream_to_file(session, access_token, pf["id"], out_f, hasher=hasher)
+        if not meta["expected_sha256"]:
+            raise RuntimeError("Merged part files require 'sha256' in meta.json for integrity verification.")
+    else:
+        mp4_files = [
+            f for f in files
+            if (f.get("name") or "").lower().endswith(".mp4")
+            and f.get("mimeType") != "application/vnd.google-apps.folder"
+        ]
+        if len(mp4_files) != 1:
+            raise RuntimeError(f"Expected 1 .mp4 file or *.partNNN files, found {len(mp4_files)} .mp4 files.")
+        single_mp4 = mp4_files[0]
+        print(f"[ASSEMBLE] Downloading single MP4: {single_mp4['name']} ({single_mp4.get('size', '?')} bytes)")
+        with open(mp4_path, "wb") as out_f:
+            drive_stream_to_file(session, access_token, single_mp4["id"], out_f, hasher=hasher)
+
+    actual_sha256 = hasher.hexdigest().lower()
+    if meta["expected_sha256"] and actual_sha256 != meta["expected_sha256"]:
+        raise RuntimeError(
+            f"SHA-256 mismatch! expected={meta['expected_sha256']} actual={actual_sha256}. "
+            "Leaving Google Drive folder untouched."
+        )
+    print(f"[VERIFY] SHA-256 verified: {actual_sha256}")
+
+    thumb_file = select_thumbnail_file(files)
+    if not thumb_file:
+        raise RuntimeError("Missing thumbnail image (*_thumbnail.jpg or thumbnail.jpg) in episode folder.")
+    thumb_name = thumb_file["name"]
+    thumb_path = work_dir / thumb_name
+    thumb_bytes = drive_download_bytes(session, access_token, thumb_file["id"])
+    if not thumb_bytes or len(thumb_bytes) > MAX_THUMBNAIL_BYTES:
+        raise RuntimeError(
+            f"Thumbnail '{thumb_name}' invalid size ({len(thumb_bytes)} bytes, max {MAX_THUMBNAIL_BYTES})."
+        )
+    thumb_path.write_bytes(thumb_bytes)
+    thumb_mime = "image/png" if thumb_name.lower().endswith(".png") else "image/jpeg"
+
+    return {
+        "meta": meta,
+        "mp4_path": mp4_path,
+        "mp4_size": mp4_path.stat().st_size,
+        "sha256": actual_sha256,
+        "thumb_path": thumb_path,
+        "thumb_name": thumb_name,
+        "thumb_mime": thumb_mime,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Composio MCP + YouTube Resumable Upload Helpers
+# ---------------------------------------------------------------------------
+
+def composio_mcp_call(session: requests.Session, comp_key: str, tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": tool_name, "arguments": arguments},
+    }
+    resp = session.post(
+        COMPOSIO_MCP_URL,
+        json=payload,
+        headers={
+            "x-consumer-api-key": comp_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": "MWN-YouTube-Queue-Publisher",
+        },
+        timeout=90,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Composio MCP HTTP {resp.status_code}: {resp.text[:500]}")
+    raw = resp.text
+    parsed: dict[str, Any] | None = None
+    for line in raw.splitlines():
+        if line.startswith("data: "):
+            parsed = json.loads(line[6:])
+            break
+    if parsed is None:
+        parsed = resp.json()
+    try:
+        txt = parsed.get("result", {}).get("content", [{}])[0].get("text")
+        if isinstance(txt, str) and txt.strip():
+            return json.loads(txt)
+    except Exception:
+        pass
+    return parsed
+
+
+def resolve_youtube_account(session: requests.Session, comp_key: str) -> dict[str, str]:
+    resp = composio_mcp_call(
+        session,
+        comp_key,
+        "COMPOSIO_MANAGE_CONNECTIONS",
+        {"toolkits": [{"name": "youtube", "action": "list"}]},
+    )
+    accounts = (
+        resp.get("data", {})
+        .get("results", {})
+        .get("youtube", {})
+        .get("accounts", [])
+    )
+    active = [a for a in accounts if isinstance(a, dict) and str(a.get("status", "")).lower() == "active"]
+    if not active:
+        raise RuntimeError(f"No active YouTube connection in Composio: {json.dumps(resp)[:500]}")
+
+    summarized: list[dict[str, str]] = []
+    for acc in active:
+        items = (acc.get("user_info") or {}).get("items") or []
+        ch = items[0] if items and isinstance(items[0], dict) else {}
+        snippet = ch.get("snippet") or {}
+        summarized.append({
+            "id": str(acc.get("id") or ""),
+            "is_default": str(bool(acc.get("is_default"))),
+            "channel_id": str(ch.get("id") or ""),
+            "channel_title": str(snippet.get("title") or ""),
+            "custom_url": str(snippet.get("customUrl") or ""),
+        })
+
+    override_id = os.environ.get("YOUTUBE_COMPOSIO_ACCOUNT", "").strip()
+    if override_id:
+        for item in summarized:
+            if item["id"] == override_id:
+                return item
+        raise RuntimeError(
+            f"YOUTUBE_COMPOSIO_ACCOUNT='{override_id}' not found among active accounts: {json.dumps(summarized)}"
+        )
+
+    if len(summarized) == 1:
+        return summarized[0]
+
+    matches = [
+        item for item in summarized
+        if item["custom_url"].lower() == "@mwnwire"
+        or item["channel_title"].lower() == "meridian world news"
+    ]
+    if len(matches) == 1:
+        return matches[0]
+
+    print("[YOUTUBE] Multiple active YouTube accounts found; cannot disambiguate safely:")
+    print(json.dumps(summarized, indent=2, ensure_ascii=False))
+    raise RuntimeError(
+        "Multiple active YouTube accounts in Composio and @mwnwire could not be uniquely matched. "
+        f"Set YOUTUBE_COMPOSIO_ACCOUNT to one of: {[m['id'] for m in summarized]}"
+    )
+
+
+def _get_header_ci(headers: dict[str, Any], name: str) -> str:
+    target = name.lower()
+    for k, v in (headers or {}).items():
+        if str(k).lower() == target:
+            return str(v)
+    return ""
+
+
+def upload_youtube_video_resumable(
+    session: requests.Session,
+    comp_key: str,
+    mp4_path: Path,
+    meta: dict[str, Any],
+) -> str:
+    file_size = mp4_path.stat().st_size
+    init_resp = composio_mcp_call(
+        session,
+        comp_key,
+        "COMPOSIO_PROXY_EXECUTE",
+        {
+            "toolkit_slug": "youtube",
+            "method": "POST",
+            "endpoint": "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+            "parameters": [
+                {"name": "X-Upload-Content-Length", "type": "header", "value": str(file_size)},
+                {"name": "X-Upload-Content-Type", "type": "header", "value": "video/mp4"},
+                {"name": "Content-Type", "type": "header", "value": "application/json; charset=UTF-8"},
+            ],
+            "body": {
+                "snippet": {
+                    "title": meta["title"],
+                    "description": meta["description"],
+                    "tags": meta["tags"],
+                    "categoryId": meta["category_id"],
+                },
+                "status": {
+                    "privacyStatus": "unlisted",
+                    "selfDeclaredMadeForKids": False,
+                },
+            },
+        },
+    )
+    proxy_data = init_resp.get("data") or {}
+    status_code = proxy_data.get("status")
+    upload_url = _get_header_ci(proxy_data.get("headers") or {}, "location")
+    if status_code not in (200, 201) or not upload_url:
+        raise RuntimeError(
+            f"YouTube resumable video init failed (status={status_code}): "
+            f"{json.dumps(init_resp, ensure_ascii=False)[:1000]}"
+        )
+
+    print(f"[YOUTUBE] Resumable upload session started ({file_size} bytes). Uploading chunks...")
+    offset = 0
+    with open(mp4_path, "rb") as f:
+        while offset < file_size:
+            f.seek(offset)
+            chunk = f.read(UPLOAD_CHUNK_SIZE)
+            if not chunk:
+                break
+            end = offset + len(chunk) - 1
+            headers = {
+                "Content-Length": str(len(chunk)),
+                "Content-Range": f"bytes {offset}-{end}/{file_size}",
+                "Content-Type": "video/mp4",
+            }
+            for attempt in range(1, 4):
+                resp = session.put(upload_url, data=chunk, headers=headers, timeout=300)
+                if resp.status_code in (200, 201):
+                    video_id = str(resp.json().get("id") or "").strip()
+                    if not video_id:
+                        raise RuntimeError(f"YouTube upload completed but missing video id: {resp.text[:500]}")
+                    return video_id
+                if resp.status_code == 308:
+                    offset = end + 1
+                    break
+                if resp.status_code >= 500 and attempt < 3:
+                    time.sleep(attempt * 5)
+                    continue
+                raise RuntimeError(
+                    f"YouTube chunk upload failed at byte {offset} ({resp.status_code}): {resp.text[:500]}"
+                )
+
+    raise RuntimeError("YouTube resumable upload loop exited without receiving a video_id.")
+
+
+def upload_youtube_thumbnail_resumable(
+    session: requests.Session,
+    comp_key: str,
+    video_id: str,
+    thumb_path: Path,
+    thumb_mime: str,
+) -> None:
+    thumb_bytes = thumb_path.read_bytes()
+    init_resp = composio_mcp_call(
+        session,
+        comp_key,
+        "COMPOSIO_PROXY_EXECUTE",
+        {
+            "toolkit_slug": "youtube",
+            "method": "POST",
+            "endpoint": f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=resumable",
+            "parameters": [
+                {"name": "X-Upload-Content-Length", "type": "header", "value": str(len(thumb_bytes))},
+                {"name": "X-Upload-Content-Type", "type": "header", "value": thumb_mime},
+            ],
+        },
+    )
+    proxy_data = init_resp.get("data") or {}
+    status_code = proxy_data.get("status")
+    upload_url = _get_header_ci(proxy_data.get("headers") or {}, "location")
+    if status_code not in (200, 201) or not upload_url:
+        raise RuntimeError(
+            f"YouTube thumbnail resumable init failed (status={status_code}): "
+            f"{json.dumps(init_resp, ensure_ascii=False)[:1000]}"
+        )
+
+    put_resp = session.put(
+        upload_url,
+        data=thumb_bytes,
+        headers={
+            "Content-Type": thumb_mime,
+            "Content-Length": str(len(thumb_bytes)),
+        },
+        timeout=60,
+    )
+    if put_resp.status_code not in (200, 201):
+        raise RuntimeError(f"YouTube thumbnail upload failed ({put_resp.status_code}): {put_resp.text[:500]}")
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Publish ready episodes from Google Drive MWN_YouTube_Queue to YouTube via Composio.")
+    ap.add_argument("--skip-jitter", action="store_true", help="Run immediately without random 300-1500s delay.")
+    ap.add_argument("--jitter-min-sec", type=int, default=300)
+    ap.add_argument("--jitter-max-sec", type=int, default=1500)
+    ap.add_argument("--queue-folder-name", default=os.environ.get("GDRIVE_QUEUE_FOLDER_NAME", "MWN_YouTube_Queue"))
+    ap.add_argument("--queue-folder-id", default=os.environ.get("GDRIVE_QUEUE_FOLDER_ID", ""))
+    ap.add_argument("--dry-run", action="store_true", help="Assemble and verify locally without uploading or deleting.")
+    args = ap.parse_args()
+
+    current_step = "jitter"
+    jitter_seconds = 0
+    episode_name = ""
+
+    try:
+        if not args.skip_jitter and args.jitter_max_sec > 0:
+            jitter_seconds = random.randint(args.jitter_min_sec, args.jitter_max_sec)
+            print(f"[JITTER] Sleeping {jitter_seconds}s before processing...")
+            time.sleep(jitter_seconds)
+        else:
+            print("[JITTER] Skipped (jitter_seconds=0).")
+
+        session = requests.Session()
+
+        current_step = "gdrive_auth"
+        access_token = get_gdrive_access_token(session)
+        drive_email = verify_drive_account(session, access_token)
+
+        current_step = "gdrive_scan"
+        queue_id = find_queue_folder_id(session, access_token, args.queue_folder_name, args.queue_folder_id)
+        ready_episodes = scan_ready_episodes(session, access_token, queue_id)
+        if not ready_episodes:
+            payload = {
+                "status": "no_ready_episodes",
+                "drive_email": drive_email,
+                "queue_folder": args.queue_folder_name,
+                "jitter_seconds": jitter_seconds,
+                "timestamp": utc_now_iso(),
+            }
+            emit_json_result(payload)
+            write_step_summary(
+                f"### YouTube Queue Publisher — Idle\n- No `_READY.txt` episode folders found in `{args.queue_folder_name}`.\n- **Jitter (s):** `{jitter_seconds}`"
+            )
+            return 0
+
+        folder, files = ready_episodes[0]
+        episode_name = str(folder.get("name") or folder.get("id"))
+        episode_folder_id = str(folder["id"])
+        print(f"[QUEUE] Processing episode: {episode_name} (id={episode_folder_id})")
+
+        with tempfile.TemporaryDirectory(prefix="mwn_yt_") as tmp:
+            work_dir = Path(tmp)
+
+            current_step = "download_and_merge"
+            prepared = download_and_prepare_episode(session, access_token, files, work_dir)
+
+            if args.dry_run:
+                payload = {
+                    "status": "dry_run_ok",
+                    "episode": episode_name,
+                    "episode_folder_id": episode_folder_id,
+                    "sha256": prepared["sha256"],
+                    "mp4_size": prepared["mp4_size"],
+                    "thumbnail_file": prepared["thumb_name"],
+                    "drive_deleted": False,
+                    "jitter_seconds": jitter_seconds,
+                    "timestamp": utc_now_iso(),
+                }
+                emit_json_result(payload)
+                return 0
+
+            current_step = "resolve_youtube_account"
+            comp_key = (os.environ.get("YOUTUBE_COMPOSIO_API_KEY") or os.environ.get("COMPOSIO_API_KEY") or "").strip()
+            if not comp_key:
+                raise RuntimeError("Missing COMPOSIO_API_KEY (or YOUTUBE_COMPOSIO_API_KEY).")
+            yt_account = resolve_youtube_account(session, comp_key)
+            print(
+                f"[YOUTUBE] Selected account: {yt_account['id']} "
+                f"({yt_account['channel_title']} / {yt_account['custom_url']})"
+            )
+
+            current_step = "upload_youtube_video"
+            video_id = upload_youtube_video_resumable(
+                session, comp_key, prepared["mp4_path"], prepared["meta"]
+            )
+            print(f"[YOUTUBE] Video uploaded (unlisted): video_id={video_id}")
+
+            current_step = "upload_youtube_thumbnail"
+            upload_youtube_thumbnail_resumable(
+                session, comp_key, video_id, prepared["thumb_path"], prepared["thumb_mime"]
+            )
+            print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
+
+        current_step = "gdrive_cleanup"
+        drive_delete_folder(session, access_token, episode_folder_id)
+        print(f"[DRIVE] Deleted episode folder: {episode_name} ({episode_folder_id})")
+
+        payload = {
+            "status": "success",
+            "episode": episode_name,
+            "episode_folder_id": episode_folder_id,
+            "video_id": video_id,
+            "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
+            "watch_url": f"https://youtu.be/{video_id}",
+            "privacy_status": "unlisted",
+            "channel": yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"],
+            "thumbnail_file": prepared["thumb_name"],
+            "drive_deleted": True,
+            "jitter_seconds": jitter_seconds,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(payload)
+        write_step_summary(format_success_summary(payload))
+        return 0
+
+    except Exception as exc:
+        tb_str = traceback.format_exc()
+        err_payload = {
+            "status": "error",
+            "episode": episode_name,
+            "step_failed": current_step,
+            "error_message": str(exc),
+            "traceback": tb_str,
+            "drive_deleted": False,
+            "jitter_seconds": jitter_seconds,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(err_payload)
+        write_step_summary(format_failure_summary(err_payload))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

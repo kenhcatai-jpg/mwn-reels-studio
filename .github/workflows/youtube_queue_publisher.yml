@@ -1,0 +1,43 @@
+name: YouTube Queue Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_jitter:
+        description: "Skip random 5-25 min natural jitter (set true for manual testing)"
+        type: boolean
+        default: false
+        required: false
+
+concurrency:
+  group: mwn-youtube-queue-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish-youtube-queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install --quiet requests
+      - name: Publish ready YouTube episode from Google Drive
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          YOUTUBE_COMPOSIO_API_KEY: ${{ secrets.YOUTUBE_COMPOSIO_API_KEY }}
+          YOUTUBE_COMPOSIO_ACCOUNT: ${{ secrets.YOUTUBE_COMPOSIO_ACCOUNT }}
+          GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_QUEUE_FOLDER_ID: ${{ secrets.GDRIVE_QUEUE_FOLDER_ID }}
+          GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.skip_jitter }}" = "true" ]; then
+            ARGS="--skip-jitter"
+          fi
+          python3 scripts/youtube_queue_publisher.py $ARGS
