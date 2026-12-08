@@ -188,7 +188,12 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 "pwa_app_installed": 0,
             }
 
-        # 1B. Event counts per pagePath (scroll, click, generate_lead, newsletter_signup)
+        # 1B. Event counts per pagePath (scroll, deep_read_scroll, click, elesurvivor_click, generate_lead, newsletter_signup)
+        default_scroll_by_path: dict[str, int] = {}
+        deep_scroll_by_path: dict[str, int] = {}
+        custom_ele_by_path: dict[str, int] = {}
+        domain_ele_by_path: dict[str, int] = {}
+
         req_events = RunReportRequest(
             property=prop_name,
             dimensions=[Dimension(name="pagePath"), Dimension(name="eventName")],
@@ -218,9 +223,13 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 },
             )
             if ev_name == "scroll":
-                entry["scroll_events"] += ev_count
+                default_scroll_by_path[path] = default_scroll_by_path.get(path, 0) + ev_count
+            elif ev_name == "deep_read_scroll":
+                deep_scroll_by_path[path] = deep_scroll_by_path.get(path, 0) + ev_count
             elif ev_name == "click":
                 entry["outbound_clicks"] += ev_count
+            elif ev_name == "elesurvivor_click":
+                custom_ele_by_path[path] = custom_ele_by_path.get(path, 0) + ev_count
             elif ev_name in ("generate_lead", "newsletter_signup"):
                 entry["lead_events"] += ev_count
             elif ev_name == "pwa_install_click":
@@ -243,9 +252,19 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 domain = (row.dimension_values[1].value or "").strip().lower()
                 cnt = int(float(row.metric_values[0].value or 0))
                 if "elesurvivor.com" in domain and path in pages_map:
-                    pages_map[path]["elesurvivor_clicks"] += cnt
-        except Exception:
-            pass
+                    domain_ele_by_path[path] = domain_ele_by_path.get(path, 0) + cnt
+        except Exception as e:
+            print(f"[GA4] linkDomain query warning: {e}")
+
+        for path, entry in pages_map.items():
+            entry["scroll_events"] = max(
+                default_scroll_by_path.get(path, 0),
+                deep_scroll_by_path.get(path, 0),
+            )
+            entry["elesurvivor_clicks"] = max(
+                custom_ele_by_path.get(path, 0),
+                domain_ele_by_path.get(path, 0),
+            )
 
         # 1D. Optional pageTitle breakdown for PWA install events
         page_titles: dict[str, str] = {}
