@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-08T08:11:14+07:00",
+  "updated_at": "2026-12-08T10:11:12+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 259,
+    "ttfb_ms": 677,
     "seo_score": 100,
-    "published_articles": 119,
-    "sitemap_urls": 122,
+    "published_articles": 120,
+    "sitemap_urls": 123,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 259
+        "ms": 677
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 84,
-        "detail": "122 URL"
+        "ms": 152,
+        "detail": "123 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 239
+        "ms": 194
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 239,
+        "ms": 284,
         "detail": "20 mục"
       },
       {
@@ -97,10 +97,10 @@
     {
       "date": "2026-12-08",
       "status_code": 200,
-      "ttfb_ms": 259,
+      "ttfb_ms": 677,
       "seo_score": 100,
-      "published_articles": 119,
-      "sitemap_urls": 122
+      "published_articles": 120,
+      "sitemap_urls": 123
     }
   ],
   "traffic": {
@@ -558,8 +558,8 @@
       },
       {
         "date": "2026-12-08",
-        "visits": 9,
-        "pageviews": 9
+        "visits": 14,
+        "pageviews": 14
       },
       {
         "date": "2026-12-09",
@@ -602,17 +602,17 @@
       },
       {
         "date": "2026-12-08",
-        "visits": 0
+        "visits": 4
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 3
+        "visits": 4
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 29
+        "visits": 33
       },
       {
         "name": "Direct",
@@ -632,7 +632,12 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 18
+        "visits": 20
+      },
+      {
+        "source": "fb_agw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 4
       },
       {
         "source": "Facebook",
@@ -640,19 +645,14 @@
         "visits": 3
       },
       {
-        "source": "fb_agw",
-        "channel": "Social (Facebook/MXH)",
+        "source": "Google",
+        "channel": "Organic Search",
         "visits": 3
       },
       {
         "source": "fb_atw",
         "channel": "Social (Facebook/MXH)",
         "visits": 3
-      },
-      {
-        "source": "Google",
-        "channel": "Organic Search",
-        "visits": 2
       },
       {
         "source": "bing.com",
@@ -673,16 +673,21 @@
         "source": "kenhcatai-jpg.github.io",
         "channel": "Referral",
         "visits": 1
+      },
+      {
+        "source": "fb_mwn",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 1
       }
     ],
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 8
+        "visits": 9
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 57
+        "visits": 61
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -693,7 +698,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 28
+        "visits": 32
       },
       {
         "code": "VN",
@@ -703,7 +708,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 7
+        "visits": 8
       },
       {
         "code": "IE",
@@ -777,6 +782,18 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/extended-interview-tourist-describes-surreal-moment-when-he-foug-e9006b.html",
+        "title": "Extended interview: Tourist describes \"surreal\" moment when he fought off crocodile in Mexico — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/extended-interview-tourist-describes-surreal-moment-when-he-foug-e9006b.html"
+      },
+      {
+        "path": "/articles/texas-has-a-plan-to-commercialize-advanced-nuclear-f82e65.html",
+        "title": "Texas has a plan to commercialize advanced nuclear — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/texas-has-a-plan-to-commercialize-advanced-nuclear-f82e65.html"
+      },
+      {
         "path": "/articles/nearly-5-million-under-tornado-watch-in-us-amid-severe-weather-i-72429d.html",
         "title": "Nearly 5 million under tornado watch in US amid severe weather in south — MWN",
         "views": 2,
@@ -811,18 +828,6 @@
         "title": "Winter Blackout Readiness: How U.S. Households Can Survive 72 Hours Off-Grid — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html"
-      },
-      {
-        "path": "/articles/surprise-6-000-fall-in-us-jobs-in-november-ahead-of-fed-rate-dec-ad5fff.html",
-        "title": "Surprise 6,000 fall in US jobs in November ahead of Fed rate decision — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/surprise-6-000-fall-in-us-jobs-in-november-ahead-of-fed-rate-dec-ad5fff.html"
-      },
-      {
-        "path": "/articles/heres-the-latest-86753d.html",
-        "title": "Here’s the latest. — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/heres-the-latest-86753d.html"
       }
     ]
   }
