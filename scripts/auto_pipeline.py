@@ -199,16 +199,126 @@ COMMENT_STYLE_OPTIONS = {
 
 READINESS_KEYWORDS = (
     "storm", "flood", "blackout", "grid", "outage", "hurricane", "wildfire",
-    "winter", "emergency", "earthquake", "earth", "readiness", "preparedness",
+    "winter", "emergency", "earthquake", "readiness", "preparedness",
     "power", "tornado", "blizzard", "heatwave", "freeze", "backup",
+)
+
+READINESS_RE = re.compile(
+    r"\b("
+    r"storms?|floods?|flooding|blackouts?|power grid|grid|outages?|hurricanes?|"
+    r"wildfires?|winter storm|blizzards?|heatwave|heat wave|deep freeze|ice storm|"
+    r"tornado(?:es)?|earthquakes?|emergency|readiness|preparedness|"
+    r"backup power|substation|utility|power lines|generator"
+    r")\b",
+    re.IGNORECASE,
+)
+
+US_GEO_RE = re.compile(
+    r"\b("
+    r"u\.s\.a?|united states|america|americans?|canada|canadian|north america|"
+    r"washington|white house|congress|senate|federal|fema|noaa|nws|"
+    r"ercot|nerc|ferc|epa|doe|midwest|northeast|southeast|southwest|"
+    r"pacific northwest|gulf coast|east coast|west coast|new england|"
+    r"great lakes|appalachia|new york|los angeles|chicago|houston|phoenix|"
+    r"dallas|miami|atlanta|seattle|denver|boston|detroit|philadelphia|"
+    r"alabama|alaska|arizona|arkansas|california|colorado|connecticut|"
+    r"delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|"
+    r"kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|"
+    r"mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|"
+    r"new mexico|north carolina|north dakota|ohio|oklahoma|oregon|"
+    r"pennsylvania|rhode island|south carolina|south dakota|tennessee|"
+    r"texas|utah|vermont|virginia|west virginia|wisconsin|wyoming"
+    r")\b",
+    re.IGNORECASE,
+)
+
+AGW_TOPIC_RE = re.compile(
+    r"\b("
+    r"storms?|floods?|flooding|blackouts?|power grid|grid|outages?|hurricanes?|"
+    r"wildfires?|winter storm|blizzards?|heatwave|heat wave|deep freeze|ice storm|"
+    r"tornado(?:es)?|earthquakes?|emergency|readiness|preparedness|"
+    r"backup power|substation|utility|utility bill|power lines|generator|"
+    r"nuclear|solar|wind power|transmission|transformer|electricity|"
+    r"water main|pipeline|dam|evacuation|drought|severe weather|"
+    r"weather watch|weather warning"
+    r")\b",
+    re.IGNORECASE,
+)
+
+NON_CORE_URL_RE = re.compile(
+    r"/(sports?|entertainment|celebrity|culture|lifestyle|mlb|nfl|nba|nhl)/",
+    re.IGNORECASE,
+)
+
+NON_CORE_RE = re.compile(
+    r"\b("
+    r"mlb|nfl|nba|nhl|mls|ncaa|ufc|pga|fifa|olympics?|"
+    r"baseball|football|basketball|hockey|soccer|tennis|golf|"
+    r"pitcher|pitchers|quarterback|coach|playoffs?|world series|super bowl|"
+    r"guardians|yankees|dodgers|lakers|cowboys|celtics|gambling conspiracy|"
+    r"celebrity|oscars?|grammys?|box office|hollywood|album|concert|"
+    r"actor|actress|singer|reality tv|red carpet"
+    r")\b",
+    re.IGNORECASE,
+)
+
+FOREIGN_LOCAL_RE = re.compile(
+    r"\b("
+    r"nepal|kathmandu|india|pakistan|bangladesh|vietnam|thailand|indonesia|"
+    r"philippines|malaysia|australia|new zealand|u\.k\.|uk|britain|british|"
+    r"england|scotland|wales|london|cornwall|yorkshire|manchester|france|"
+    r"germany|spain|italy|poland|greece|kenya|nigeria|south africa|brazil|"
+    r"argentina|chile|japan|korea"
+    r")\b",
+    re.IGNORECASE,
+)
+
+BBC_UK_VIDEO_RE = re.compile(r"bbc\.(co\.uk|com)/news/(uk|videos)/", re.IGNORECASE)
+
+AGW_WILDLIFE_RE = re.compile(
+    r"\b(otter|otters|wildlife return|bird species|zoo|conservation|fossil|dinosaur|penguin|whale|dolphin|panda|beaver|reintroduced)\b",
+    re.IGNORECASE,
 )
 
 
 def is_readiness_story(story: dict) -> bool:
-    txt = (
-        f"{story.get('title', '')} {story.get('summary', '')} {story.get('category', '')}"
-    ).lower()
-    return any(k in txt for k in READINESS_KEYWORDS)
+    cat = (story.get("category") or "").strip()
+    if cat == "Readiness":
+        return True
+    title_summary = f"{story.get('title', '')} {story.get('summary', '')}".strip()
+    if FOREIGN_LOCAL_RE.search(title_summary) and not US_GEO_RE.search(title_summary):
+        return False
+    return bool(READINESS_RE.search(title_summary) and US_GEO_RE.search(title_summary))
+
+
+def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None) -> tuple[bool, str]:
+    """Deterministic 2-layer filter before AI gatekeeping and for ai_queue items."""
+    url = (story.get("url") or "").strip()
+    cat = (story.get("category") or "").strip()
+    title_summary = f"{story.get('title', '')} {story.get('summary', '')}".strip()
+    full_blob = " ".join([title_summary, " ".join((report or {}).get("paragraphs", [])[:2])])
+
+    if ck in ("agw", "atw", "mwnd", "usfd"):
+        if cat in {"Sport", "Sports", "Culture", "Entertainment", "Lifestyle"}:
+            return False, "excluded_category"
+        if NON_CORE_URL_RE.search(url) or NON_CORE_RE.search(title_summary):
+            return False, "non_core_topic"
+
+    if ck == "agw":
+        if AGW_WILDLIFE_RE.search(title_summary) and not re.search(
+            r"\b(blackout|outage|power grid|hurricane|tornado|wildfire)\b", title_summary, re.IGNORECASE
+        ):
+            return False, "agw_wildlife_non_grid"
+        has_us_geo = bool(US_GEO_RE.search(full_blob))
+        has_title_us_geo = bool(US_GEO_RE.search(title_summary))
+        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url)) and not has_title_us_geo:
+            return False, "agw_foreign_local"
+        if not has_us_geo and cat != "Readiness":
+            return False, "agw_missing_us_geo"
+        if not AGW_TOPIC_RE.search(title_summary) and cat != "Readiness":
+            return False, "agw_missing_grid_weather_topic"
+
+    return True, "ok"
 
 
 def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: str = "USNews") -> str:
@@ -524,15 +634,22 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
     return script
 
 
-def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list | None = None) -> dict | str | None:
+def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list | None = None, reports: dict | None = None) -> dict | str | None:
     """Uses Gemini as a strict editorial gatekeeper (PASS/FAIL) to pick the best genuine niche story."""
     rule = ch.get("niche_rule", "")
     if not rule or not candidates or not GEMINI_KEYS:
         return None
-    listing = "\n".join(
-        f"[{i}] ({c.get('category', '')}) {c.get('title', '')} — {(c.get('summary') or '')[:110]}"
-        for i, c in enumerate(candidates[:18])
-    )
+    lines = []
+    for i, c in enumerate(candidates[:18]):
+        c_url = c.get("url", "")
+        domain = urllib.parse.urlparse(c_url).netloc.replace("www.", "") or c.get("source", "")
+        snippet = (c.get("summary") or "").strip()
+        if len(snippet) < 80 and reports and c_url in reports:
+            paras = reports[c_url].get("paragraphs") or []
+            if paras:
+                snippet = f"{snippet} {paras[0]}".strip()
+        lines.append(f"[{i}] ({c.get('category', '')} | {domain}) {c.get('title', '')} — {snippet[:240]}")
+    listing = "\n".join(lines)
     sys_prompt = (
         f"You are the strict editorial gatekeeper for '{ch['name']}'.\n"
         f"CHANNEL NICHE RULE: {rule}\n"
@@ -795,6 +912,16 @@ def main():
                 c_title = cand.get("title") or ""
                 c_norm = normalize_title(c_title)
                 safe_ok, _ = is_safe_story({"title": c_title, "summary": ""})
+                hard_ok, hard_reason = passes_channel_hard_filter(
+                    ck,
+                    {"url": c_url, "title": c_title, "summary": cand.get("caption", ""), "category": cand.get("category", "")},
+                    reports.get(c_url),
+                )
+                if not hard_ok:
+                    print(f"[{ck.upper()}] [SKIP AI_QUEUE] {c_title[:60]} ({hard_reason})")
+                    if args.dry_run:
+                        break
+                    continue
                 if safe_ok and c_url not in (global_posted_urls | used_urls_this_run) and c_norm not in (global_posted_titles | used_titles_this_run):
                     q_item = cand
                     break
@@ -834,19 +961,29 @@ def main():
                 if not base_pool:
                     print(f"[{ck.upper()}] [SKIP] No unique safe story available (zero-duplicate policy)")
                     continue
+                filtered_pool = [
+                    a for a in base_pool
+                    if passes_channel_hard_filter(ck, a, reports.get(a["url"]))[0]
+                ]
+                if not filtered_pool:
+                    print(f"[{ck.upper()}] [SKIP] No story passed 2-layer hard filter — skipping channel")
+                    continue
                 pref_cats = ch.get("preferred_categories") or []
                 top_cats = ch_strat.get("top_categories") or []
-                cat_top = [a for a in base_pool if a.get("category") in pref_cats and a.get("category") in top_cats]
-                cat_rest = [a for a in base_pool if a.get("category") in pref_cats and a.get("category") not in top_cats]
-                other_top = [a for a in base_pool if a.get("category") not in pref_cats and a.get("category") in top_cats]
-                rest_pool = [a for a in base_pool if a.get("category") not in pref_cats and a.get("category") not in top_cats]
+                cat_top = [a for a in filtered_pool if a.get("category") in pref_cats and a.get("category") in top_cats]
+                cat_rest = [a for a in filtered_pool if a.get("category") in pref_cats and a.get("category") not in top_cats]
+                other_top = [a for a in filtered_pool if a.get("category") not in pref_cats and a.get("category") in top_cats]
+                rest_pool = [a for a in filtered_pool if a.get("category") not in pref_cats and a.get("category") not in top_cats]
                 cat_first = cat_top + cat_rest
                 ranked_candidates = (cat_first + other_top + rest_pool)[:18]
-                story = ai_pick_niche_story(ch, ranked_candidates, top_cats) if ch.get("niche_rule") else None
+                story = ai_pick_niche_story(ch, ranked_candidates, top_cats, reports=reports) if ch.get("niche_rule") else None
                 if story == "REJECTED":
                     print(f"[{ck.upper()}] [SKIP] No story passed strict niche_rule — skipping channel")
                     continue
                 if story is None:
+                    if ch.get("niche_rule"):
+                        print(f"[{ck.upper()}] [SKIP] AI gatekeeper unavailable (fail-closed for niche channel) — skipping")
+                        continue
                     pool = cat_first if cat_first else (other_top + rest_pool)
                     story = random.choice(pool[:8])
                 used_urls_this_run.add(story["url"])

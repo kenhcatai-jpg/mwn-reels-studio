@@ -68,15 +68,63 @@ STOPWORDS = {
 }
 
 US_LIFE_CATEGORY_WEIGHTS = {
-    "US & Canada": 3.0,
-    "Business": 2.6,
-    "Earth": 2.5,
-    "Readiness": 2.8,
+    "Readiness": 3.0,
+    "Business": 2.9,
+    "Earth": 2.6,
+    "US & Canada": 2.4,
     "Innovation": 1.2,
     "World": 0.4,
 }
 
-EXCLUDED_CATEGORIES = {"Sport", "Culture"}
+EXCLUDED_CATEGORIES = {"Sport", "Sports", "Culture", "Entertainment", "Lifestyle"}
+
+NON_CORE_URL_RE = re.compile(
+    r"/(sports?|entertainment|celebrity|culture|lifestyle|mlb|nfl|nba|nhl)/",
+    re.IGNORECASE,
+)
+
+NON_CORE_RE = re.compile(
+    r"\b("
+    r"mlb|nfl|nba|nhl|mls|ncaa|ufc|pga|fifa|olympics?|"
+    r"baseball|football|basketball|hockey|soccer|tennis|golf|"
+    r"pitcher|pitchers|quarterback|coach|playoffs?|world series|super bowl|"
+    r"guardians|yankees|dodgers|lakers|cowboys|celtics|gambling conspiracy|"
+    r"celebrity|oscars?|grammys?|box office|hollywood|album|concert|"
+    r"actor|actress|singer|reality tv|red carpet"
+    r")\b",
+    re.IGNORECASE,
+)
+
+FOREIGN_LOCAL_RE = re.compile(
+    r"\b("
+    r"nepal|kathmandu|india|pakistan|bangladesh|vietnam|thailand|indonesia|"
+    r"philippines|malaysia|australia|new zealand|u\.k\.|uk|britain|british|"
+    r"england|scotland|wales|london|cornwall|yorkshire|manchester|france|"
+    r"germany|spain|italy|poland|greece|kenya|nigeria|south africa|brazil|"
+    r"argentina|chile|japan|korea"
+    r")\b",
+    re.IGNORECASE,
+)
+
+US_GEO_RE = re.compile(
+    r"\b("
+    r"u\.s\.a?|united states|america|americans?|stateside|washington|"
+    r"white house|congress|senate|federal|fema|noaa|nws|ercot|nerc|ferc|"
+    r"epa|faa|doe|cdc|fda|fbi|irs|fed|federal reserve|wall street|"
+    r"midwest|northeast|southeast|southwest|pacific northwest|gulf coast|"
+    r"east coast|west coast|new england|great lakes|appalachia|"
+    r"new york|los angeles|chicago|houston|phoenix|dallas|miami|atlanta|"
+    r"seattle|denver|boston|detroit|philadelphia|"
+    r"alabama|alaska|arizona|arkansas|california|colorado|connecticut|"
+    r"delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|"
+    r"kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|"
+    r"mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|"
+    r"new mexico|north carolina|north dakota|ohio|oklahoma|oregon|"
+    r"pennsylvania|rhode island|south carolina|south dakota|tennessee|"
+    r"texas|utah|vermont|virginia|west virginia|wisconsin|wyoming"
+    r")\b",
+    re.IGNORECASE,
+)
 
 TOPIC_KEYWORDS = {
     "economy": (
@@ -95,9 +143,9 @@ TOPIC_KEYWORDS = {
         "readiness", "emergency", "dam", "substation", "energy",
     ),
     "us_news": (
-        "u.s.", "us ", "america", "american", "congress", "senate", "house",
-        "white house", "supreme court", "washington", "state", "governor", "fbi",
-        "cdc", "fda", "epa", "border", "pentagon",
+        "u.s.", "united states", "american", "congress", "senate",
+        "white house", "supreme court", "governor", "fbi",
+        "cdc", "fda", "epa", "border", "pentagon", "federal", "fema", "irs", "homeland",
     ),
 }
 
@@ -457,7 +505,8 @@ def is_duplicate_story(article: dict, posts: list[dict], hours: int = 72) -> boo
     return False
 
 
-def classify_topic(article: dict, report: dict) -> str:
+def score_topics(article: dict, report: dict) -> tuple[str, int]:
+    """Return (best_topic, total_keyword_hits) using word-boundary matching."""
     cat = (article.get("category") or "").strip()
     blob = " ".join([
         article.get("title", ""),
@@ -465,23 +514,57 @@ def classify_topic(article: dict, report: dict) -> str:
         " ".join(report.get("paragraphs", [])[:2]),
     ]).lower()
 
-    scores = {t: 0 for t in TOPICS}
+    kw_scores = {t: 0 for t in TOPICS}
     for t, kws in TOPIC_KEYWORDS.items():
         for kw in kws:
-            if kw in blob:
-                scores[t] += 1
+            if re.search(rf"(?<!\w){re.escape(kw)}(?!\w)", blob):
+                kw_scores[t] += 1
 
+    total_kw_hits = sum(kw_scores.values())
+    scores = dict(kw_scores)
     if cat == "Business":
-        scores["economy"] += 2
+        scores["economy"] += 1
     elif cat == "Earth":
-        scores["weather"] += 2
+        scores["weather"] += 1
     elif cat == "Readiness":
-        scores["infrastructure"] += 2
+        scores["infrastructure"] += 1
     elif cat == "US & Canada":
-        scores["us_news"] += 2
+        scores["us_news"] += 1
 
     best = max(TOPICS, key=lambda t: scores[t])
-    return best if scores[best] > 0 else "us_news"
+    return (best if scores[best] > 0 else "us_news"), total_kw_hits
+
+
+def classify_topic(article: dict, report: dict) -> str:
+    topic, _ = score_topics(article, report)
+    return topic
+
+
+def passes_editorial_filter(article: dict, report: dict) -> tuple[bool, str]:
+    """2-layer filter: Layer 1 (US geo + core topic hits), Layer 2 (sports/entertainment/foreign local)."""
+    url = (article.get("url") or "").strip()
+    cat = (article.get("category") or "").strip()
+    title = (article.get("title") or "").strip()
+    summary = (article.get("summary") or "").strip()
+    title_summary = f"{title} {summary}".strip()
+    full_blob = " ".join([title_summary, " ".join((report or {}).get("paragraphs", [])[:2])])
+
+    if cat in EXCLUDED_CATEGORIES:
+        return False, "excluded_category"
+    if NON_CORE_URL_RE.search(url) or NON_CORE_RE.search(title_summary):
+        return False, "non_core_topic"
+
+    has_us_geo = bool(US_GEO_RE.search(full_blob))
+    has_title_us_geo = bool(US_GEO_RE.search(title_summary))
+    if FOREIGN_LOCAL_RE.search(title_summary) and not has_title_us_geo:
+        return False, "foreign_local"
+    if not has_us_geo and cat != "Readiness":
+        return False, "missing_us_geo"
+
+    _, kw_hits = score_topics(article, report)
+    if kw_hits < 1:
+        return False, "zero_topic_hits"
+    return True, "ok"
 
 
 def pick_hook_style(state: dict, day_num: int) -> tuple[str, str | None]:
@@ -513,7 +596,7 @@ def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str
     posts = state.get("posts") or []
     candidates = []
 
-    for idx, art in enumerate(news.get("articles", [])[:45]):
+    for idx, art in enumerate(news.get("articles", [])[:80]):
         url = art.get("url", "")
         cat = (art.get("category") or "").strip()
         title = (art.get("title") or "").strip()
@@ -532,9 +615,13 @@ def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str
             continue
         if is_duplicate_story(art, posts, hours=72):
             continue
+        ok, _ = passes_editorial_filter(art, rep)
+        if not ok:
+            continue
 
-        topic = classify_topic(art, rep)
+        topic, kw_hits = score_topics(art, rep)
         score = US_LIFE_CATEGORY_WEIGHTS.get(cat, 0.5)
+        score += min(kw_hits, 4) * 0.6
         score += max(0.0, 2.0 - idx * 0.05)
         if preferred_topic and topic == preferred_topic:
             score += 1.8
