@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T02:45:59+07:00",
+  "updated_at": "2026-12-09T02:50:59+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -13,12 +13,12 @@
       "status": "ok"
     },
     "youtube_data_api": {
-      "connected": true,
-      "status": "playlist_http_403"
+      "connected": false,
+      "status": "http_403"
     },
     "ga4": {
-      "connected": false,
-      "status": "not_configured"
+      "connected": true,
+      "status": "ok"
     }
   },
   "impressions_api_available": false,
