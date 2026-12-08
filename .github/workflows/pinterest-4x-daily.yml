@@ -1,8 +1,6 @@
 name: Daily 4x Pinterest Vertical Pins
 
 on:
-  schedule:
-    - cron: "17 1,13,17,21 * * *"
   workflow_dispatch:
     inputs:
       immediate:
@@ -45,7 +43,7 @@ jobs:
           ARGS=""
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
-          elif [ "${{ inputs.immediate }}" != "true" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+          elif [ "${{ inputs.immediate }}" != "true" ]; then
             ARGS="$ARGS --jitter-max-sec 900"
           fi
           if [ -n "${{ inputs.category }}" ]; then
