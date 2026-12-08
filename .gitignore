@@ -1,3 +1,9 @@
 out/
+tmp/
 models/
 __pycache__/
+*.py[cod]
+*.mp4
+*.wav
+*.log
+.DS_Store

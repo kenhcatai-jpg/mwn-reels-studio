@@ -591,8 +591,13 @@ def main():
         total += process_bluesky(b_handle, b_pw, seen, mark_seen, args.dry_run, strategy)
 
     if not args.dry_run and dirty[0]:
+        try:
+            from cleanup_storage import prune_id_list
+            seen_list = prune_id_list(seen_list, max_items=1000)
+        except Exception:
+            seen_list = seen_list[-1000:]
         state_path.parent.mkdir(parents=True, exist_ok=True)
-        state_path.write_text(json.dumps(seen_list[-2000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        state_path.write_text(json.dumps(seen_list, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"[AUTO-REPLY] Finished. Sent {total} natural newsroom replies.")
 
 

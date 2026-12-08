@@ -221,7 +221,11 @@ def main():
         "by_page": {p["page_id"]: {"reach": p["reach"], "views": p["views"], "engagement": p["engagement"], "followers": p["followers"]} for p in pages_out},
     })
     daily.sort(key=lambda x: x["date"])
-    daily = daily[-180:]
+    try:
+        from cleanup_storage import prune_timestamped_records
+        daily = prune_timestamped_records(daily, ts_keys=("date",), retention_days=90, max_items=1000)
+    except Exception:
+        daily = daily[-180:]
 
     out = {
         "updated_at": now_vn.isoformat(timespec="seconds"),

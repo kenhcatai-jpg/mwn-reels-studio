@@ -215,6 +215,16 @@ def load_state(path: Path) -> dict:
 
 
 def save_state(path: Path, state: dict) -> None:
+    try:
+        from cleanup_storage import prune_id_list, prune_timestamped_records
+        if isinstance(state.get("posts"), list):
+            state["posts"] = prune_timestamped_records(
+                state["posts"], ts_keys=("posted_at", "posted_ts"), retention_days=90, max_items=1000
+            )
+        if isinstance(state.get("replied_comment_ids"), list):
+            state["replied_comment_ids"] = prune_id_list(state["replied_comment_ids"], max_items=1000)
+    except Exception:
+        pass
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

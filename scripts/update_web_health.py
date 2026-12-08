@@ -435,7 +435,13 @@ def main():
         "published_articles": health["published_articles"],
         "sitemap_urls": health["sitemap_urls"],
     })
-    health_hist = sorted(health_hist, key=lambda x: x["date"])[-180:]
+    try:
+        from cleanup_storage import prune_timestamped_records
+        health_hist = prune_timestamped_records(
+            sorted(health_hist, key=lambda x: x["date"]), ts_keys=("date",), retention_days=90, max_items=1000
+        )
+    except Exception:
+        health_hist = sorted(health_hist, key=lambda x: x["date"])[-180:]
 
     prev_traffic = prev.get("traffic") if isinstance(prev.get("traffic"), dict) else None
     has_prev_traffic = bool(

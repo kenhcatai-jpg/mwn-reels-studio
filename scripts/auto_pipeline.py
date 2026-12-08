@@ -8,6 +8,12 @@ import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.pa
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:
+    from cleanup_storage import prune_timestamped_records
+except ImportError:
+    def prune_timestamped_records(items, **_kwargs):
+        return items[-1000:] if isinstance(items, list) else items
+
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_BASE = "https://mwnwire.live"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -740,7 +746,8 @@ def post_first_comment(comp_key: str, ck: str, page_id: str, pid: str, cmsg: str
                         if rec.get("post_id") == pid:
                             rec["composite_id"] = gpid
                             break
-                    posted_path.write_text(json.dumps(posted[-600:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
+                    posted_path.write_text(json.dumps(posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                     print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
                     break
     except Exception as e:
@@ -1117,9 +1124,24 @@ def main():
                         "first_comment_text": clean_comment,
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
-                    posted_path.write_text(json.dumps(posted[-600:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
+                    posted_path.write_text(json.dumps(posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                 else:
                     print(f"  [PUBLISH FAILED] {ck.upper()} returned empty post_id; skipping posted_reels.json log")
+
+            # Clean up local intermediate render/audio/broll files for this channel
+            if not args.dry_run:
+                for tmp_f in (
+                    mp4_path,
+                    wav_path,
+                    out_dir / f"{ck}_timings.json",
+                    out_dir / f"{ck}_auto_script.json",
+                    *out_dir.glob(f"{ck}_broll_*.mp4"),
+                ):
+                    try:
+                        tmp_f.unlink(missing_ok=True)
+                    except Exception:
+                        pass
 
 
         except Exception as exc:

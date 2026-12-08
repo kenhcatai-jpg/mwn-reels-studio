@@ -633,8 +633,13 @@ def main():
         "text": post_text,
         "posted_at": datetime.now(timezone.utc).isoformat(),
     })
+    try:
+        from cleanup_storage import prune_timestamped_records
+        posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
+    except Exception:
+        posted = posted[-1000:]
     posted_path.parent.mkdir(parents=True, exist_ok=True)
-    posted_path.write_text(json.dumps(posted[-400:], indent=2, ensure_ascii=False), encoding="utf-8")
+    posted_path.write_text(json.dumps(posted, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
