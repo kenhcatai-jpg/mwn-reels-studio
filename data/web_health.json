@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T00:11:31+07:00",
+  "updated_at": "2026-12-09T02:11:26+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 185,
+    "ttfb_ms": 79,
     "seo_score": 100,
-    "published_articles": 152,
-    "sitemap_urls": 156,
+    "published_articles": 158,
+    "sitemap_urls": 162,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 185
+        "ms": 79
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 162,
-        "detail": "156 URL"
+        "ms": 45,
+        "detail": "162 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 132
+        "ms": 53
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 130,
+        "ms": 51,
         "detail": "20 mục"
       },
       {
@@ -105,10 +105,10 @@
     {
       "date": "2026-12-09",
       "status_code": 200,
-      "ttfb_ms": 185,
+      "ttfb_ms": 79,
       "seo_score": 100,
-      "published_articles": 152,
-      "sitemap_urls": 156
+      "published_articles": 158,
+      "sitemap_urls": 162
     }
   ],
   "traffic": {
@@ -571,8 +571,8 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 13,
+        "pageviews": 13
       }
     ],
     "fb_daily": [
@@ -610,7 +610,7 @@
       },
       {
         "date": "2026-12-08",
-        "visits": 7
+        "visits": 11
       }
     ],
     "channels": [
@@ -620,7 +620,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 37
+        "visits": 45
       },
       {
         "name": "Direct",
@@ -640,7 +640,12 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 21
+        "visits": 23
+      },
+      {
+        "source": "fb_atw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 5
       },
       {
         "source": "Google",
@@ -648,12 +653,12 @@
         "visits": 4
       },
       {
-        "source": "fb_agw",
+        "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
         "visits": 4
       },
       {
-        "source": "fb_atw",
+        "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
         "visits": 4
       },
@@ -665,7 +670,7 @@
       {
         "source": "fb_mwn",
         "channel": "Social (Facebook/MXH)",
-        "visits": 2
+        "visits": 3
       },
       {
         "source": "PWA",
@@ -686,11 +691,6 @@
         "source": "bsky",
         "channel": "Social (Facebook/MXH)",
         "visits": 1
-      },
-      {
-        "source": "go.bsky.app",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 1
       }
     ],
     "devices": [
@@ -700,7 +700,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 65
+        "visits": 78
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -711,22 +711,22 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 40
+        "visits": 43
       },
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 20
+        "visits": 28
       },
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 9
+        "visits": 10
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 7
+        "visits": 8
       },
       {
         "code": "CA",
@@ -773,8 +773,20 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 31,
+        "views": 35,
         "url": "https://mwnwire.live/"
+      },
+      {
+        "path": "/alerts.html",
+        "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
+        "views": 4,
+        "url": "https://mwnwire.live/alerts.html"
+      },
+      {
+        "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
+        "title": "Planning for a Retirement They Didn’t Think They’d Live to See — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html"
       },
       {
         "path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
@@ -793,6 +805,12 @@
         "title": "Editorial Policy & Standards — Meridian World News (MWN)",
         "views": 3,
         "url": "https://mwnwire.live/editorial-policy.html"
+      },
+      {
+        "path": "/articles/koreas-national-ai-datacenter-cracked-through-an-insecure-nvidia-06fcc5.html",
+        "title": "Korea’s national AI datacenter cracked through an insecure Nvidia driver — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/koreas-national-ai-datacenter-cracked-through-an-insecure-nvidia-06fcc5.html"
       },
       {
         "path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
@@ -823,24 +841,6 @@
         "title": "Nearly 5 million under tornado watch in US amid severe weather in south — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/nearly-5-million-under-tornado-watch-in-us-amid-severe-weather-i-72429d.html"
-      },
-      {
-        "path": "/articles/tech-workers-say-ai-means-more-work-more-stress-1867c9.html",
-        "title": "Tech workers say AI means more work, more stress — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/tech-workers-say-ai-means-more-work-more-stress-1867c9.html"
-      },
-      {
-        "path": "/articles/multiple-tornadoes-as-storm-system-pushes-across-south-4afe11.html",
-        "title": "Multiple tornadoes as storm system pushes across South — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/multiple-tornadoes-as-storm-system-pushes-across-south-4afe11.html"
-      },
-      {
-        "path": "/articles/infosys-founder-says-not-hiring-entry-level-staff-due-to-ai-is-a-ff179c.html",
-        "title": "Infosys founder says not hiring entry-level staff due to AI is a business-killer — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/infosys-founder-says-not-hiring-entry-level-staff-due-to-ai-is-a-ff179c.html"
       }
     ]
   },
@@ -848,29 +848,29 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-09T00:11:49+07:00",
+    "updated_at": "2026-12-09T02:11:39+07:00",
     "summary": {
-      "total_views": 14,
-      "total_sessions": 14,
-      "total_engaged_sessions": 5,
-      "avg_session_duration_sec": 12.47,
+      "total_views": 29,
+      "total_sessions": 24,
+      "total_engaged_sessions": 11,
+      "avg_session_duration_sec": 71.85,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
-      "pwa_install_clicks": 0,
+      "pwa_install_clicks": 1,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 2,
+      "deep_read_pages": 5,
       "quick_bounce_pages": 0
     },
     "top_quality_pages": [
       {
-        "page_path": "/",
-        "screen_page_views": 5,
-        "sessions": 5,
-        "engaged_sessions": 1,
-        "average_session_duration": 1.04,
+        "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
+        "screen_page_views": 4,
+        "sessions": 4,
+        "engaged_sessions": 2,
+        "average_session_duration": 29.62,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -879,11 +879,63 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
-        "screen_page_views": 1,
+        "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 2,
+        "average_session_duration": 30.91,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/",
+        "screen_page_views": 6,
+        "sessions": 6,
+        "engaged_sessions": 1,
+        "average_session_duration": 0.86,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/alerts.html",
+        "screen_page_views": 4,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 87.05,
+        "average_session_duration": 1262.11,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
+        "screen_page_views": 2,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 33.13,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 1,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
+        "screen_page_views": 2,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 161.29,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -942,53 +994,14 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 0,
-        "average_session_duration": 0.0,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 0,
-        "average_session_duration": 0.0,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/editorial-policy.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 0,
-        "average_session_duration": 0.0,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 0,
-        "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 31.44,
+        "event_count": 4,
         "conversions": 0
       },
       "fb_usfd": {
@@ -999,10 +1012,10 @@
         "conversions": 0
       },
       "fb_atw": {
-        "sessions": 0,
-        "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 31.16,
+        "event_count": 4,
         "conversions": 0
       },
       "fb_agw": {
@@ -1042,12 +1055,35 @@
       }
     },
     "pwa_metrics": {
-      "install_clicks": 0,
+      "install_clicks": 1,
       "app_installed": 0,
       "return_sessions": 0,
-      "top_articles": [],
-      "by_category": {},
-      "by_desk": {}
+      "top_articles": [
+        {
+          "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
+          "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
+          "title": "Chinese chef's US death sparks outrage in China as Asian stars pay tribute — MWN",
+          "category": "General",
+          "desk": "MWN Wire",
+          "install_clicks": 1,
+          "app_installed": 0,
+          "url": "https://mwnwire.live/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html"
+        }
+      ],
+      "by_category": {
+        "General": {
+          "install_clicks": 1,
+          "app_installed": 0,
+          "articles": 1
+        }
+      },
+      "by_desk": {
+        "MWN Wire": {
+          "install_clicks": 1,
+          "app_installed": 0,
+          "articles": 1
+        }
+      }
     }
   }
 }
