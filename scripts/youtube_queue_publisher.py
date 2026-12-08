@@ -9,7 +9,7 @@ Features:
   secrets.json and briefing_state.json).
 - Supports single .mp4 or multi-part *.part001, *.part002... binary merge with
   strict SHA-256 verification against meta.json.
-- Uploads video as 'unlisted' and sets custom thumbnail via Composio YouTube API.
+- Uploads video as 'public' and sets custom thumbnail via Composio YouTube API.
 - Deletes the Drive episode subfolder ONLY when both video and thumbnail succeed.
 - Writes structured JSON to stdout and Markdown to $GITHUB_STEP_SUMMARY.
 """
@@ -468,7 +468,7 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
     episode = str(meta.get("episode") or meta.get("episode_id") or "").strip()
     date_str = str(meta.get("date") or "").strip()
     scheduled_publish_at = str(meta.get("scheduled_publish_at") or meta.get("publish_at") or "").strip()
-    privacy_status = str(meta.get("privacy_status") or "unlisted").strip()
+    privacy_status = str(meta.get("privacy_status") or "public").strip()
     resolution = str(meta.get("resolution") or "").strip()
     raw_dur = meta.get("duration_seconds")
     duration_seconds = float(raw_dur) if isinstance(raw_dur, (int, float)) else None
@@ -552,7 +552,7 @@ def record_published_episode(
         "utm_campaign": meta.get("utm_campaign") or "",
         "duration_seconds": meta.get("duration_seconds"),
         "resolution": meta.get("resolution") or "",
-        "privacy_status": meta.get("privacy_status") or "unlisted",
+        "privacy_status": meta.get("privacy_status") or "public",
         "channel": channel,
         "watch_url": f"https://youtu.be/{video_id}",
     }
@@ -778,7 +778,7 @@ def upload_youtube_video_resumable(
                     "categoryId": meta["category_id"],
                 },
                 "status": {
-                    "privacyStatus": "unlisted",
+                    "privacyStatus": "public",
                     "selfDeclaredMadeForKids": False,
                 },
             },
@@ -960,7 +960,7 @@ def main() -> int:
             video_id = upload_youtube_video_resumable(
                 session, comp_key, prepared["mp4_path"], prepared["meta"]
             )
-            print(f"[YOUTUBE] Video uploaded (unlisted): video_id={video_id}")
+            print(f"[YOUTUBE] Video uploaded (public): video_id={video_id}")
 
             current_step = "upload_youtube_thumbnail"
             upload_youtube_thumbnail_resumable(
@@ -983,7 +983,7 @@ def main() -> int:
             "video_id": video_id,
             "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
             "watch_url": f"https://youtu.be/{video_id}",
-            "privacy_status": "unlisted",
+            "privacy_status": "public",
             "channel": yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"],
             "thumbnail_file": prepared["thumb_name"],
             "drive_deleted": True,
