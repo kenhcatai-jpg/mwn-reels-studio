@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-08T16:11:15+07:00",
+  "updated_at": "2026-12-08T16:35:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (mwnwire.goatcounter.com)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 289,
+    "ttfb_ms": 313,
     "seo_score": 100,
     "published_articles": 127,
     "sitemap_urls": 130,
@@ -18,14 +18,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 289
+        "ms": 313
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 88,
+        "ms": 167,
         "detail": "130 URL"
       },
       {
@@ -33,14 +33,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 69
+        "ms": 128
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 67,
+        "ms": 150,
         "detail": "20 mục"
       },
       {
@@ -97,7 +97,7 @@
     {
       "date": "2026-12-08",
       "status_code": 200,
-      "ttfb_ms": 289,
+      "ttfb_ms": 313,
       "seo_score": 100,
       "published_articles": 127,
       "sitemap_urls": 130
@@ -830,5 +830,82 @@
         "url": "https://mwnwire.live/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html"
       }
     ]
+  },
+  "ga4": {
+    "connected": false,
+    "status": "error_fallback",
+    "has_data": false,
+    "updated_at": "2026-12-08T16:35:37+07:00",
+    "summary": {
+      "total_views": 0,
+      "total_sessions": 0,
+      "total_engaged_sessions": 0,
+      "avg_session_duration_sec": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "deep_read_pages": 0,
+      "quick_bounce_pages": 0
+    },
+    "top_quality_pages": [],
+    "utm_channels": {
+      "fb_mwn": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0
+      },
+      "fb_usfd": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0
+      },
+      "fb_atw": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0
+      },
+      "fb_agw": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0
+      },
+      "fb_mwnd": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0
+      },
+      "fb_sd": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0
+      },
+      "bsky": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0
+      },
+      "pinterest": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0
+      }
+    }
   }
 }

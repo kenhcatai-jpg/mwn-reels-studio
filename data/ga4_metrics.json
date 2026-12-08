@@ -1,0 +1,80 @@
+{
+  "updated_at": "2026-12-08T16:35:37+07:00",
+  "source": "ga4_data_api",
+  "window_days": 7,
+  "status": "error_fallback",
+  "has_data": false,
+  "summary": {
+    "total_views": 0,
+    "total_sessions": 0,
+    "total_engaged_sessions": 0,
+    "avg_session_duration_sec": 0.0,
+    "scroll_events": 0,
+    "outbound_clicks": 0,
+    "elesurvivor_clicks": 0,
+    "lead_events": 0,
+    "deep_read_pages": 0,
+    "quick_bounce_pages": 0
+  },
+  "pages": [],
+  "utm_channels": {
+    "fb_mwn": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0
+    },
+    "fb_usfd": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0
+    },
+    "fb_atw": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0
+    },
+    "fb_agw": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0
+    },
+    "fb_mwnd": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0
+    },
+    "fb_sd": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0
+    },
+    "bsky": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0
+    },
+    "pinterest": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0
+    }
+  },
+  "utm_rows": [],
+  "error": "403 Google Analytics Data API has not been used in project 556581716815 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/analyticsdata.googleapis.com/overview?project=556581716815 then retry. If you enabled this API recently, wait a few minutes for the a"
+}
