@@ -10,7 +10,7 @@
     "day7_profile_last_alert_vn_date": null,
     "day7_reminder_sent": false,
     "day7_reminder_at": null,
-    "last_metrics_sync_at": "2026-12-08T23:30:32Z",
+    "last_metrics_sync_at": "2026-12-09T13:30:30Z",
     "last_auto_reply_at": null
   },
   "learning": {
@@ -18,12 +18,16 @@
     "qualified_posts": 0,
     "min_qualified_posts": 5,
     "min_engagement": 3,
-    "top_topic": null,
-    "top_hook_style": null,
-    "topic_stats": {},
-    "hook_stats": {},
+    "top_topic": "us_news",
+    "top_hook_style": "contrast",
+    "topic_stats": {
+      "us_news": 0.24
+    },
+    "hook_stats": {
+      "contrast": 0.24
+    },
     "pwa_boost_reasons": [],
-    "updated_at": "2026-12-08T23:30:32Z"
+    "updated_at": "2026-12-09T13:30:30Z"
   },
   "replied_comment_ids": [],
   "posts": [
@@ -47,8 +51,8 @@
         "comments": 0,
         "shares": 0,
         "engagement": 0,
-        "checks": 0,
-        "checked_at": null
+        "checks": 1,
+        "checked_at": "2026-12-09T13:30:30Z"
       }
     },
     {
