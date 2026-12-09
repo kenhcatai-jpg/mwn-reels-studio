@@ -25,6 +25,13 @@ VALID_OUTROS = {
 }
 VALID_COMMENT_STYLES = {"binary_debate", "stat_provoke", "personal_impact", "curiosity_gap"}
 VALID_REPLY_STYLES = {"flip_question", "two_sides", "fact_nudge", "short_human"}
+VALID_LAYOUT_VARIANTS = [
+    "A_editorial_card",
+    "B_fullbleed_kinetic",
+    "C_dark_diagram",
+    "D_split_nyt",
+    "E_stat_flip",
+]
 
 
 def http_get_json(url: str) -> dict:
@@ -556,10 +563,73 @@ def summarize_replies(reply_records: list[dict], default_style: str = "flip_ques
     }
 
 
+def build_layout_scores(scored: list[dict], active_channels: list[str]) -> dict:
+    """Aggregates Views, Engagement, Comments/Clicks and Score per layout_variant for each channel (70/30 loop)."""
+    by_channel: dict[str, dict] = {}
+    global_buckets: dict[str, list[dict]] = {lv: [] for lv in VALID_LAYOUT_VARIANTS}
+
+    def _agg_buckets(items: list[dict]) -> dict:
+        buckets: dict[str, list[dict]] = {lv: [] for lv in VALID_LAYOUT_VARIANTS}
+        for it in items:
+            lv = it.get("layout_variant") or "A_editorial_card"
+            if lv not in buckets:
+                lv = "A_editorial_card"
+            buckets[lv].append(it)
+        layouts_out = {}
+        best_layout = None
+        best_avg = -1.0
+        for lv, arr in buckets.items():
+            n = len(arr)
+            if n == 0:
+                layouts_out[lv] = {
+                    "count": 0, "total_views": 0, "avg_views": 0.0,
+                    "avg_engagement": 0.0, "avg_comments": 0.0, "avg_score": 0.0,
+                }
+                continue
+            tot_v = sum(int(x.get("views") or 0) for x in arr)
+            tot_eng = sum(int(x.get("likes") or 0) + int(x.get("comments") or 0) + int(x.get("clicks") or 0) for x in arr)
+            tot_com = sum(int(x.get("comments") or 0) for x in arr)
+            avg_sc = round(sum(float(x.get("score") or 0.0) for x in arr) / n, 2)
+            layouts_out[lv] = {
+                "count": n,
+                "total_views": tot_v,
+                "avg_views": round(tot_v / n, 1),
+                "avg_engagement": round(tot_eng / n, 2),
+                "avg_comments": round(tot_com / n, 2),
+                "avg_score": avg_sc,
+            }
+            if avg_sc > best_avg:
+                best_avg = avg_sc
+                best_layout = lv
+        return {
+            "total_samples": len(items),
+            "best_layout": best_layout,
+            "layouts": layouts_out,
+        }
+
+    for ck in sorted(set(active_channels) | {x.get("channel", "") for x in scored if x.get("channel")}):
+        ch_items = [x for x in scored if x.get("channel") == ck]
+        by_channel[ck] = _agg_buckets(ch_items)
+        for it in ch_items:
+            lv = it.get("layout_variant") or "A_editorial_card"
+            if lv in global_buckets:
+                global_buckets[lv].append(it)
+
+    return {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "exploit_ratio": 0.70,
+        "explore_ratio": 0.30,
+        "variants": VALID_LAYOUT_VARIANTS,
+        "global": _agg_buckets(scored),
+        "by_channel": by_channel,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-write", action="store_true")
+    ap.add_argument("--write-layout-scores", action="store_true")
     args = ap.parse_args()
 
     posted_path = Path("data/posted_reels.json")
@@ -692,6 +762,11 @@ def main():
     strat["top3"] = global_summary["top3"]
     strat["global"] = global_summary
     strat["by_channel"] = by_channel
+
+    layout_scores = build_layout_scores(scored, sorted(active_channels))
+
+    if (not args.dry_run and not args.no_write) or args.write_layout_scores:
+        Path("data/layout_scores.json").write_text(json.dumps(layout_scores, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     if not args.dry_run and not args.no_write:
         strat_path.write_text(json.dumps(strat, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
