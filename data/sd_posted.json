@@ -10,7 +10,7 @@
     "day7_profile_last_alert_vn_date": null,
     "day7_reminder_sent": false,
     "day7_reminder_at": null,
-    "last_metrics_sync_at": "2026-12-09T18:30:35Z",
+    "last_metrics_sync_at": "2026-12-09T23:30:30Z",
     "last_auto_reply_at": null
   },
   "learning": {
@@ -21,13 +21,15 @@
     "top_topic": "us_news",
     "top_hook_style": "contrast",
     "topic_stats": {
-      "us_news": 0.24
+      "us_news": 0.24,
+      "economy": 0.0
     },
     "hook_stats": {
-      "contrast": 0.24
+      "contrast": 0.24,
+      "question": 0.0
     },
     "pwa_boost_reasons": [],
-    "updated_at": "2026-12-09T18:30:35Z"
+    "updated_at": "2026-12-09T23:30:30Z"
   },
   "replied_comment_ids": [],
   "posts": [
@@ -75,8 +77,8 @@
         "comments": 0,
         "shares": 0,
         "engagement": 0,
-        "checks": 0,
-        "checked_at": null
+        "checks": 1,
+        "checked_at": "2026-12-09T23:30:30Z"
       }
     },
     {
@@ -116,6 +118,30 @@
       "category": "Business",
       "topic": "economy",
       "hook_style": "contrast",
+      "has_link": false,
+      "comment_posted": false,
+      "metrics": {
+        "reactions": 0,
+        "comments": 0,
+        "shares": 0,
+        "engagement": 0,
+        "checks": 0,
+        "checked_at": null
+      }
+    },
+    {
+      "vn_date": "2026-12-10",
+      "day_num": 3,
+      "posted_at": "2026-12-09T23:43:05Z",
+      "posted_ts": 1796859785,
+      "post_id": "122100521445576497",
+      "composite_id": "1494306517102766_122100521487576497",
+      "source_url": "https://www.nytimes.com/2026/12/09/business/congress-china-car-ban.html",
+      "article_url": "https://mwnwire.live/articles/house-votes-to-ban-sales-of-chinese-cars-in-the-u-s-93b57e.html",
+      "title": "House Votes to Ban Sales of Chinese Cars in the U.S.",
+      "category": "Business",
+      "topic": "us_news",
+      "hook_style": "stat",
       "has_link": false,
       "comment_posted": false,
       "metrics": {
