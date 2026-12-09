@@ -16,6 +16,15 @@ on:
           - unlisted
         default: public
         required: false
+      format_filter:
+        description: "Publish slot filter (all = up to 1 Longform + 1 Short, or restrict to 16:9 / 9:16)"
+        type: choice
+        options:
+          - all
+          - "16:9"
+          - "9:16"
+        default: all
+        required: false
 
 concurrency:
   group: mwn-youtube-queue-publisher
@@ -56,6 +65,10 @@ jobs:
             PRIVACY="public"
           fi
           ARGS="$ARGS --privacy-status $PRIVACY"
+          FMT="${{ inputs.format_filter }}"
+          if [ -n "$FMT" ]; then
+            ARGS="$ARGS --format-filter $FMT"
+          fi
           python3 scripts/youtube_queue_publisher.py $ARGS
       - name: Commit updated youtube_episodes.json
         run: |

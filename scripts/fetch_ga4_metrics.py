@@ -27,6 +27,7 @@ TRACKED_UTM_CHANNELS = (
     "fb_sd",
     "bsky",
     "pinterest",
+    "youtube",
 )
 
 
@@ -85,6 +86,8 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         return "pinterest"
     if "stateside" in s or ("facebook" in s and "stateside" in m):
         return "fb_sd"
+    if "youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts"):
+        return "youtube"
     return None
 
 

@@ -222,18 +222,30 @@ def fetch_data_api_videos(
         if stats.get("subscriberCount") is not None:
             subs_total = int(stats["subscriberCount"])
 
-    pl_st, pl_body = _get(
-        f"https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId={UPLOADS_PLAYLIST_ID}&maxResults=50"
-    )
-    if pl_st != 200:
-        return True, subs_total, videos, f"playlist_http_{pl_st}"
+    vid_ids: list[str] = []
+    seen_vids: set[str] = set()
+    page_token: str | None = None
+    for _ in range(20):  # up to 1,000 uploads
+        pl_ep = f"https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId={UPLOADS_PLAYLIST_ID}&maxResults=50"
+        if page_token:
+            pl_ep += f"&pageToken={urllib.parse.quote(page_token)}"
+        pl_st, pl_body = _get(pl_ep)
+        if pl_st != 200:
+            if not vid_ids:
+                return True, subs_total, videos, f"playlist_http_{pl_st}"
+            break
+        for it in (pl_body.get("items") or []):
+            if not isinstance(it, dict):
+                continue
+            vid = str((it.get("contentDetails") or {}).get("videoId") or "").strip()
+            if vid and vid not in seen_vids:
+                seen_vids.add(vid)
+                vid_ids.append(vid)
+        next_tok = str(pl_body.get("nextPageToken") or "").strip()
+        if not next_tok or next_tok == page_token:
+            break
+        page_token = next_tok
 
-    vid_ids = [
-        str((it.get("contentDetails") or {}).get("videoId") or "").strip()
-        for it in (pl_body.get("items") or [])
-        if isinstance(it, dict)
-    ]
-    vid_ids = [v for v in vid_ids if v]
     if not vid_ids:
         return True, subs_total, videos, "ok"
 

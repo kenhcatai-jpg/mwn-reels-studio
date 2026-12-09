@@ -68,15 +68,34 @@ def emit_json_result(payload: dict[str, Any]) -> None:
 
 
 def format_success_summary(payload: dict[str, Any]) -> str:
+    published = payload.get("published")
+    if isinstance(published, list) and len(published) > 1:
+        lines = [
+            f"### YouTube Queue Publisher — Success ({len(published)} episodes)",
+            f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
+            f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
+            "",
+        ]
+        for item in published:
+            lines.extend([
+                f"#### `{item.get('episode')}` (`{item.get('format')}`)",
+                f"- **Video ID:** `{item.get('video_id')}` | **Privacy:** `{item.get('privacy_status')}`",
+                f"- **Watch URL:** {item.get('watch_url')}",
+                f"- **First Comment ID:** `{item.get('comment_id') or 'skipped'}`",
+                f"- **Drive Folder Deleted:** `{item.get('drive_deleted')}`",
+                "",
+            ])
+        return "\n".join(lines)
     return "\n".join([
         "### YouTube Queue Publisher — Success",
-        f"- **Episode:** `{payload.get('episode')}`",
+        f"- **Episode:** `{payload.get('episode')}` (`{payload.get('format') or '16:9'}`)",
         f"- **Channel:** `{payload.get('channel')}`",
         f"- **Video ID:** `{payload.get('video_id')}`",
         f"- **Privacy:** `{payload.get('privacy_status')}`",
         f"- **Studio URL:** {payload.get('studio_url')}",
         f"- **Watch URL:** {payload.get('watch_url')}",
         f"- **Thumbnail:** `{payload.get('thumbnail_file')}`",
+        f"- **First Comment ID:** `{payload.get('comment_id') or 'skipped'}`",
         f"- **Drive Folder Deleted:** `{payload.get('drive_deleted')}`",
         f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
         f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
@@ -496,6 +515,9 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
         if m_utm:
             utm_campaign = m_utm.group(1)
 
+    first_comment = str(meta.get("first_comment") or meta.get("pinned_comment") or "").strip()
+    include_elesurvivor = meta.get("include_elesurvivor")
+
     return {
         "title": title[:100],
         "description": description[:5000],
@@ -514,7 +536,181 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
         "intro_style": intro_style,
         "stat_card_position": stat_card_position,
         "utm_campaign": utm_campaign,
+        "first_comment": first_comment,
+        "include_elesurvivor": include_elesurvivor,
     }
+
+
+EMERGENCY_GEAR_RE = re.compile(
+    r"\b(storm|tornado|hurricane|flood|blackout|outage|power\s*grid|grid|utility|wildfire|"
+    r"blizzard|freeze|ice\s*storm|heatwave|emergency|severe\s*weather|earthquake|preparedness|"
+    r"readiness|72-?hour|backup\s*power|survival|winter\s*storm|cold\s*snap)\b",
+    re.IGNORECASE,
+)
+
+
+def _derive_episode_code(meta: dict[str, Any], episode_name: str) -> str:
+    ep_code = str(meta.get("episode") or "").strip()
+    if not ep_code and episode_name:
+        ep_code = episode_name.split("_")[0].strip()
+    return ep_code
+
+
+def _derive_utm_campaign(meta: dict[str, Any], episode_name: str) -> str:
+    camp = str(meta.get("utm_campaign") or "").strip()
+    if camp:
+        return re.sub(r"[^A-Za-z0-9._-]+", "_", camp).strip("_") or "mwn_yt"
+    ep = _derive_episode_code(meta, episode_name)
+    if ep:
+        return re.sub(r"[^A-Za-z0-9._-]+", "_", ep.lower()).strip("_") or "mwn_yt"
+    return "mwn_yt"
+
+
+def resolve_parent_watch_url(
+    parent_episode: str | None,
+    registry_path: Path = Path("data/youtube_episodes.json"),
+) -> str | None:
+    if not parent_episode or not registry_path.exists():
+        return None
+    target = parent_episode.strip().lower()
+    if not target:
+        return None
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    for item in (data.get("episodes") or []):
+        if not isinstance(item, dict) or not item.get("video_id"):
+            continue
+        if str(item.get("episode") or "").strip().lower() == target:
+            return str(item.get("watch_url") or f"https://youtu.be/{item['video_id']}").strip()
+    return None
+
+
+def enrich_youtube_description(
+    meta: dict[str, Any],
+    episode_name: str,
+    registry_path: Path = Path("data/youtube_episodes.json"),
+) -> tuple[str, str | None]:
+    """Ensure standardized UTM footer links and Shorts parent_episode link exist in description."""
+    desc = str(meta.get("description") or "").strip()
+    fmt = meta.get("format") or "16:9"
+    medium = "youtube_shorts" if fmt == "9:16" else "youtube_longform"
+    campaign = _derive_utm_campaign(meta, episode_name)
+    meta["utm_campaign"] = campaign
+
+    parent_watch_url = None
+    if fmt == "9:16" and meta.get("parent_episode"):
+        parent_watch_url = resolve_parent_watch_url(meta.get("parent_episode"), registry_path=registry_path)
+
+    utm_qs = f"utm_source=youtube&utm_medium={urllib.parse.quote(medium)}&utm_campaign={urllib.parse.quote(campaign)}"
+    alerts_url = f"https://mwnwire.live/alerts.html?{utm_qs}"
+    home_url = f"https://mwnwire.live/?{utm_qs}"
+    newsletter_url = f"https://mwnwire.live/?{utm_qs}#mwn-newsletter-box"
+    elesurvivor_url = f"https://elesurvivor.com/?{utm_qs}"
+
+    footer_lines: list[str] = []
+    desc_lower = desc.lower()
+
+    if parent_watch_url and parent_watch_url.lower() not in desc_lower:
+        footer_lines.append(f"Full Briefing (Longform): {parent_watch_url}")
+    if "mwnwire.live/alerts" not in desc_lower:
+        footer_lines.append(f"Live U.S. Weather Alerts & 72-Hour Blackout Tool (Free, Offline): {alerts_url}")
+    if "mwnwire.live/?" not in desc_lower and "mwnwire.live\n" not in desc_lower and "https://mwnwire.live/" not in desc_lower:
+        footer_lines.append(f"Full U.S. & World Briefings: {home_url}")
+    if "#mwn-newsletter-box" not in desc_lower and "newsletter" not in desc_lower:
+        footer_lines.append(f"7:00 AM U.S. Morning Briefing Newsletter: {newsletter_url}")
+
+    haystack = " ".join([
+        str(meta.get("title") or ""),
+        str(meta.get("topic_arc") or ""),
+        " ".join(meta.get("tags") or []),
+        desc,
+    ])
+    should_include_gear = (
+        meta.get("include_elesurvivor") is True
+        or (meta.get("include_elesurvivor") is not False and bool(EMERGENCY_GEAR_RE.search(haystack)))
+    )
+    if should_include_gear and "elesurvivor.com" not in desc_lower:
+        footer_lines.append(f"Emergency Power & Storm Gear Partner (EleSurvivor, partner link): {elesurvivor_url}")
+
+    if footer_lines:
+        footer_block = "\n\n---\nMeridian World News (MWN) Resources:\n" + "\n".join(footer_lines)
+        if len(desc) + len(footer_block) <= 5000:
+            desc = (desc + footer_block).strip()
+        else:
+            max_base = max(0, 5000 - len(footer_block) - 3)
+            desc = (desc[:max_base].rstrip() + "..." + footer_block)[:5000]
+
+    meta["description"] = desc[:5000]
+    return meta["description"], parent_watch_url
+
+
+def build_first_comment_text(
+    meta: dict[str, Any],
+    episode_name: str,
+    parent_watch_url: str | None = None,
+) -> str:
+    custom = str(meta.get("first_comment") or "").strip()
+    if custom:
+        return custom[:1000]
+    fmt = meta.get("format") or "16:9"
+    medium = "youtube_shorts_comment" if fmt == "9:16" else "youtube_longform_comment"
+    campaign = _derive_utm_campaign(meta, episode_name)
+    utm_qs = f"utm_source=youtube&utm_medium={urllib.parse.quote(medium)}&utm_campaign={urllib.parse.quote(campaign)}"
+    alerts_url = f"https://mwnwire.live/alerts.html?{utm_qs}"
+    newsletter_url = f"https://mwnwire.live/?{utm_qs}#mwn-newsletter-box"
+
+    if fmt == "9:16" and parent_watch_url:
+        return (
+            f"Watch the full briefing here: {parent_watch_url}\n\n"
+            f"Free live U.S. weather alerts & offline 72-hour blackout checklist: {alerts_url}"
+        )
+    return (
+        f"Free live U.S. severe weather alerts & offline 72-hour blackout tool (works offline on your phone): {alerts_url}\n\n"
+        f"Get the free 7:00 AM U.S. Morning Briefing: {newsletter_url}"
+    )
+
+
+def select_ready_slots(
+    session: requests.Session,
+    drive_auth: dict[str, str],
+    ready_episodes: list[tuple[dict[str, Any], list[dict[str, Any]]]],
+    max_longform: int = 1,
+    max_shorts: int = 1,
+    format_filter: str = "all",
+) -> list[tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]]:
+    """Select up to max_longform (16:9) and max_shorts (9:16) ready episodes independently."""
+    selected: list[tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]] = []
+    longform_count = 0
+    shorts_count = 0
+    want_longform = format_filter in ("all", "16:9") and max_longform > 0
+    want_shorts = format_filter in ("all", "9:16") and max_shorts > 0
+
+    for folder, files in ready_episodes:
+        if (not want_longform or longform_count >= max_longform) and (not want_shorts or shorts_count >= max_shorts):
+            break
+        meta_file = next((f for f in files if (f.get("name") or "").lower() == "meta.json"), None)
+        if not meta_file:
+            print(f"[WARN] Skipping folder '{folder.get('name')}' — missing meta.json")
+            continue
+        try:
+            meta = parse_meta_json(drive_download_bytes(session, drive_auth, meta_file["id"]))
+        except Exception as exc:
+            print(f"[WARN] Skipping folder '{folder.get('name')}' — invalid meta.json: {exc}")
+            continue
+
+        fmt = meta.get("format") or "16:9"
+        if fmt == "9:16":
+            if want_shorts and shorts_count < max_shorts:
+                selected.append((folder, files, meta))
+                shorts_count += 1
+        else:
+            if want_longform and longform_count < max_longform:
+                selected.append((folder, files, meta))
+                longform_count += 1
+
+    return selected
 
 
 def resolve_youtube_schedule(meta: dict[str, Any], requested_privacy: str = "public") -> tuple[str, str | None]:
@@ -572,6 +768,7 @@ def record_published_episode(
     channel: str,
     registry_path: Path = Path("data/youtube_episodes.json"),
     episode_folder_id: str = "",
+    comment_id: str | None = None,
 ) -> None:
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     if registry_path.exists():
@@ -608,6 +805,7 @@ def record_published_episode(
         "privacy_status": meta.get("privacy_status") or "public",
         "channel": channel,
         "watch_url": f"https://youtu.be/{video_id}",
+        "first_comment_id": comment_id,
     }
 
     idx = next(
@@ -630,14 +828,18 @@ def record_published_episode(
 
 def download_and_prepare_episode(
     session: requests.Session,
-    access_token: str,
+    access_token: Any,
     files: list[dict[str, Any]],
     work_dir: Path,
+    preloaded_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    meta_file = next((f for f in files if (f.get("name") or "").lower() == "meta.json"), None)
-    if not meta_file:
-        raise RuntimeError("Missing meta.json in episode folder.")
-    meta = parse_meta_json(drive_download_bytes(session, access_token, meta_file["id"]))
+    if preloaded_meta is not None:
+        meta = dict(preloaded_meta)
+    else:
+        meta_file = next((f for f in files if (f.get("name") or "").lower() == "meta.json"), None)
+        if not meta_file:
+            raise RuntimeError("Missing meta.json in episode folder.")
+        meta = parse_meta_json(drive_download_bytes(session, access_token, meta_file["id"]))
 
     part_files = sort_part_files(files)
     mp4_path = work_dir / "episode.mp4"
@@ -940,6 +1142,48 @@ def upload_youtube_thumbnail_resumable(
         raise RuntimeError(f"YouTube thumbnail upload failed ({put_resp.status_code}): {put_resp.text[:500]}")
 
 
+def post_youtube_first_comment(
+    session: requests.Session,
+    comp_key: str,
+    video_id: str,
+    comment_text: str,
+) -> str:
+    """Post a top-level first comment on a published video via YouTube Data API v3 commentThreads.insert."""
+    resp = composio_mcp_call(
+        session,
+        comp_key,
+        "COMPOSIO_PROXY_EXECUTE",
+        {
+            "toolkit_slug": "youtube",
+            "method": "POST",
+            "endpoint": "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
+            "parameters": [
+                {"name": "Content-Type", "type": "header", "value": "application/json; charset=UTF-8"},
+            ],
+            "body": {
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {
+                            "textOriginal": comment_text,
+                        }
+                    },
+                }
+            },
+        },
+    )
+    proxy_data = resp.get("data") or {}
+    status_code = proxy_data.get("status")
+    body = proxy_data.get("data") or {}
+    if status_code not in (200, 201):
+        raise RuntimeError(
+            f"YouTube commentThreads.insert failed (status={status_code}): "
+            f"{json.dumps(resp, ensure_ascii=False)[:800]}"
+        )
+    comment_id = str(body.get("id") or "").strip()
+    return comment_id or "posted"
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -952,6 +1196,10 @@ def main() -> int:
     ap.add_argument("--queue-folder-name", default=os.environ.get("GDRIVE_QUEUE_FOLDER_NAME", "MWN_YouTube_Queue"))
     ap.add_argument("--queue-folder-id", default=os.environ.get("GDRIVE_QUEUE_FOLDER_ID", ""))
     ap.add_argument("--privacy-status", choices=["public", "unlisted"], default=(os.environ.get("YOUTUBE_PRIVACY_STATUS") or "public").strip().lower(), help="YouTube video privacy status (default: public; use unlisted for manual review).")
+    ap.add_argument("--format-filter", choices=["all", "16:9", "9:16"], default="all", help="Filter which format slots to publish (default: all = up to 1 Longform + 1 Short).")
+    ap.add_argument("--max-longform", type=int, default=1, help="Max 16:9 Longform episodes to publish per run (default: 1).")
+    ap.add_argument("--max-shorts", type=int, default=1, help="Max 9:16 Shorts episodes to publish per run (default: 1).")
+    ap.add_argument("--skip-first-comment", action="store_true", help="Skip auto-posting the first comment.")
     ap.add_argument("--dry-run", action="store_true", help="Assemble and verify locally without uploading or deleting.")
     args = ap.parse_args()
 
@@ -977,15 +1225,25 @@ def main() -> int:
         current_step = "gdrive_scan"
         queue_id = find_queue_folder_id(session, drive_auth, args.queue_folder_name, args.queue_folder_id)
         ready_episodes, pending_without_ready = scan_ready_episodes(session, drive_auth, queue_id)
-        if not ready_episodes:
-            print(f"[QUEUE] No _READY.txt found in '{args.queue_folder_name}'. Pending subfolders without _READY.txt: {pending_without_ready} (no Telegram alert; visible to 6x/day audit).")
+        selected_slots = select_ready_slots(
+            session,
+            drive_auth,
+            ready_episodes,
+            max_longform=args.max_longform,
+            max_shorts=args.max_shorts,
+            format_filter=args.format_filter,
+        ) if ready_episodes else []
+
+        if not selected_slots:
+            print(f"[QUEUE] No matching _READY.txt episodes found in '{args.queue_folder_name}' (filter={args.format_filter}). Pending subfolders without _READY.txt: {pending_without_ready}.")
             payload = {
                 "status": "no_ready_episodes",
                 "drive_email": drive_email,
                 "queue_folder": args.queue_folder_name,
-                "ready_count": 0,
+                "format_filter": args.format_filter,
+                "ready_count": len(ready_episodes),
+                "selected_count": 0,
                 "pending_folders_without_ready": pending_without_ready,
-                "schedule_status": "active_daily_16h_vn_from_2026-12-10",
                 "telegram_notified": False,
                 "jitter_seconds": jitter_seconds,
                 "timestamp": utc_now_iso(),
@@ -994,74 +1252,18 @@ def main() -> int:
             pending_str = ", ".join(f"`{name}`" for name in pending_without_ready) if pending_without_ready else "_none_"
             write_step_summary(
                 "\n".join([
-                    "### YouTube Queue Publisher — Idle (No `_READY.txt`)",
+                    "### YouTube Queue Publisher — Idle (No Matching `_READY.txt`)",
                     f"- **Drive Account:** `{drive_email}`",
-                    f"- **Queue Folder:** `{args.queue_folder_name}`",
+                    f"- **Queue Folder:** `{args.queue_folder_name}` (filter: `{args.format_filter}`)",
                     f"- **Pending Subfolders (missing `_READY.txt`):** {pending_str}",
-                    "- **Schedule:** Daily `16:00 Asia/Ho_Chi_Minh` (active from Thu `10/12/2026`, random jitter 300–1500s)",
-                    "- **Notifications:** No Telegram alert (logged cleanly for 6x/day audit inspection)",
                     f"- **Jitter (s):** `{jitter_seconds}`",
                     f"- **Timestamp (UTC):** `{payload['timestamp']}`",
                 ])
             )
             return 0
 
-        folder, files = ready_episodes[0]
-        episode_name = str(folder.get("name") or folder.get("id"))
-        episode_folder_id = str(folder["id"])
-        print(f"[QUEUE] Processing episode: {episode_name} (id={episode_folder_id})")
-
-        with tempfile.TemporaryDirectory(prefix="mwn_yt_") as tmp:
-            work_dir = Path(tmp)
-
-            current_step = "download_and_merge"
-            prepared = download_and_prepare_episode(session, drive_auth, files, work_dir)
-
-            existing = find_existing_published_episode(episode_name, episode_folder_id, prepared["meta"])
-            if existing:
-                print(
-                    f"[IDEMPOTENCY] Episode '{episode_name}' already published as "
-                    f"video_id={existing['video_id']}. Skipping duplicate upload."
-                )
-                drive_deleted = False
-                if not args.dry_run:
-                    try:
-                        drive_delete_folder(session, drive_auth, episode_folder_id)
-                        drive_deleted = True
-                        print(f"[DRIVE] Cleaned up already-published folder: {episode_name} ({episode_folder_id})")
-                    except Exception as cleanup_exc:
-                        print(f"[WARN] Could not delete already-published Drive folder: {cleanup_exc}")
-                payload = {
-                    "status": "skipped_already_published",
-                    "episode": episode_name,
-                    "episode_folder_id": episode_folder_id,
-                    "video_id": existing["video_id"],
-                    "watch_url": existing.get("watch_url") or f"https://youtu.be/{existing['video_id']}",
-                    "drive_deleted": drive_deleted,
-                    "jitter_seconds": jitter_seconds,
-                    "timestamp": utc_now_iso(),
-                }
-                emit_json_result(payload)
-                return 0
-
-            if args.dry_run:
-                eff_priv, eff_pub = resolve_youtube_schedule(prepared["meta"], args.privacy_status)
-                payload = {
-                    "status": "dry_run_ok",
-                    "episode": episode_name,
-                    "episode_folder_id": episode_folder_id,
-                    "sha256": prepared["sha256"],
-                    "mp4_size": prepared["mp4_size"],
-                    "thumbnail_file": prepared["thumb_name"],
-                    "effective_privacy_status": eff_priv,
-                    "effective_publish_at": eff_pub,
-                    "drive_deleted": False,
-                    "jitter_seconds": jitter_seconds,
-                    "timestamp": utc_now_iso(),
-                }
-                emit_json_result(payload)
-                return 0
-
+        yt_account: dict[str, str] | None = None
+        if not args.dry_run:
             current_step = "resolve_youtube_account"
             if not comp_key:
                 raise RuntimeError("Missing COMPOSIO_API_KEY (or YOUTUBE_COMPOSIO_API_KEY).")
@@ -1071,61 +1273,158 @@ def main() -> int:
                 f"({yt_account['channel_title']} / {yt_account['custom_url']})"
             )
 
-            current_step = "upload_youtube_video"
-            privacy_status = args.privacy_status
-            video_id = upload_youtube_video_resumable(
-                session, comp_key, prepared["mp4_path"], prepared["meta"], privacy_status=privacy_status
-            )
-            eff_privacy = prepared["meta"].get("_effective_privacy_status") or privacy_status
-            eff_publish_at = prepared["meta"].get("_effective_publish_at")
-            print(f"[YOUTUBE] Video uploaded ({eff_privacy}, publishAt={eff_publish_at}): video_id={video_id}")
+        slot_results: list[dict[str, Any]] = []
+        for folder, files, preloaded_meta in selected_slots:
+            episode_name = str(folder.get("name") or folder.get("id"))
+            episode_folder_id = str(folder["id"])
+            ep_format = preloaded_meta.get("format") or "16:9"
+            print(f"[QUEUE] Processing {ep_format} episode: {episode_name} (id={episode_folder_id})")
 
-            # Record immediately after video upload so partial failures never cause duplicate uploads
-            channel_label = yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"]
-            prepared["meta"]["privacy_status"] = eff_privacy
-            record_published_episode(
-                video_id,
-                episode_name,
-                prepared["meta"],
-                channel_label,
-                episode_folder_id=episode_folder_id,
-            )
-            print(f"[REGISTRY] Recorded {video_id} in data/youtube_episodes.json")
+            with tempfile.TemporaryDirectory(prefix="mwn_yt_") as tmp:
+                work_dir = Path(tmp)
 
-            thumbnail_error = None
-            if prepared["thumb_path"] and prepared["thumb_mime"]:
-                current_step = "upload_youtube_thumbnail"
-                try:
-                    upload_youtube_thumbnail_resumable(
-                        session, comp_key, video_id, prepared["thumb_path"], prepared["thumb_mime"]
+                current_step = "download_and_merge"
+                prepared = download_and_prepare_episode(
+                    session, drive_auth, files, work_dir, preloaded_meta=preloaded_meta
+                )
+                _, parent_watch_url = enrich_youtube_description(prepared["meta"], episode_name)
+                first_comment_text = build_first_comment_text(
+                    prepared["meta"], episode_name, parent_watch_url=parent_watch_url
+                )
+
+                existing = find_existing_published_episode(episode_name, episode_folder_id, prepared["meta"])
+                if existing:
+                    print(
+                        f"[IDEMPOTENCY] Episode '{episode_name}' already published as "
+                        f"video_id={existing['video_id']}. Skipping duplicate upload."
                     )
-                    print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
-                except Exception as thumb_exc:
-                    thumbnail_error = str(thumb_exc)
-                    print(f"[WARN] Thumbnail upload failed after video uploaded (non-fatal): {thumbnail_error}")
+                    drive_deleted = False
+                    if not args.dry_run:
+                        try:
+                            drive_delete_folder(session, drive_auth, episode_folder_id)
+                            drive_deleted = True
+                            print(f"[DRIVE] Cleaned up already-published folder: {episode_name} ({episode_folder_id})")
+                        except Exception as cleanup_exc:
+                            print(f"[WARN] Could not delete already-published Drive folder: {cleanup_exc}")
+                    slot_results.append({
+                        "status": "skipped_already_published",
+                        "episode": episode_name,
+                        "episode_folder_id": episode_folder_id,
+                        "format": ep_format,
+                        "video_id": existing["video_id"],
+                        "watch_url": existing.get("watch_url") or f"https://youtu.be/{existing['video_id']}",
+                        "drive_deleted": drive_deleted,
+                    })
+                    continue
 
-        current_step = "gdrive_cleanup"
-        drive_delete_folder(session, drive_auth, episode_folder_id)
-        print(f"[DRIVE] Deleted episode folder: {episode_name} ({episode_folder_id})")
+                if args.dry_run:
+                    eff_priv, eff_pub = resolve_youtube_schedule(prepared["meta"], args.privacy_status)
+                    slot_results.append({
+                        "status": "dry_run_ok",
+                        "episode": episode_name,
+                        "episode_folder_id": episode_folder_id,
+                        "format": ep_format,
+                        "sha256": prepared["sha256"],
+                        "mp4_size": prepared["mp4_size"],
+                        "thumbnail_file": prepared["thumb_name"],
+                        "effective_privacy_status": eff_priv,
+                        "effective_publish_at": eff_pub,
+                        "utm_campaign": prepared["meta"].get("utm_campaign"),
+                        "parent_watch_url": parent_watch_url,
+                        "first_comment_preview": first_comment_text,
+                        "drive_deleted": False,
+                    })
+                    continue
 
-        payload = {
-            "status": "success",
-            "episode": episode_name,
-            "episode_folder_id": episode_folder_id,
-            "video_id": video_id,
-            "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
-            "watch_url": f"https://youtu.be/{video_id}",
-            "privacy_status": eff_privacy,
-            "publish_at": eff_publish_at,
-            "channel": yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"],
-            "thumbnail_file": prepared["thumb_name"],
-            "thumbnail_error": thumbnail_error,
-            "drive_deleted": True,
-            "jitter_seconds": jitter_seconds,
-            "timestamp": utc_now_iso(),
-        }
+                assert yt_account is not None
+                current_step = "upload_youtube_video"
+                privacy_status = args.privacy_status
+                video_id = upload_youtube_video_resumable(
+                    session, comp_key, prepared["mp4_path"], prepared["meta"], privacy_status=privacy_status
+                )
+                eff_privacy = prepared["meta"].get("_effective_privacy_status") or privacy_status
+                eff_publish_at = prepared["meta"].get("_effective_publish_at")
+                print(f"[YOUTUBE] Video uploaded ({ep_format}, {eff_privacy}, publishAt={eff_publish_at}): video_id={video_id}")
+
+                # Record immediately after video upload so partial failures never cause duplicate uploads
+                channel_label = yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"]
+                prepared["meta"]["privacy_status"] = eff_privacy
+                record_published_episode(
+                    video_id,
+                    episode_name,
+                    prepared["meta"],
+                    channel_label,
+                    episode_folder_id=episode_folder_id,
+                )
+                print(f"[REGISTRY] Recorded {video_id} in data/youtube_episodes.json")
+
+                thumbnail_error = None
+                if prepared["thumb_path"] and prepared["thumb_mime"]:
+                    current_step = "upload_youtube_thumbnail"
+                    try:
+                        upload_youtube_thumbnail_resumable(
+                            session, comp_key, video_id, prepared["thumb_path"], prepared["thumb_mime"]
+                        )
+                        print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
+                    except Exception as thumb_exc:
+                        thumbnail_error = str(thumb_exc)
+                        print(f"[WARN] Thumbnail upload failed after video uploaded (non-fatal): {thumbnail_error}")
+
+                comment_id = None
+                comment_error = None
+                if not args.skip_first_comment and first_comment_text:
+                    if eff_privacy == "private":
+                        print("[YOUTUBE] Skipping first comment on scheduled private video (YouTube blocks comments until public).")
+                    else:
+                        current_step = "post_first_comment"
+                        try:
+                            comment_id = post_youtube_first_comment(session, comp_key, video_id, first_comment_text)
+                            print(f"[YOUTUBE] First comment posted for video_id={video_id}: comment_id={comment_id}")
+                            record_published_episode(
+                                video_id,
+                                episode_name,
+                                prepared["meta"],
+                                channel_label,
+                                episode_folder_id=episode_folder_id,
+                                comment_id=comment_id,
+                            )
+                        except Exception as cmt_exc:
+                            comment_error = str(cmt_exc)
+                            print(f"[WARN] First comment failed (non-fatal): {comment_error}")
+
+            current_step = "gdrive_cleanup"
+            drive_delete_folder(session, drive_auth, episode_folder_id)
+            print(f"[DRIVE] Deleted episode folder: {episode_name} ({episode_folder_id})")
+
+            slot_results.append({
+                "status": "success",
+                "episode": episode_name,
+                "episode_folder_id": episode_folder_id,
+                "format": ep_format,
+                "video_id": video_id,
+                "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
+                "watch_url": f"https://youtu.be/{video_id}",
+                "privacy_status": eff_privacy,
+                "publish_at": eff_publish_at,
+                "channel": channel_label,
+                "thumbnail_file": prepared["thumb_name"],
+                "thumbnail_error": thumbnail_error,
+                "comment_id": comment_id,
+                "comment_error": comment_error,
+                "utm_campaign": prepared["meta"].get("utm_campaign"),
+                "parent_watch_url": parent_watch_url,
+                "drive_deleted": True,
+            })
+
+        primary = slot_results[0]
+        payload = dict(primary)
+        payload["published"] = slot_results
+        payload["published_count"] = len(slot_results)
+        payload["jitter_seconds"] = jitter_seconds
+        payload["timestamp"] = utc_now_iso()
         emit_json_result(payload)
-        write_step_summary(format_success_summary(payload))
+        if not args.dry_run and any(r.get("status") == "success" for r in slot_results):
+            write_step_summary(format_success_summary(payload))
         return 0
 
     except Exception as exc:
