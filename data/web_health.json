@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T16:11:16+07:00",
+  "updated_at": "2026-12-09T18:11:22+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 223,
+    "ttfb_ms": 160,
     "seo_score": 100,
-    "published_articles": 186,
-    "sitemap_urls": 190,
+    "published_articles": 193,
+    "sitemap_urls": 197,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 223
+        "ms": 160
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 217,
-        "detail": "190 URL"
+        "ms": 164,
+        "detail": "197 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 173
+        "ms": 147
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 154,
+        "ms": 159,
         "detail": "20 mục"
       },
       {
@@ -105,10 +105,10 @@
     {
       "date": "2026-12-09",
       "status_code": 200,
-      "ttfb_ms": 223,
+      "ttfb_ms": 160,
       "seo_score": 100,
-      "published_articles": 186,
-      "sitemap_urls": 190
+      "published_articles": 193,
+      "sitemap_urls": 197
     }
   ],
   "traffic": {
@@ -852,12 +852,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-09T16:11:38+07:00",
+    "updated_at": "2026-12-09T18:11:46+07:00",
     "summary": {
-      "total_views": 53,
-      "total_sessions": 45,
+      "total_views": 54,
+      "total_sessions": 46,
       "total_engaged_sessions": 19,
-      "avg_session_duration_sec": 64.93,
+      "avg_session_duration_sec": 63.52,
       "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -871,10 +871,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 13,
-        "sessions": 12,
+        "screen_page_views": 14,
+        "sessions": 13,
         "engaged_sessions": 4,
-        "average_session_duration": 39.52,
+        "average_session_duration": 36.48,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
