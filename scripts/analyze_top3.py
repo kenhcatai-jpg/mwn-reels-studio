@@ -25,13 +25,6 @@ VALID_OUTROS = {
 }
 VALID_COMMENT_STYLES = {"binary_debate", "stat_provoke", "personal_impact", "curiosity_gap"}
 VALID_REPLY_STYLES = {"flip_question", "two_sides", "fact_nudge", "short_human"}
-VALID_LAYOUT_VARIANTS = [
-    "A_editorial_card",
-    "B_fullbleed_kinetic",
-    "C_dark_diagram",
-    "D_split_nyt",
-    "E_stat_flip",
-]
 
 
 def http_get_json(url: str) -> dict:
@@ -563,201 +556,10 @@ def summarize_replies(reply_records: list[dict], default_style: str = "flip_ques
     }
 
 
-def build_layout_scores(scored: list[dict], active_channels: list[str]) -> dict:
-    """Aggregates Views, Engagement, Comments/Clicks and Score per layout_variant for each channel (70/30 loop)."""
-    by_channel: dict[str, dict] = {}
-    global_buckets: dict[str, list[dict]] = {lv: [] for lv in VALID_LAYOUT_VARIANTS}
-
-    def _agg_buckets(items: list[dict]) -> dict:
-        buckets: dict[str, list[dict]] = {lv: [] for lv in VALID_LAYOUT_VARIANTS}
-        for it in items:
-            lv = it.get("layout_variant") or "A_editorial_card"
-            if lv not in buckets:
-                lv = "A_editorial_card"
-            buckets[lv].append(it)
-        layouts_out = {}
-        best_layout = None
-        best_avg = -1.0
-        for lv, arr in buckets.items():
-            n = len(arr)
-            if n == 0:
-                layouts_out[lv] = {
-                    "count": 0, "total_views": 0, "avg_views": 0.0,
-                    "avg_engagement": 0.0, "avg_comments": 0.0, "avg_score": 0.0,
-                }
-                continue
-            tot_v = sum(int(x.get("views") or 0) for x in arr)
-            tot_eng = sum(int(x.get("likes") or 0) + int(x.get("comments") or 0) + int(x.get("clicks") or 0) for x in arr)
-            tot_com = sum(int(x.get("comments") or 0) for x in arr)
-            avg_sc = round(sum(float(x.get("score") or 0.0) for x in arr) / n, 2)
-            layouts_out[lv] = {
-                "count": n,
-                "total_views": tot_v,
-                "avg_views": round(tot_v / n, 1),
-                "avg_engagement": round(tot_eng / n, 2),
-                "avg_comments": round(tot_com / n, 2),
-                "avg_score": avg_sc,
-            }
-            if avg_sc > best_avg:
-                best_avg = avg_sc
-                best_layout = lv
-        return {
-            "total_samples": len(items),
-            "best_layout": best_layout,
-            "layouts": layouts_out,
-        }
-
-    for ck in sorted(set(active_channels) | {x.get("channel", "") for x in scored if x.get("channel")}):
-        ch_items = [x for x in scored if x.get("channel") == ck]
-        by_channel[ck] = _agg_buckets(ch_items)
-        for it in ch_items:
-            lv = it.get("layout_variant") or "A_editorial_card"
-            if lv in global_buckets:
-                global_buckets[lv].append(it)
-
-    return {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "exploit_ratio": 0.70,
-        "explore_ratio": 0.30,
-        "variants": VALID_LAYOUT_VARIANTS,
-        "global": _agg_buckets(scored),
-        "by_channel": by_channel,
-    }
-
-
-def evolve_layout_dna(scored: list[dict], active_channels: list[str], dna_path: Path) -> dict:
-    """Scores dna_id per channel, keeps Top 2 Champions, retires weak genomes, and mutates 1-2 axes to spawn new GEN_xxx."""
-    if not dna_path.exists():
-        return {}
-    store = json.loads(dna_path.read_text(encoding="utf-8"))
-    axes = store.get("axes") or {}
-    genomes = store.get("genomes") or {}
-    by_channel = store.get("by_channel") or {}
-    next_seq = int(store.get("next_gen_seq") or (len(genomes) + 1))
-
-    # Join reel_dna_log.json for any scored items missing dna_id
-    dna_log_path = Path("data/reel_dna_log.json")
-    log_by_post = {}
-    if dna_log_path.exists():
-        try:
-            for row in json.loads(dna_log_path.read_text(encoding="utf-8")):
-                if row.get("post_id"):
-                    log_by_post[str(row["post_id"])] = row.get("dna_id")
-        except Exception:
-            pass
-
-    existing_signatures = {
-        tuple((g.get("genes") or {}).get(ax, "") for ax in sorted(axes.keys()))
-        for g in genomes.values()
-    }
-
-    for ck in sorted(set(active_channels) | set(by_channel.keys())):
-        ch_entry = by_channel.setdefault(ck, {"champions": ["GEN_001", "GEN_002"], "challengers": ["GEN_003", "GEN_004", "GEN_005"], "retired": [], "dna_stats": {}})
-        ch_items = [x for x in scored if x.get("channel") == ck]
-        dna_buckets: dict[str, list[dict]] = defaultdict(list)
-        axis_scores: dict[str, dict[str, list[float]]] = {ax: defaultdict(list) for ax in axes}
-
-        for it in ch_items:
-            did = it.get("dna_id") or log_by_post.get(str(it.get("post_id") or "")) or "GEN_001"
-            if did not in genomes:
-                did = "GEN_001"
-            dna_buckets[did].append(it)
-            g_genes = (genomes.get(did) or {}).get("genes") or {}
-            for ax, val in g_genes.items():
-                if ax in axis_scores:
-                    axis_scores[ax][val].append(float(it.get("score") or 0.0))
-
-        dna_stats = {}
-        for gid, g_info in genomes.items():
-            arr = dna_buckets.get(gid, [])
-            n = len(arr)
-            if n == 0:
-                continue
-            tot_v = sum(int(x.get("views") or 0) for x in arr)
-            tot_eng = sum(int(x.get("likes") or 0) + int(x.get("comments") or 0) + int(x.get("clicks") or 0) for x in arr)
-            tot_com = sum(int(x.get("comments") or 0) for x in arr)
-            avg_sc = round(sum(float(x.get("score") or 0.0) for x in arr) / n, 2)
-            dna_stats[gid] = {
-                "samples": n,
-                "total_views": tot_v,
-                "avg_views": round(tot_v / n, 1),
-                "avg_engagement": round(tot_eng / n, 2),
-                "avg_comments": round(tot_com / n, 2),
-                "avg_score": avg_sc,
-            }
-
-        retired = set(ch_entry.get("retired") or [])
-        ranked_ids = sorted(
-            [gid for gid in dna_stats if gid not in retired],
-            key=lambda g: (dna_stats[g]["avg_score"], dna_stats[g]["avg_views"], dna_stats[g]["samples"]),
-            reverse=True,
-        )
-        champions = ranked_ids[:2] if ranked_ids else (ch_entry.get("champions") or ["GEN_001", "GEN_002"])[:2]
-        champ_avg = dna_stats[champions[0]]["avg_score"] if champions and champions[0] in dna_stats else 0.0
-
-        for gid, st in dna_stats.items():
-            if gid not in champions and st["samples"] >= 3 and champ_avg > 0 and st["avg_score"] < 0.75 * champ_avg:
-                retired.add(gid)
-
-        # Mutate 1-2 weak/untested axes from top Champion to spawn a brand-new GEN_xxx
-        parent_id = champions[0] if champions else "GEN_001"
-        parent_genes = dict((genomes.get(parent_id) or genomes.get("GEN_001") or {}).get("genes") or {})
-        ax_ranked = []
-        for ax, vals in axes.items():
-            cur_val = parent_genes.get(ax)
-            cur_list = axis_scores[ax].get(cur_val, [])
-            cur_avg = (sum(cur_list) / len(cur_list)) if cur_list else -1.0
-            ax_ranked.append((cur_avg, ax, vals))
-        ax_ranked.sort(key=lambda t: t[0])
-
-        new_genes = None
-        for _, ax1, vals1 in ax_ranked:
-            untested1 = [v for v in vals1 if v != parent_genes.get(ax1) and not axis_scores[ax1].get(v)]
-            cand_vals1 = untested1 or [v for v in vals1 if v != parent_genes.get(ax1)]
-            for v1 in cand_vals1:
-                trial = dict(parent_genes)
-                trial[ax1] = v1
-                sig = tuple(trial.get(ax, "") for ax in sorted(axes.keys()))
-                if sig not in existing_signatures:
-                    new_genes = trial
-                    break
-            if new_genes:
-                break
-
-        challengers = [gid for gid in genomes if gid not in champions and gid not in retired and genomes[gid].get("status", "active") == "active"]
-        if new_genes:
-            new_id = f"GEN_{next_seq:03d}"
-            next_seq += 1
-            genomes[new_id] = {
-                "id": new_id,
-                "name": f"Mutant_{ck.upper()}_{new_id}",
-                "parent_id": parent_id,
-                "generation": int((genomes.get(parent_id) or {}).get("generation", 1)) + 1,
-                "status": "active",
-                "created_for": ck,
-                "genes": new_genes,
-            }
-            existing_signatures.add(tuple(new_genes.get(ax, "") for ax in sorted(axes.keys())))
-            challengers.append(new_id)
-
-        ch_entry["champions"] = champions
-        ch_entry["challengers"] = challengers[-6:]
-        ch_entry["retired"] = sorted(retired)
-        ch_entry["dna_stats"] = dna_stats
-
-    store["updated_at"] = datetime.now(timezone.utc).isoformat()
-    store["next_gen_seq"] = next_seq
-    store["genomes"] = genomes
-    store["by_channel"] = by_channel
-    return store
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-write", action="store_true")
-    ap.add_argument("--write-layout-scores", action="store_true")
-    ap.add_argument("--write-layout-dna", action="store_true")
     args = ap.parse_args()
 
     posted_path = Path("data/posted_reels.json")
@@ -900,15 +702,6 @@ def main():
     strat["top3"] = global_summary["top3"]
     strat["global"] = global_summary
     strat["by_channel"] = by_channel
-
-    layout_scores = build_layout_scores(scored, sorted(active_channels))
-    dna_path = Path("data/layout_dna.json")
-    layout_dna = evolve_layout_dna(scored, sorted(active_channels), dna_path)
-
-    if (not args.dry_run and not args.no_write) or args.write_layout_scores:
-        Path("data/layout_scores.json").write_text(json.dumps(layout_scores, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    if ((not args.dry_run and not args.no_write) or args.write_layout_dna) and layout_dna:
-        dna_path.write_text(json.dumps(layout_dna, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     if not args.dry_run and not args.no_write:
         strat_path.write_text(json.dumps(strat, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
