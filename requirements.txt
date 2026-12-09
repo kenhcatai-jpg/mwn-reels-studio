@@ -4,3 +4,4 @@ soundfile
 numpy
 imageio-ffmpeg
 google-analytics-data
+requests

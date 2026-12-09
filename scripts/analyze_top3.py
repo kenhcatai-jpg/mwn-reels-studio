@@ -837,7 +837,12 @@ def main():
         scored.append({**p, **m, **sc, "age_hours": round(age_h, 1)})
 
     strat_path = Path("data/winning_strategy.json")
-    strat = json.loads(strat_path.read_text(encoding="utf-8"))
+    try:
+        strat = json.loads(strat_path.read_text(encoding="utf-8")) if strat_path.exists() else {}
+        if not isinstance(strat, dict):
+            strat = {}
+    except Exception:
+        strat = {}
     valid_caps = set((strat.get("caption_styles") or {}).keys())
     valid_coms = VALID_COMMENT_STYLES
     defaults = {
@@ -849,7 +854,12 @@ def main():
     }
 
     replied_path = Path("data/replied_comments.json")
-    replied_items = json.loads(replied_path.read_text(encoding="utf-8")) if replied_path.exists() else []
+    try:
+        replied_items = json.loads(replied_path.read_text(encoding="utf-8")) if replied_path.exists() else []
+        if not isinstance(replied_items, list):
+            replied_items = []
+    except Exception:
+        replied_items = []
     reply_records = fetch_reply_performance(comp_key, replied_items, channels_cfg, own_page_ids, page_tok_cache, dry_run=args.dry_run)
     default_reply_style = strat.get("top_reply_style") if strat.get("top_reply_style") in VALID_REPLY_STYLES else "flip_question"
     global_reply_sum = summarize_replies(reply_records, default_reply_style)

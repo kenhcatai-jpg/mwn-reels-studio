@@ -534,9 +534,19 @@ def main():
     slugs = http_json(f"{SITE_BASE}/data/slugs.json")
 
     posted_path = Path("data/bsky_posted.json")
-    posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+    try:
+        posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+        if not isinstance(posted, list):
+            posted = []
+    except Exception:
+        posted = []
     strat_path = Path("data/bsky_strategy.json")
-    strat = json.loads(strat_path.read_text(encoding="utf-8")) if strat_path.exists() else {}
+    try:
+        strat = json.loads(strat_path.read_text(encoding="utf-8")) if strat_path.exists() else {}
+        if not isinstance(strat, dict):
+            strat = {}
+    except Exception:
+        strat = {}
     weights_path = Path("data/topic_weights.json")
     topic_weights = {}
     if weights_path.exists():
