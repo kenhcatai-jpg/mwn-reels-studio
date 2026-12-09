@@ -567,6 +567,24 @@ LAYOUT_VARIANTS = [
 ]
 
 
+def pick_dna_genome(channel_key: str, dna_store: dict, dna_log: list[dict]) -> tuple[str, dict, str]:
+    """70% Exploit Champion DNA / 30% Explore Challenger/Mutant DNA for this channel."""
+    genomes = dna_store.get("genomes") or {}
+    ch_entry = (dna_store.get("by_channel") or {}).get(channel_key, {})
+    champions = [g for g in (ch_entry.get("champions") or ["GEN_001", "GEN_002"]) if g in genomes]
+    challengers = [g for g in (ch_entry.get("challengers") or ["GEN_003", "GEN_004", "GEN_005"]) if g in genomes]
+    last_dna = next((r.get("dna_id", "") for r in reversed(dna_log) if r.get("channel") == channel_key), "")
+
+    if champions and random.random() < 0.70:
+        pool = [g for g in champions if g != last_dna] or champions
+        chosen = pool[0] if random.random() < 0.75 else random.choice(pool)
+        return chosen, (genomes.get(chosen) or {}).get("genes") or {}, "exploit_champion"
+
+    pool = [g for g in challengers if g != last_dna] or challengers or [g for g in genomes if g not in champions]
+    chosen = random.choice(pool) if pool else "GEN_001"
+    return chosen, (genomes.get(chosen) or {}).get("genes") or {}, "explore_mutant"
+
+
 def pick_layout_variant(channel_key: str, layout_scores: dict, posted: list[dict]) -> tuple[str, str]:
     """70% Exploit (best_layout for this channel) / 30% Explore (other layouts) with cold-start diversity."""
     ch_data = (layout_scores.get("by_channel") or {}).get(channel_key, {})
@@ -774,6 +792,16 @@ def post_first_comment(comp_key: str, ck: str, page_id: str, pid: str, cmsg: str
                             break
                     posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
                     posted_path.write_text(json.dumps(posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    dna_log.append({
+                        "channel": ck,
+                        "post_id": post_id,
+                        "title": story["title"],
+                        "dna_id": dna_id,
+                        "dna_mode": dna_mode,
+                        "genes": dna_genes,
+                        "posted_at": datetime.now(timezone.utc).isoformat(),
+                    })
+                    dna_log_path.write_text(json.dumps(dna_log[-300:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                     print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
                     break
     except Exception as e:
@@ -937,6 +965,24 @@ LAYOUT_VARIANTS = [
     "D_split_nyt",
     "E_stat_flip",
 ]
+
+
+def pick_dna_genome(channel_key: str, dna_store: dict, dna_log: list[dict]) -> tuple[str, dict, str]:
+    """70% Exploit Champion DNA / 30% Explore Challenger/Mutant DNA for this channel."""
+    genomes = dna_store.get("genomes") or {}
+    ch_entry = (dna_store.get("by_channel") or {}).get(channel_key, {})
+    champions = [g for g in (ch_entry.get("champions") or ["GEN_001", "GEN_002"]) if g in genomes]
+    challengers = [g for g in (ch_entry.get("challengers") or ["GEN_003", "GEN_004", "GEN_005"]) if g in genomes]
+    last_dna = next((r.get("dna_id", "") for r in reversed(dna_log) if r.get("channel") == channel_key), "")
+
+    if champions and random.random() < 0.70:
+        pool = [g for g in champions if g != last_dna] or champions
+        chosen = pool[0] if random.random() < 0.75 else random.choice(pool)
+        return chosen, (genomes.get(chosen) or {}).get("genes") or {}, "exploit_champion"
+
+    pool = [g for g in challengers if g != last_dna] or challengers or [g for g in genomes if g not in champions]
+    chosen = random.choice(pool) if pool else "GEN_001"
+    return chosen, (genomes.get(chosen) or {}).get("genes") or {}, "explore_mutant"
 
 
 def pick_layout_variant(channel_key: str, layout_scores: dict, posted: list[dict]) -> tuple[str, str]:
@@ -1135,8 +1181,14 @@ def pick_layout_variant(channel_key: str, layout_scores: dict, posted: list[dict
                 layout_scores_path = Path("data/layout_scores.json")
                 layout_scores = json.loads(layout_scores_path.read_text(encoding="utf-8")) if layout_scores_path.exists() else {}
                 layout_variant, layout_mode = pick_layout_variant(ck, layout_scores, posted)
+                dna_path = Path("data/layout_dna.json")
+                dna_store = json.loads(dna_path.read_text(encoding="utf-8")) if dna_path.exists() else {}
+                dna_log_path = Path("data/reel_dna_log.json")
+                dna_log = json.loads(dna_log_path.read_text(encoding="utf-8")) if dna_log_path.exists() else []
+                dna_id, dna_genes, dna_mode = pick_dna_genome(ck, dna_store, dna_log)
                 script["layout_variant"] = layout_variant
-                print(f"  Variant: {variant} | Layout: {layout_variant} ({layout_mode})")
+                script["dna_id"] = dna_id
+                print(f"  Variant: {variant} | Layout: {layout_variant} ({layout_mode}) | DNA: {dna_id} ({dna_mode})")
             cat_tag = re.sub(r"[^A-Za-z0-9]", "", story.get("category", "")) or "USNews"
             caption = sanitize_reel_caption(caption, fallback_headline=story.get("title", ""), cat_tag=cat_tag)
             first_comment = sanitize_first_comment(first_comment, article_url, allow_gear)
@@ -1162,7 +1214,7 @@ def pick_layout_variant(channel_key: str, layout_scores: dict, posted: list[dict
             subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_base), "--count", "3"], check=False)
             clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
             render_cmd = ["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
-                          "--layout-variant", layout_variant,
+                          "--layout-variant", layout_variant, "--dna-id", dna_id,
                           "--audio", str(wav_path), "--out", str(mp4_path)]
             if clips:
                 render_cmd += ["--broll-list", ",".join(str(c) for c in clips)]
@@ -1209,11 +1261,22 @@ def pick_layout_variant(channel_key: str, layout_scores: dict, posted: list[dict
                         "outro_style": outro_key,
                         "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
                         "layout_variant": layout_variant, "layout_mode": layout_mode,
+                        "dna_id": dna_id, "dna_mode": dna_mode,
                         "first_comment_text": clean_comment,
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
                     posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
                     posted_path.write_text(json.dumps(posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    dna_log.append({
+                        "channel": ck,
+                        "post_id": post_id,
+                        "title": story["title"],
+                        "dna_id": dna_id,
+                        "dna_mode": dna_mode,
+                        "genes": dna_genes,
+                        "posted_at": datetime.now(timezone.utc).isoformat(),
+                    })
+                    dna_log_path.write_text(json.dumps(dna_log[-300:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                 else:
                     print(f"  [PUBLISH FAILED] {ck.upper()} returned empty post_id; skipping posted_reels.json log")
 
