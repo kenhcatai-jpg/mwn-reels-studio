@@ -367,6 +367,158 @@ def fetch_ga4(property_id: str, sa_json_str: str, days: int = 90) -> dict | None
     }
 
 
+def _parse_any_iso_utc(raw: str | None) -> datetime | None:
+    if not raw:
+        return None
+    s = str(raw).strip()
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except Exception:
+        pass
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            dt = datetime.strptime(s[:19], fmt).replace(tzinfo=VN_TZ)
+            return dt.astimezone(timezone.utc)
+        except Exception:
+            continue
+    return None
+
+
+def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = None) -> dict:
+    """Summarize freshness & activity of key MWN automation pipelines for dashboard.html."""
+    now_utc = now_utc or datetime.now(timezone.utc)
+    now_vn = now_utc.astimezone(VN_TZ)
+
+    specs = [
+        ("web_health", "Web & SEO (2h)", "web_health.json", "dict", ("updated_at",), 4.0, 8.0, True),
+        ("ga4_metrics", "GA4 Quality", "ga4_metrics.json", "dict", ("updated_at", "last_checked_at"), 12.0, 24.0, True),
+        ("fb_metrics", "FB 6 Pages (3x/d)", "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
+        ("youtube", "YouTube (@mwnwire)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
+        ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 24.0, 48.0, False),
+        ("bluesky", "Bluesky", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
+        ("pinterest", "Pinterest", "pinterest_posted.json", "list", ("posted_at",), 24.0, 48.0, False),
+        ("followup_c2", "FB Comment #2", "followup_c2_log.json", "posted_list", ("posted_c2_at",), 48.0, 96.0, False),
+    ]
+
+    pipelines = []
+    social_counts = {"bsky_24h": 0, "bsky_7d": 0, "pinterest_24h": 0, "pinterest_7d": 0, "c2_7d": 0}
+    cutoff_24h = now_utc - timedelta(hours=24)
+    cutoff_7d = now_utc - timedelta(days=7)
+
+    for key, label, filename, kind, ts_keys, ok_h, warn_h, critical in specs:
+        fp = data_dir / filename
+        if not fp.exists():
+            pipelines.append({
+                "key": key,
+                "label": label,
+                "file": filename,
+                "status": "missing",
+                "critical": critical,
+                "updated_at": None,
+                "age_hours": None,
+                "detail": "Chưa có file",
+            })
+            continue
+
+        latest_dt = None
+        detail = ""
+        try:
+            raw_obj = json.loads(fp.read_text(encoding="utf-8-sig"))
+            if kind == "dict" and isinstance(raw_obj, dict):
+                for tk in ts_keys:
+                    latest_dt = _parse_any_iso_utc(raw_obj.get(tk))
+                    if latest_dt:
+                        break
+                if key == "web_health":
+                    h = raw_obj.get("health") or {}
+                    detail = f"HTTP {h.get('status_code', '?')} · SEO {h.get('seo_score', 0)}%"
+                elif key == "ga4_metrics":
+                    detail = str(raw_obj.get("status") or "ok")
+            else:
+                items = raw_obj if isinstance(raw_obj, list) else (raw_obj.get("posted") or [] if isinstance(raw_obj, dict) else [])
+                c24 = 0
+                c7 = 0
+                for it in items:
+                    if not isinstance(it, dict):
+                        continue
+                    dt = None
+                    for tk in ts_keys:
+                        dt = _parse_any_iso_utc(it.get(tk))
+                        if dt:
+                            break
+                    if dt:
+                        if latest_dt is None or dt > latest_dt:
+                            latest_dt = dt
+                        if dt >= cutoff_24h:
+                            c24 += 1
+                        if dt >= cutoff_7d:
+                            c7 += 1
+                if key == "bluesky":
+                    social_counts["bsky_24h"] = c24
+                    social_counts["bsky_7d"] = c7
+                    detail = f"{c24} bài/24h · {c7} bài/7d"
+                elif key == "pinterest":
+                    social_counts["pinterest_24h"] = c24
+                    social_counts["pinterest_7d"] = c7
+                    detail = f"{c24} pin/24h · {c7} pin/7d"
+                elif key == "followup_c2":
+                    social_counts["c2_7d"] = c7
+                    detail = f"{c7} C2/7d"
+        except Exception as e:
+            pipelines.append({
+                "key": key,
+                "label": label,
+                "file": filename,
+                "status": "stale",
+                "critical": critical,
+                "updated_at": None,
+                "age_hours": None,
+                "detail": f"JSON err: {str(e)[:40]}",
+            })
+            continue
+
+        if latest_dt is None:
+            latest_dt = datetime.fromtimestamp(fp.stat().st_mtime, tz=timezone.utc)
+
+        age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
+        if age_h <= ok_h:
+            st = "ok"
+        elif age_h <= warn_h:
+            st = "warn"
+        else:
+            st = "stale"
+
+        pipelines.append({
+            "key": key,
+            "label": label,
+            "file": filename,
+            "status": st,
+            "critical": critical,
+            "updated_at": latest_dt.astimezone(VN_TZ).isoformat(timespec="seconds"),
+            "age_hours": age_h,
+            "detail": detail or f"{age_h}h trước",
+        })
+
+    if any(p["critical"] and p["status"] in ("stale", "missing") for p in pipelines):
+        overall = "stale"
+    elif any(p["status"] in ("warn", "stale", "missing") for p in pipelines):
+        overall = "warn"
+    else:
+        overall = "ok"
+
+    return {
+        "updated_at": now_vn.isoformat(timespec="seconds"),
+        "overall_status": overall,
+        "social_counts": social_counts,
+        "pipelines": pipelines,
+    }
+
+
 def main():
     now_vn = datetime.now(VN_TZ)
     health = check_site_health()
@@ -393,6 +545,7 @@ def main():
         "summary": {},
         "top_quality_pages": [],
         "utm_channels": {},
+        "us_states": [],
         "pwa_metrics": {
             "install_clicks": 0,
             "app_installed": 0,
@@ -415,6 +568,7 @@ def main():
                 "summary": ga4_data.get("summary", {}),
                 "top_quality_pages": (ga4_data.get("pages") or [])[:10],
                 "utm_channels": ga4_data.get("utm_channels", {}),
+                "us_states": ga4_data.get("us_states", []),
                 "pwa_metrics": ga4_data.get("pwa_metrics", {}),
             }
             print(f"[WEB] Pulled GA4 metrics: status={ga4_summary_block['status']}, pages={len(ga4_data.get('pages', []))}")
@@ -501,6 +655,11 @@ def main():
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[WEB] Saved {out_path}: HTTP {health['status_code']} ({health['ttfb_ms']}ms), SEO={health['seo_score']}%, Articles={health['published_articles']}, Connected={payload['analytics_connected']}")
+
+    ops_path = Path("data/ops_summary.json")
+    ops_payload = build_ops_summary(Path("data"))
+    ops_path.write_text(json.dumps(ops_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[OPS] Saved {ops_path}: overall={ops_payload['overall_status']} | pipelines={len(ops_payload['pipelines'])}")
 
 
 if __name__ == "__main__":

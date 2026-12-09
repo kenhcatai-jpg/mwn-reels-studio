@@ -110,14 +110,19 @@ def check_warmup_throttle(posted: list[dict], now_utc: datetime | None = None) -
     return False, f"Warmup active ({today_count}/{WARMUP_MAX_PER_DAY} posted on {today_vn} VN, through {WARMUP_UNTIL_VN_DATE}); slot allowed."
 
 
-def with_pinterest_utm(url: str) -> str:
+def with_pinterest_utm(url: str, category: str = "", content: str = "") -> str:
     if not url:
         return SITE_BASE
+    cat_slug = re.sub(r"[^a-z0-9]+", "_", (category or "").lower()).strip("_")
+    campaign = f"pin_{cat_slug}" if cat_slug else "mwn_pin"
     params = {
         "utm_source": "pinterest",
         "utm_medium": "social",
-        "utm_campaign": "mwn_pin",
+        "utm_campaign": campaign,
     }
+    content_slug = re.sub(r"[^a-z0-9._-]+", "_", (content or (f"board_{cat_slug}" if cat_slug else "")).lower()).strip("_")
+    if content_slug:
+        params["utm_content"] = content_slug
     sep = "&" if "?" in url else "?"
     return f"{url}{sep}{urllib.parse.urlencode(params)}"
 
@@ -528,7 +533,7 @@ def main():
     title = (story.get("title") or "").strip()
     summary = (report.get("card_summary") or story.get("summary") or (report.get("paragraphs") or [""])[0]).strip()
     img_url = (report.get("image") or story.get("image") or "").strip()
-    dest_url = with_pinterest_utm(f"{SITE_BASE}/{slugs[story['url']]}")
+    dest_url = with_pinterest_utm(f"{SITE_BASE}/{slugs[story['url']]}", category=cat, content=f"board_{cat.lower()}")
 
     out_path = Path(args.out_image)
     jpg_bytes = render_pin_image(img_url, title, summary, cfg, out_path)

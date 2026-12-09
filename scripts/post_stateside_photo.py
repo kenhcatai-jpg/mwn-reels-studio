@@ -487,9 +487,14 @@ def maybe_update_day7_profile(
         print(f"[DAY7 WARN] Auto-update still failing ({err_summary}); daily alert already sent for {vn_date}.")
 
 
-def build_utm_url(article_url: str) -> str:
+def build_utm_url(article_url: str, topic: str = "", hook_style: str = "") -> str:
+    params = dict(UTM_PARAMS)
+    parts = [re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_") for x in (topic, hook_style) if x]
+    content = "_".join(p for p in parts if p)
+    if content:
+        params["utm_content"] = content
     sep = "&" if "?" in article_url else "?"
-    return f"{article_url}{sep}{urllib.parse.urlencode(UTM_PARAMS)}"
+    return f"{article_url}{sep}{urllib.parse.urlencode(params)}"
 
 
 def title_keywords(title: str) -> set[str]:
@@ -1005,7 +1010,7 @@ def main() -> int:
                 art, rep, article_url, topic, hook_style = picked
                 attach_link = should_attach_link(plan, len(posts_today), links_today)
                 caption = generate_caption(art, rep, topic, hook_style)
-                comment_url = build_utm_url(article_url) if attach_link else None
+                comment_url = build_utm_url(article_url, topic=topic, hook_style=hook_style) if attach_link else None
 
                 print(f"[SD] Selected: {art.get('title')} ({art.get('category')}) | topic={topic} | hook={hook_style} | attach_link={attach_link}")
                 print(f"[SD] Image: {art.get('image')}")

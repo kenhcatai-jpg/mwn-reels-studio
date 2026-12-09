@@ -609,13 +609,14 @@ def enrich_youtube_description(
     newsletter_url = f"https://mwnwire.live/?{utm_qs}#mwn-newsletter-box"
     elesurvivor_url = f"https://elesurvivor.com/?{utm_qs}"
 
+    header_lines: list[str] = []
     footer_lines: list[str] = []
     desc_lower = desc.lower()
 
     if parent_watch_url and parent_watch_url.lower() not in desc_lower:
-        footer_lines.append(f"Full Briefing (Longform): {parent_watch_url}")
+        header_lines.append(f"Full Briefing (Longform): {parent_watch_url}")
     if "mwnwire.live/alerts" not in desc_lower:
-        footer_lines.append(f"Live U.S. Weather Alerts & 72-Hour Blackout Tool (Free, Offline): {alerts_url}")
+        header_lines.append(f"Free Live U.S. Weather Alerts & 72h Blackout Tool: {alerts_url}")
     if "mwnwire.live/?" not in desc_lower and "mwnwire.live\n" not in desc_lower and "https://mwnwire.live/" not in desc_lower:
         footer_lines.append(f"Full U.S. & World Briefings: {home_url}")
     if "#mwn-newsletter-box" not in desc_lower and "newsletter" not in desc_lower:
@@ -632,15 +633,17 @@ def enrich_youtube_description(
         or (meta.get("include_elesurvivor") is not False and bool(EMERGENCY_GEAR_RE.search(haystack)))
     )
     if should_include_gear and "elesurvivor.com" not in desc_lower:
-        footer_lines.append(f"Emergency Power & Storm Gear Partner (EleSurvivor, partner link): {elesurvivor_url}")
+        header_lines.append(f"Backup Power & Storm Gear (EleSurvivor — FTC Partner Link): {elesurvivor_url}")
 
-    if footer_lines:
-        footer_block = "\n\n---\nMeridian World News (MWN) Resources:\n" + "\n".join(footer_lines)
-        if len(desc) + len(footer_block) <= 5000:
-            desc = (desc + footer_block).strip()
+    header_block = ("\n".join(header_lines) + "\n\n") if header_lines else ""
+    footer_block = ("\n\n---\nMeridian World News (MWN) Resources:\n" + "\n".join(footer_lines)) if footer_lines else ""
+    if header_block or footer_block:
+        overhead = len(header_block) + len(footer_block)
+        if len(desc) + overhead <= 5000:
+            desc = (header_block + desc + footer_block).strip()
         else:
-            max_base = max(0, 5000 - len(footer_block) - 3)
-            desc = (desc[:max_base].rstrip() + "..." + footer_block)[:5000]
+            max_base = max(0, 5000 - overhead - 3)
+            desc = (header_block + desc[:max_base].rstrip() + "..." + footer_block)[:5000]
 
     meta["description"] = desc[:5000]
     return meta["description"], parent_watch_url
@@ -661,14 +664,25 @@ def build_first_comment_text(
     alerts_url = f"https://mwnwire.live/alerts.html?{utm_qs}"
     newsletter_url = f"https://mwnwire.live/?{utm_qs}#mwn-newsletter-box"
 
+    haystack = " ".join([
+        str(meta.get("title") or ""),
+        str(meta.get("topic_arc") or ""),
+    ])
+    if EMERGENCY_GEAR_RE.search(haystack):
+        prompt_q = "How prepared is your state's power grid if a 72-hour outage hits this week — drop your state below."
+    else:
+        prompt_q = "What is the biggest impact you are seeing in your state right now — share your perspective below."
+
     if fmt == "9:16" and parent_watch_url:
         return (
-            f"Watch the full briefing here: {parent_watch_url}\n\n"
-            f"Free live U.S. weather alerts & offline 72-hour blackout checklist: {alerts_url}"
+            f"{prompt_q}\n\n"
+            f"Watch the full briefing: {parent_watch_url}\n"
+            f"Free live U.S. weather alerts & offline 72h blackout tool: {alerts_url}"
         )
     return (
-        f"Free live U.S. severe weather alerts & offline 72-hour blackout tool (works offline on your phone): {alerts_url}\n\n"
-        f"Get the free 7:00 AM U.S. Morning Briefing: {newsletter_url}"
+        f"{prompt_q}\n\n"
+        f"Free live U.S. severe weather alerts & offline 72-hour blackout tool: {alerts_url}\n"
+        f"Free 7:00 AM U.S. Morning Briefing: {newsletter_url}"
     )
 
 

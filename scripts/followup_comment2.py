@@ -56,8 +56,76 @@ GENERAL_TOP_COPY_VARIANTS = [
 ]
 
 
-def build_alerts_url(channel: str) -> str:
-    return f"{ALERTS_BASE_URL}?utm_source=fb_{channel}&utm_medium=social&utm_campaign=alerts_c2"
+US_STATE_PATTERNS: list[tuple[str, re.Pattern]] = [
+    (code, re.compile(rf"\b(?:{pat})\b", re.I))
+    for code, pat in [
+        ("TX", r"texas|houston|dallas|austin|san antonio|ercot"),
+        ("FL", r"florida|miami|tampa|orlando|jacksonville"),
+        ("CA", r"california|los angeles|san francisco|san diego|sacramento|pg&e"),
+        ("NY", r"new york|manhattan|brooklyn|buffalo|albany|nyc"),
+        ("IL", r"illinois|chicago"),
+        ("PA", r"pennsylvania|philadelphia|pittsburgh"),
+        ("OH", r"ohio|columbus|cleveland|cincinnati"),
+        ("GA", r"georgia|atlanta"),
+        ("NC", r"north carolina|charlotte|raleigh"),
+        ("MI", r"michigan|detroit"),
+        ("NJ", r"new jersey|newark"),
+        ("VA", r"virginia|richmond"),
+        ("WA", r"washington state|seattle|spokane"),
+        ("AZ", r"arizona|phoenix|tucson"),
+        ("MA", r"massachusetts|boston"),
+        ("TN", r"tennessee|nashville|memphis"),
+        ("IN", r"indiana|indianapolis"),
+        ("MO", r"missouri|st\.?\s*louis|kansas city"),
+        ("MD", r"maryland|baltimore"),
+        ("WI", r"wisconsin|milwaukee|madison"),
+        ("CO", r"colorado|denver"),
+        ("MN", r"minnesota|minneapolis|st\.?\s*paul"),
+        ("SC", r"south carolina|charleston|columbia"),
+        ("AL", r"alabama|birmingham|mobile"),
+        ("LA", r"louisiana|new orleans|baton rouge"),
+        ("KY", r"kentucky|louisville|lexington"),
+        ("OR", r"oregon|portland"),
+        ("OK", r"oklahoma|oklahoma city|tulsa"),
+        ("CT", r"connecticut|hartford"),
+        ("UT", r"utah|salt lake city"),
+        ("IA", r"iowa|des moines"),
+        ("NV", r"nevada|las vegas|reno"),
+        ("AR", r"arkansas|little rock"),
+        ("MS", r"mississippi|jackson"),
+        ("KS", r"kansas|wichita|topeka"),
+        ("NM", r"new mexico|albuquerque|santa fe"),
+        ("NE", r"nebraska|omaha|lincoln"),
+        ("ID", r"idaho|boise"),
+        ("WV", r"west virginia|charleston"),
+        ("HI", r"hawaii|honolulu|maui"),
+        ("NH", r"new hampshire"),
+        ("ME", r"maine|portland,?\s*me"),
+        ("MT", r"montana"),
+        ("RI", r"rhode island|providence"),
+        ("DE", r"delaware|wilmington"),
+        ("SD", r"south dakota|sioux falls"),
+        ("ND", r"north dakota|fargo"),
+        ("AK", r"alaska|anchorage"),
+        ("VT", r"vermont|burlington"),
+        ("WY", r"wyoming|cheyenne"),
+        ("DC", r"washington,?\s*d\.?c\.?|district of columbia"),
+    ]
+]
+
+
+def detect_us_state(text: str) -> str | None:
+    if not text:
+        return None
+    for code, rx in US_STATE_PATTERNS:
+        if rx.search(text):
+            return code
+    return None
+
+
+def build_alerts_url(channel: str, state_code: str | None = None) -> str:
+    state_part = f"state={state_code.upper()}&" if (state_code and re.fullmatch(r"[A-Za-z]{2}", state_code)) else ""
+    return f"{ALERTS_BASE_URL}?{state_part}utm_source=fb_{channel}&utm_medium=social&utm_campaign=alerts_c2"
 
 
 def parse_iso_dt(val: str | None) -> datetime | None:
@@ -264,12 +332,17 @@ def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc
     return False
 
 
-def pick_copy_variant(channel: str, is_emg: bool, last_variant_by_channel: dict[str, str]) -> tuple[str, str]:
+def pick_copy_variant(
+    channel: str,
+    is_emg: bool,
+    last_variant_by_channel: dict[str, str],
+    state_code: str | None = None,
+) -> tuple[str, str]:
     pool = EMERGENCY_COPY_VARIANTS if is_emg else GENERAL_TOP_COPY_VARIANTS
     last_id = last_variant_by_channel.get(channel)
     candidates = [v for v in pool if v[0] != last_id] or pool
     vid, tpl = random.choice(candidates)
-    url = build_alerts_url(channel)
+    url = build_alerts_url(channel, state_code=state_code)
     return vid, tpl.format(url=url)
 
 
@@ -394,7 +467,8 @@ def run_followup_c2(
 
             summary["qualified"] += 1
             reason = "emergency_topic" if emg else "top_engagement"
-            vid, msg = pick_copy_variant(ck, emg, last_variant_by_channel)
+            state_code = detect_us_state(f"{p.get('title', '')} {p.get('hook', '')}")
+            vid, msg = pick_copy_variant(ck, emg, last_variant_by_channel, state_code=state_code)
             page_id = str(p.get("page_id") or "")
 
             if dry_run:

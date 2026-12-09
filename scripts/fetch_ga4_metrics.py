@@ -66,8 +66,23 @@ def empty_ga4_payload(status: str = "not_configured", error: str | None = None, 
             "by_category": {},
             "by_desk": {},
         },
-        "utm_channels": {ch: {"sessions": 0, "engaged_sessions": 0, "avg_duration_sec": 0.0, "event_count": 0, "conversions": 0} for ch in TRACKED_UTM_CHANNELS},
+        "utm_channels": {
+            ch: {
+                "sessions": 0,
+                "engaged_sessions": 0,
+                "avg_duration_sec": 0.0,
+                "event_count": 0,
+                "conversions": 0,
+                "custom_conversions": 0,
+                "elesurvivor_clicks": 0,
+                "newsletter_signups": 0,
+                "pwa_install_clicks": 0,
+                "alerts_state_changes": 0,
+            }
+            for ch in TRACKED_UTM_CHANNELS
+        },
         "utm_rows": [],
+        "us_states": [],
     }
     if error:
         payload["error"] = error[:300]
@@ -320,7 +335,18 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             has_conversions = False
 
         utm_channels = {
-            ch: {"sessions": 0, "engaged_sessions": 0, "avg_duration_sec": 0.0, "event_count": 0, "conversions": 0}
+            ch: {
+                "sessions": 0,
+                "engaged_sessions": 0,
+                "avg_duration_sec": 0.0,
+                "event_count": 0,
+                "conversions": 0,
+                "custom_conversions": 0,
+                "elesurvivor_clicks": 0,
+                "newsletter_signups": 0,
+                "pwa_install_clicks": 0,
+                "alerts_state_changes": 0,
+            }
             for ch in TRACKED_UTM_CHANNELS
         }
         utm_dur_acc: dict[str, list[tuple[float, int]]] = {ch: [] for ch in TRACKED_UTM_CHANNELS}
@@ -360,6 +386,65 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             tot_s = sum(s for _, s in pairs)
             if tot_s > 0:
                 utm_channels[ch]["avg_duration_sec"] = round(sum(d * s for d, s in pairs) / tot_s, 2)
+
+        # 2B. Custom conversion events per sessionSource (elesurvivor_click, newsletter_signup, pwa_install_click, alerts_state_change)
+        try:
+            req_src_ev = RunReportRequest(
+                property=prop_name,
+                dimensions=[Dimension(name="sessionSource"), Dimension(name="sessionMedium"), Dimension(name="eventName")],
+                metrics=[Metric(name="eventCount")],
+                date_ranges=date_range,
+                limit=500,
+            )
+            resp_src_ev = client.run_report(req_src_ev)
+            for row in resp_src_ev.rows:
+                src = row.dimension_values[0].value or ""
+                med = row.dimension_values[1].value or ""
+                ev_name = (row.dimension_values[2].value or "").strip().lower()
+                cnt = int(float(row.metric_values[0].value or 0))
+                matched = _match_tracked_channel(src, med)
+                if not matched or cnt <= 0:
+                    continue
+                c = utm_channels[matched]
+                if ev_name == "elesurvivor_click":
+                    c["elesurvivor_clicks"] += cnt
+                elif ev_name in ("newsletter_signup", "generate_lead"):
+                    c["newsletter_signups"] += cnt
+                elif ev_name in ("pwa_install_click", "pwa_app_installed"):
+                    c["pwa_install_clicks"] += cnt
+                elif ev_name == "alerts_state_change":
+                    c["alerts_state_changes"] += cnt
+            for c in utm_channels.values():
+                c["custom_conversions"] = (
+                    c["elesurvivor_clicks"] + c["newsletter_signups"] + c["pwa_install_clicks"]
+                )
+        except Exception as e:
+            print(f"[GA4] sessionSource x eventName query warning: {e}")
+
+        # 2C. Top U.S. states by sessions & engagedSessions
+        us_states: list[dict] = []
+        try:
+            req_states = RunReportRequest(
+                property=prop_name,
+                dimensions=[Dimension(name="country"), Dimension(name="region")],
+                metrics=[Metric(name="sessions"), Metric(name="engagedSessions")],
+                date_ranges=date_range,
+                limit=200,
+            )
+            resp_states = client.run_report(req_states)
+            for row in resp_states.rows:
+                country = (row.dimension_values[0].value or "").strip()
+                region = (row.dimension_values[1].value or "").strip()
+                if country.lower() != "united states" or not region or region == "(not set)":
+                    continue
+                sess = int(float(row.metric_values[0].value or 0))
+                eng = int(float(row.metric_values[1].value or 0))
+                if sess > 0:
+                    us_states.append({"state": region, "sessions": sess, "engaged_sessions": eng})
+            us_states.sort(key=lambda x: (x["sessions"], x["engaged_sessions"]), reverse=True)
+            us_states = us_states[:15]
+        except Exception as e:
+            print(f"[GA4] US region query warning: {e}")
 
         pwa_return_sessions = sum(
             int(r.get("sessions") or 0)
@@ -452,6 +537,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             "pwa_metrics": pwa_metrics,
             "utm_channels": utm_channels,
             "utm_rows": sorted(utm_rows, key=lambda x: (x["engaged_sessions"], x["sessions"]), reverse=True)[:50],
+            "us_states": us_states,
         }
     except Exception as e:
         return empty_ga4_payload(status="error_fallback", error=str(e), days=days)

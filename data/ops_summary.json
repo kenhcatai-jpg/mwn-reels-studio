@@ -1,0 +1,93 @@
+{
+  "updated_at": "2026-12-09T22:52:13+07:00",
+  "overall_status": "ok",
+  "social_counts": {
+    "bsky_24h": 5,
+    "bsky_7d": 28,
+    "pinterest_24h": 2,
+    "pinterest_7d": 4,
+    "c2_7d": 0
+  },
+  "pipelines": [
+    {
+      "key": "web_health",
+      "label": "Web & SEO (2h)",
+      "file": "web_health.json",
+      "status": "ok",
+      "critical": true,
+      "updated_at": "2026-12-09T22:11:17+07:00",
+      "age_hours": 0.7,
+      "detail": "HTTP 200 · SEO 100%"
+    },
+    {
+      "key": "ga4_metrics",
+      "label": "GA4 Quality",
+      "file": "ga4_metrics.json",
+      "status": "ok",
+      "critical": true,
+      "updated_at": "2026-12-09T22:11:37+07:00",
+      "age_hours": 0.7,
+      "detail": "ok"
+    },
+    {
+      "key": "fb_metrics",
+      "label": "FB 6 Pages (3x/d)",
+      "file": "metrics_history.json",
+      "status": "ok",
+      "critical": true,
+      "updated_at": "2026-12-09T15:17:19+07:00",
+      "age_hours": 7.6,
+      "detail": "7.6h trước"
+    },
+    {
+      "key": "youtube",
+      "label": "YouTube (@mwnwire)",
+      "file": "youtube_metrics.json",
+      "status": "ok",
+      "critical": false,
+      "updated_at": "2026-12-09T20:25:49+07:00",
+      "age_hours": 2.4,
+      "detail": "2.4h trước"
+    },
+    {
+      "key": "strategy",
+      "label": "Strategy Loop",
+      "file": "winning_strategy.json",
+      "status": "ok",
+      "critical": false,
+      "updated_at": "2026-12-09T10:31:33+07:00",
+      "age_hours": 12.3,
+      "detail": "12.3h trước"
+    },
+    {
+      "key": "bluesky",
+      "label": "Bluesky",
+      "file": "bsky_posted.json",
+      "status": "ok",
+      "critical": false,
+      "updated_at": "2026-12-09T19:31:26+07:00",
+      "age_hours": 3.3,
+      "detail": "5 bài/24h · 28 bài/7d"
+    },
+    {
+      "key": "pinterest",
+      "label": "Pinterest",
+      "file": "pinterest_posted.json",
+      "status": "ok",
+      "critical": false,
+      "updated_at": "2026-12-09T00:23:17+07:00",
+      "age_hours": 22.5,
+      "detail": "2 pin/24h · 4 pin/7d"
+    },
+    {
+      "key": "followup_c2",
+      "label": "FB Comment #2",
+      "file": "followup_c2_log.json",
+      "status": "ok",
+      "critical": false,
+      "updated_at": "2026-12-09T22:23:10+07:00",
+      "age_hours": 0.5,
+      "detail": "0 C2/7d"
+    }
+  ]
+}

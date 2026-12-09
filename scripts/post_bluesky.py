@@ -479,6 +479,21 @@ def analyze_top3(identifier: str):
     )
 
 
+def build_bsky_utm_url(url: str, category: str = "", style_key: str = "") -> str:
+    if not url or not url.startswith(SITE_BASE):
+        return url or SITE_BASE
+    cat_slug = re.sub(r"[^a-z0-9]+", "_", (category or "general").lower()).strip("_") or "general"
+    style_slug = re.sub(r"[^a-z0-9]+", "_", (style_key or "default").lower()).strip("_") or "default"
+    params = {
+        "utm_source": "bsky",
+        "utm_medium": "social",
+        "utm_campaign": f"bsky_{cat_slug}",
+        "utm_content": style_slug,
+    }
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}{urllib.parse.urlencode(params)}"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--analyze", action="store_true")
@@ -544,13 +559,10 @@ def main():
         chosen = candidates[0]
 
     sc, trend_ov, matched_topic, story, report = chosen
-    article_url = f"{SITE_BASE}/{slugs[story['url']]}" if story["url"] in slugs else SITE_BASE
-    if article_url.startswith(SITE_BASE):
-        sep = "&" if "?" in article_url else "?"
-        article_url = f"{article_url}{sep}utm_source=bsky"
-
     top_style = strat.get("top_style")
     style_key = top_style if (top_style in STYLES and random.random() < 0.55) else random.choice(list(STYLES.keys()))
+    raw_article_url = f"{SITE_BASE}/{slugs[story['url']]}" if story["url"] in slugs else SITE_BASE
+    article_url = build_bsky_utm_url(raw_article_url, story.get("category", "World"), style_key)
     post_text = ai_write_bsky_post(story, report, style_key, strat.get("top_hooks") or [])
     print(f"[BSKY] Selected (score={sc}, trend_ov={trend_ov}, topic={matched_topic!r}): {story['title'][:75]} | style={style_key}")
     print(f"[BSKY] URL: {article_url}")
