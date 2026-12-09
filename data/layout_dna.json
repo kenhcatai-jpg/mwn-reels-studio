@@ -48,6 +48,7 @@
       "parent_id": null,
       "generation": 1,
       "status": "active",
+      "engine": "classic",
       "genes": {
         "bg_mode": "dark_tech",
         "media_frame": "top_bleed",

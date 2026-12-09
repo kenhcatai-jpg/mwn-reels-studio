@@ -45,15 +45,24 @@ def load_dna_genes(dna_id: str | None = None, dna_json: str | None = None, layou
         raw = json.loads(p.read_text(encoding="utf-8")) if p.exists() else json.loads(dna_json)
         if isinstance(raw, dict):
             genes.update(raw.get("genes", raw))
+            if raw.get("engine"):
+                genes["engine"] = raw["engine"]
+            if raw.get("id"):
+                genes["_dna_id"] = raw["id"]
             return genes
     target_id = dna_id or LEGACY_VARIANT_TO_DNA.get(layout_variant or "", "")
+    if target_id:
+        genes["_dna_id"] = target_id
     dna_path = Path("data/layout_dna.json")
     if target_id and dna_path.exists():
         try:
             store = json.loads(dna_path.read_text(encoding="utf-8"))
-            g = (store.get("genomes") or {}).get(target_id, {}).get("genes")
+            g_obj = (store.get("genomes") or {}).get(target_id, {})
+            g = g_obj.get("genes")
             if isinstance(g, dict):
                 genes.update(g)
+            if isinstance(g_obj, dict) and g_obj.get("engine"):
+                genes["engine"] = g_obj["engine"]
         except Exception:
             pass
     return genes
@@ -1016,17 +1025,20 @@ def render_dna_frame(
     return canvas
 
 
-def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None, layout_variant: str = "A_editorial_card", dna_genes: dict | None = None) -> Image.Image:
-    if dna_genes is not None:
+def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None, layout_variant: str = "A_editorial_card", dna_genes: dict | None = None, dna_id: str | None = None) -> Image.Image:
+    eff_dna_id = dna_id or (dna_genes.get("_dna_id") if isinstance(dna_genes, dict) else None)
+    is_classic_dna = (eff_dna_id == "GEN_001") or (isinstance(dna_genes, dict) and dna_genes.get("engine") == "classic")
+    if dna_genes is not None and not is_classic_dna:
         return render_dna_frame(ch, scene, photo, blurred_photo, video_frame, source, t_norm, t_sec, global_prog, dna_genes, photo2=photo2)
-    if layout_variant == "B_fullbleed_kinetic":
-        return _render_fullbleed_kinetic(ch, scene, photo, video_frame, source, t_norm, t_sec, global_prog)
-    if layout_variant == "C_dark_diagram":
-        return _render_dark_diagram(ch, scene, photo, video_frame, source, t_norm, t_sec, global_prog)
-    if layout_variant == "D_split_nyt":
-        return _render_split_nyt(ch, scene, photo, video_frame, source, t_norm, t_sec, global_prog)
-    if layout_variant == "E_stat_flip":
-        return _render_stat_flip(ch, scene, photo, blurred_photo, video_frame, source, t_norm, t_sec, global_prog)
+    if not is_classic_dna:
+        if layout_variant == "B_fullbleed_kinetic":
+            return _render_fullbleed_kinetic(ch, scene, photo, video_frame, source, t_norm, t_sec, global_prog)
+        if layout_variant == "C_dark_diagram":
+            return _render_dark_diagram(ch, scene, photo, video_frame, source, t_norm, t_sec, global_prog)
+        if layout_variant == "D_split_nyt":
+            return _render_split_nyt(ch, scene, photo, video_frame, source, t_norm, t_sec, global_prog)
+        if layout_variant == "E_stat_flip":
+            return _render_stat_flip(ch, scene, photo, blurred_photo, video_frame, source, t_norm, t_sec, global_prog)
     th = ch["theme"]
     mode = th["mode"]
     stype = scene["type"]
@@ -1413,7 +1425,7 @@ def render_preview_frame(
     blurred_photo = smooth_ken_burns(photo, W, H, 0.5, zoom_end=1.12, pan_x=0.0).filter(ImageFilter.GaussianBlur(26))
     scenes = script.get("scenes") or [{}]
     sc = scenes[min(scene_idx, len(scenes) - 1)]
-    img = render_scene_frame(ch, sc, photo, blurred_photo, None, script.get("source", "MWN"), t_norm, 2.5, 0.45, photo2=photo, layout_variant=layout_variant, dna_genes=dna_genes)
+    img = render_scene_frame(ch, sc, photo, blurred_photo, None, script.get("source", "MWN"), t_norm, 2.5, 0.45, photo2=photo, layout_variant=layout_variant, dna_genes=dna_genes, dna_id=dna_id or script.get("dna_id"))
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, "PNG")
     print(f"[PREVIEW OK] {out_png} (dna={dna_id or layout_variant})")
@@ -1477,7 +1489,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
             t_norm = fidx / max(1, n_frames - 1)
             t_sec = global_f / FPS
             g_prog = global_f / max(1, total_frames - 1)
-            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog, photo2=photo2, layout_variant=layout_variant, dna_genes=dna_genes)
+            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog, photo2=photo2, layout_variant=layout_variant, dna_genes=dna_genes, dna_id=dna_id or script.get("dna_id"))
             if prev_last_frame is not None and fidx < 6:
                 img = Image.blend(prev_last_frame, img, (fidx + 1) / 7.0)
             if preview_png and global_f == int(FPS * 4.8):
