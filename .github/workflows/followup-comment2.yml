@@ -1,0 +1,55 @@
+name: Selective 6-12h Follow-up Comment #2 (FB)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (no live Facebook comments or log writes)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: mwn-data-write
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  followup-c2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run selective 6-12h follow-up Comment #2
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 scripts/followup_comment2.py --dry-run
+          else
+            python3 scripts/followup_comment2.py
+          fi
+      - name: Commit followup_c2_log.json state
+        if: always() && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/followup_c2_log.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(c2): log selective follow-up comments $(date -u +'%Y-%m-%d %H:%M UTC')"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" -eq 5 ]; then
+                echo "Failed to rebase/push after 5 attempts" >&2
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
+          fi

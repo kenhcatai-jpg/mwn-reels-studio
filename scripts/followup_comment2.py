@@ -1,0 +1,465 @@
+#!/usr/bin/env python3
+"""
+Selective 6-12h Follow-up Comment #2 Engine for MWN Facebook Fanpages.
+
+Anti-spam guardrails:
+- NEVER posts Comment #2 on all articles.
+- Only targets posts aged 6.0 to 12.0 hours (configurable) that have not yet received Comment #2.
+- Post must qualify under at least one condition:
+  (a) Topic is severe weather, power grid, outage, disaster, or emergency preparedness; OR
+  (b) Post is in the top 1-2 highest-reach/engagement posts of the last 24h on that page (score >= 100).
+- Hard cap: max 1-2 Comment #2s per page per UTC day (enforced at <= 2).
+- Uses randomized natural copy variants (never repeating the last variant on the same page)
+  linking to https://mwnwire.live/alerts.html?utm_source=fb_<page>&utm_medium=social&utm_campaign=alerts_c2
+"""
+import argparse
+import json
+import os
+import random
+import re
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+COMP_URL = "https://connect.composio.dev/mcp"
+ALERTS_BASE_URL = "https://mwnwire.live/alerts.html"
+MAX_C2_PER_PAGE_PER_DAY = 2
+MIN_TOP_ENGAGEMENT_SCORE = 100
+
+EMERGENCY_CATEGORIES = {"earth", "readiness"}
+EMERGENCY_RE = re.compile(
+    r"\b(storm|storms|tornado|tornadoes|hurricane|hurricanes|flood|floods|flooding|flash flood|"
+    r"blackout|blackouts|outage|outages|power grid|grid|utility|utilities|wildfire|wildfires|"
+    r"blizzard|freeze|ice storm|heatwave|disaster|emergency|preparedness|earthquake|tsunami|"
+    r"evacuation|72-hour|backup power|severe weather|winter weather)\b",
+    re.I,
+)
+
+EMERGENCY_COPY_VARIANTS = [
+    ("emg_1", "If you're in an area watching the radar or power lines tonight, our free offline storm & 72-hour blackout checklist is here: {url}"),
+    ("emg_2", "Quick resource for anyone prepping backup power or water ahead of severe weather — live NWS state alerts + offline 72h calculator: {url}"),
+    ("emg_3", "Grid outages hit fast when storms roll through. You can check live state weather alerts and save our offline blackout checklist here: {url}"),
+    ("emg_4", "For folks asking how to plan water, food, and backup power for a 72-hour outage, we put together a free offline tool: {url}"),
+    ("emg_5", "Worth bookmarking before the next storm: live U.S. weather alerts by state plus a 72-hour household readiness calculator: {url}"),
+    ("emg_6", "If your local utility is warning about possible flickers or outages, keep our free offline 72-hour blackout guide handy: {url}"),
+    ("emg_7", "Stay ahead of severe weather & grid disruptions — check live NWS alerts for your state and save the offline checklist: {url}"),
+    ("emg_8", "Preparedness tip: save our free 72-hour water, power & storm alert tool to your phone so it still works if cell service drops: {url}"),
+]
+
+GENERAL_TOP_COPY_VARIANTS = [
+    ("top_1", "By the way, if you want live U.S. severe weather alerts and a free 72-hour blackout checklist on your phone, check this out: {url}"),
+    ("top_2", "For anyone following our U.S. coverage today, we also run a free live state weather alert & 72-hour readiness tool: {url}"),
+    ("top_3", "Quick heads-up for regular readers: you can track live NWS alerts by state and save our offline 72-hour prep checklist here: {url}"),
+    ("top_4", "If you're getting your household ready for storm & outage season, here's our free live alert + 72-hour blackout calculator: {url}"),
+]
+
+
+def build_alerts_url(channel: str) -> str:
+    return f"{ALERTS_BASE_URL}?utm_source=fb_{channel}&utm_medium=social&utm_campaign=alerts_c2"
+
+
+def parse_iso_dt(val: str | None) -> datetime | None:
+    if not val:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(val).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except Exception:
+        return None
+
+
+def is_emergency_post(post: dict) -> bool:
+    cat = str(post.get("category") or "").strip().lower()
+    if cat in EMERGENCY_CATEGORIES:
+        return True
+    topic = str(post.get("topic") or "").strip().lower()
+    if topic in {"weather", "grid", "outage", "disaster", "preparedness", "emergency"}:
+        return True
+    text = f"{post.get('title', '')} {post.get('hook', '')}"
+    return bool(EMERGENCY_RE.search(text))
+
+
+def is_composio_success(resp: dict) -> bool:
+    if not isinstance(resp, dict):
+        return False
+    if resp.get("successful") is True:
+        return True
+    try:
+        return bool((resp.get("data", {}).get("results") or [{}])[0].get("response", {}).get("successful") is True)
+    except Exception:
+        return False
+
+
+def _post_mcp(comp_key: str, name: str, arguments: dict) -> dict:
+    payload = json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": name, "arguments": arguments},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        COMP_URL,
+        data=payload,
+        method="POST",
+        headers={
+            "x-consumer-api-key": comp_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": UA,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        raw = r.read().decode("utf-8", errors="ignore")
+    for line in raw.splitlines():
+        if line.startswith("data: "):
+            return json.loads(line[6:])
+    try:
+        return json.loads(raw)
+    except Exception:
+        return {}
+
+
+def mcp_exec(comp_key: str, tool_slug: str, arguments: dict) -> dict:
+    return _post_mcp(
+        comp_key,
+        "COMPOSIO_MULTI_EXECUTE_TOOL",
+        {"tools": [{"tool_slug": tool_slug, "arguments": arguments}]},
+    )
+
+
+def mcp_proxy_get(comp_key: str, endpoint: str, params: dict | None = None) -> dict:
+    args: dict = {"toolkit_slug": "facebook", "method": "GET", "endpoint": endpoint}
+    if params:
+        args["parameters"] = [{"name": k, "value": str(v), "type": "query"} for k, v in params.items()]
+    res = _post_mcp(comp_key, "COMPOSIO_PROXY_EXECUTE", args)
+    txt = res.get("result", {}).get("content", [{}])[0].get("text", "{}")
+    try:
+        return json.loads(txt)
+    except Exception:
+        return {}
+
+
+def _unwrap_proxy_data(res: dict):
+    if not isinstance(res, dict) or res.get("error"):
+        return None
+    d = res.get("data", {})
+    if isinstance(d, dict) and isinstance(d.get("data"), dict):
+        return d["data"]
+    return d
+
+
+def fetch_post_engagement_score(comp_key: str, post: dict) -> int:
+    """Computes reach/engagement score: views + likes*5 + comments*15 + shares*10."""
+    stored = post.get("metrics") or {}
+    if isinstance(stored, dict) and any(stored.get(k) for k in ("views", "likes", "reactions", "comments", "shares", "engagement")):
+        views = int(stored.get("views") or 0)
+        likes = int(stored.get("likes") or stored.get("reactions") or 0)
+        comments = int(stored.get("comments") or 0)
+        shares = int(stored.get("shares") or 0)
+        return views + likes * 5 + comments * 15 + shares * 10
+
+    if not comp_key:
+        return 0
+
+    views = likes = comments = shares = 0
+    comp_id = str(post.get("composite_id") or "")
+    post_id = str(post.get("post_id") or "")
+    page_id = str(post.get("page_id") or "")
+
+    if comp_id:
+        try:
+            r_post = mcp_proxy_get(
+                comp_key,
+                f"/{comp_id}/insights",
+                {"metric": "post_media_view,post_video_views,post_reactions_by_type_total"},
+            )
+            inner = _unwrap_proxy_data(r_post)
+            arr = inner.get("data", []) if isinstance(inner, dict) else []
+            for item in arr:
+                name = item.get("name")
+                vals = item.get("values") or []
+                val = vals[-1].get("value", 0) if vals else 0
+                if name == "post_media_view":
+                    views = int(val or 0)
+                elif name == "post_video_views" and not views:
+                    views = int(val or 0)
+                elif name == "post_reactions_by_type_total" and isinstance(val, dict):
+                    likes = sum(int(v or 0) for v in val.values())
+        except Exception:
+            pass
+
+    target_id = comp_id or post_id
+    if target_id:
+        try:
+            rc = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": target_id})
+            clist = rc["data"]["results"][0]["response"]["data"].get("data", [])
+            comments = len([c for c in clist if str((c.get("from") or {}).get("id", "")) != page_id])
+        except Exception:
+            pass
+
+    return views + likes * 5 + comments * 15 + shares * 10
+
+
+def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
+    posts: list[dict] = []
+    reels_path = data_dir / "posted_reels.json"
+    if reels_path.exists():
+        try:
+            raw = json.loads(reels_path.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                for r in raw:
+                    if isinstance(r, dict) and r.get("post_id") and r.get("channel"):
+                        posts.append(r)
+        except Exception:
+            pass
+
+    sd_path = data_dir / "sd_posted.json"
+    if sd_path.exists():
+        try:
+            sd_raw = json.loads(sd_path.read_text(encoding="utf-8"))
+            sd_page_id = str(sd_raw.get("page_id") or "")
+            for r in sd_raw.get("posts") or []:
+                if isinstance(r, dict) and r.get("post_id"):
+                    item = dict(r)
+                    item.setdefault("channel", "sd")
+                    item.setdefault("page_id", sd_page_id)
+                    posts.append(item)
+        except Exception:
+            pass
+
+    for p in posts:
+        ck = p.get("channel", "")
+        if not p.get("page_id") and ck in channels_cfg:
+            p["page_id"] = str(channels_cfg[ck].get("page_id") or "")
+    return posts
+
+
+def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc: datetime) -> bool:
+    ch = channels_cfg.get(ck) or {}
+    until = str(ch.get("warmup_no_link_until") or "").strip()
+    if until and now_utc.strftime("%Y-%m-%d") <= until:
+        return True
+    if ck == "sd" and post.get("has_link") is False and int(post.get("day_num") or 99) <= 3:
+        return True
+    return False
+
+
+def pick_copy_variant(channel: str, is_emg: bool, last_variant_by_channel: dict[str, str]) -> tuple[str, str]:
+    pool = EMERGENCY_COPY_VARIANTS if is_emg else GENERAL_TOP_COPY_VARIANTS
+    last_id = last_variant_by_channel.get(channel)
+    candidates = [v for v in pool if v[0] != last_id] or pool
+    vid, tpl = random.choice(candidates)
+    url = build_alerts_url(channel)
+    return vid, tpl.format(url=url)
+
+
+def post_comment_with_fallback(comp_key: str, page_id: str, post: dict, message: str) -> tuple[bool, str]:
+    targets = []
+    if post.get("composite_id"):
+        targets.append(str(post["composite_id"]))
+    if post.get("post_id") and str(post["post_id"]) not in targets:
+        targets.append(str(post["post_id"]))
+
+    for tid in targets:
+        for wait_s in (0, 20):
+            if wait_s:
+                time.sleep(wait_s)
+            res = mcp_exec(
+                comp_key,
+                "FACEBOOK_CREATE_COMMENT",
+                {"page_id": page_id, "object_id": tid, "message": message},
+            )
+            if is_composio_success(res):
+                return True, tid
+    return False, targets[0] if targets else ""
+
+
+def run_followup_c2(
+    data_dir: Path,
+    channels_cfg: dict,
+    comp_key: str = "",
+    dry_run: bool = False,
+    min_age_hours: float = 6.0,
+    max_age_hours: float = 12.0,
+    max_per_page_day: int = 2,
+    top_k: int = 2,
+    min_top_score: int = MIN_TOP_ENGAGEMENT_SCORE,
+    selected_channels: set[str] | None = None,
+    now_utc: datetime | None = None,
+) -> dict:
+    now_utc = now_utc or datetime.now(timezone.utc)
+    today_utc = now_utc.strftime("%Y-%m-%d")
+    cap = max(1, min(MAX_C2_PER_PAGE_PER_DAY, int(max_per_page_day)))
+
+    log_path = data_dir / "followup_c2_log.json"
+    if log_path.exists():
+        try:
+            log_data = json.loads(log_path.read_text(encoding="utf-8"))
+        except Exception:
+            log_data = {"schema_version": 1, "posted": []}
+    else:
+        log_data = {"schema_version": 1, "posted": []}
+
+    posted_log: list[dict] = list(log_data.get("posted") or [])
+    already_c2_ids = {str(r.get("post_id")) for r in posted_log if r.get("post_id")}
+    daily_counts: dict[str, int] = {}
+    last_variant_by_channel: dict[str, str] = {}
+    for r in posted_log:
+        ck = str(r.get("channel") or "")
+        if not ck:
+            continue
+        if r.get("variant_id"):
+            last_variant_by_channel[ck] = str(r["variant_id"])
+        dt = parse_iso_dt(r.get("posted_c2_at"))
+        if dt and dt.strftime("%Y-%m-%d") == today_utc:
+            daily_counts[ck] = daily_counts.get(ck, 0) + 1
+
+    all_posts = load_all_posts(data_dir, channels_cfg)
+    posts_by_channel_24h: dict[str, list[dict]] = {}
+    for p in all_posts:
+        ck = str(p.get("channel") or "")
+        if selected_channels and ck not in selected_channels:
+            continue
+        dt = parse_iso_dt(p.get("posted_at"))
+        if not dt:
+            continue
+        age_h = (now_utc - dt).total_seconds() / 3600.0
+        if 0.0 <= age_h <= 24.0:
+            posts_by_channel_24h.setdefault(ck, []).append(p)
+
+    summary = {"checked": 0, "qualified": 0, "posted": 0, "skipped": {}, "actions": []}
+
+    for ck, ch_posts in sorted(posts_by_channel_24h.items()):
+        if daily_counts.get(ck, 0) >= cap:
+            summary["skipped"][f"{ck}:daily_cap"] = len(ch_posts)
+            continue
+
+        # Rank last-24h posts on this page for condition (b)
+        scored: list[tuple[int, str]] = []
+        for p in ch_posts:
+            sc = fetch_post_engagement_score("" if dry_run else comp_key, p)
+            scored.append((sc, str(p.get("post_id"))))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        top_ids = {pid for sc, pid in scored[:top_k] if sc >= min_top_score}
+
+        # Process oldest-in-window first
+        window_posts = []
+        for p in ch_posts:
+            dt = parse_iso_dt(p.get("posted_at"))
+            if not dt:
+                continue
+            age_h = (now_utc - dt).total_seconds() / 3600.0
+            if min_age_hours <= age_h <= max_age_hours:
+                window_posts.append((age_h, p))
+        window_posts.sort(key=lambda x: x[0], reverse=True)
+
+        for age_h, p in window_posts:
+            summary["checked"] += 1
+            pid = str(p.get("post_id"))
+            if pid in already_c2_ids:
+                summary["skipped"]["already_c2"] = summary["skipped"].get("already_c2", 0) + 1
+                continue
+            if daily_counts.get(ck, 0) >= cap:
+                summary["skipped"]["daily_cap"] = summary["skipped"].get("daily_cap", 0) + 1
+                break
+            if is_channel_in_nolink_warmup(ck, p, channels_cfg, now_utc):
+                summary["skipped"]["warmup_no_link"] = summary["skipped"].get("warmup_no_link", 0) + 1
+                continue
+
+            emg = is_emergency_post(p)
+            is_top = pid in top_ids
+            if not (emg or is_top):
+                summary["skipped"]["not_qualified"] = summary["skipped"].get("not_qualified", 0) + 1
+                continue
+
+            summary["qualified"] += 1
+            reason = "emergency_topic" if emg else "top_engagement"
+            vid, msg = pick_copy_variant(ck, emg, last_variant_by_channel)
+            page_id = str(p.get("page_id") or "")
+
+            if dry_run:
+                print(f"[DRY-RUN] [{ck.upper()}] post={pid} age={age_h:.1f}h reason={reason} variant={vid} -> {msg}")
+                ok = True
+                target_used = str(p.get("composite_id") or pid)
+            else:
+                if not comp_key or not page_id:
+                    print(f"[SKIP] [{ck.upper()}] missing comp_key or page_id for {pid}")
+                    continue
+                if summary["posted"] > 0:
+                    time.sleep(random.randint(15, 45))
+                ok, target_used = post_comment_with_fallback(comp_key, page_id, p, msg)
+                print(f"[{'OK' if ok else 'FAIL'}] [{ck.upper()}] post={pid} target={target_used} reason={reason} variant={vid}")
+
+            if ok:
+                daily_counts[ck] = daily_counts.get(ck, 0) + 1
+                already_c2_ids.add(pid)
+                last_variant_by_channel[ck] = vid
+                summary["posted"] += 1
+                rec = {
+                    "channel": ck,
+                    "page_id": page_id,
+                    "post_id": pid,
+                    "composite_id": str(p.get("composite_id") or ""),
+                    "title": str(p.get("title") or "")[:180],
+                    "reason": reason,
+                    "variant_id": vid,
+                    "message": msg,
+                    "posted_c2_at": now_utc.isoformat(),
+                }
+                summary["actions"].append(rec)
+                if not dry_run:
+                    posted_log.append(rec)
+
+    if not dry_run:
+        cutoff = now_utc - timedelta(days=90)
+        pruned = [
+            r for r in posted_log
+            if (parse_iso_dt(r.get("posted_c2_at")) or now_utc) >= cutoff
+        ][-1000:]
+        log_path.write_text(
+            json.dumps({"schema_version": 1, "posted": pruned}, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    return summary
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Selective 6-12h Follow-up Comment #2 for MWN Facebook pages")
+    ap.add_argument("--dry-run", action="store_true", help="Evaluate eligibility without posting or writing log")
+    ap.add_argument("--min-age-hours", type=float, default=6.0)
+    ap.add_argument("--max-age-hours", type=float, default=12.0)
+    ap.add_argument("--max-per-page-day", type=int, default=2, help="Hard-clamped to 1..2")
+    ap.add_argument("--top-k", type=int, default=2, help="Top N engagement posts of the day per page")
+    ap.add_argument("--min-top-score", type=int, default=MIN_TOP_ENGAGEMENT_SCORE, help="Minimum engagement score for non-emergency top-K posts")
+    ap.add_argument("--channels", default="all", help="Comma-separated channel keys or 'all'")
+    ap.add_argument("--now-iso", default="", help="Override current UTC ISO timestamp for testing")
+    args = ap.parse_args()
+
+    channels_cfg = json.loads(Path("channels.json").read_text(encoding="utf-8")) if Path("channels.json").exists() else {}
+    selected = None if args.channels.strip().lower() == "all" else {c.strip().lower() for c in args.channels.split(",") if c.strip()}
+    now_utc = parse_iso_dt(args.now_iso) if args.now_iso else datetime.now(timezone.utc)
+    comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
+
+    res = run_followup_c2(
+        data_dir=Path("data"),
+        channels_cfg=channels_cfg,
+        comp_key=comp_key,
+        dry_run=args.dry_run,
+        min_age_hours=args.min_age_hours,
+        max_age_hours=args.max_age_hours,
+        max_per_page_day=args.max_per_page_day,
+        top_k=args.top_k,
+        min_top_score=args.min_top_score,
+        selected_channels=selected,
+        now_utc=now_utc,
+    )
+    print(f"[FOLLOWUP-C2 SUMMARY] checked={res['checked']} qualified={res['qualified']} posted={res['posted']} skipped={res['skipped']}")
+
+
+if __name__ == "__main__":
+    main()
