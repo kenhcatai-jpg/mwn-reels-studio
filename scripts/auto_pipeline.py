@@ -1223,6 +1223,7 @@ def main():
                         print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
                     posted.append({
                         "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
+                        "video_url": video_url,
                         "story_url": story["url"], "article_url": article_url, "title": story["title"],
                         "category": story.get("category", ""),
                         "variant": script.get("variant", "breaking_explainer"),

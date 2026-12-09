@@ -402,11 +402,12 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 24.0, 48.0, False),
         ("bluesky", "Bluesky", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
         ("pinterest", "Pinterest", "pinterest_posted.json", "list", ("posted_at",), 24.0, 48.0, False),
+        ("instagram", "Instagram (@mwnwire)", "ig_posted.json", "list", ("posted_at",), 24.0, 48.0, False),
         ("followup_c2", "FB Comment #2", "followup_c2_log.json", "posted_list", ("posted_c2_at",), 48.0, 96.0, False),
     ]
 
     pipelines = []
-    social_counts = {"bsky_24h": 0, "bsky_7d": 0, "pinterest_24h": 0, "pinterest_7d": 0, "c2_7d": 0}
+    social_counts = {"bsky_24h": 0, "bsky_7d": 0, "pinterest_24h": 0, "pinterest_7d": 0, "instagram_24h": 0, "instagram_7d": 0, "c2_7d": 0}
     cutoff_24h = now_utc - timedelta(hours=24)
     cutoff_7d = now_utc - timedelta(days=7)
 
@@ -466,6 +467,10 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                     social_counts["pinterest_24h"] = c24
                     social_counts["pinterest_7d"] = c7
                     detail = f"{c24} pin/24h · {c7} pin/7d"
+                elif key == "instagram":
+                    social_counts["instagram_24h"] = c24
+                    social_counts["instagram_7d"] = c7
+                    detail = f"{c24} reel/24h · {c7} reel/7d"
                 elif key == "followup_c2":
                     social_counts["c2_7d"] = c7
                     detail = f"{c7} C2/7d"
