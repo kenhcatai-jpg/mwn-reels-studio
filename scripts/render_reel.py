@@ -257,6 +257,15 @@ def fetch_secondary_photo(sec_query: str, headline: str, cache_path: Path) -> Im
 
 
 def download_photo(url: str, cache_path: Path, subject: str = "", headline: str = "") -> Image.Image:
+    if url and os.path.exists(url):
+        try:
+            im = Image.open(url).convert("RGB")
+            if im.width < 1080:
+                scale = 1200 / max(1, im.width)
+                im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+            return im
+        except Exception:
+            pass
     if url and url.startswith("http"):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -273,7 +282,18 @@ def download_photo(url: str, cache_path: Path, subject: str = "", headline: str 
     fb = fetch_wikipedia_subject_photo(subject, headline, cache_path)
     if fb is not None:
         return fb
-    return Image.new("RGB", (1200, 800), (24, 34, 52))
+    # Rich editorial gradient fallback so media frames never look like flat dark boxes
+    im = Image.new("RGB", (1200, 800), (16, 24, 44))
+    d = ImageDraw.Draw(im)
+    for y in range(0, 800, 4):
+        r = int(16 + 24 * (y / 800))
+        g = int(24 + 34 * (y / 800))
+        b = int(44 + 56 * (y / 800))
+        d.rectangle([0, y, 1200, min(800, y + 4)], fill=(r, g, b))
+    for gx in range(0, 1200, 80):
+        d.line([(gx, 0), (gx, 800)], fill=(255, 255, 255, 24), width=1)
+    d.line([(0, 520), (1200, 520)], fill=(56, 189, 248), width=3)
+    return im
 
 
 def smooth_ken_burns(im: Image.Image, tw: int, th: int, t_norm: float, zoom_end: float = 1.09, pan_x: float = 0.03) -> Image.Image:
@@ -325,45 +345,48 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
     acc = hex_rgb(ch["theme"]["accent"])
     hi = hex_rgb(ch["theme"]["highlight"])
     if mode == "grid_amber":
-        # Industrial Power-Grid / Storm Telemetry Frame: top amber hazard stripe + corner brackets
+        # Industrial Power-Grid / Storm Telemetry Frame: hazard stripe below Dynamic Island + corner brackets
         for x in range(-40, W + 40, 48):
-            draw.polygon([(x, 0), (x + 22, 0), (x + 8, 16), (x - 14, 16)], fill=acc)
-        # Sharp corner telemetry brackets
-        b = 44
-        for (cx, cy, dx, dy) in [(26, 36, 1, 1), (W - 26, 36, -1, 1), (26, H - 36, 1, -1), (W - 26, H - 36, -1, -1)]:
+            draw.polygon([(x, 156), (x + 22, 156), (x + 8, 168), (x - 14, 168)], fill=acc)
+        b = 40
+        for (cx, cy, dx, dy) in [(26, 174, 1, 1), (W - 26, 174, -1, 1), (26, 1580, 1, -1), (W - 26, 1580, -1, -1)]:
             draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=5)
             draw.line([(cx, cy), (cx, cy + dy * b)], fill=acc, width=5)
-        # Subtle side grid ruler ticks
         for ry in range(280, 1400, 140):
             draw.line([(10, ry), (22, ry)], fill=hi, width=3)
             draw.line([(W - 22, ry), (W - 10, ry)], fill=hi, width=3)
     elif mode == "daily_crimson":
-        # MWN Daily 60-Second Economy Broadcast Frame: electric crimson rail + emerald pulse + side hairlines + scrolling ticker
-        draw.rectangle([0, 0, W, 6], fill=acc)
+        # MWN Daily 60-Second Economy Broadcast Frame: rail + side hairlines + safe-zone ticker
+        draw.rectangle([0, 158, W, 164], fill=acc)
         px = int((t_sec * 360) % (W + 240)) - 240
         if px + 200 > 0 and px < W:
-            draw.rectangle([max(0, px), 0, min(W, px + 200), 6], fill=hi)
-        draw.line([(18, 170), (18, H - 150)], fill=acc, width=2)
-        draw.line([(W - 18, 170), (W - 18, H - 150)], fill=acc, width=2)
-        for (cx, cy, dx, dy) in [(18, 170, 1, 1), (W - 18, 170, -1, 1), (18, H - 150, 1, -1), (W - 18, H - 150, -1, -1)]:
+            draw.rectangle([max(0, px), 158, min(W, px + 200), 164], fill=hi)
+        draw.line([(18, 246), (18, 1535)], fill=acc, width=2)
+        draw.line([(W - 18, 246), (W - 18, 1535)], fill=acc, width=2)
+        for (cx, cy, dx, dy) in [(18, 246, 1, 1), (W - 18, 246, -1, 1), (18, 1535, 1, -1), (W - 18, 1535, -1, -1)]:
             draw.line([(cx, cy), (cx + dx * 28, cy)], fill=hi, width=4)
             draw.line([(cx, cy), (cx, cy + dy * 28)], fill=hi, width=4)
-        # Bottom scrolling 60-second economy ticker bar
-        ty0, ty1 = H - 54, H - 16
-        draw.rectangle([0, ty0, W, ty1], fill=(7, 11, 24))
-        draw.rectangle([0, ty0, W, ty0 + 2], fill=acc)
-        ticker_msg = "MWN DAILY  \u2022  US ECONOMY & MARKETS  \u2022  60-SECOND BRIEFING  \u2022  MWNWIRE.LIVE  \u2022  "
-        f_tick = load_font(22, True)
-        msg_w = max(1, int(draw.textlength(ticker_msg, font=f_tick)))
-        scroll_x = -int((t_sec * 95) % msg_w)
-        while scroll_x < W:
-            draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(226, 232, 240))
-            scroll_x += msg_w
+        # Scrolling 60-second economy ticker bar safely above subtitles & clear of Source/418
+        ty0, ty1 = 1326, 1358
+        strip_w = 840 - 116
+        strip = Image.new("RGB", (strip_w, ty1 - ty0), (7, 11, 24))
+        sd = ImageDraw.Draw(strip)
+        sd.rectangle([0, 0, strip_w, 2], fill=acc)
+        ticker_msg = "MWN DAILY  \u2022  US ECONOMY & MARKETS  \u2022  60S BRIEFING  \u2022  "
+        f_tick = load_font(20, True)
+        msg_w = max(1, int(sd.textlength(ticker_msg, font=f_tick)))
+        sx = -int((t_sec * 95) % msg_w)
+        while sx < strip_w:
+            sd.text((sx, 6), ticker_msg, font=f_tick, fill=(226, 232, 240))
+            sx += msg_w
+        canvas_ref = getattr(draw, "_image", None)
+        if canvas_ref is not None:
+            canvas_ref.paste(strip, (116, ty0))
     elif mode == "tech_cyber":
-        # Futuristic AI & Silicon HUD Frame: glowing cyan top rail + sleek L-brackets + circuit node dots
-        draw.rectangle([0, 0, W, 8], fill=acc)
-        b = 52
-        for (cx, cy, dx, dy) in [(24, 34, 1, 1), (W - 24, 34, -1, 1), (24, H - 34, 1, -1), (W - 24, H - 34, -1, -1)]:
+        # Futuristic AI & Silicon HUD Frame: glowing cyan rail below Dynamic Island + brackets
+        draw.rectangle([0, 158, W, 164], fill=acc)
+        b = 46
+        for (cx, cy, dx, dy) in [(24, 174, 1, 1), (W - 24, 174, -1, 1), (24, 1580, 1, -1), (W - 24, 1580, -1, -1)]:
             draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=4)
             draw.line([(cx, cy), (cx, cy + dy * b)], fill=acc, width=4)
             draw.ellipse([cx + dx * b - 5, cy - 5, cx + dx * b + 5, cy + 5], fill=hi)
@@ -373,50 +396,51 @@ def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
     draw_channel_frame(draw, ch, t_sec)
     th = ch["theme"]
     mode = th.get("mode", "")
-    f_badge = load_font(34, True)
+    f_badge = load_font(28, True)
     text = ch["badge"]
-    bx, by = 56, 72
+    bx, by = 116, 178
     if mode == "daily_crimson":
         acc = hex_rgb(th["accent"])
         hi = hex_rgb(th["highlight"])
         tw = int(draw.textlength(text, font=f_badge))
-        draw.rounded_rectangle([bx, by, bx + tw + 56, by + 64], radius=10, fill=(13, 21, 40), outline=acc, width=3)
-        draw.rectangle([bx, by + 6, bx + 10, by + 58], fill=acc)
+        draw.rounded_rectangle([bx, by, bx + tw + 48, by + 56], radius=10, fill=(13, 21, 40), outline=acc, width=3)
+        draw.rectangle([bx, by + 6, bx + 10, by + 50], fill=acc)
         if "·" in text:
             left_t, right_t = text.split("·", 1)
-            draw.text((bx + 24, by + 13), left_t, font=f_badge, fill=(255, 255, 255))
+            draw.text((bx + 20, by + 13), left_t, font=f_badge, fill=(255, 255, 255))
             lw = int(draw.textlength(left_t, font=f_badge))
-            draw.text((bx + 24 + lw, by + 13), "·" + right_t, font=f_badge, fill=hi)
+            draw.text((bx + 20 + lw, by + 13), "·" + right_t, font=f_badge, fill=hi)
         else:
-            draw.text((bx + 24, by + 13), text, font=f_badge, fill=(255, 255, 255))
-        # Top-right 60S LIVE pill
-        rx0, ry0, rx1, ry1 = W - 236, 72, W - 56, 136
+            draw.text((bx + 20, by + 13), text, font=f_badge, fill=(255, 255, 255))
+        # Top-right 60S LIVE pill safely inside 19.5:9 horizontal margin
+        rx0, ry0, rx1, ry1 = W - 300, 178, W - 116, 234
         draw.rounded_rectangle([rx0, ry0, rx1, ry1], radius=10, fill=(13, 21, 40), outline=acc, width=2)
         dot_col = hi if int(t_sec * 2) % 2 == 0 else (52, 211, 153)
-        draw.ellipse([rx0 + 18, ry0 + 22, rx0 + 38, ry0 + 42], fill=dot_col)
-        f_live = load_font(28, True)
-        draw.text((rx0 + 50, ry0 + 16), "60S LIVE", font=f_live, fill=(255, 255, 255))
+        draw.ellipse([rx0 + 16, ry0 + 18, rx0 + 34, ry0 + 36], fill=dot_col)
+        f_live = load_font(25, True)
+        draw.text((rx0 + 44, ry0 + 14), "60S LIVE", font=f_live, fill=(255, 255, 255))
         return
     tw = int(draw.textlength(text, font=f_badge))
-    draw.rounded_rectangle([bx, by, bx + tw + 44, by + 64], radius=8, fill=hex_rgb(th["accent"]))
-    draw.text((bx + 22, by + 13), text, font=f_badge, fill=(255, 255, 255))
+    draw.rounded_rectangle([bx, by, bx + tw + 40, by + 56], radius=8, fill=hex_rgb(th["accent"]))
+    draw.text((bx + 20, by + 13), text, font=f_badge, fill=(255, 255, 255))
     if int(t_sec * 2) % 2 == 0:
-        draw.ellipse([W - 96, 88, W - 72, 112], fill=hex_rgb(th["accent"]))
+        draw.ellipse([W - 140, 194, W - 116, 218], fill=hex_rgb(th["accent"]))
 
 
 def draw_subtitle(draw: ImageDraw.ImageDraw, ch: dict, text: str, progress: float):
     th = ch["theme"]
-    f_sub = load_font(44, True)
-    lines = textwrap.wrap(text, width=28)[:2]
-    y_base = 1480
+    f_sub = load_font(40, True)
+    lines = textwrap.wrap(text, width=23)[:2]
+    y_base = 1375
+    center_x = 473
     all_words = " ".join(lines).split(" ")
     global_active = min(max(0, len(all_words) - 1), int(progress * len(all_words)))
     word_counter = 0
     for li, line in enumerate(lines):
         lw = int(draw.textlength(line, font=f_sub))
-        x0 = (W - lw) // 2
-        y0 = y_base + li * 68
-        draw.rounded_rectangle([x0 - 26, y0 - 12, x0 + lw + 26, y0 + 56], radius=14, fill=hex_rgb(th["sub_bg"]))
+        x0 = max(56, center_x - lw // 2)
+        y0 = y_base + li * 62
+        draw.rounded_rectangle([x0 - 22, y0 - 10, x0 + lw + 22, y0 + 50], radius=12, fill=hex_rgb(th["sub_bg"]))
         cx = x0
         for w in line.split(" "):
             color = hex_rgb(th["sub_accent"]) if word_counter == global_active else (255, 255, 255)
@@ -431,13 +455,13 @@ def draw_progress_bar(draw: ImageDraw.ImageDraw, ch: dict, global_prog: float):
 
 
 def draw_credit(draw: ImageDraw.ImageDraw, source: str, mode: str = ""):
-    f_cr = load_font(24, False)
-    txt = f"Source: {source} · Public-Domain Footage"
+    f_cr = load_font(22, False)
+    txt = f"Source: {source} · Public-Domain"
     tw = int(draw.textlength(txt, font=f_cr))
-    y_bot = H - 68 if mode == "daily_crimson" else H - 46
-    y_top = y_bot - 50
-    draw.rounded_rectangle([W - tw - 66, y_top, W - 36, y_bot], radius=8, fill=(0, 0, 0))
-    draw.text((W - tw - 51, y_top + 12), txt, font=f_cr, fill=(220, 224, 230))
+    y_bot = 1602 if mode == "daily_crimson" else 1575
+    y_top = y_bot - 40
+    draw.rounded_rectangle([116, y_top, 116 + tw + 28, y_bot], radius=8, fill=(15, 23, 42))
+    draw.text((130, y_top + 8), txt, font=f_cr, fill=(241, 245, 249))
 
 
 def _extract_stat_token(scene: dict) -> str:
@@ -683,34 +707,34 @@ def _draw_dna_subtitle(draw: ImageDraw.ImageDraw, ch: dict, text: str, progress:
         return
     th = ch["theme"]
     hi = hex_rgb(th["highlight"])
-    lines = textwrap.wrap(text, width=26 if subtitle_style == "bold_center_kinetic" else 34)[:2]
+    center_x = 473
+    lines = textwrap.wrap(text, width=21 if subtitle_style == "bold_center_kinetic" else 28)[:2]
     all_words = " ".join(lines).split(" ")
     active_idx = min(max(0, len(all_words) - 1), int(progress * len(all_words))) if all_words else 0
     if subtitle_style == "bold_center_kinetic":
-        f_sub = load_font(50, True)
-        y_base = 1470
+        f_sub = load_font(44, True)
+        y_base = 1375
         wc = 0
         for li, ln in enumerate(lines):
             lw = int(draw.textlength(ln, font=f_sub))
-            cx = (W - lw) // 2
-            y0 = y_base + li * 66
+            cx = max(56, center_x - lw // 2)
+            y0 = y_base + li * 62
+            draw.rounded_rectangle([cx - 18, y0 - 8, cx + lw + 18, y0 + 50], radius=12, fill=(10, 14, 26))
             for w in ln.split(" "):
-                col = hi if wc == active_idx else ((17, 24, 39) if is_light else (255, 255, 255))
-                if not is_light:
-                    draw.text((cx + 3, y0 + 3), w + " ", font=f_sub, fill=(0, 0, 0))
+                col = hi if wc == active_idx else (255, 255, 255)
                 draw.text((cx, y0), w + " ", font=f_sub, fill=col)
                 cx += int(draw.textlength(w + " ", font=f_sub))
                 wc += 1
     else:
         # minimal_bottom
-        f_sub = load_font(36, True)
-        y_base = 1520
+        f_sub = load_font(34, True)
+        y_base = 1395
         bg_c = (15, 23, 42) if is_light else (9, 14, 26)
         for li, ln in enumerate(lines):
             lw = int(draw.textlength(ln, font=f_sub))
-            x0 = (W - lw) // 2
-            y0 = y_base + li * 52
-            draw.rounded_rectangle([x0 - 18, y0 - 8, x0 + lw + 18, y0 + 44], radius=10, fill=bg_c)
+            x0 = max(56, center_x - lw // 2)
+            y0 = y_base + li * 50
+            draw.rounded_rectangle([x0 - 16, y0 - 6, x0 + lw + 16, y0 + 42], radius=10, fill=bg_c)
             draw.text((x0, y0), ln, font=f_sub, fill=(248, 250, 252))
 
 
@@ -758,26 +782,25 @@ def render_dna_frame(
             for gy in range(180, 1440, 64):
                 d_bg.ellipse([gx - 2, gy - 2, gx + 2, gy + 2], fill=(34, 46, 70))
 
-    # 2. Media Frame (media_frame) — safe zone y=175..690
+    # 2. Media Frame (media_frame) — safe zone y=250..690 (below top badge)
     has_media = (bg_mode != "split_50_50") and (media_frame != "none")
     if has_media:
         sec_im = photo2 or photo
         if media_frame == "top_bleed":
-            p = smooth_ken_burns(sec_im, W, 520, t_norm, zoom_end=1.10, pan_x=0.03)
-            canvas.paste(p, (0, 175))
-            ImageDraw.Draw(canvas).rectangle([0, 691, W, 696], fill=acc)
+            p = smooth_ken_burns(sec_im, W, 440, t_norm, zoom_end=1.10, pan_x=0.03)
+            canvas.paste(p, (0, 250))
+            ImageDraw.Draw(canvas).rectangle([0, 686, W, 692], fill=acc)
         elif media_frame == "arch_frame":
-            x0, y0, x1, y1 = 110, 180, W - 110, 680
+            x0, y0, x1, y1 = 124, 250, W - 124, 690
             tw, th_m = x1 - x0, y1 - y0
+            r_arch = min(tw // 2, th_m // 2)
             crop = smooth_ken_burns(sec_im, tw, th_m, t_norm, zoom_end=1.08, pan_x=0.02)
             mask = Image.new("L", (tw, th_m), 0)
-            md = ImageDraw.Draw(mask)
-            md.rounded_rectangle([0, 0, tw - 1, th_m - 1], radius=tw // 2, fill=255)
-            md.rectangle([0, th_m // 2, tw - 1, th_m - 1], fill=255)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, tw - 1, th_m - 1], radius=r_arch, fill=255)
             canvas.paste(crop, (x0, y0), mask)
-            ImageDraw.Draw(canvas).rounded_rectangle([x0, y0, x1, y1], radius=tw // 2, outline=acc, width=4)
+            ImageDraw.Draw(canvas).rounded_rectangle([x0, y0, x1, y1], radius=r_arch, outline=acc, width=4)
         else:
-            paste_rounded_photo(canvas, sec_im, (64, 180, W - 64, 680), t_norm, radius=22, border_col=acc, pan_x=0.03)
+            paste_rounded_photo(canvas, sec_im, (116, 250, W - 116, 690), t_norm, radius=22, border_col=acc, pan_x=0.03)
 
     draw = ImageDraw.Draw(canvas)
     stype = scene.get("type", "hook")
@@ -786,11 +809,13 @@ def render_dna_frame(
     ease_out = 1.0 - (1.0 - u) ** 3
     slide_y = int((1.0 - ease_out) * 38)
 
+    SAFE_L = 116
+    SAFE_R = W - 190  # 890px: leaves right-side Facebook Like/Comment/Share/... icons completely clear
     # Safe content zone
     if bg_mode == "split_50_50":
-        cy_top = 988
+        cy_top = 984
     elif has_media:
-        cy_top = 720
+        cy_top = 716
     else:
         cy_top = 310
 
@@ -798,58 +823,79 @@ def render_dna_frame(
     if stype == "outro":
         narr = (scene.get("narration") or "").strip()
         if outro_style == "summary_save_table":
-            draw.rounded_rectangle([64, cy_top, W - 64, min(1410, cy_top + 520)], radius=22, fill=(17, 24, 39), outline=hi, width=4)
-            f_save = load_font(28, True)
+            box_b = min(1340, cy_top + 490)
+            draw.rounded_rectangle([SAFE_L, cy_top, SAFE_R, box_b], radius=22, fill=(17, 24, 39), outline=hi, width=4)
+            f_save = load_font(26, True)
             sv = "SAVE THIS BRIEFING"
             sw = int(draw.textlength(sv, font=f_save))
-            draw.rounded_rectangle([(W - sw) // 2 - 24, cy_top + 28, (W + sw) // 2 + 24, cy_top + 80], radius=10, fill=hi)
-            draw.text(((W - sw) // 2, cy_top + 38), sv, font=f_save, fill=(10, 15, 28))
-            rows = textwrap.wrap(narr or ch["name"], width=28)[:3]
+            cx_box = (SAFE_L + SAFE_R) // 2
+            draw.rounded_rectangle([cx_box - sw // 2 - 22, cy_top + 24, cx_box + sw // 2 + 22, cy_top + 72], radius=10, fill=hi)
+            draw.text((cx_box - sw // 2, cy_top + 33), sv, font=f_save, fill=(10, 15, 28))
+            rows = textwrap.wrap(narr or ch["name"], width=22)[:3]
             active_r = min(len(rows) - 1, int(t_norm * len(rows))) if rows else 0
-            f_r = load_font(36, True)
+            f_r = load_font(30, True)
             for idx, ln in enumerate(rows):
-                ry = cy_top + 118 + idx * 72
+                ry = cy_top + 104 + idx * 66
                 if idx == active_r:
-                    draw.rounded_rectangle([92, ry - 8, W - 92, ry + 50], radius=10, fill=(30, 41, 59), outline=hi, width=2)
-                    draw.text((112, ry), ln, font=f_r, fill=hi)
+                    draw.rounded_rectangle([SAFE_L + 22, ry - 6, SAFE_R - 22, ry + 44], radius=10, fill=(30, 41, 59), outline=hi, width=2)
+                    draw.text((SAFE_L + 38, ry), ln, font=f_r, fill=hi)
                 else:
-                    draw.text((112, ry), ln, font=f_r, fill=(203, 213, 225))
-            draw_fitted_text(draw, f"Follow {ch['name']} for live updates", 96, cy_top + 360, W - 192, max_size=36, min_size=24, fill=hi)
+                    draw.text((SAFE_L + 38, ry), ln, font=f_r, fill=(203, 213, 225))
+            draw_fitted_text(draw, f"Follow {ch['name']} for live updates", SAFE_L + 28, box_b - 68, SAFE_R - SAFE_L - 56, max_size=30, min_size=20, fill=hi)
         elif outro_style == "comment_cliffhanger":
             card_bg = (255, 255, 255) if is_light else hex_rgb(th["card_bg"])
             card_tx = (17, 24, 39) if is_light else hex_rgb(th["card_text"])
-            draw.rounded_rectangle([64, 1170, W - 64, 1384], radius=18, fill=card_bg, outline=acc, width=2)
-            draw.rectangle([64, 1170, 84, 1384], fill=acc)
-            draw.text((112, 1202), "FULL BREAKDOWN IN COMMENTS ↓", font=load_font(32, True), fill=acc if is_light else hi)
-            draw_fitted_text(draw, f"Follow {ch['name']} for live updates", 112, 1266, W - 196, max_size=40, min_size=24, fill=card_tx)
-        # seamless_loop draws only subtitles + badge + progress
+            oy0 = max(cy_top + 40, 1020)
+            oy1 = min(1330, oy0 + 250)
+            draw.rounded_rectangle([SAFE_L, oy0, SAFE_R, oy1], radius=18, fill=card_bg, outline=acc, width=3)
+            draw.rectangle([SAFE_L, oy0, SAFE_L + 16, oy1], fill=acc)
+            pill_txt = "FULL BREAKDOWN IN COMMENTS ↓"
+            f_pill = load_font(24, True)
+            pw = int(draw.textlength(pill_txt, font=f_pill))
+            draw.rounded_rectangle([SAFE_L + 36, oy0 + 26, min(SAFE_R - 24, SAFE_L + 36 + pw + 32), oy0 + 74], radius=10, fill=acc)
+            draw.text((SAFE_L + 52, oy0 + 36), pill_txt, font=f_pill, fill=(255, 255, 255))
+            draw_fitted_text(draw, f"Follow {ch['name']} for live updates", SAFE_L + 36, oy0 + 106, SAFE_R - SAFE_L - 64, max_size=34, min_size=22, fill=card_tx)
+        else:
+            # seamless_loop: clean centered visual recap card (non-duplicating)
+            ry0 = max(cy_top + 20, 740)
+            ry1 = min(1320, ry0 + 340)
+            draw.rounded_rectangle([SAFE_L, ry0, SAFE_R, ry1], radius=22, fill=(15, 23, 42), outline=acc, width=3)
+            f_lp = load_font(24, True)
+            lp_txt = "RECAP · LOOPING"
+            lw = int(draw.textlength(lp_txt, font=f_lp))
+            draw.rounded_rectangle([SAFE_L + 36, ry0 + 28, SAFE_L + 36 + lw + 32, ry0 + 70], radius=8, fill=acc)
+            draw.text((SAFE_L + 52, ry0 + 36), lp_txt, font=f_lp, fill=(255, 255, 255))
+            draw_fitted_text(draw, ch["name"].upper(), SAFE_L + 36, ry0 + 96, SAFE_R - SAFE_L - 64, max_size=36, min_size=24, fill=hi)
+            draw_fitted_text(draw, "Save & share this briefing for key updates", SAFE_L + 36, ry0 + 168, SAFE_R - SAFE_L - 64, max_size=30, min_size=22, fill=(226, 232, 240))
+            draw_fitted_text(draw, f"Follow {ch['name']} for live updates", SAFE_L + 36, ry1 - 68, SAFE_R - SAFE_L - 64, max_size=28, min_size=20, fill=hi)
     elif stype in ("hook", "stat_hero", "daily_brief", "question"):
         kicker, main_txt, _ = _scene_title_and_lines(scene)
         if hook_style == "stat_strikethrough_flip":
             stat_tok = _extract_stat_token(scene)
-            f_st = load_font(104 if len(stat_tok) <= 7 else 76, True)
+            f_st = load_font(90 if len(stat_tok) <= 7 else 66, True)
             sw = int(draw.textlength(stat_tok, font=f_st))
-            sx = (W - sw) // 2
-            draw.rounded_rectangle([64, cy_top + slide_y, W - 64, cy_top + 170 + slide_y], radius=20, fill=(15, 23, 42), outline=acc, width=3)
-            draw.text((sx, cy_top + 32 + slide_y), stat_tok, font=f_st, fill=hi)
+            sx = max(SAFE_L + 24, (SAFE_L + SAFE_R - sw) // 2)
+            draw.rounded_rectangle([SAFE_L, cy_top + slide_y, SAFE_R, cy_top + 160 + slide_y], radius=20, fill=(15, 23, 42), outline=acc, width=3)
+            draw.text((sx, cy_top + 28 + slide_y), stat_tok, font=f_st, fill=hi)
             sp = min(1.0, max(0.0, (t_norm - 0.15) / 0.45))
             if sp > 0:
-                draw.line([(sx - 10, cy_top + 96 + slide_y), (sx + int(sw * sp) + 10, cy_top + 78 + slide_y)], fill=(239, 68, 68), width=10)
+                draw.line([(sx - 10, cy_top + 90 + slide_y), (sx + int(sw * sp) + 10, cy_top + 72 + slide_y)], fill=(239, 68, 68), width=10)
             c_bg = (255, 255, 255) if card_style == "editorial_paper" else (17, 24, 39)
             c_tx = (17, 24, 39) if card_style == "editorial_paper" else (248, 250, 252)
-            draw.rounded_rectangle([64, cy_top + 190 + slide_y, W - 64, min(1410, cy_top + 460 + slide_y)], radius=20, fill=c_bg)
-            for i, ln in enumerate(textwrap.wrap(main_txt, width=23)[:3]):
-                draw.text((96, cy_top + 220 + i * 68 + slide_y), ln, font=load_font(50, True), fill=c_tx)
+            draw.rounded_rectangle([SAFE_L, cy_top + 180 + slide_y, SAFE_R, min(1310, cy_top + 460 + slide_y)], radius=20, fill=c_bg, outline=acc, width=2)
+            for i, ln in enumerate(textwrap.wrap(main_txt, width=22)[:4]):
+                draw.text((SAFE_L + 36, cy_top + 204 + i * 54 + slide_y), ln, font=load_font(40, True), fill=c_tx)
         elif hook_style == "kinetic_question":
-            f_big = load_font(60, True)
-            lines = textwrap.wrap(main_txt.upper(), width=20)[:4]
+            f_big = load_font(52, True)
+            lines = textwrap.wrap(main_txt.upper(), width=17)[:4]
             active_l = min(len(lines) - 1, int(t_norm * len(lines))) if lines else 0
+            center_x = (SAFE_L + SAFE_R) // 2
             for i, ln in enumerate(lines):
                 lw = int(draw.textlength(ln, font=f_big))
-                lx = (W - lw) // 2
-                ly = cy_top + 20 + i * 82
+                lx = max(SAFE_L, center_x - lw // 2)
+                ly = cy_top + 20 + i * 76
                 if i == active_l:
-                    draw.rounded_rectangle([lx - 16, ly - 6, lx + lw + 16, ly + 68], radius=12, fill=(10, 14, 26))
+                    draw.rounded_rectangle([lx - 14, ly - 6, lx + lw + 14, ly + 62], radius=12, fill=(10, 14, 26))
                     draw.text((lx, ly), ln, font=f_big, fill=hi)
                 else:
                     draw.text((lx, ly), ln, font=f_big, fill=(17, 24, 39) if is_light else (255, 255, 255))
@@ -857,10 +903,10 @@ def render_dna_frame(
             # slide_card
             c_bg = (255, 255, 255) if card_style == "editorial_paper" else (17, 24, 39)
             c_tx = (17, 24, 39) if card_style == "editorial_paper" else (248, 250, 252)
-            draw.rounded_rectangle([54, cy_top + slide_y, W - 54, min(1410, cy_top + 430 + slide_y)], radius=20, fill=c_bg, outline=acc, width=2)
-            draw.text((92, cy_top + 28 + slide_y), kicker[:32], font=load_font(28, True), fill=acc)
-            for i, ln in enumerate(textwrap.wrap(main_txt, width=23)[:4]):
-                draw.text((92, cy_top + 80 + i * 70 + slide_y), ln, font=load_font(52, True), fill=c_tx)
+            draw.rounded_rectangle([SAFE_L, cy_top + slide_y, SAFE_R, min(1340, cy_top + 420 + slide_y)], radius=20, fill=c_bg, outline=acc, width=2)
+            draw.text((SAFE_L + 36, cy_top + 28 + slide_y), kicker[:26], font=load_font(26, True), fill=acc)
+            for i, ln in enumerate(textwrap.wrap(main_txt, width=19)[:4]):
+                draw.text((SAFE_L + 36, cy_top + 78 + i * 66 + slide_y), ln, font=load_font(44, True), fill=c_tx)
     else:
         # Body scenes: evidence, timeline, points, versus
         if stype == "timeline" and scene.get("steps"):
@@ -873,34 +919,57 @@ def render_dna_frame(
             items = [(f"{source.upper()} · EXCERPT", scene.get("quote") or scene.get("narration") or "")]
 
         if card_style == "neon_spotlight":
-            active_idx = min(len(items) - 1, int(t_norm * len(items)))
-            card_h = min(210, max(140, (1400 - cy_top) // max(1, len(items)) - 18))
-            for i, (lbl, body) in enumerate(items):
-                ny = cy_top + i * (card_h + 18) + slide_y
-                is_act = (i == active_idx)
-                bg_c = (22, 32, 54) if is_act else (14, 20, 36)
-                bd_c = hi if is_act else (42, 54, 78)
-                tx_c = (255, 255, 255) if is_act else (148, 163, 184)
-                draw.rounded_rectangle([64, ny, W - 64, ny + card_h], radius=18, fill=bg_c, outline=bd_c, width=4 if is_act else 2)
-                draw.text((96, ny + 18), str(lbl).upper()[:28], font=load_font(24, True), fill=hi if is_act else (100, 116, 139))
-                for j, ln in enumerate(textwrap.wrap(str(body), width=30)[:2]):
-                    draw.text((96, ny + 56 + j * 42), ln, font=load_font(34, True), fill=tx_c)
+            if len(items) == 1:
+                lbl0, body0 = items[0]
+                card_h = min(380, 1330 - cy_top)
+                draw.rounded_rectangle([SAFE_L, cy_top + slide_y, SAFE_R, cy_top + card_h + slide_y], radius=18, fill=(22, 32, 54), outline=hi, width=4)
+                draw.text((SAFE_L + 36, cy_top + 24 + slide_y), str(lbl0).upper()[:24], font=load_font(24, True), fill=hi)
+                for j, ln in enumerate(textwrap.wrap(str(body0), width=24)[:5]):
+                    draw.text((SAFE_L + 36, cy_top + 74 + j * 52 + slide_y), ln, font=load_font(34, True), fill=(255, 255, 255))
+            else:
+                active_idx = min(len(items) - 1, int(t_norm * len(items)))
+                card_h = min(190, max(128, (1330 - cy_top) // max(1, len(items)) - 16))
+                for i, (lbl, body) in enumerate(items):
+                    ny = cy_top + i * (card_h + 16) + slide_y
+                    is_act = (i == active_idx)
+                    bg_c = (22, 32, 54) if is_act else (14, 20, 36)
+                    bd_c = hi if is_act else (42, 54, 78)
+                    tx_c = (255, 255, 255) if is_act else (148, 163, 184)
+                    draw.rounded_rectangle([SAFE_L, ny, SAFE_R, ny + card_h], radius=18, fill=bg_c, outline=bd_c, width=4 if is_act else 2)
+                    draw.text((SAFE_L + 36, ny + 14), str(lbl).upper()[:22], font=load_font(22, True), fill=hi if is_act else (100, 116, 139))
+                    for j, ln in enumerate(textwrap.wrap(str(body), width=28)[:3]):
+                        draw.text((SAFE_L + 36, ny + 44 + j * 32), ln, font=load_font(25, True), fill=tx_c)
         else:
             c_bg = (255, 255, 255) if card_style == "editorial_paper" else (17, 24, 39)
             c_tx = (17, 24, 39) if card_style == "editorial_paper" else (248, 250, 252)
-            draw.rounded_rectangle([64, cy_top + slide_y, W - 64, min(1410, cy_top + 480 + slide_y)], radius=20, fill=c_bg, outline=acc, width=2)
-            lbl0, body0 = items[0]
-            draw.text((100, cy_top + 28 + slide_y), str(lbl0).upper()[:32], font=load_font(28, True), fill=acc)
-            f_b = load_font(38, False)
-            qlines = textwrap.wrap(str(body0), width=32)[:5]
-            sweep = min(1.0, t_norm * 2.0)
-            sweep = sweep * sweep * (3.0 - 2.0 * sweep)
-            for i, ln in enumerate(qlines):
-                ly = cy_top + 86 + i * 60 + slide_y
-                if i == min(1, len(qlines) - 1):
-                    draw_word_highlight_line(draw, 100, ly, ln, f_b, sweep, hi, (17, 24, 39))
-                else:
-                    draw.text((100, ly), ln, font=f_b, fill=c_tx)
+            box_b = min(1315, cy_top + 490 + slide_y)
+            draw.rounded_rectangle([SAFE_L, cy_top + slide_y, SAFE_R, box_b], radius=20, fill=c_bg, outline=acc, width=2)
+            if len(items) > 1:
+                active_idx = min(len(items) - 1, int(t_norm * len(items)))
+                row_h = min(154, max(116, (box_b - (cy_top + slide_y) - 24) // len(items)))
+                for idx, (lbl, body) in enumerate(items[:3]):
+                    ry = cy_top + slide_y + 14 + idx * row_h
+                    is_act = (idx == active_idx)
+                    if is_act:
+                        row_bg = (238, 242, 255) if card_style == "editorial_paper" else (30, 41, 59)
+                        draw.rounded_rectangle([SAFE_L + 22, ry, SAFE_R - 22, ry + row_h - 14], radius=12, fill=row_bg, outline=acc, width=2)
+                        draw.rectangle([SAFE_L + 22, ry, SAFE_L + 34, ry + row_h - 14], fill=acc)
+                    draw.text((SAFE_L + 44, ry + 10), str(lbl).upper()[:22], font=load_font(21, True), fill=acc if is_act else (100, 116, 139))
+                    for j, ln in enumerate(textwrap.wrap(str(body), width=28)[:3]):
+                        draw.text((SAFE_L + 44, ry + 38 + j * 30), ln, font=load_font(24, True), fill=c_tx)
+            else:
+                lbl0, body0 = items[0]
+                draw.text((SAFE_L + 36, cy_top + 28 + slide_y), str(lbl0).upper()[:26], font=load_font(26, True), fill=acc)
+                f_b = load_font(32, False)
+                qlines = textwrap.wrap(str(body0), width=24)[:5]
+                sweep = min(1.0, t_norm * 2.0)
+                sweep = sweep * sweep * (3.0 - 2.0 * sweep)
+                for i, ln in enumerate(qlines):
+                    ly = cy_top + 74 + i * 48 + slide_y
+                    if i == min(1, len(qlines) - 1):
+                        draw_word_highlight_line(draw, SAFE_L + 36, ly, ln, f_b, sweep, hi, (17, 24, 39))
+                    else:
+                        draw.text((SAFE_L + 36, ly), ln, font=f_b, fill=c_tx)
 
     draw_badge(draw, ch, t_sec)
     _draw_dna_subtitle(draw, ch, scene.get("narration", ""), t_norm, subtitle_style, is_light)
