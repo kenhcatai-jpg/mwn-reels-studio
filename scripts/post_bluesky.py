@@ -247,7 +247,14 @@ def fetch_bsky_trending() -> list[dict]:
         return []
 
 
-def score_story(story: dict, report: dict, rank_idx: int, trending: list[dict], top_cats: list[str]) -> tuple[float, int, str]:
+def score_story(
+    story: dict,
+    report: dict,
+    rank_idx: int,
+    trending: list[dict],
+    top_cats: list[str],
+    ga4_cat_weights: dict[str, float] | None = None,
+) -> tuple[float, int, str]:
     title = story.get("title") or ""
     summary = story.get("summary") or ""
     story_tokens = extract_content_tokens(f"{title} {summary}")
@@ -271,8 +278,14 @@ def score_story(story: dict, report: dict, rank_idx: int, trending: list[dict], 
     if re.search(r"(\$\d+|\d+%|\b\d{2,}\b)", title) or len(title_nouns) >= 2:
         score += 2.0
 
-    if story.get("category") in top_cats:
+    cat = story.get("category") or ""
+    if cat in top_cats:
         score += 1.5
+
+    # Closed-loop GA4 engagement & conversion multiplier boost
+    if ga4_cat_weights and cat in ga4_cat_weights:
+        w = float(ga4_cat_weights.get(cat, 1.0))
+        score += max(-0.5, min(2.5, (w - 1.0) * 3.5))
 
     return round(score, 2), best_trend_ov, matched_topic
 
@@ -524,9 +537,17 @@ def main():
     posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
     strat_path = Path("data/bsky_strategy.json")
     strat = json.loads(strat_path.read_text(encoding="utf-8")) if strat_path.exists() else {}
+    weights_path = Path("data/topic_weights.json")
+    topic_weights = {}
+    if weights_path.exists():
+        try:
+            topic_weights = json.loads(weights_path.read_text(encoding="utf-8-sig"))
+        except Exception:
+            topic_weights = {}
+    ga4_cat_weights = topic_weights.get("category_weights") or {}
 
     trending = fetch_bsky_trending()
-    top_cats = strat.get("top_categories") or ["US & Canada", "Innovation", "Business"]
+    top_cats = list(dict.fromkeys((strat.get("top_categories") or []) + (topic_weights.get("bluesky_priority") or ["US & Canada", "Innovation", "Business"])))[:4]
 
     candidates = []
     skipped_counts: Counter = Counter()
@@ -543,7 +564,7 @@ def main():
         if dup:
             skipped_counts[dup_reason.split("(")[0]] += 1
             continue
-        sc, trend_ov, matched_topic = score_story(a, rep, idx, trending, top_cats)
+        sc, trend_ov, matched_topic = score_story(a, rep, idx, trending, top_cats, ga4_cat_weights)
         candidates.append((sc, trend_ov, matched_topic, a, rep))
 
     if skipped_counts:
@@ -602,15 +623,20 @@ def main():
     root_cid = res.get("cid", "")
     print(f"[BSKY PUBLISHED] uri={root_uri}")
 
-    # Optional context reply on strong Trending matches to spark early thread activity + follows
-    if trend_ov >= 2 and root_uri and root_cid:
+    # Optional context reply on strong Trending matches OR Readiness/Earth alerts to drive PWA retention
+    if root_uri and root_cid and (trend_ov >= 2 or story.get("category") in ("Readiness", "Earth")):
         paras = [p.strip() for p in (report.get("paragraphs") or []) if p and p.strip()]
-        if len(paras) >= 2:
-            try:
+        try:
+            if story.get("category") in ("Readiness", "Earth"):
+                reply_text = "Track live NWS severe weather alerts by ZIP & run the offline 72-hour blackout checklist at mwnwire.live/alerts.html"
+            elif len(paras) >= 2:
                 ctx_sent = re.split(r"(?<=[.!?])\s+", paras[1])[0].strip()
                 if len(ctx_sent) > 180:
                     ctx_sent = ctx_sent[:177].rsplit(" ", 1)[0].rstrip(",;:- ") + "."
                 reply_text = f"{ctx_sent} Follow @mwnwire.live for live updates."[:240]
+            else:
+                reply_text = ""
+            if reply_text:
                 time.sleep(15)
                 http_json(
                     f"{BSKY_PDS}/com.atproto.repo.createRecord",
@@ -630,9 +656,9 @@ def main():
                     },
                     headers={"Authorization": f"Bearer {jwt}"},
                 )
-                print("[BSKY REPLY] Context follow-up posted.")
-            except Exception as e:
-                print(f"[WARN] Context reply skipped: {e}")
+                print("[BSKY REPLY] Context / Alerts follow-up posted.")
+        except Exception as e:
+            print(f"[WARN] Context reply skipped: {e}")
 
     posted.append({
         "uri": root_uri,

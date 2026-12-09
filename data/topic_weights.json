@@ -1,0 +1,254 @@
+{
+  "updated_at": "2026-12-09T23:21:52+07:00",
+  "ga4_window_days": 7,
+  "ga4_has_data": true,
+  "category_weights": {
+    "Readiness": 1.15,
+    "Earth": 0.95,
+    "Business": 0.95,
+    "US & Canada": 1.6,
+    "Innovation": 0.9,
+    "World": 0.93,
+    "Culture": 1.09,
+    "Sport": 0.9
+  },
+  "category_breakdown": [
+    {
+      "category": "US & Canada",
+      "weight": 1.6,
+      "sessions": 16,
+      "engaged_sessions": 9,
+      "avg_duration_sec": 26.6,
+      "conversions": 1,
+      "score": 32.47
+    },
+    {
+      "category": "Readiness",
+      "weight": 1.15,
+      "sessions": 5,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 284.7,
+      "conversions": 0,
+      "score": 11.69
+    },
+    {
+      "category": "Culture",
+      "weight": 1.09,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 286.6,
+      "conversions": 0,
+      "score": 8.78
+    },
+    {
+      "category": "Business",
+      "weight": 0.95,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 12.0,
+      "conversions": 0,
+      "score": 2.2
+    },
+    {
+      "category": "Earth",
+      "weight": 0.95,
+      "sessions": 4,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 1.8,
+      "conversions": 0,
+      "score": 2.12
+    },
+    {
+      "category": "World",
+      "weight": 0.93,
+      "sessions": 3,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 2.1,
+      "conversions": 0,
+      "score": 1.55
+    },
+    {
+      "category": "Innovation",
+      "weight": 0.9,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "conversions": 0,
+      "score": 0.0
+    },
+    {
+      "category": "Sport",
+      "weight": 0.9,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "conversions": 0,
+      "score": 0.0
+    }
+  ],
+  "pinterest_priority": [
+    "Readiness",
+    "Earth",
+    "Business"
+  ],
+  "bluesky_priority": [
+    "US & Canada",
+    "Readiness",
+    "Culture"
+  ],
+  "channel_signals": {
+    "facebook": 53,
+    "bluesky": 0,
+    "pinterest": 0,
+    "youtube": 8,
+    "search": 5
+  },
+  "top_pages": [
+    {
+      "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
+      "category": "US & Canada",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 33.1,
+      "conversions": 1,
+      "score": 10.55
+    },
+    {
+      "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
+      "category": "Culture",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 286.6,
+      "conversions": 0,
+      "score": 8.78
+    },
+    {
+      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+      "category": "US & Canada",
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 48.8,
+      "conversions": 0,
+      "score": 7.81
+    },
+    {
+      "page_path": "/alerts.html",
+      "category": "Readiness",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 1262.1,
+      "conversions": 0,
+      "score": 7.0
+    },
+    {
+      "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
+      "category": "Readiness",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 161.3,
+      "conversions": 0,
+      "score": 4.69
+    },
+    {
+      "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
+      "category": "US & Canada",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 30.9,
+      "conversions": 0,
+      "score": 4.52
+    },
+    {
+      "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
+      "category": "US & Canada",
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 29.6,
+      "conversions": 0,
+      "score": 4.49
+    },
+    {
+      "page_path": "/articles/dusty-baker-bruce-bochy-elected-to-baseball-s-hall-of-fame-5005a4.html",
+      "category": "US & Canada",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 56.6,
+      "conversions": 0,
+      "score": 2.94
+    }
+  ],
+  "evergreen_rotation": [
+    {
+      "id": "guide_72h_blackout",
+      "kind": "guide",
+      "category": "Readiness",
+      "title": "Best 72-Hour Blackout & Power Outage Kit for U.S. Households",
+      "summary": "Practical 72-hour power outage checklist: emergency phone power, vehicle jump-start recovery, and safe off-grid water boiling.",
+      "path": "/guides/best-72-hour-blackout-power-outage-kit.html",
+      "image": "https://cdn.shopify.com/s/files/1/0975/4899/2809/files/341a07d5-0daf-4ae9-92dd-3ffe4dac94c8.png?v=1795704919"
+    },
+    {
+      "id": "guide_water_storage",
+      "kind": "guide",
+      "category": "Readiness",
+      "title": "Emergency Water Filtration & Storage Guide (3-Day to 2-Week Plan)",
+      "summary": "How much drinking water a family really needs for blackouts and boil-water notices—plus off-grid boiling gear.",
+      "path": "/guides/emergency-water-filtration-storage-guide.html",
+      "image": "https://cdn.shopify.com/s/files/1/0975/4899/2809/files/Edit-this-exact-image-Keep-everything-i.png?v=1795704252"
+    },
+    {
+      "id": "guide_power_bank",
+      "kind": "guide",
+      "category": "Readiness",
+      "title": "Emergency Power Bank & Off-Grid Charging Guide for U.S. Outages",
+      "summary": "How to size portable battery reserves and 4-in-1 vehicle jump starters so phones and NOAA radios never die during blackouts.",
+      "path": "/guides/solar-power-bank-emergency-charging-guide.html",
+      "image": "https://cdn.shopify.com/s/files/1/0975/4899/2809/files/AE744687-BCF4-407F-8175-F20CCB475E58.jpg?v=1795703221"
+    },
+    {
+      "id": "guide_hurricane_gobag",
+      "kind": "guide",
+      "category": "Earth",
+      "title": "Hurricane & Severe Storm Evacuation Go-Bag Checklist (72-Hour Plan)",
+      "summary": "Pre-landfall evacuation checklist covering vehicle recovery, waterproof documents, backup USB power, and post-storm cooking.",
+      "path": "/guides/hurricane-severe-storm-evacuation-go-bag-checklist.html",
+      "image": "https://cdn.shopify.com/s/files/1/0975/4899/2809/files/RR_PDPCallouts_HighcountryCookSystems_Product.jpg?v=1795757228"
+    },
+    {
+      "id": "guide_winter_freeze",
+      "kind": "guide",
+      "category": "Earth",
+      "title": "Winter Freeze & Ice Storm Home Survival Kit (Sub-Zero Blackout Guide)",
+      "summary": "Prepare your home and car for ice-storm blackouts: single warm-room setup, cold-weather battery reserves, and safe boiling gear.",
+      "path": "/guides/winter-freeze-ice-storm-home-survival-kit.html",
+      "image": "https://cdn.shopify.com/s/files/1/0975/4899/2809/files/Edit-this-exact-image-Keep-everything-i.png?v=1795704252"
+    },
+    {
+      "id": "state_tx_alerts",
+      "kind": "state_alert",
+      "category": "Earth",
+      "title": "Texas (TX) Live Severe Weather Alerts & ERCOT 72-Hour Blackout Tool",
+      "summary": "Check live NWS warnings for Texas, ERCOT grid readiness tips, and run our free offline 72-hour household calculator.",
+      "path": "/alerts/texas.html",
+      "image": "https://mwnwire.live/brand/mwn-cover.jpg"
+    },
+    {
+      "id": "state_fl_alerts",
+      "kind": "state_alert",
+      "category": "Earth",
+      "title": "Florida (FL) Live Hurricane & Severe Weather Alerts + 72h Checklist",
+      "summary": "Live National Weather Service alerts for Florida plus an offline 72-hour hurricane water, power, and evacuation planner.",
+      "path": "/alerts/florida.html",
+      "image": "https://mwnwire.live/brand/mwn-cover.jpg"
+    },
+    {
+      "id": "state_ca_alerts",
+      "kind": "state_alert",
+      "category": "Readiness",
+      "title": "California (CA) Live Alerts & PSPS Wildfire Power Shutoff Checklist",
+      "summary": "Live NWS alerts for California, CAISO/PSPS blackout preparation, and an offline 72-hour household readiness calculator.",
+      "path": "/alerts/california.html",
+      "image": "https://mwnwire.live/brand/mwn-cover.jpg"
+    }
+  ]
+}

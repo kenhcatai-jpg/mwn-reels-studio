@@ -497,32 +497,95 @@ def main():
     posted_urls = {p.get("story_url") for p in posted if p.get("story_url")}
     posted_titles = {normalize_title(p.get("title", "")) for p in posted if p.get("title")}
 
-    # Determine category priority (least recently posted first)
+    # Load GA4/channel optimization weights (closed loop)
+    weights_path = Path("data/topic_weights.json")
+    topic_weights = {}
+    if weights_path.exists():
+        try:
+            topic_weights = json.loads(weights_path.read_text(encoding="utf-8-sig"))
+        except Exception:
+            topic_weights = {}
+    cat_weights = topic_weights.get("category_weights") or {}
+
+    # Determine category priority (balance least-recently-posted with GA4 category weight)
     last_cat_time = {cat: "" for cat in BOARD_MAP}
     for p in posted:
         c = p.get("category")
         if c in last_cat_time:
             last_cat_time[c] = p.get("posted_at", "")
-    cat_order = sorted(BOARD_MAP.keys(), key=lambda c: last_cat_time[c])
+    # Sort primarily by staleness, breaking ties / boosting by GA4 category_weight
+    cat_order = sorted(
+        BOARD_MAP.keys(),
+        key=lambda c: (last_cat_time[c][:13], -float(cat_weights.get(c, 1.0))),
+    )
     if args.category and args.category in BOARD_MAP:
         cat_order = [args.category]
 
+    # Evergreen rotation: every 4th Pin (when not explicitly filtering Business), promote an Evergreen Guide or State Alert page
     chosen = None
-    for target_cat in cat_order:
-        for story in news.get("articles", []):
-            if story.get("category") != target_cat:
+    evergreen_assets = topic_weights.get("evergreen_rotation") or []
+    recent_evergreen_urls = set()
+    cutoff_14d = datetime.now(timezone.utc) - timedelta(days=14)
+    for p in posted:
+        ts_raw = (p.get("posted_at") or "").strip()
+        try:
+            ts_dt = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+            if ts_dt.tzinfo is None:
+                ts_dt = ts_dt.replace(tzinfo=timezone.utc)
+            if ts_dt >= cutoff_14d and p.get("story_url"):
+                recent_evergreen_urls.add(p["story_url"])
+        except Exception:
+            pass
+
+    should_try_evergreen = (
+        bool(evergreen_assets)
+        and (len(posted) % 4 == 3)
+        and (not args.category or args.category in ("Readiness", "Earth"))
+    )
+    if should_try_evergreen:
+        for asset in evergreen_assets:
+            acat = asset.get("category", "Readiness")
+            if args.category and acat != args.category:
                 continue
-            url = story.get("url", "")
-            if url in posted_urls or normalize_title(story.get("title", "")) in posted_titles:
+            if acat not in BOARD_MAP:
                 continue
-            if url not in slugs:
+            full_url = f"{SITE_BASE}{asset.get('path', '/alerts.html')}"
+            if full_url in recent_evergreen_urls:
                 continue
-            report = reports.get(url)
-            if is_valid_candidate(story, report):
-                chosen = (story, report, target_cat)
-                break
-        if chosen:
+            fake_story = {
+                "url": full_url,
+                "title": asset["title"],
+                "summary": asset["summary"],
+                "image": asset["image"],
+                "category": acat,
+                "is_evergreen": True,
+                "evergreen_id": asset.get("id", "evergreen"),
+            }
+            fake_report = {
+                "card_summary": asset["summary"],
+                "paragraphs": [asset["summary"]],
+                "image": asset["image"],
+            }
+            chosen = (fake_story, fake_report, acat)
+            print(f"[PINTEREST] Closed-loop evergreen rotation selected: {asset.get('id')} -> {full_url}")
             break
+
+    if not chosen:
+        for target_cat in cat_order:
+            for story in news.get("articles", []):
+                if story.get("category") != target_cat:
+                    continue
+                url = story.get("url", "")
+                if url in posted_urls or normalize_title(story.get("title", "")) in posted_titles:
+                    continue
+                if url not in slugs:
+                    continue
+                report = reports.get(url)
+                if is_valid_candidate(story, report):
+                    chosen = (story, report, target_cat)
+                    break
+            if chosen:
+                break
 
     if not chosen:
         print("[PINTEREST] No eligible new articles found in Readiness/Business/Earth.")
@@ -533,7 +596,10 @@ def main():
     title = (story.get("title") or "").strip()
     summary = (report.get("card_summary") or story.get("summary") or (report.get("paragraphs") or [""])[0]).strip()
     img_url = (report.get("image") or story.get("image") or "").strip()
-    dest_url = with_pinterest_utm(f"{SITE_BASE}/{slugs[story['url']]}", category=cat, content=f"board_{cat.lower()}")
+    if story.get("is_evergreen"):
+        dest_url = with_pinterest_utm(story["url"], category=cat, content=story.get("evergreen_id", "evergreen"))
+    else:
+        dest_url = with_pinterest_utm(f"{SITE_BASE}/{slugs[story['url']]}", category=cat, content=f"board_{cat.lower()}")
 
     out_path = Path(args.out_image)
     jpg_bytes = render_pin_image(img_url, title, summary, cfg, out_path)
