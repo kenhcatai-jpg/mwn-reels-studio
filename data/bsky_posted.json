@@ -306,5 +306,16 @@
     "style": "tension_point",
     "text": "TikTok was fined £184,000 by Australian regulators in the first enforcement action under the nation's new social media ban for minors.",
     "posted_at": "2026-12-09T12:31:26.433871+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4aowa63et2q",
+    "cid": "bafyreicado6bvqdnvj6epdibs3bbc62uazgjxbbgrhz43laolbrbm7raza",
+    "story_url": "https://www.cbsnews.com/news/fed-rate-hike-december-2026-economists-2027/",
+    "article_url": "https://mwnwire.live/articles/is-the-federal-reserve-likely-to-raise-interest-rates-on-wednesd-580f83.html?utm_source=bsky",
+    "title": "Is the Federal Reserve likely to raise interest rates on Wednesday?",
+    "category": "US & Canada",
+    "style": "wire_sharp",
+    "text": "Federal Reserve officials are signaling that interest rates may stay higher for longer as stubborn inflation continues to outpace the central bank’s 2% target. The move forces Jerome Powell into a high-stakes balancing act that could squeeze U.S. households.",
+    "posted_at": "2026-12-09T15:36:35.215167+00:00"
   }
 ]
