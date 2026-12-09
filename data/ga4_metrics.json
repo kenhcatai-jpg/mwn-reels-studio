@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-10T00:11:35+07:00",
+  "updated_at": "2026-12-10T02:11:34+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 55,
-    "total_sessions": 47,
-    "total_engaged_sessions": 19,
-    "avg_session_duration_sec": 62.17,
-    "scroll_events": 2,
+    "total_views": 64,
+    "total_sessions": 56,
+    "total_engaged_sessions": 20,
+    "avg_session_duration_sec": 52.72,
+    "scroll_events": 3,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
@@ -17,7 +17,7 @@
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
     "deep_read_pages": 8,
-    "quick_bounce_pages": 1
+    "quick_bounce_pages": 2
   },
   "pages": [
     {
@@ -92,6 +92,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 1262.11,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 15.38,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -177,6 +190,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/ai-may-have-become-dangerously-radioactive-microsoft-president-w-b3e567.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/texas-approves-500m-gas-plant-for-meta-what-it-means-for-u-s-pow-d610bf.html",
       "screen_page_views": 3,
       "sessions": 3,
@@ -208,6 +234,32 @@
       "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 3.18,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/houthi-projectile-hits-riyadh-skyscraper-injuring-at-least-13-sa-1c3c91.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/solar-savings-may-vanish-for-many-californians-amid-new-tax-hit-29576b.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -340,33 +392,9 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 31.44,
-      "event_count": 4,
-      "conversions": 0,
-      "custom_conversions": 0,
-      "elesurvivor_clicks": 0,
-      "newsletter_signups": 0,
-      "pwa_install_clicks": 0,
-      "alerts_state_changes": 0
-    },
-    "fb_usfd": {
-      "sessions": 4,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 36.56,
-      "event_count": 15,
-      "conversions": 0,
-      "custom_conversions": 0,
-      "elesurvivor_clicks": 0,
-      "newsletter_signups": 0,
-      "pwa_install_clicks": 0,
-      "alerts_state_changes": 0
-    },
-    "fb_atw": {
       "sessions": 2,
       "engaged_sessions": 1,
-      "avg_duration_sec": 15.58,
+      "avg_duration_sec": 15.72,
       "event_count": 7,
       "conversions": 0,
       "custom_conversions": 0,
@@ -375,11 +403,35 @@
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
+    "fb_usfd": {
+      "sessions": 5,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 35.4,
+      "event_count": 20,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "fb_atw": {
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 10.39,
+      "event_count": 10,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
     "fb_agw": {
-      "sessions": 4,
+      "sessions": 5,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 12,
+      "event_count": 15,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -459,29 +511,38 @@
       "conversions": 0
     },
     {
-      "source": "facebook.com",
-      "medium": "referral",
-      "sessions": 7,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 12.47,
-      "event_count": 23,
+      "source": "fb_usfd",
+      "medium": "reel_comment",
+      "sessions": 5,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 35.4,
+      "event_count": 20,
       "conversions": 0
     },
     {
-      "source": "fb_usfd",
-      "medium": "reel_comment",
-      "sessions": 4,
+      "source": "facebook.com",
+      "medium": "referral",
+      "sessions": 8,
       "engaged_sessions": 2,
-      "avg_duration_sec": 36.56,
-      "event_count": 15,
+      "avg_duration_sec": 10.91,
+      "event_count": 26,
       "conversions": 0
     },
     {
       "source": "fb_atw",
       "medium": "reel_comment",
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 10.39,
+      "event_count": 10,
+      "conversions": 0
+    },
+    {
+      "source": "fb_mwn",
+      "medium": "reel_comment",
       "sessions": 2,
       "engaged_sessions": 1,
-      "avg_duration_sec": 15.58,
+      "avg_duration_sec": 15.72,
       "event_count": 7,
       "conversions": 0
     },
@@ -495,15 +556,6 @@
       "conversions": 0
     },
     {
-      "source": "fb_mwn",
-      "medium": "reel_comment",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 31.44,
-      "event_count": 4,
-      "conversions": 0
-    },
-    {
       "source": "google",
       "medium": "organic",
       "sessions": 1,
@@ -513,29 +565,34 @@
       "conversions": 0
     },
     {
-      "source": "fb_agw",
-      "medium": "reel_comment",
-      "sessions": 4,
+      "source": "m.facebook.com",
+      "medium": "referral",
+      "sessions": 7,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 12,
+      "event_count": 21,
       "conversions": 0
     },
     {
-      "source": "m.facebook.com",
-      "medium": "referral",
-      "sessions": 3,
+      "source": "fb_agw",
+      "medium": "reel_comment",
+      "sessions": 5,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 9,
+      "event_count": 15,
       "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 14,
-      "engaged_sessions": 1
+      "sessions": 17,
+      "engaged_sessions": 2
+    },
+    {
+      "state": "North Carolina",
+      "sessions": 4,
+      "engaged_sessions": 2
     },
     {
       "state": "Illinois",
@@ -548,12 +605,12 @@
       "engaged_sessions": 0
     },
     {
-      "state": "North Carolina",
+      "state": "Colorado",
       "sessions": 2,
-      "engaged_sessions": 2
+      "engaged_sessions": 0
     },
     {
-      "state": "Colorado",
+      "state": "Texas",
       "sessions": 2,
       "engaged_sessions": 0
     },
@@ -569,11 +626,6 @@
     },
     {
       "state": "Iowa",
-      "sessions": 1,
-      "engaged_sessions": 0
-    },
-    {
-      "state": "Texas",
       "sessions": 1,
       "engaged_sessions": 0
     }

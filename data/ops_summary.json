@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-10T00:11:35+07:00",
-  "overall_status": "ok",
+  "updated_at": "2026-12-10T02:11:34+07:00",
+  "overall_status": "warn",
   "social_counts": {
     "bsky_24h": 6,
-    "bsky_7d": 29,
-    "pinterest_24h": 1,
+    "bsky_7d": 30,
+    "pinterest_24h": 0,
     "pinterest_7d": 4,
     "c2_7d": 0
   },
@@ -15,7 +15,7 @@
       "file": "web_health.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-10T00:11:17+07:00",
+      "updated_at": "2026-12-10T02:11:18+07:00",
       "age_hours": 0.0,
       "detail": "HTTP 200 · SEO 100%"
     },
@@ -25,7 +25,7 @@
       "file": "ga4_metrics.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-10T00:11:35+07:00",
+      "updated_at": "2026-12-10T02:11:34+07:00",
       "age_hours": 0.0,
       "detail": "ok"
     },
@@ -36,8 +36,8 @@
       "status": "ok",
       "critical": true,
       "updated_at": "2026-12-09T23:17:19+07:00",
-      "age_hours": 0.9,
-      "detail": "0.9h trước"
+      "age_hours": 2.9,
+      "detail": "2.9h trước"
     },
     {
       "key": "youtube",
@@ -46,8 +46,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-09T20:25:49+07:00",
-      "age_hours": 3.8,
-      "detail": "3.8h trước"
+      "age_hours": 5.8,
+      "detail": "5.8h trước"
     },
     {
       "key": "strategy",
@@ -56,8 +56,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-09T10:31:33+07:00",
-      "age_hours": 13.7,
-      "detail": "13.7h trước"
+      "age_hours": 15.7,
+      "detail": "15.7h trước"
     },
     {
       "key": "bluesky",
@@ -65,19 +65,19 @@
       "file": "bsky_posted.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-09T22:36:35+07:00",
-      "age_hours": 1.6,
-      "detail": "6 bài/24h · 29 bài/7d"
+      "updated_at": "2026-12-10T01:38:18+07:00",
+      "age_hours": 0.6,
+      "detail": "6 bài/24h · 30 bài/7d"
     },
     {
       "key": "pinterest",
       "label": "Pinterest",
       "file": "pinterest_posted.json",
-      "status": "ok",
+      "status": "warn",
       "critical": false,
       "updated_at": "2026-12-09T00:23:17+07:00",
-      "age_hours": 23.8,
-      "detail": "1 pin/24h · 4 pin/7d"
+      "age_hours": 25.8,
+      "detail": "0 pin/24h · 4 pin/7d"
     },
     {
       "key": "followup_c2",
@@ -85,7 +85,7 @@
       "file": "followup_c2_log.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-10T00:11:13+07:00",
+      "updated_at": "2026-12-10T02:11:13+07:00",
       "age_hours": 0.0,
       "detail": "0 C2/7d"
     }

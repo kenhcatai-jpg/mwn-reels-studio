@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T00:11:17+07:00",
+  "updated_at": "2026-12-10T02:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 208,
+    "ttfb_ms": 79,
     "seo_score": 100,
-    "published_articles": 211,
-    "sitemap_urls": 271,
+    "published_articles": 217,
+    "sitemap_urls": 277,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 208
+        "ms": 79
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 182,
-        "detail": "271 URL"
+        "ms": 87,
+        "detail": "277 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 217
+        "ms": 177
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 310,
+        "ms": 224,
         "detail": "20 mục"
       },
       {
@@ -113,10 +113,10 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 208,
+      "ttfb_ms": 79,
       "seo_score": 100,
-      "published_articles": 211,
-      "sitemap_urls": 271
+      "published_articles": 217,
+      "sitemap_urls": 277
     }
   ],
   "traffic": {
@@ -579,8 +579,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 4,
+        "pageviews": 4
       }
     ],
     "fb_daily": [
@@ -622,7 +622,7 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 9
+        "visits": 13
       }
     ],
     "channels": [
@@ -632,7 +632,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 64
+        "visits": 68
       },
       {
         "name": "Direct",
@@ -645,14 +645,14 @@
     ],
     "referrers": [
       {
+        "source": "www.facebook.com",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 32
+      },
+      {
         "source": "Direct",
         "channel": "Direct",
         "visits": 31
-      },
-      {
-        "source": "www.facebook.com",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 30
       },
       {
         "source": "YouTube",
@@ -662,7 +662,12 @@
       {
         "source": "fb_atw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 6
+        "visits": 7
+      },
+      {
+        "source": "fb_agw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 5
       },
       {
         "source": "fb_usfd",
@@ -672,11 +677,6 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 4
-      },
-      {
-        "source": "fb_agw",
-        "channel": "Social (Facebook/MXH)",
         "visits": 4
       },
       {
@@ -712,7 +712,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 97
+        "visits": 101
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -723,7 +723,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 55
+        "visits": 58
       },
       {
         "code": "VN",
@@ -738,7 +738,7 @@
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 10
+        "visits": 11
       },
       {
         "code": "CA",
@@ -819,6 +819,18 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
+        "title": "Disgruntled Claude user gins up benchmark to nab nerfing AIs — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html"
+      },
+      {
+        "path": "/articles/el-nino-climate-shift-strains-natural-carbon-sinks-and-utility-g-f293a4.html",
+        "title": "El Niño Climate Shift Strains Natural Carbon Sinks and Utility Grids — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/el-nino-climate-shift-strains-natural-carbon-sinks-and-utility-g-f293a4.html"
+      },
+      {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
         "views": 2,
@@ -841,18 +853,6 @@
         "title": "Steven Cheung, Trump’s Communications Director, Will Leave the White House — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/steven-cheung-trumps-communications-director-will-leave-the-whit-94f1aa.html"
-      },
-      {
-        "path": "/articles/eric-trumps-new-venture-fund-perigon-promises-special-access-to-b758cb.html",
-        "title": "Eric Trump’s New Venture Fund, Perigon, Promises Special Access to Deals — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/eric-trumps-new-venture-fund-perigon-promises-special-access-to-b758cb.html"
-      },
-      {
-        "path": "/articles/megaspeed-an-nvidia-customer-had-multiple-contacts-with-chinas-s-4ff50f.html",
-        "title": "Megaspeed, an Nvidia Customer, Had Multiple Contacts With China’s Spy Agency — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/megaspeed-an-nvidia-customer-had-multiple-contacts-with-chinas-s-4ff50f.html"
       }
     ]
   },
@@ -860,13 +860,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T00:11:35+07:00",
+    "updated_at": "2026-12-10T02:11:34+07:00",
     "summary": {
-      "total_views": 55,
-      "total_sessions": 47,
-      "total_engaged_sessions": 19,
-      "avg_session_duration_sec": 62.17,
-      "scroll_events": 2,
+      "total_views": 64,
+      "total_sessions": 56,
+      "total_engaged_sessions": 20,
+      "avg_session_duration_sec": 52.72,
+      "scroll_events": 3,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -874,7 +874,7 @@
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
       "deep_read_pages": 8,
-      "quick_bounce_pages": 1
+      "quick_bounce_pages": 2
     },
     "top_quality_pages": [
       {
@@ -956,6 +956,19 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 1,
+        "average_session_duration": 15.38,
+        "scroll_events": 1,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
         "screen_page_views": 2,
         "sessions": 1,
@@ -993,50 +1006,13 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/dusty-baker-bruce-bochy-elected-to-baseball-s-hall-of-fame-5005a4.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 1,
-        "average_session_duration": 56.63,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 1,
-        "engaged_sessions": 1,
-        "avg_duration_sec": 31.44,
-        "event_count": 4,
-        "conversions": 0,
-        "custom_conversions": 0,
-        "elesurvivor_clicks": 0,
-        "newsletter_signups": 0,
-        "pwa_install_clicks": 0,
-        "alerts_state_changes": 0
-      },
-      "fb_usfd": {
-        "sessions": 4,
-        "engaged_sessions": 2,
-        "avg_duration_sec": 36.56,
-        "event_count": 15,
-        "conversions": 0,
-        "custom_conversions": 0,
-        "elesurvivor_clicks": 0,
-        "newsletter_signups": 0,
-        "pwa_install_clicks": 0,
-        "alerts_state_changes": 0
-      },
-      "fb_atw": {
         "sessions": 2,
         "engaged_sessions": 1,
-        "avg_duration_sec": 15.58,
+        "avg_duration_sec": 15.72,
         "event_count": 7,
         "conversions": 0,
         "custom_conversions": 0,
@@ -1045,11 +1021,35 @@
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
       },
+      "fb_usfd": {
+        "sessions": 5,
+        "engaged_sessions": 3,
+        "avg_duration_sec": 35.4,
+        "event_count": 20,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_atw": {
+        "sessions": 3,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 10.39,
+        "event_count": 10,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
       "fb_agw": {
-        "sessions": 4,
+        "sessions": 5,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
-        "event_count": 12,
+        "event_count": 15,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1121,8 +1121,13 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 14,
-        "engaged_sessions": 1
+        "sessions": 17,
+        "engaged_sessions": 2
+      },
+      {
+        "state": "North Carolina",
+        "sessions": 4,
+        "engaged_sessions": 2
       },
       {
         "state": "Illinois",
@@ -1135,12 +1140,12 @@
         "engaged_sessions": 0
       },
       {
-        "state": "North Carolina",
+        "state": "Colorado",
         "sessions": 2,
-        "engaged_sessions": 2
+        "engaged_sessions": 0
       },
       {
-        "state": "Colorado",
+        "state": "Texas",
         "sessions": 2,
         "engaged_sessions": 0
       },
@@ -1156,11 +1161,6 @@
       },
       {
         "state": "Iowa",
-        "sessions": 1,
-        "engaged_sessions": 0
-      },
-      {
-        "state": "Texas",
         "sessions": 1,
         "engaged_sessions": 0
       }
