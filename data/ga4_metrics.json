@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T10:11:47+07:00",
+  "updated_at": "2026-12-09T12:11:31+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 48,
-    "total_sessions": 40,
-    "total_engaged_sessions": 17,
-    "avg_session_duration_sec": 59.86,
+    "total_views": 51,
+    "total_sessions": 43,
+    "total_engaged_sessions": 18,
+    "avg_session_duration_sec": 65.65,
     "scroll_events": 1,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -16,7 +16,7 @@
     "pwa_install_clicks": 1,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 6,
+    "deep_read_pages": 7,
     "quick_bounce_pages": 1
   },
   "pages": [
@@ -24,8 +24,8 @@
       "page_path": "/",
       "screen_page_views": 12,
       "sessions": 11,
-      "engaged_sessions": 3,
-      "average_session_duration": 4.15,
+      "engaged_sessions": 4,
+      "average_session_duration": 43.11,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -190,6 +190,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/anthropic-bans-use-of-claude-to-research-vulnerabilities-in-wide-42d6fa.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -243,6 +256,19 @@
     },
     {
       "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -328,17 +354,17 @@
       "conversions": 0
     },
     "fb_atw": {
-      "sessions": 1,
+      "sessions": 2,
       "engaged_sessions": 1,
-      "avg_duration_sec": 31.16,
-      "event_count": 4,
+      "avg_duration_sec": 15.58,
+      "event_count": 7,
       "conversions": 0
     },
     "fb_agw": {
-      "sessions": 3,
+      "sessions": 4,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 9,
+      "event_count": 12,
       "conversions": 0
     },
     "fb_mwnd": {
@@ -376,17 +402,17 @@
       "medium": "(none)",
       "sessions": 15,
       "engaged_sessions": 5,
-      "avg_duration_sec": 132.17,
-      "event_count": 66,
+      "avg_duration_sec": 168.44,
+      "event_count": 70,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 2,
-      "avg_duration_sec": 14.55,
-      "event_count": 20,
+      "avg_duration_sec": 12.47,
+      "event_count": 23,
       "conversions": 0
     },
     {
@@ -399,20 +425,20 @@
       "conversions": 0
     },
     {
+      "source": "fb_atw",
+      "medium": "reel_comment",
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 15.58,
+      "event_count": 7,
+      "conversions": 0
+    },
+    {
       "source": "bsky",
       "medium": "referral",
       "sessions": 1,
       "engaged_sessions": 1,
       "avg_duration_sec": 87.05,
-      "event_count": 4,
-      "conversions": 0
-    },
-    {
-      "source": "fb_atw",
-      "medium": "reel_comment",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 31.16,
       "event_count": 4,
       "conversions": 0
     },
@@ -437,10 +463,10 @@
     {
       "source": "fb_agw",
       "medium": "reel_comment",
-      "sessions": 3,
+      "sessions": 4,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 9,
+      "event_count": 12,
       "conversions": 0
     },
     {
@@ -450,15 +476,6 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 9,
-      "conversions": 0
-    },
-    {
-      "source": "(not set)",
-      "medium": "(not set)",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 115.61,
-      "event_count": 4,
       "conversions": 0
     }
   ]
