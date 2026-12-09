@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-08T19:55:33.522757+00:00",
+  "updated_at": "2026-12-09T09:08:32.791679+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
     {
-      "video_id": "hoZtanW2aZQ",
+      "video_id": "wEgjy0H1Cng",
       "episode": "EP002",
       "format": "16:9",
       "parent_episode": null,
-      "published_at": "2026-12-09T14:23:00Z",
-      "uploaded_at": "2026-12-08T19:55:33.522757+00:00",
+      "published_at": "2026-12-10T09:42:00Z",
+      "uploaded_at": "2026-12-09T09:08:32.791679+00:00",
       "title": "5M Under Tornado Watch, Brutal El Nino Grid Strain & 72-Hour Blackout Prep | MWN Briefing EP002",
       "topic_arc": "US_Severe_Weather_El_Nino_Blackout_Readiness",
       "intro_style": "bold_stat_cold_open",
@@ -17,9 +17,9 @@
       "utm_campaign": "ep002_weather_grid",
       "duration_seconds": 150.0,
       "resolution": "1920x1080",
-      "privacy_status": "unlisted",
+      "privacy_status": "public",
       "channel": "@mwnwire",
-      "watch_url": "https://youtu.be/hoZtanW2aZQ"
+      "watch_url": "https://youtu.be/wEgjy0H1Cng"
     }
   ]
 }
