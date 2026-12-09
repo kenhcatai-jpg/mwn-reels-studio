@@ -152,24 +152,29 @@ def main():
         agg_eng = 0
 
         for obj_id in post_ids[:10]:
+            post_reactions = 0
             try:
                 pi = mcp_exec(comp_key, "FACEBOOK_GET_POST_INSIGHTS", {
                     "post_id": obj_id,
-                    "metrics": "post_media_view,post_total_media_view_unique",
+                    "metrics": "post_media_view,post_total_media_view_unique,post_reactions_by_type_total",
                     "period": "lifetime",
                 })
                 pmap = parse_insights_map(pi)
                 pv = pmap.get("post_media_view", 0)
                 pr = pmap.get("post_total_media_view_unique", 0)
+                post_reactions = pmap.get("post_reactions_by_type_total", 0)
                 agg_views += pv
                 agg_reach += (pr if pr > 0 else pv)
             except Exception:
                 pass
-            try:
-                r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": obj_id})
-                agg_eng += len(r1["data"]["results"][0]["response"]["data"].get("data", []))
-            except Exception:
-                pass
+            if post_reactions > 0:
+                agg_eng += post_reactions
+            else:
+                try:
+                    r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": obj_id})
+                    agg_eng += len(r1["data"]["results"][0]["response"]["data"].get("data", []))
+                except Exception:
+                    pass
             try:
                 r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
                 c_list = r2["data"]["results"][0]["response"]["data"].get("data", [])

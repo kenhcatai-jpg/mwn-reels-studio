@@ -528,7 +528,7 @@ def main():
     title = (story.get("title") or "").strip()
     summary = (report.get("card_summary") or story.get("summary") or (report.get("paragraphs") or [""])[0]).strip()
     img_url = (report.get("image") or story.get("image") or "").strip()
-    dest_url = f"{SITE_BASE}/{slugs[story['url']]}"
+    dest_url = with_pinterest_utm(f"{SITE_BASE}/{slugs[story['url']]}")
 
     out_path = Path(args.out_image)
     jpg_bytes = render_pin_image(img_url, title, summary, cfg, out_path)

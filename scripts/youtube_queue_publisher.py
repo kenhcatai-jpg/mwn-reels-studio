@@ -28,7 +28,7 @@ import tempfile
 import time
 import traceback
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -517,12 +517,61 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
     }
 
 
+def resolve_youtube_schedule(meta: dict[str, Any], requested_privacy: str = "public") -> tuple[str, str | None]:
+    """Return (effective_privacy_status, publish_at_iso_or_none).
+
+    YouTube Data API v3 requires privacyStatus='private' when setting a future publishAt.
+    """
+    raw_sched = str(meta.get("scheduled_publish_at") or "").strip()
+    if not raw_sched or requested_privacy != "public":
+        return requested_privacy, None
+    try:
+        dt = datetime.fromisoformat(raw_sched.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        dt_utc = dt.astimezone(timezone.utc)
+        if dt_utc > datetime.now(timezone.utc) + timedelta(seconds=60):
+            return "private", dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:
+        pass
+    return requested_privacy, None
+
+
+def find_existing_published_episode(
+    episode_name: str,
+    episode_folder_id: str,
+    meta: dict[str, Any],
+    registry_path: Path = Path("data/youtube_episodes.json"),
+) -> dict[str, Any] | None:
+    if meta.get("allow_reupload") is True or not registry_path.exists():
+        return None
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    episodes = data.get("episodes") if isinstance(data, dict) else None
+    if not isinstance(episodes, list):
+        return None
+    ep_code = (meta.get("episode") or "").strip()
+    if not ep_code and episode_name:
+        ep_code = episode_name.split("_")[0].strip()
+    for item in episodes:
+        if not isinstance(item, dict) or not item.get("video_id"):
+            continue
+        if episode_folder_id and item.get("episode_folder_id") == episode_folder_id:
+            return item
+        if ep_code and item.get("episode") == ep_code and item.get("privacy_status") in ("public", "private"):
+            return item
+    return None
+
+
 def record_published_episode(
     video_id: str,
     episode_name: str,
     meta: dict[str, Any],
     channel: str,
     registry_path: Path = Path("data/youtube_episodes.json"),
+    episode_folder_id: str = "",
 ) -> None:
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     if registry_path.exists():
@@ -544,9 +593,10 @@ def record_published_episode(
     record = {
         "video_id": video_id,
         "episode": ep_code,
+        "episode_folder_id": episode_folder_id or None,
         "format": meta.get("format") or "16:9",
         "parent_episode": meta.get("parent_episode"),
-        "published_at": meta.get("scheduled_publish_at") or now_iso,
+        "published_at": meta.get("_effective_publish_at") or now_iso,
         "uploaded_at": now_iso,
         "title": meta.get("title") or "",
         "topic_arc": meta.get("topic_arc") or "",
@@ -563,7 +613,7 @@ def record_published_episode(
     idx = next(
         (
             i for i, item in enumerate(episodes)
-            if isinstance(item, dict) and (item.get("video_id") == video_id or (ep_code and item.get("episode") == ep_code))
+            if isinstance(item, dict) and item.get("video_id") == video_id
         ),
         None,
     )
@@ -623,17 +673,24 @@ def download_and_prepare_episode(
     print(f"[VERIFY] SHA-256 verified: {actual_sha256}")
 
     thumb_file = select_thumbnail_file(files)
+    thumb_name = None
+    thumb_path = None
+    thumb_mime = None
     if not thumb_file:
-        raise RuntimeError("Missing thumbnail image (*_thumbnail.jpg or thumbnail.jpg) in episode folder.")
-    thumb_name = thumb_file["name"]
-    thumb_path = work_dir / thumb_name
-    thumb_bytes = drive_download_bytes(session, access_token, thumb_file["id"])
-    if not thumb_bytes or len(thumb_bytes) > MAX_THUMBNAIL_BYTES:
-        raise RuntimeError(
-            f"Thumbnail '{thumb_name}' invalid size ({len(thumb_bytes)} bytes, max {MAX_THUMBNAIL_BYTES})."
-        )
-    thumb_path.write_bytes(thumb_bytes)
-    thumb_mime = "image/png" if thumb_name.lower().endswith(".png") else "image/jpeg"
+        if meta.get("format") == "9:16":
+            print("[THUMBNAIL] No custom thumbnail found for 9:16 Short; proceeding without custom thumbnail.")
+        else:
+            raise RuntimeError("Missing thumbnail image (*_thumbnail.jpg or thumbnail.jpg) in episode folder.")
+    else:
+        thumb_name = thumb_file["name"]
+        thumb_path = work_dir / thumb_name
+        thumb_bytes = drive_download_bytes(session, access_token, thumb_file["id"])
+        if not thumb_bytes or len(thumb_bytes) > MAX_THUMBNAIL_BYTES:
+            raise RuntimeError(
+                f"Thumbnail '{thumb_name}' invalid size ({len(thumb_bytes)} bytes, max {MAX_THUMBNAIL_BYTES})."
+            )
+        thumb_path.write_bytes(thumb_bytes)
+        thumb_mime = "image/png" if thumb_name.lower().endswith(".png") else "image/jpeg"
 
     return {
         "meta": meta,
@@ -761,6 +818,17 @@ def upload_youtube_video_resumable(
     privacy_status: str = "public",
 ) -> str:
     file_size = mp4_path.stat().st_size
+    effective_privacy, publish_at_iso = resolve_youtube_schedule(meta, privacy_status)
+    status_body: dict[str, Any] = {
+        "privacyStatus": effective_privacy,
+        "selfDeclaredMadeForKids": False,
+    }
+    if publish_at_iso:
+        status_body["publishAt"] = publish_at_iso
+        print(f"[YOUTUBE] Scheduled publish enabled: privacyStatus=private, publishAt={publish_at_iso}")
+    meta["_effective_privacy_status"] = effective_privacy
+    meta["_effective_publish_at"] = publish_at_iso
+
     init_resp = composio_mcp_call(
         session,
         comp_key,
@@ -781,10 +849,7 @@ def upload_youtube_video_resumable(
                     "tags": meta["tags"],
                     "categoryId": meta["category_id"],
                 },
-                "status": {
-                    "privacyStatus": privacy_status,
-                    "selfDeclaredMadeForKids": False,
-                },
+                "status": status_body,
             },
         },
     )
@@ -952,7 +1017,35 @@ def main() -> int:
             current_step = "download_and_merge"
             prepared = download_and_prepare_episode(session, drive_auth, files, work_dir)
 
+            existing = find_existing_published_episode(episode_name, episode_folder_id, prepared["meta"])
+            if existing:
+                print(
+                    f"[IDEMPOTENCY] Episode '{episode_name}' already published as "
+                    f"video_id={existing['video_id']}. Skipping duplicate upload."
+                )
+                drive_deleted = False
+                if not args.dry_run:
+                    try:
+                        drive_delete_folder(session, drive_auth, episode_folder_id)
+                        drive_deleted = True
+                        print(f"[DRIVE] Cleaned up already-published folder: {episode_name} ({episode_folder_id})")
+                    except Exception as cleanup_exc:
+                        print(f"[WARN] Could not delete already-published Drive folder: {cleanup_exc}")
+                payload = {
+                    "status": "skipped_already_published",
+                    "episode": episode_name,
+                    "episode_folder_id": episode_folder_id,
+                    "video_id": existing["video_id"],
+                    "watch_url": existing.get("watch_url") or f"https://youtu.be/{existing['video_id']}",
+                    "drive_deleted": drive_deleted,
+                    "jitter_seconds": jitter_seconds,
+                    "timestamp": utc_now_iso(),
+                }
+                emit_json_result(payload)
+                return 0
+
             if args.dry_run:
+                eff_priv, eff_pub = resolve_youtube_schedule(prepared["meta"], args.privacy_status)
                 payload = {
                     "status": "dry_run_ok",
                     "episode": episode_name,
@@ -960,6 +1053,8 @@ def main() -> int:
                     "sha256": prepared["sha256"],
                     "mp4_size": prepared["mp4_size"],
                     "thumbnail_file": prepared["thumb_name"],
+                    "effective_privacy_status": eff_priv,
+                    "effective_publish_at": eff_pub,
                     "drive_deleted": False,
                     "jitter_seconds": jitter_seconds,
                     "timestamp": utc_now_iso(),
@@ -981,18 +1076,33 @@ def main() -> int:
             video_id = upload_youtube_video_resumable(
                 session, comp_key, prepared["mp4_path"], prepared["meta"], privacy_status=privacy_status
             )
-            print(f"[YOUTUBE] Video uploaded ({privacy_status}): video_id={video_id}")
+            eff_privacy = prepared["meta"].get("_effective_privacy_status") or privacy_status
+            eff_publish_at = prepared["meta"].get("_effective_publish_at")
+            print(f"[YOUTUBE] Video uploaded ({eff_privacy}, publishAt={eff_publish_at}): video_id={video_id}")
 
-            current_step = "upload_youtube_thumbnail"
-            upload_youtube_thumbnail_resumable(
-                session, comp_key, video_id, prepared["thumb_path"], prepared["thumb_mime"]
-            )
-            print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
-
+            # Record immediately after video upload so partial failures never cause duplicate uploads
             channel_label = yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"]
-            prepared["meta"]["privacy_status"] = privacy_status
-            record_published_episode(video_id, episode_name, prepared["meta"], channel_label)
+            prepared["meta"]["privacy_status"] = eff_privacy
+            record_published_episode(
+                video_id,
+                episode_name,
+                prepared["meta"],
+                channel_label,
+                episode_folder_id=episode_folder_id,
+            )
             print(f"[REGISTRY] Recorded {video_id} in data/youtube_episodes.json")
+
+            thumbnail_error = None
+            if prepared["thumb_path"] and prepared["thumb_mime"]:
+                current_step = "upload_youtube_thumbnail"
+                try:
+                    upload_youtube_thumbnail_resumable(
+                        session, comp_key, video_id, prepared["thumb_path"], prepared["thumb_mime"]
+                    )
+                    print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
+                except Exception as thumb_exc:
+                    thumbnail_error = str(thumb_exc)
+                    print(f"[WARN] Thumbnail upload failed after video uploaded (non-fatal): {thumbnail_error}")
 
         current_step = "gdrive_cleanup"
         drive_delete_folder(session, drive_auth, episode_folder_id)
@@ -1005,9 +1115,11 @@ def main() -> int:
             "video_id": video_id,
             "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
             "watch_url": f"https://youtu.be/{video_id}",
-            "privacy_status": privacy_status,
+            "privacy_status": eff_privacy,
+            "publish_at": eff_publish_at,
             "channel": yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"],
             "thumbnail_file": prepared["thumb_name"],
+            "thumbnail_error": thumbnail_error,
             "drive_deleted": True,
             "jitter_seconds": jitter_seconds,
             "timestamp": utc_now_iso(),

@@ -88,8 +88,17 @@ def is_composio_success(resp: dict) -> bool:
         return False
     if resp.get("successful") is True:
         return True
+    inner = resp
     try:
-        return bool((resp.get("data", {}).get("results") or [{}])[0].get("response", {}).get("successful") is True)
+        txt = resp.get("result", {}).get("content", [{}])[0].get("text")
+        if isinstance(txt, str) and txt.strip():
+            inner = json.loads(txt)
+    except Exception:
+        pass
+    if isinstance(inner, dict) and inner.get("successful") is True:
+        return True
+    try:
+        return bool((inner.get("data", {}).get("results") or [{}])[0].get("response", {}).get("successful") is True)
     except Exception:
         return False
 
@@ -124,11 +133,18 @@ def _post_mcp(comp_key: str, name: str, arguments: dict) -> dict:
 
 
 def mcp_exec(comp_key: str, tool_slug: str, arguments: dict) -> dict:
-    return _post_mcp(
+    res = _post_mcp(
         comp_key,
         "COMPOSIO_MULTI_EXECUTE_TOOL",
         {"tools": [{"tool_slug": tool_slug, "arguments": arguments}]},
     )
+    txt = res.get("result", {}).get("content", [{}])[0].get("text")
+    if isinstance(txt, str) and txt.strip():
+        try:
+            return json.loads(txt)
+        except Exception:
+            return res
+    return res
 
 
 def mcp_proxy_get(comp_key: str, endpoint: str, params: dict | None = None) -> dict:
@@ -243,7 +259,7 @@ def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc
     until = str(ch.get("warmup_no_link_until") or "").strip()
     if until and now_utc.strftime("%Y-%m-%d") <= until:
         return True
-    if ck == "sd" and post.get("has_link") is False and int(post.get("day_num") or 99) <= 3:
+    if ck == "sd" and post.get("has_link") is False and int(post.get("day_num") or 99) <= 5:
         return True
     return False
 
