@@ -27,6 +27,8 @@ SITE_BASE = "https://mwnwire.live"
 COMP_URL = "https://connect.composio.dev/mcp"
 TARGET_PINTEREST_USER_ID = "1113796689002991181"
 TARGET_PINTEREST_USERNAME = "mwnwire"
+# Temporarily pause publishing while waiting for Pinterest to unblock mwnwire.live
+PINTEREST_PAUSED = True
 VN_TZ = timezone(timedelta(hours=7))
 # 3-day warmup throttle (2 posts/day spaced >= 10h through 2026-12-12 VN; auto-resumes 4x/day on 2026-12-13 VN)
 WARMUP_UNTIL_VN_DATE = "2026-12-12"
@@ -474,6 +476,10 @@ def main():
     ap.add_argument("--jitter-max-sec", type=int, default=0, help="Optional random delay before posting")
     ap.add_argument("--out-image", default="tmp/sample_pin.jpg", help="Path to save rendered Pin JPEG")
     args = ap.parse_args()
+
+    if PINTEREST_PAUSED and not args.dry_run:
+        print("[PINTEREST] Publishing is temporarily paused pending Pinterest domain unblock for mwnwire.live. Exiting cleanly.")
+        return
 
     posted_path = Path("data/pinterest_posted.json")
     posted = json.loads(posted_path.read_text(encoding="utf-8-sig")) if posted_path.exists() else []
