@@ -1,4 +1,16 @@
 {
   "schema_version": 1,
-  "posted": []
+  "posted": [
+    {
+      "channel": "agw",
+      "page_id": "1375529128986682",
+      "post_id": "1652227470038028",
+      "composite_id": "1375529128986682_122108573625564861",
+      "title": "Solar Savings May Vanish for Many Californians Amid New Tax Hit",
+      "reason": "emergency_topic",
+      "variant_id": "emg_4",
+      "message": "For folks asking how to plan water, food, and backup power for a 72-hour outage, we put together a free offline tool: https://mwnwire.live/alerts.html?state=CA&utm_source=fb_agw&utm_medium=social&utm_campaign=alerts_c2",
+      "posted_c2_at": "2026-12-09T20:15:40.717779+00:00"
+    }
+  ]
 }
