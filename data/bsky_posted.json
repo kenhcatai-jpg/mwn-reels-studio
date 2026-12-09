@@ -284,5 +284,16 @@
     "style": "wire_sharp",
     "text": "Anthropic is blocking its Claude AI models from being used to research vulnerabilities in standard encryption algorithms. The move prioritizes national security over open-ended research as labs face mounting pressure to prevent automated hacking. #AI",
     "posted_at": "2026-12-09T00:43:26.417632+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n47h5auxjt2n",
+    "cid": "bafyreibvsrzytcczykbuyfodl26upt6rjefsreqwrmxhsxjv67yznjcj3i",
+    "story_url": "https://www.nytimes.com/2026/12/08/us/politics/prosecutors-rescind-subpoenas-trump-grand-conspiracy-case.html",
+    "article_url": "https://mwnwire.live/articles/prosecutors-rescind-subpoenas-to-key-witnesses-in-trump-grand-co-4745f9.html?utm_source=bsky",
+    "title": "Prosecutors Rescind Subpoenas to Key Witnesses in Trump Grand Conspiracy Case",
+    "category": "US & Canada",
+    "style": "wire_sharp",
+    "text": "Federal prosecutors rescinded subpoenas for several former F.B.I. agents expected to testify in the grand conspiracy case against Donald Trump. The tactical retreat signals a significant shift in legal strategy that could leave gaps for defense lawyers.",
+    "posted_at": "2026-12-09T03:44:40.835743+00:00"
   }
 ]
