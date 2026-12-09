@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-09T14:11:32+07:00",
+  "updated_at": "2026-12-09T16:11:38+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 52,
-    "total_sessions": 44,
-    "total_engaged_sessions": 18,
-    "avg_session_duration_sec": 64.16,
-    "scroll_events": 1,
+    "total_views": 53,
+    "total_sessions": 45,
+    "total_engaged_sessions": 19,
+    "avg_session_duration_sec": 64.93,
+    "scroll_events": 2,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 1,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 7,
+    "deep_read_pages": 8,
     "quick_bounce_pages": 1
   },
   "pages": [
@@ -53,6 +53,19 @@
       "engaged_sessions": 2,
       "average_session_duration": 286.64,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "average_session_duration": 48.75,
+      "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -105,19 +118,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 8.95,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 23.77,
-      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -347,10 +347,10 @@
       "conversions": 0
     },
     "fb_usfd": {
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 15.84,
-      "event_count": 10,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 36.56,
+      "event_count": 15,
       "conversions": 0
     },
     "fb_atw": {
@@ -418,10 +418,10 @@
     {
       "source": "fb_usfd",
       "medium": "reel_comment",
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 15.84,
-      "event_count": 10,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 36.56,
+      "event_count": 15,
       "conversions": 0
     },
     {
