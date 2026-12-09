@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T20:11:21+07:00",
+  "updated_at": "2026-12-09T22:11:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 51,
+    "ttfb_ms": 159,
     "seo_score": 100,
-    "published_articles": 199,
-    "sitemap_urls": 203,
+    "published_articles": 205,
+    "sitemap_urls": 209,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 51
+        "ms": 159
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 74,
-        "detail": "203 URL"
+        "ms": 156,
+        "detail": "209 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 77
+        "ms": 148
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 72,
+        "ms": 125,
         "detail": "20 mục"
       },
       {
@@ -105,10 +105,10 @@
     {
       "date": "2026-12-09",
       "status_code": 200,
-      "ttfb_ms": 51,
+      "ttfb_ms": 159,
       "seo_score": 100,
-      "published_articles": 199,
-      "sitemap_urls": 203
+      "published_articles": 205,
+      "sitemap_urls": 209
     }
   ],
   "traffic": {
@@ -566,8 +566,8 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 33,
-        "pageviews": 33
+        "visits": 35,
+        "pageviews": 35
       },
       {
         "date": "2026-12-10",
@@ -614,7 +614,7 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 7
+        "visits": 9
       }
     ],
     "channels": [
@@ -624,7 +624,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 62
+        "visits": 64
       },
       {
         "name": "Direct",
@@ -644,7 +644,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 29
+        "visits": 30
       },
       {
         "source": "YouTube",
@@ -655,6 +655,11 @@
         "source": "fb_atw",
         "channel": "Social (Facebook/MXH)",
         "visits": 6
+      },
+      {
+        "source": "fb_usfd",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 5
       },
       {
         "source": "Google",
@@ -668,11 +673,6 @@
       },
       {
         "source": "fb_mwn",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 4
-      },
-      {
-        "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
         "visits": 4
       },
@@ -704,7 +704,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 95
+        "visits": 97
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -715,7 +715,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 53
+        "visits": 55
       },
       {
         "code": "VN",
@@ -811,6 +811,12 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+        "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
+      },
+      {
         "path": "/articles/the-challenge-to-arizonas-law-must-grapple-with-a-2013-precedent-d282af.html",
         "title": "The challenge to Arizona’s law must grapple with a 2013 precedent. — MWN",
         "views": 2,
@@ -839,12 +845,6 @@
         "title": "Megaspeed, an Nvidia Customer, Had Multiple Contacts With China’s Spy Agency — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/megaspeed-an-nvidia-customer-had-multiple-contacts-with-chinas-s-4ff50f.html"
-      },
-      {
-        "path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-        "title": "Fallen Pearl Harbor sailor finally identified and returned home, now buried with his parents — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html"
       }
     ]
   },
@@ -852,12 +852,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-09T20:11:37+07:00",
+    "updated_at": "2026-12-09T22:11:37+07:00",
     "summary": {
-      "total_views": 54,
-      "total_sessions": 46,
+      "total_views": 55,
+      "total_sessions": 47,
       "total_engaged_sessions": 19,
-      "avg_session_duration_sec": 63.52,
+      "avg_session_duration_sec": 62.17,
       "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -871,10 +871,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 14,
-        "sessions": 13,
+        "screen_page_views": 15,
+        "sessions": 14,
         "engaged_sessions": 4,
-        "average_session_duration": 36.48,
+        "average_session_duration": 33.87,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
