@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T22:11:17+07:00",
+  "updated_at": "2026-12-09T23:18:05+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 159,
+    "ttfb_ms": 198,
     "seo_score": 100,
-    "published_articles": 205,
-    "sitemap_urls": 209,
+    "published_articles": 211,
+    "sitemap_urls": 215,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 159
+        "ms": 198
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 156,
-        "detail": "209 URL"
+        "ms": 192,
+        "detail": "215 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 148
+        "ms": 296
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 125,
+        "ms": 127,
         "detail": "20 mục"
       },
       {
@@ -105,10 +105,10 @@
     {
       "date": "2026-12-09",
       "status_code": 200,
-      "ttfb_ms": 159,
+      "ttfb_ms": 198,
       "seo_score": 100,
-      "published_articles": 205,
-      "sitemap_urls": 209
+      "published_articles": 211,
+      "sitemap_urls": 215
     }
   ],
   "traffic": {
@@ -852,7 +852,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-09T22:11:37+07:00",
+    "updated_at": "2026-12-09T23:18:22+07:00",
     "summary": {
       "total_views": 55,
       "total_sessions": 47,
@@ -1006,58 +1006,157 @@
         "engaged_sessions": 1,
         "avg_duration_sec": 31.44,
         "event_count": 4,
-        "conversions": 0
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       },
       "fb_usfd": {
         "sessions": 4,
         "engaged_sessions": 2,
         "avg_duration_sec": 36.56,
         "event_count": 15,
-        "conversions": 0
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       },
       "fb_atw": {
         "sessions": 2,
         "engaged_sessions": 1,
         "avg_duration_sec": 15.58,
         "event_count": 7,
-        "conversions": 0
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       },
       "fb_agw": {
         "sessions": 4,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
         "event_count": 12,
-        "conversions": 0
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       },
       "fb_mwnd": {
         "sessions": 0,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
         "event_count": 0,
-        "conversions": 0
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       },
       "fb_sd": {
         "sessions": 0,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
         "event_count": 0,
-        "conversions": 0
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       },
       "bsky": {
         "sessions": 1,
         "engaged_sessions": 1,
         "avg_duration_sec": 87.05,
         "event_count": 4,
-        "conversions": 0
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       },
       "pinterest": {
         "sessions": 0,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
         "event_count": 0,
-        "conversions": 0
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "youtube": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       }
     },
+    "us_states": [
+      {
+        "state": "Oregon",
+        "sessions": 14,
+        "engaged_sessions": 1
+      },
+      {
+        "state": "Illinois",
+        "sessions": 3,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "Virginia",
+        "sessions": 3,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "North Carolina",
+        "sessions": 2,
+        "engaged_sessions": 2
+      },
+      {
+        "state": "Colorado",
+        "sessions": 2,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "District of Columbia",
+        "sessions": 1,
+        "engaged_sessions": 1
+      },
+      {
+        "state": "California",
+        "sessions": 1,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "Iowa",
+        "sessions": 1,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "Texas",
+        "sessions": 1,
+        "engaged_sessions": 0
+      }
+    ],
     "pwa_metrics": {
       "install_clicks": 1,
       "app_installed": 0,

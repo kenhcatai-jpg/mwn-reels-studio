@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T15:17:19+07:00",
+  "updated_at": "2026-12-09T23:17:19+07:00",
   "pages": [
     {
       "channel": "mwn",
@@ -9,8 +9,8 @@
       "reach": 1594,
       "views": 1594,
       "engagement": 23,
-      "followers": 5,
-      "posts_recent": 17
+      "followers": 6,
+      "posts_recent": 18
     },
     {
       "channel": "usfd",
@@ -20,8 +20,8 @@
       "reach": 840,
       "views": 840,
       "engagement": 26,
-      "followers": 34,
-      "posts_recent": 17
+      "followers": 35,
+      "posts_recent": 18
     },
     {
       "channel": "agw",
@@ -32,7 +32,7 @@
       "views": 708,
       "engagement": 7,
       "followers": 0,
-      "posts_recent": 14
+      "posts_recent": 15
     },
     {
       "channel": "atw",
@@ -43,26 +43,26 @@
       "views": 395,
       "engagement": 6,
       "followers": 1,
-      "posts_recent": 13
+      "posts_recent": 14
     },
     {
       "channel": "mwnd",
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 764,
-      "views": 861,
+      "reach": 766,
+      "views": 866,
       "engagement": 4,
       "followers": 0,
-      "posts_recent": 5
+      "posts_recent": 6
     },
     {
       "channel": "sd",
       "name": "Stateside Dispatch",
       "page_id": "1494306517102766",
       "url": "https://www.facebook.com/profile.php?id=61597294921875",
-      "reach": 5,
-      "views": 40,
+      "reach": 6,
+      "views": 45,
       "engagement": 0,
       "followers": 0,
       "posts_recent": 3
@@ -209,22 +209,22 @@
     },
     {
       "date": "2026-12-09",
-      "reach": 4306,
-      "views": 4438,
+      "reach": 4309,
+      "views": 4448,
       "engagement": 66,
-      "followers": 40,
+      "followers": 42,
       "by_page": {
         "1531460410046280": {
           "reach": 1594,
           "views": 1594,
           "engagement": 23,
-          "followers": 5
+          "followers": 6
         },
         "1484406524758332": {
           "reach": 840,
           "views": 840,
           "engagement": 26,
-          "followers": 34
+          "followers": 35
         },
         "1375529128986682": {
           "reach": 708,
@@ -239,14 +239,14 @@
           "followers": 1
         },
         "1382397188299767": {
-          "reach": 764,
-          "views": 861,
+          "reach": 766,
+          "views": 866,
           "engagement": 4,
           "followers": 0
         },
         "1494306517102766": {
-          "reach": 5,
-          "views": 40,
+          "reach": 6,
+          "views": 45,
           "engagement": 0,
           "followers": 0
         }

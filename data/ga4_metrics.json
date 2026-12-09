@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T22:11:37+07:00",
+  "updated_at": "2026-12-09T23:18:22+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
@@ -344,56 +344,108 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 31.44,
       "event_count": 4,
-      "conversions": 0
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
     },
     "fb_usfd": {
       "sessions": 4,
       "engaged_sessions": 2,
       "avg_duration_sec": 36.56,
       "event_count": 15,
-      "conversions": 0
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
     },
     "fb_atw": {
       "sessions": 2,
       "engaged_sessions": 1,
       "avg_duration_sec": 15.58,
       "event_count": 7,
-      "conversions": 0
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
     },
     "fb_agw": {
       "sessions": 4,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 12,
-      "conversions": 0
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
     },
     "fb_mwnd": {
       "sessions": 0,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 0,
-      "conversions": 0
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
     },
     "fb_sd": {
       "sessions": 0,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 0,
-      "conversions": 0
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
     },
     "bsky": {
       "sessions": 1,
       "engaged_sessions": 1,
       "avg_duration_sec": 87.05,
       "event_count": 4,
-      "conversions": 0
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
     },
     "pinterest": {
       "sessions": 0,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 0,
-      "conversions": 0
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "youtube": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
     }
   },
   "utm_rows": [
@@ -477,6 +529,53 @@
       "avg_duration_sec": 0.0,
       "event_count": 9,
       "conversions": 0
+    }
+  ],
+  "us_states": [
+    {
+      "state": "Oregon",
+      "sessions": 14,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "Illinois",
+      "sessions": 3,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "Virginia",
+      "sessions": 3,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "North Carolina",
+      "sessions": 2,
+      "engaged_sessions": 2
+    },
+    {
+      "state": "Colorado",
+      "sessions": 2,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "District of Columbia",
+      "sessions": 1,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "California",
+      "sessions": 1,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "Iowa",
+      "sessions": 1,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "Texas",
+      "sessions": 1,
+      "engaged_sessions": 0
     }
   ]
 }
