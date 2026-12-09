@@ -17,7 +17,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -27,6 +27,11 @@ SITE_BASE = "https://mwnwire.live"
 COMP_URL = "https://connect.composio.dev/mcp"
 TARGET_PINTEREST_USER_ID = "1113796689002991181"
 TARGET_PINTEREST_USERNAME = "mwnwire"
+VN_TZ = timezone(timedelta(hours=7))
+# 3-day warmup throttle (2 posts/day spaced >= 10h through 2026-12-12 VN; auto-resumes 4x/day on 2026-12-13 VN)
+WARMUP_UNTIL_VN_DATE = "2026-12-12"
+WARMUP_MAX_PER_DAY = 2
+WARMUP_MIN_GAP_HOURS = 10.0
 
 BOARD_MAP = {
     "Readiness": {
@@ -68,6 +73,41 @@ def http_json(url: str):
 
 def normalize_title(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+
+
+def check_warmup_throttle(posted: list[dict], now_utc: datetime | None = None) -> tuple[bool, str]:
+    now_utc = now_utc or datetime.now(timezone.utc)
+    now_vn = now_utc.astimezone(VN_TZ)
+    today_vn = now_vn.strftime("%Y-%m-%d")
+    if today_vn > WARMUP_UNTIL_VN_DATE:
+        return False, f"Warmup ended after {WARMUP_UNTIL_VN_DATE} VN; normal 4x/day schedule active."
+
+    today_count = 0
+    latest_dt = None
+    for p in posted:
+        ts = (p.get("posted_at") or "").strip()
+        if not ts:
+            continue
+        try:
+            dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        if dt.astimezone(VN_TZ).strftime("%Y-%m-%d") == today_vn:
+            today_count += 1
+        if latest_dt is None or dt > latest_dt:
+            latest_dt = dt
+
+    if today_count >= WARMUP_MAX_PER_DAY:
+        return True, f"Warmup cap reached ({today_count}/{WARMUP_MAX_PER_DAY} posted on {today_vn} VN; active through {WARMUP_UNTIL_VN_DATE}). Skipping."
+
+    if latest_dt is not None:
+        gap_hours = (now_utc - latest_dt.astimezone(timezone.utc)).total_seconds() / 3600.0
+        if gap_hours < WARMUP_MIN_GAP_HOURS:
+            return True, f"Warmup spacing active ({gap_hours:.1f}h < {WARMUP_MIN_GAP_HOURS:.0f}h since last Pin; active through {WARMUP_UNTIL_VN_DATE}). Skipping."
+
+    return False, f"Warmup active ({today_count}/{WARMUP_MAX_PER_DAY} posted on {today_vn} VN, through {WARMUP_UNTIL_VN_DATE}); slot allowed."
 
 
 def with_pinterest_utm(url: str) -> str:
@@ -430,6 +470,16 @@ def main():
     ap.add_argument("--out-image", default="tmp/sample_pin.jpg", help="Path to save rendered Pin JPEG")
     args = ap.parse_args()
 
+    posted_path = Path("data/pinterest_posted.json")
+    posted = json.loads(posted_path.read_text(encoding="utf-8-sig")) if posted_path.exists() else []
+
+    should_skip, warmup_msg = check_warmup_throttle(posted)
+    print(f"[PINTEREST] {warmup_msg}")
+    if should_skip:
+        if not args.dry_run:
+            return
+        print("[PINTEREST] Dry-run continuing past warmup skip to preview candidate.")
+
     if args.jitter_max_sec > 0 and not args.dry_run:
         wait_s = random.randint(0, args.jitter_max_sec)
         print(f"[PINTEREST] Jitter sleep {wait_s}s...")
@@ -439,8 +489,6 @@ def main():
     reports = http_json(f"{SITE_BASE}/data/articles.json")
     slugs = http_json(f"{SITE_BASE}/data/slugs.json")
 
-    posted_path = Path("data/pinterest_posted.json")
-    posted = json.loads(posted_path.read_text(encoding="utf-8-sig")) if posted_path.exists() else []
     posted_urls = {p.get("story_url") for p in posted if p.get("story_url")}
     posted_titles = {normalize_title(p.get("title", "")) for p in posted if p.get("title")}
 
@@ -480,7 +528,7 @@ def main():
     title = (story.get("title") or "").strip()
     summary = (report.get("card_summary") or story.get("summary") or (report.get("paragraphs") or [""])[0]).strip()
     img_url = (report.get("image") or story.get("image") or "").strip()
-    dest_url = with_pinterest_utm(f"{SITE_BASE}/{slugs[story['url']]}")
+    dest_url = f"{SITE_BASE}/{slugs[story['url']]}"
 
     out_path = Path(args.out_image)
     jpg_bytes = render_pin_image(img_url, title, summary, cfg, out_path)
