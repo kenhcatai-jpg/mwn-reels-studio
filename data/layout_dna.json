@@ -8,13 +8,11 @@
     "bg_mode": [
       "fullbleed_broll",
       "dark_tech",
-      "light_paper",
       "split_50_50"
     ],
     "media_frame": [
       "none",
       "top_bleed",
-      "rounded_card",
       "arch_frame"
     ],
     "hook_style": [
@@ -46,13 +44,13 @@
   "genomes": {
     "GEN_001": {
       "id": "GEN_001",
-      "name": "Editorial Card",
+      "name": "Top-Bleed Dark Editorial",
       "parent_id": null,
       "generation": 1,
       "status": "active",
       "genes": {
         "bg_mode": "dark_tech",
-        "media_frame": "rounded_card",
+        "media_frame": "top_bleed",
         "hook_style": "slide_card",
         "card_style": "solid_dark",
         "subtitle_style": "karaoke_box",
@@ -108,73 +106,6 @@
         "outro_style": "comment_cliffhanger"
       }
     },
-    "GEN_005": {
-      "id": "GEN_005",
-      "name": "Stat Flip Pulse",
-      "parent_id": null,
-      "generation": 1,
-      "status": "active",
-      "genes": {
-        "bg_mode": "light_paper",
-        "media_frame": "rounded_card",
-        "hook_style": "stat_strikethrough_flip",
-        "card_style": "editorial_paper",
-        "subtitle_style": "karaoke_box",
-        "sfx_profile": "news_pulse",
-        "outro_style": "summary_save_table"
-      }
-    },
-    "GEN_006": {
-      "id": "GEN_006",
-      "name": "Mutant_AGW_GEN_006",
-      "parent_id": "GEN_001",
-      "generation": 2,
-      "status": "active",
-      "created_for": "agw",
-      "genes": {
-        "bg_mode": "fullbleed_broll",
-        "media_frame": "rounded_card",
-        "hook_style": "slide_card",
-        "card_style": "solid_dark",
-        "subtitle_style": "karaoke_box",
-        "sfx_profile": "soft_pop",
-        "outro_style": "comment_cliffhanger"
-      }
-    },
-    "GEN_007": {
-      "id": "GEN_007",
-      "name": "Mutant_ATW_GEN_007",
-      "parent_id": "GEN_001",
-      "generation": 2,
-      "status": "active",
-      "created_for": "atw",
-      "genes": {
-        "bg_mode": "light_paper",
-        "media_frame": "rounded_card",
-        "hook_style": "slide_card",
-        "card_style": "solid_dark",
-        "subtitle_style": "karaoke_box",
-        "sfx_profile": "soft_pop",
-        "outro_style": "comment_cliffhanger"
-      }
-    },
-    "GEN_008": {
-      "id": "GEN_008",
-      "name": "Mutant_MWN_GEN_008",
-      "parent_id": "GEN_001",
-      "generation": 2,
-      "status": "active",
-      "created_for": "mwn",
-      "genes": {
-        "bg_mode": "split_50_50",
-        "media_frame": "rounded_card",
-        "hook_style": "slide_card",
-        "card_style": "solid_dark",
-        "subtitle_style": "karaoke_box",
-        "sfx_profile": "soft_pop",
-        "outro_style": "comment_cliffhanger"
-      }
-    },
     "GEN_009": {
       "id": "GEN_009",
       "name": "Mutant_MWND_GEN_009",
@@ -185,23 +116,6 @@
       "genes": {
         "bg_mode": "dark_tech",
         "media_frame": "none",
-        "hook_style": "slide_card",
-        "card_style": "solid_dark",
-        "subtitle_style": "karaoke_box",
-        "sfx_profile": "soft_pop",
-        "outro_style": "comment_cliffhanger"
-      }
-    },
-    "GEN_010": {
-      "id": "GEN_010",
-      "name": "Mutant_SD_GEN_010",
-      "parent_id": "GEN_001",
-      "generation": 2,
-      "status": "active",
-      "created_for": "sd",
-      "genes": {
-        "bg_mode": "dark_tech",
-        "media_frame": "top_bleed",
         "hook_style": "slide_card",
         "card_style": "solid_dark",
         "subtitle_style": "karaoke_box",
@@ -233,12 +147,11 @@
         "GEN_001"
       ],
       "challengers": [
+        "GEN_002",
         "GEN_003",
         "GEN_004",
-        "GEN_005",
-        "GEN_006",
-        "GEN_007",
-        "GEN_008"
+        "GEN_009",
+        "GEN_011"
       ],
       "retired": [],
       "dna_stats": {
@@ -257,11 +170,10 @@
         "GEN_001"
       ],
       "challengers": [
-        "GEN_006",
-        "GEN_007",
-        "GEN_008",
+        "GEN_002",
+        "GEN_003",
+        "GEN_004",
         "GEN_009",
-        "GEN_010",
         "GEN_011"
       ],
       "retired": [],
@@ -284,8 +196,8 @@
         "GEN_002",
         "GEN_003",
         "GEN_004",
-        "GEN_005",
-        "GEN_006"
+        "GEN_009",
+        "GEN_011"
       ],
       "retired": [],
       "dna_stats": {
@@ -307,9 +219,8 @@
         "GEN_002",
         "GEN_003",
         "GEN_004",
-        "GEN_005",
-        "GEN_006",
-        "GEN_007"
+        "GEN_009",
+        "GEN_011"
       ],
       "retired": [],
       "dna_stats": {
@@ -328,12 +239,11 @@
         "GEN_001"
       ],
       "challengers": [
+        "GEN_002",
+        "GEN_003",
         "GEN_004",
-        "GEN_005",
-        "GEN_006",
-        "GEN_007",
-        "GEN_008",
-        "GEN_009"
+        "GEN_009",
+        "GEN_011"
       ],
       "retired": [],
       "dna_stats": {
@@ -349,16 +259,14 @@
     },
     "sd": {
       "champions": [
-        "GEN_001",
-        "GEN_002"
+        "GEN_001"
       ],
       "challengers": [
-        "GEN_005",
-        "GEN_006",
-        "GEN_007",
-        "GEN_008",
+        "GEN_002",
+        "GEN_003",
+        "GEN_004",
         "GEN_009",
-        "GEN_010"
+        "GEN_011"
       ],
       "retired": [],
       "dna_stats": {}
