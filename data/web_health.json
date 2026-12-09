@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T02:11:18+07:00",
+  "updated_at": "2026-12-10T04:11:20+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 79,
+    "ttfb_ms": 150,
     "seo_score": 100,
-    "published_articles": 217,
-    "sitemap_urls": 277,
+    "published_articles": 223,
+    "sitemap_urls": 283,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 79
+        "ms": 150
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 87,
-        "detail": "277 URL"
+        "ms": 221,
+        "detail": "283 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 177
+        "ms": 358
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 224,
+        "ms": 326,
         "detail": "20 mục"
       },
       {
@@ -113,10 +113,10 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 79,
+      "ttfb_ms": 150,
       "seo_score": 100,
-      "published_articles": 217,
-      "sitemap_urls": 277
+      "published_articles": 223,
+      "sitemap_urls": 283
     }
   ],
   "traffic": {
@@ -579,8 +579,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 4,
-        "pageviews": 4
+        "visits": 7,
+        "pageviews": 7
       }
     ],
     "fb_daily": [
@@ -622,7 +622,7 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 13
+        "visits": 15
       }
     ],
     "channels": [
@@ -632,11 +632,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 68
+        "visits": 70
       },
       {
         "name": "Direct",
-        "visits": 31
+        "visits": 32
       },
       {
         "name": "Referral",
@@ -647,12 +647,12 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 32
+        "visits": 34
       },
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 31
+        "visits": 32
       },
       {
         "source": "YouTube",
@@ -712,11 +712,11 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 101
+        "visits": 103
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 13
+        "visits": 14
       }
     ],
     "countries": [
@@ -731,19 +731,19 @@
         "visits": 33
       },
       {
+        "code": "IE",
+        "name": "Ireland",
+        "visits": 13
+      },
+      {
         "code": "SE",
         "name": "Sweden",
         "visits": 13
       },
       {
-        "code": "IE",
-        "name": "Ireland",
-        "visits": 11
-      },
-      {
         "code": "CA",
         "name": "Canada",
-        "visits": 3
+        "visits": 4
       },
       {
         "code": "FR",
@@ -785,13 +785,13 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 40,
+        "views": 41,
         "url": "https://mwnwire.live/"
       },
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 6,
+        "views": 8,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -860,20 +860,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T02:11:34+07:00",
+    "updated_at": "2026-12-10T04:11:39+07:00",
     "summary": {
-      "total_views": 64,
-      "total_sessions": 56,
-      "total_engaged_sessions": 20,
-      "avg_session_duration_sec": 52.72,
-      "scroll_events": 3,
+      "total_views": 66,
+      "total_sessions": 58,
+      "total_engaged_sessions": 21,
+      "avg_session_duration_sec": 51.56,
+      "scroll_events": 4,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
-      "pwa_install_clicks": 1,
+      "pwa_install_clicks": 3,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 8,
+      "deep_read_pages": 9,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
@@ -904,25 +904,25 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+        "screen_page_views": 4,
+        "sessions": 4,
+        "engaged_sessions": 2,
+        "average_session_duration": 38.5,
+        "scroll_events": 3,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 2,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
         "screen_page_views": 3,
         "sessions": 2,
         "engaged_sessions": 2,
         "average_session_duration": 286.64,
         "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-        "screen_page_views": 3,
-        "sessions": 3,
-        "engaged_sessions": 2,
-        "average_session_duration": 48.75,
-        "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1022,15 +1022,15 @@
         "alerts_state_changes": 0
       },
       "fb_usfd": {
-        "sessions": 5,
+        "sessions": 6,
         "engaged_sessions": 3,
-        "avg_duration_sec": 35.4,
-        "event_count": 20,
+        "avg_duration_sec": 30.79,
+        "event_count": 26,
         "conversions": 0,
-        "custom_conversions": 0,
+        "custom_conversions": 1,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
-        "pwa_install_clicks": 0,
+        "pwa_install_clicks": 1,
         "alerts_state_changes": 0
       },
       "fb_atw": {
@@ -1166,10 +1166,20 @@
       }
     ],
     "pwa_metrics": {
-      "install_clicks": 1,
+      "install_clicks": 3,
       "app_installed": 0,
       "return_sessions": 0,
       "top_articles": [
+        {
+          "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+          "slug": "fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b",
+          "title": "Fallen Pearl Harbor sailor finally identified and returned home, now buried with his parents",
+          "category": "US & Canada",
+          "desk": "MWN Washington & National Desk",
+          "install_clicks": 2,
+          "app_installed": 0,
+          "url": "https://mwnwire.live/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html"
+        },
         {
           "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
           "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
@@ -1182,6 +1192,11 @@
         }
       ],
       "by_category": {
+        "US & Canada": {
+          "install_clicks": 2,
+          "app_installed": 0,
+          "articles": 1
+        },
         "General": {
           "install_clicks": 1,
           "app_installed": 0,
@@ -1189,6 +1204,11 @@
         }
       },
       "by_desk": {
+        "MWN Washington & National Desk": {
+          "install_clicks": 2,
+          "app_installed": 0,
+          "articles": 1
+        },
         "MWN Wire": {
           "install_clicks": 1,
           "app_installed": 0,

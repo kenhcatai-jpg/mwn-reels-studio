@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-10T02:11:34+07:00",
+  "updated_at": "2026-12-10T04:11:39+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 64,
-    "total_sessions": 56,
-    "total_engaged_sessions": 20,
-    "avg_session_duration_sec": 52.72,
-    "scroll_events": 3,
+    "total_views": 66,
+    "total_sessions": 58,
+    "total_engaged_sessions": 21,
+    "avg_session_duration_sec": 51.56,
+    "scroll_events": 4,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
-    "pwa_install_clicks": 1,
+    "pwa_install_clicks": 3,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 8,
+    "deep_read_pages": 9,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -47,25 +47,25 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+      "screen_page_views": 4,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "average_session_duration": 38.5,
+      "scroll_events": 3,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 2,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
       "screen_page_views": 3,
       "sessions": 2,
       "engaged_sessions": 2,
       "average_session_duration": 286.64,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-      "screen_page_views": 3,
-      "sessions": 3,
-      "engaged_sessions": 2,
-      "average_session_duration": 48.75,
-      "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -156,6 +156,19 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 56.63,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/el-nino-climate-shift-strains-natural-carbon-sinks-and-utility-g-f293a4.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 30.33,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -360,10 +373,20 @@
     }
   ],
   "pwa_metrics": {
-    "install_clicks": 1,
+    "install_clicks": 3,
     "app_installed": 0,
     "return_sessions": 0,
     "top_articles": [
+      {
+        "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+        "slug": "fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b",
+        "title": "Fallen Pearl Harbor sailor finally identified and returned home, now buried with his parents",
+        "category": "US & Canada",
+        "desk": "MWN Washington & National Desk",
+        "install_clicks": 2,
+        "app_installed": 0,
+        "url": "https://mwnwire.live/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html"
+      },
       {
         "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
         "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
@@ -376,6 +399,11 @@
       }
     ],
     "by_category": {
+      "US & Canada": {
+        "install_clicks": 2,
+        "app_installed": 0,
+        "articles": 1
+      },
       "General": {
         "install_clicks": 1,
         "app_installed": 0,
@@ -383,6 +411,11 @@
       }
     },
     "by_desk": {
+      "MWN Washington & National Desk": {
+        "install_clicks": 2,
+        "app_installed": 0,
+        "articles": 1
+      },
       "MWN Wire": {
         "install_clicks": 1,
         "app_installed": 0,
@@ -404,15 +437,15 @@
       "alerts_state_changes": 0
     },
     "fb_usfd": {
-      "sessions": 5,
+      "sessions": 6,
       "engaged_sessions": 3,
-      "avg_duration_sec": 35.4,
-      "event_count": 20,
+      "avg_duration_sec": 30.79,
+      "event_count": 26,
       "conversions": 0,
-      "custom_conversions": 0,
+      "custom_conversions": 1,
       "elesurvivor_clicks": 0,
       "newsletter_signups": 0,
-      "pwa_install_clicks": 0,
+      "pwa_install_clicks": 1,
       "alerts_state_changes": 0
     },
     "fb_atw": {
@@ -511,20 +544,20 @@
       "conversions": 0
     },
     {
-      "source": "fb_usfd",
-      "medium": "reel_comment",
-      "sessions": 5,
+      "source": "facebook.com",
+      "medium": "referral",
+      "sessions": 9,
       "engaged_sessions": 3,
-      "avg_duration_sec": 35.4,
-      "event_count": 20,
+      "avg_duration_sec": 13.07,
+      "event_count": 30,
       "conversions": 0
     },
     {
-      "source": "facebook.com",
-      "medium": "referral",
-      "sessions": 8,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 10.91,
+      "source": "fb_usfd",
+      "medium": "reel_comment",
+      "sessions": 6,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 30.79,
       "event_count": 26,
       "conversions": 0
     },
@@ -580,6 +613,15 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 15,
+      "conversions": 0
+    },
+    {
+      "source": "(not set)",
+      "medium": "(not set)",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 2,
       "conversions": 0
     }
   ],
