@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T12:11:17+07:00",
+  "updated_at": "2026-12-09T14:11:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 173,
+    "ttfb_ms": 180,
     "seo_score": 100,
-    "published_articles": 178,
-    "sitemap_urls": 182,
+    "published_articles": 180,
+    "sitemap_urls": 184,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 173
+        "ms": 180
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 55,
-        "detail": "182 URL"
+        "ms": 76,
+        "detail": "184 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 45
+        "ms": 34
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 62,
+        "ms": 58,
         "detail": "20 mục"
       },
       {
@@ -105,10 +105,10 @@
     {
       "date": "2026-12-09",
       "status_code": 200,
-      "ttfb_ms": 173,
+      "ttfb_ms": 180,
       "seo_score": 100,
-      "published_articles": 178,
-      "sitemap_urls": 182
+      "published_articles": 180,
+      "sitemap_urls": 184
     }
   ],
   "traffic": {
@@ -566,8 +566,8 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 31,
-        "pageviews": 31
+        "visits": 33,
+        "pageviews": 33
       },
       {
         "date": "2026-12-10",
@@ -614,7 +614,7 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 6
+        "visits": 7
       }
     ],
     "channels": [
@@ -624,11 +624,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 61
+        "visits": 62
       },
       {
         "name": "Direct",
-        "visits": 30
+        "visits": 31
       },
       {
         "name": "Referral",
@@ -639,7 +639,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 30
+        "visits": 31
       },
       {
         "source": "www.facebook.com",
@@ -672,12 +672,12 @@
         "visits": 4
       },
       {
-        "source": "Facebook",
+        "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 3
+        "visits": 4
       },
       {
-        "source": "fb_usfd",
+        "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
         "visits": 3
       },
@@ -700,11 +700,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 13
+        "visits": 14
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 94
+        "visits": 95
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -715,7 +715,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 51
+        "visits": 53
       },
       {
         "code": "VN",
@@ -777,7 +777,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 39,
+        "views": 40,
         "url": "https://mwnwire.live/"
       },
       {
@@ -841,10 +841,10 @@
         "url": "https://mwnwire.live/articles/megaspeed-an-nvidia-customer-had-multiple-contacts-with-chinas-s-4ff50f.html"
       },
       {
-        "path": "/articles/koreas-national-ai-datacenter-cracked-through-an-insecure-nvidia-06fcc5.html",
-        "title": "Korea’s national AI datacenter cracked through an insecure Nvidia driver — MWN",
+        "path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+        "title": "Fallen Pearl Harbor sailor finally identified and returned home, now buried with his parents — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/koreas-national-ai-datacenter-cracked-through-an-insecure-nvidia-06fcc5.html"
+        "url": "https://mwnwire.live/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html"
       }
     ]
   },
@@ -852,12 +852,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-09T12:11:31+07:00",
+    "updated_at": "2026-12-09T14:11:32+07:00",
     "summary": {
-      "total_views": 51,
-      "total_sessions": 43,
+      "total_views": 52,
+      "total_sessions": 44,
       "total_engaged_sessions": 18,
-      "avg_session_duration_sec": 65.65,
+      "avg_session_duration_sec": 64.16,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -871,10 +871,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 12,
-        "sessions": 11,
+        "screen_page_views": 13,
+        "sessions": 12,
         "engaged_sessions": 4,
-        "average_session_duration": 43.11,
+        "average_session_duration": 39.52,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
