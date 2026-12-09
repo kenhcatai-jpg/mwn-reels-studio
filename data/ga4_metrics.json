@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-09T06:11:25+07:00",
+  "updated_at": "2026-12-09T08:11:36+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 43,
-    "total_sessions": 35,
-    "total_engaged_sessions": 15,
-    "avg_session_duration_sec": 66.62,
-    "scroll_events": 0,
+    "total_views": 45,
+    "total_sessions": 37,
+    "total_engaged_sessions": 17,
+    "avg_session_duration_sec": 64.72,
+    "scroll_events": 1,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 11,
-      "sessions": 10,
-      "engaged_sessions": 2,
-      "average_session_duration": 3.04,
+      "screen_page_views": 12,
+      "sessions": 11,
+      "engaged_sessions": 3,
+      "average_session_duration": 4.15,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -112,6 +112,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 23.77,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
       "screen_page_views": 2,
       "sessions": 1,
@@ -182,19 +195,6 @@
       "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 3.18,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -295,10 +295,10 @@
       "conversions": 0
     },
     "fb_usfd": {
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 6,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 15.84,
+      "event_count": 10,
       "conversions": 0
     },
     "fb_atw": {
@@ -348,10 +348,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 14,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 140.51,
-      "event_count": 63,
+      "sessions": 15,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 132.17,
+      "event_count": 66,
       "conversions": 0
     },
     {
@@ -361,6 +361,15 @@
       "engaged_sessions": 2,
       "avg_duration_sec": 21.82,
       "event_count": 14,
+      "conversions": 0
+    },
+    {
+      "source": "fb_usfd",
+      "medium": "reel_comment",
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 15.84,
+      "event_count": 10,
       "conversions": 0
     },
     {
@@ -410,15 +419,6 @@
     },
     {
       "source": "fb_agw",
-      "medium": "reel_comment",
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 6,
-      "conversions": 0
-    },
-    {
-      "source": "fb_usfd",
       "medium": "reel_comment",
       "sessions": 2,
       "engaged_sessions": 0,
