@@ -900,6 +900,52 @@ def order_channels_niche_first(ch_list: list[str], rng=None) -> list[str]:
     return niche + other + general
 
 
+LAYOUT_VARIANTS = [
+    "A_editorial_card",
+    "B_fullbleed_kinetic",
+    "C_dark_diagram",
+    "D_split_nyt",
+    "E_stat_flip",
+]
+
+
+def pick_dna_genome(channel_key: str, dna_store: dict, dna_log: list[dict]) -> tuple[str, dict, str]:
+    """70% Exploit Champion DNA / 30% Explore Challenger/Mutant DNA for this channel."""
+    genomes = dna_store.get("genomes") or {}
+    ch_entry = (dna_store.get("by_channel") or {}).get(channel_key, {})
+    champions = [g for g in (ch_entry.get("champions") or ["GEN_001", "GEN_002"]) if g in genomes]
+    challengers = [g for g in (ch_entry.get("challengers") or ["GEN_003", "GEN_004", "GEN_005"]) if g in genomes]
+    last_dna = next((r.get("dna_id", "") for r in reversed(dna_log) if r.get("channel") == channel_key), "")
+
+    if champions and random.random() < 0.70:
+        pool = [g for g in champions if g != last_dna] or champions
+        chosen = pool[0] if random.random() < 0.75 else random.choice(pool)
+        return chosen, (genomes.get(chosen) or {}).get("genes") or {}, "exploit_champion"
+
+    pool = [g for g in challengers if g != last_dna] or challengers or [g for g in genomes if g not in champions]
+    chosen = random.choice(pool) if pool else "GEN_001"
+    return chosen, (genomes.get(chosen) or {}).get("genes") or {}, "explore_mutant"
+
+
+def pick_layout_variant(channel_key: str, layout_scores: dict, posted: list[dict]) -> tuple[str, str]:
+    """70% Exploit (best_layout for this channel) / 30% Explore (other layouts) with cold-start diversity."""
+    ch_data = (layout_scores.get("by_channel") or {}).get(channel_key, {})
+    best = ch_data.get("best_layout")
+    total_samples = int(ch_data.get("total_samples") or 0)
+    best_score = float(((ch_data.get("layouts") or {}).get(best or "", {})).get("avg_score") or 0.0)
+
+    if best in LAYOUT_VARIANTS and total_samples >= 3 and best_score > 0:
+        if random.random() < 0.70:
+            return best, "exploit"
+        others = [v for v in LAYOUT_VARIANTS if v != best]
+        return random.choice(others), "explore"
+
+    # Cold start: rotate diverse layouts avoiding the channel's most recent layout_variant
+    last_lv = next((p.get("layout_variant", "") for p in reversed(posted) if p.get("channel") == channel_key), "")
+    pool = [v for v in LAYOUT_VARIANTS if v != last_lv] or LAYOUT_VARIANTS
+    return random.choice(pool), "explore_cold"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--channels", default="mwn,usfd,agw,atw,mwnd")
@@ -958,50 +1004,6 @@ def main():
     used_titles_this_run = set()
     used_variants_this_run = set()
     ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
-LAYOUT_VARIANTS = [
-    "A_editorial_card",
-    "B_fullbleed_kinetic",
-    "C_dark_diagram",
-    "D_split_nyt",
-    "E_stat_flip",
-]
-
-
-def pick_dna_genome(channel_key: str, dna_store: dict, dna_log: list[dict]) -> tuple[str, dict, str]:
-    """70% Exploit Champion DNA / 30% Explore Challenger/Mutant DNA for this channel."""
-    genomes = dna_store.get("genomes") or {}
-    ch_entry = (dna_store.get("by_channel") or {}).get(channel_key, {})
-    champions = [g for g in (ch_entry.get("champions") or ["GEN_001", "GEN_002"]) if g in genomes]
-    challengers = [g for g in (ch_entry.get("challengers") or ["GEN_003", "GEN_004", "GEN_005"]) if g in genomes]
-    last_dna = next((r.get("dna_id", "") for r in reversed(dna_log) if r.get("channel") == channel_key), "")
-
-    if champions and random.random() < 0.70:
-        pool = [g for g in champions if g != last_dna] or champions
-        chosen = pool[0] if random.random() < 0.75 else random.choice(pool)
-        return chosen, (genomes.get(chosen) or {}).get("genes") or {}, "exploit_champion"
-
-    pool = [g for g in challengers if g != last_dna] or challengers or [g for g in genomes if g not in champions]
-    chosen = random.choice(pool) if pool else "GEN_001"
-    return chosen, (genomes.get(chosen) or {}).get("genes") or {}, "explore_mutant"
-
-
-def pick_layout_variant(channel_key: str, layout_scores: dict, posted: list[dict]) -> tuple[str, str]:
-    """70% Exploit (best_layout for this channel) / 30% Explore (other layouts) with cold-start diversity."""
-    ch_data = (layout_scores.get("by_channel") or {}).get(channel_key, {})
-    best = ch_data.get("best_layout")
-    total_samples = int(ch_data.get("total_samples") or 0)
-    best_score = float(((ch_data.get("layouts") or {}).get(best or "", {})).get("avg_score") or 0.0)
-
-    if best in LAYOUT_VARIANTS and total_samples >= 3 and best_score > 0:
-        if random.random() < 0.70:
-            return best, "exploit"
-        others = [v for v in LAYOUT_VARIANTS if v != best]
-        return random.choice(others), "explore"
-
-    # Cold start: rotate diverse layouts avoiding the channel's most recent layout_variant
-    last_lv = next((p.get("layout_variant", "") for p in reversed(posted) if p.get("channel") == channel_key), "")
-    pool = [v for v in LAYOUT_VARIANTS if v != last_lv] or LAYOUT_VARIANTS
-    return random.choice(pool), "explore_cold"
     ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
     ch_list = order_channels_niche_first(ch_list)
     print(f"Channel allocation order (niche-first): {', '.join(c.upper() for c in ch_list)}")
@@ -1178,17 +1180,23 @@ def pick_layout_variant(channel_key: str, layout_scores: dict, posted: list[dict
                     variant = cand_v if cand_v in avail_v else random.choice(avail_v)
                 used_variants_this_run.add(variant)
                 script = adapt_script_to_variant(variant, script, story, report)
-                layout_scores_path = Path("data/layout_scores.json")
-                layout_scores = json.loads(layout_scores_path.read_text(encoding="utf-8")) if layout_scores_path.exists() else {}
-                layout_variant, layout_mode = pick_layout_variant(ck, layout_scores, posted)
-                dna_path = Path("data/layout_dna.json")
-                dna_store = json.loads(dna_path.read_text(encoding="utf-8")) if dna_path.exists() else {}
-                dna_log_path = Path("data/reel_dna_log.json")
-                dna_log = json.loads(dna_log_path.read_text(encoding="utf-8")) if dna_log_path.exists() else []
+            layout_scores_path = Path("data/layout_scores.json")
+            layout_scores = json.loads(layout_scores_path.read_text(encoding="utf-8")) if layout_scores_path.exists() else {}
+            layout_variant, layout_mode = pick_layout_variant(ck, layout_scores, posted)
+            dna_path = Path("data/layout_dna.json")
+            dna_store = json.loads(dna_path.read_text(encoding="utf-8")) if dna_path.exists() else {}
+            dna_log_path = Path("data/reel_dna_log.json")
+            dna_log = json.loads(dna_log_path.read_text(encoding="utf-8")) if dna_log_path.exists() else []
+            q_dna = (q_item or {}).get("dna_id", "") if q_item else ""
+            if q_dna and q_dna in (dna_store.get("genomes") or {}):
+                dna_id = q_dna
+                dna_genes = (dna_store["genomes"][q_dna] or {}).get("genes") or {}
+                dna_mode = "ai_queue_override"
+            else:
                 dna_id, dna_genes, dna_mode = pick_dna_genome(ck, dna_store, dna_log)
-                script["layout_variant"] = layout_variant
-                script["dna_id"] = dna_id
-                print(f"  Variant: {variant} | Layout: {layout_variant} ({layout_mode}) | DNA: {dna_id} ({dna_mode})")
+            script["layout_variant"] = layout_variant
+            script["dna_id"] = dna_id
+            print(f"  Variant: {variant} | Layout: {layout_variant} ({layout_mode}) | DNA: {dna_id} ({dna_mode})")
             cat_tag = re.sub(r"[^A-Za-z0-9]", "", story.get("category", "")) or "USNews"
             caption = sanitize_reel_caption(caption, fallback_headline=story.get("title", ""), cat_tag=cat_tag)
             first_comment = sanitize_first_comment(first_comment, article_url, allow_gear)

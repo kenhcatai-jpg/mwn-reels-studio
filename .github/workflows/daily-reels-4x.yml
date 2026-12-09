@@ -54,6 +54,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/posted_reels.json data/ai_queue.json
+          [ -f data/reel_dna_log.json ] && git add data/reel_dna_log.json || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(reels): log published Reels $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do
