@@ -1,31 +1,44 @@
 {
-  "updated_at": "2026-12-10T04:11:39+07:00",
+  "updated_at": "2026-12-10T06:11:25+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 66,
-    "total_sessions": 58,
-    "total_engaged_sessions": 21,
-    "avg_session_duration_sec": 51.56,
-    "scroll_events": 4,
+    "total_views": 77,
+    "total_sessions": 69,
+    "total_engaged_sessions": 24,
+    "avg_session_duration_sec": 44.69,
+    "scroll_events": 6,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 3,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 9,
+    "deep_read_pages": 8,
     "quick_bounce_pages": 2
   },
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 15,
-      "sessions": 14,
+      "screen_page_views": 17,
+      "sessions": 16,
       "engaged_sessions": 4,
-      "average_session_duration": 33.87,
+      "average_session_duration": 29.64,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/alerts.html",
+      "screen_page_views": 5,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 646.41,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -73,12 +86,12 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
+      "page_path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 2,
-      "average_session_duration": 30.91,
-      "scroll_events": 0,
+      "average_session_duration": 31.14,
+      "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -86,11 +99,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/alerts.html",
-      "screen_page_views": 4,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 1262.11,
+      "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 30.91,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -138,6 +151,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/el-nino-climate-shift-strains-natural-carbon-sinks-and-utility-g-f293a4.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 15.17,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
       "screen_page_views": 2,
       "sessions": 1,
@@ -156,19 +182,6 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 56.63,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/el-nino-climate-shift-strains-natural-carbon-sinks-and-utility-g-f293a4.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 30.33,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -268,7 +281,33 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/is-the-federal-reserve-likely-to-raise-interest-rates-on-wednesd-580f83.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/solar-savings-may-vanish-for-many-californians-amid-new-tax-hit-29576b.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/tiktok-first-company-to-be-fined-under-australia-s-social-media-2cb622.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
@@ -295,6 +334,19 @@
     },
     {
       "page_path": "/articles/aoc-made-her-high-stakes-senate-decision-after-sharing-her-musin-df0c9d.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/fed-expected-to-raise-rates-as-trump-demands-a-cut-here-s-what-i-04f12f.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -425,10 +477,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 2,
+      "sessions": 4,
       "engaged_sessions": 1,
-      "avg_duration_sec": 15.72,
-      "event_count": 7,
+      "avg_duration_sec": 7.86,
+      "event_count": 13,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -437,10 +489,10 @@
       "alerts_state_changes": 0
     },
     "fb_usfd": {
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 3,
-      "avg_duration_sec": 30.79,
-      "event_count": 26,
+      "avg_duration_sec": 26.39,
+      "event_count": 29,
       "conversions": 0,
       "custom_conversions": 1,
       "elesurvivor_clicks": 0,
@@ -449,10 +501,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 10.39,
-      "event_count": 10,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 15.65,
+      "event_count": 15,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -461,10 +513,10 @@
       "alerts_state_changes": 0
     },
     "fb_agw": {
-      "sessions": 5,
+      "sessions": 6,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 15,
+      "event_count": 18,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -537,46 +589,46 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 18,
+      "sessions": 20,
       "engaged_sessions": 5,
-      "avg_duration_sec": 140.37,
-      "event_count": 79,
+      "avg_duration_sec": 126.33,
+      "event_count": 85,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 9,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 13.07,
-      "event_count": 30,
+      "sessions": 11,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 16.29,
+      "event_count": 39,
       "conversions": 0
     },
     {
       "source": "fb_usfd",
       "medium": "reel_comment",
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 3,
-      "avg_duration_sec": 30.79,
-      "event_count": 26,
+      "avg_duration_sec": 26.39,
+      "event_count": 29,
       "conversions": 0
     },
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 10.39,
-      "event_count": 10,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 15.65,
+      "event_count": 15,
       "conversions": 0
     },
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 2,
+      "sessions": 3,
       "engaged_sessions": 1,
-      "avg_duration_sec": 15.72,
-      "event_count": 7,
+      "avg_duration_sec": 10.48,
+      "event_count": 10,
       "conversions": 0
     },
     {
@@ -600,19 +652,19 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 7,
+      "sessions": 9,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 21,
+      "event_count": 27,
       "conversions": 0
     },
     {
       "source": "fb_agw",
       "medium": "reel_comment",
-      "sessions": 5,
+      "sessions": 6,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 15,
+      "event_count": 18,
       "conversions": 0
     },
     {
@@ -623,18 +675,32 @@
       "avg_duration_sec": 0.0,
       "event_count": 2,
       "conversions": 0
+    },
+    {
+      "source": "fb_mwnd",
+      "medium": "reel_comment",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 3,
+      "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 17,
-      "engaged_sessions": 2
+      "sessions": 19,
+      "engaged_sessions": 3
     },
     {
       "state": "North Carolina",
-      "sessions": 4,
-      "engaged_sessions": 2
+      "sessions": 6,
+      "engaged_sessions": 3
+    },
+    {
+      "state": "Virginia",
+      "sessions": 5,
+      "engaged_sessions": 0
     },
     {
       "state": "Illinois",
@@ -642,7 +708,7 @@
       "engaged_sessions": 0
     },
     {
-      "state": "Virginia",
+      "state": "Texas",
       "sessions": 3,
       "engaged_sessions": 0
     },
@@ -652,7 +718,7 @@
       "engaged_sessions": 0
     },
     {
-      "state": "Texas",
+      "state": "Iowa",
       "sessions": 2,
       "engaged_sessions": 0
     },
@@ -663,11 +729,6 @@
     },
     {
       "state": "California",
-      "sessions": 1,
-      "engaged_sessions": 0
-    },
-    {
-      "state": "Iowa",
       "sessions": 1,
       "engaged_sessions": 0
     }
