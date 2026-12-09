@@ -45,5 +45,18 @@ jobs:
                 exit 1
               fi
               sleep $((i * 5))
+              git fetch origin main
+              git reset --hard origin/main
+              GOATCOUNTER_SITE="${{ secrets.GOATCOUNTER_SITE }}" \
+              GOATCOUNTER_TOKEN="${{ secrets.GOATCOUNTER_TOKEN }}" \
+              GA4_PROPERTY_ID="${{ secrets.GA4_PROPERTY_ID }}" \
+              GA4_SERVICE_ACCOUNT_JSON="${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}" \
+              python3 scripts/update_web_health.py
+              git add data/web_health.json
+              if [ -f data/ga4_metrics.json ]; then git add data/ga4_metrics.json; fi
+              if git diff --cached --quiet; then
+                break
+              fi
+              git commit -m "chore(web-health): 2h live traffic & SEO update $(date -u +'%Y-%m-%d %H:%M UTC')"
             done
           fi
