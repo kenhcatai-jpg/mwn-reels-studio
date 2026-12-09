@@ -273,5 +273,16 @@
     "style": "wire_sharp",
     "text": "Alexandria Ocasio-Cortez will run for the U.S. Senate in 2028, seeking the seat held by retiring Minority Leader Chuck Schumer. Her bid forces an immediate confrontation between the Democratic party's progressive grassroots and its traditional donor base.",
     "posted_at": "2026-12-08T21:43:05.227234+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n474z66jpz2w",
+    "cid": "bafyreiaabh3e6jejmhsj2flwl3ahvdpqv3vu6i2aa6k6izniaxmd6rtwf4",
+    "story_url": "https://techcrunch.com/2026/12/08/anthropic-bans-use-of-claude-to-research-vulnerabilities-in-widely-used-encryption/",
+    "article_url": "https://mwnwire.live/articles/anthropic-bans-use-of-claude-to-research-vulnerabilities-in-wide-42d6fa.html?utm_source=bsky",
+    "title": "Anthropic bans use of Claude to research vulnerabilities in widely used encryption",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Anthropic is blocking its Claude AI models from being used to research vulnerabilities in standard encryption algorithms. The move prioritizes national security over open-ended research as labs face mounting pressure to prevent automated hacking. #AI",
+    "posted_at": "2026-12-09T00:43:26.417632+00:00"
   }
 ]
