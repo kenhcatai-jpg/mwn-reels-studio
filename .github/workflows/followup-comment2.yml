@@ -10,7 +10,7 @@ on:
         type: boolean
 
 concurrency:
-  group: mwn-data-write
+  group: mwn-reply-c2
   cancel-in-progress: false
 
 permissions:

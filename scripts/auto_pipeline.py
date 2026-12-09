@@ -828,6 +828,24 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     }
 
 
+NICHE_PRIORITY_CHANNELS = ("agw", "atw", "mwnd")
+GENERAL_CHANNELS = ("mwn", "usfd")
+
+
+def order_channels_niche_first(ch_list: list[str], rng=None) -> list[str]:
+    """Order channels so strict niche pages (agw, atw, mwnd) pick stories before broad pages (mwn, usfd).
+    Shuffles within each tier to preserve natural posting cadence without letting broad pages steal niche stories.
+    """
+    r = rng if rng is not None else random
+    niche = [c for c in ch_list if c in NICHE_PRIORITY_CHANNELS]
+    other = [c for c in ch_list if c not in NICHE_PRIORITY_CHANNELS and c not in GENERAL_CHANNELS]
+    general = [c for c in ch_list if c in GENERAL_CHANNELS]
+    r.shuffle(niche)
+    r.shuffle(other)
+    r.shuffle(general)
+    return niche + other + general
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--channels", default="mwn,usfd,agw,atw,mwnd")
@@ -887,7 +905,8 @@ def main():
     used_variants_this_run = set()
     ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
     ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
-    random.shuffle(ch_list)
+    ch_list = order_channels_niche_first(ch_list)
+    print(f"Channel allocation order (niche-first): {', '.join(c.upper() for c in ch_list)}")
     for ci, ck in enumerate(ch_list):
         ch = channels[ck]
         warmup = get_warmup_state(ch, posted, ck)

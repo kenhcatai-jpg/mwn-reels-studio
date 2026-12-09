@@ -20,7 +20,7 @@ on:
         required: false
 
 concurrency:
-  group: mwn-data-write
+  group: mwn-pinterest
   cancel-in-progress: false
 
 permissions:

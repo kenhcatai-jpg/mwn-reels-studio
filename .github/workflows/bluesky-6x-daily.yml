@@ -10,7 +10,7 @@ on:
         required: false
 
 concurrency:
-  group: mwn-data-write
+  group: mwn-bluesky
   cancel-in-progress: false
 
 permissions:

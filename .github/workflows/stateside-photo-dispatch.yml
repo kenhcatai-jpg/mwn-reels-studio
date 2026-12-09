@@ -25,7 +25,7 @@ on:
         required: false
 
 concurrency:
-  group: mwn-data-write
+  group: mwn-stateside-dispatch
   cancel-in-progress: false
 
 permissions:
