@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T08:11:19+07:00",
+  "updated_at": "2026-12-09T10:11:29+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 154,
+    "ttfb_ms": 293,
     "seo_score": 100,
-    "published_articles": 170,
-    "sitemap_urls": 174,
+    "published_articles": 175,
+    "sitemap_urls": 179,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 154
+        "ms": 293
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 157,
-        "detail": "174 URL"
+        "ms": 199,
+        "detail": "179 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 136
+        "ms": 130
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 137,
+        "ms": 279,
         "detail": "20 mục"
       },
       {
@@ -105,10 +105,10 @@
     {
       "date": "2026-12-09",
       "status_code": 200,
-      "ttfb_ms": 154,
+      "ttfb_ms": 293,
       "seo_score": 100,
-      "published_articles": 170,
-      "sitemap_urls": 174
+      "published_articles": 175,
+      "sitemap_urls": 179
     }
   ],
   "traffic": {
@@ -566,8 +566,8 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 24,
-        "pageviews": 24
+        "visits": 30,
+        "pageviews": 30
       },
       {
         "date": "2026-12-10",
@@ -614,7 +614,7 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 0
+        "visits": 6
       }
     ],
     "channels": [
@@ -624,7 +624,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 55
+        "visits": 61
       },
       {
         "name": "Direct",
@@ -644,7 +644,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 26
+        "visits": 29
       },
       {
         "source": "YouTube",
@@ -667,19 +667,19 @@
         "visits": 4
       },
       {
-        "source": "Facebook",
+        "source": "fb_mwn",
         "channel": "Social (Facebook/MXH)",
-        "visits": 3
+        "visits": 4
       },
       {
-        "source": "fb_mwn",
+        "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
         "visits": 3
       },
       {
         "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 2
+        "visits": 3
       },
       {
         "source": "PWA",
@@ -704,7 +704,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 88
+        "visits": 94
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -715,7 +715,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 47
+        "visits": 50
       },
       {
         "code": "VN",
@@ -725,12 +725,12 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 12
+        "visits": 13
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 8
+        "visits": 10
       },
       {
         "code": "CA",
@@ -811,6 +811,24 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/the-challenge-to-arizonas-law-must-grapple-with-a-2013-precedent-d282af.html",
+        "title": "The challenge to Arizona’s law must grapple with a 2013 precedent. — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/the-challenge-to-arizonas-law-must-grapple-with-a-2013-precedent-d282af.html"
+      },
+      {
+        "path": "/articles/only-half-of-u-s-workers-can-cover-their-basic-needs-study-finds-8e2eca.html",
+        "title": "Only half of U.S. workers can cover their basic needs, study finds — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/only-half-of-u-s-workers-can-cover-their-basic-needs-study-finds-8e2eca.html"
+      },
+      {
+        "path": "/articles/steven-cheung-trumps-communications-director-will-leave-the-whit-94f1aa.html",
+        "title": "Steven Cheung, Trump’s Communications Director, Will Leave the White House — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/steven-cheung-trumps-communications-director-will-leave-the-whit-94f1aa.html"
+      },
+      {
         "path": "/articles/eric-trumps-new-venture-fund-perigon-promises-special-access-to-b758cb.html",
         "title": "Eric Trump’s New Venture Fund, Perigon, Promises Special Access to Deals — MWN",
         "views": 2,
@@ -827,24 +845,6 @@
         "title": "Korea’s national AI datacenter cracked through an insecure Nvidia driver — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/koreas-national-ai-datacenter-cracked-through-an-insecure-nvidia-06fcc5.html"
-      },
-      {
-        "path": "pwa_install_click/alerts-tool",
-        "title": "pwa_install_click (Alerts & Tool)",
-        "views": 2,
-        "url": "https://mwnwire.live"
-      },
-      {
-        "path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
-        "title": "Tesla, SpaceX call off merger discussions, regulatory filing says — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html"
-      },
-      {
-        "path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
-        "title": "2 Guardians pitchers convicted in gambling conspiracy case — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html"
       }
     ]
   },
@@ -852,12 +852,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-09T08:11:36+07:00",
+    "updated_at": "2026-12-09T10:11:47+07:00",
     "summary": {
-      "total_views": 45,
-      "total_sessions": 37,
+      "total_views": 48,
+      "total_sessions": 40,
       "total_engaged_sessions": 17,
-      "avg_session_duration_sec": 64.72,
+      "avg_session_duration_sec": 59.86,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1023,10 +1023,10 @@
         "conversions": 0
       },
       "fb_agw": {
-        "sessions": 2,
+        "sessions": 3,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
-        "event_count": 6,
+        "event_count": 9,
         "conversions": 0
       },
       "fb_mwnd": {

@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-09T08:11:36+07:00",
+  "updated_at": "2026-12-09T10:11:47+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 45,
-    "total_sessions": 37,
+    "total_views": 48,
+    "total_sessions": 40,
     "total_engaged_sessions": 17,
-    "avg_session_duration_sec": 64.72,
+    "avg_session_duration_sec": 59.86,
     "scroll_events": 1,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -203,6 +203,32 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/txu-energy-taps-enphase-for-battery-based-retail-choice-plan-db1db7.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/aoc-made-her-high-stakes-senate-decision-after-sharing-her-musin-df0c9d.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -309,10 +335,10 @@
       "conversions": 0
     },
     "fb_agw": {
-      "sessions": 2,
+      "sessions": 3,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 6,
+      "event_count": 9,
       "conversions": 0
     },
     "fb_mwnd": {
@@ -357,10 +383,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 4,
+      "sessions": 6,
       "engaged_sessions": 2,
-      "avg_duration_sec": 21.82,
-      "event_count": 14,
+      "avg_duration_sec": 14.55,
+      "event_count": 20,
       "conversions": 0
     },
     {
@@ -409,8 +435,8 @@
       "conversions": 0
     },
     {
-      "source": "m.facebook.com",
-      "medium": "referral",
+      "source": "fb_agw",
+      "medium": "reel_comment",
       "sessions": 3,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
@@ -418,12 +444,12 @@
       "conversions": 0
     },
     {
-      "source": "fb_agw",
-      "medium": "reel_comment",
-      "sessions": 2,
+      "source": "m.facebook.com",
+      "medium": "referral",
+      "sessions": 3,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 6,
+      "event_count": 9,
       "conversions": 0
     },
     {
