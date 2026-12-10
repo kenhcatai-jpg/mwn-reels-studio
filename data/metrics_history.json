@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T23:17:21+07:00",
+  "updated_at": "2026-12-10T23:44:46+07:00",
   "pages": [
     {
       "channel": "mwn",
@@ -51,7 +51,7 @@
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
       "reach": 1224,
-      "views": 1385,
+      "views": 1386,
       "engagement": 1,
       "followers": 1,
       "posts_recent": 9
@@ -61,8 +61,8 @@
       "name": "Stateside Dispatch",
       "page_id": "1494306517102766",
       "url": "https://www.facebook.com/profile.php?id=61597294921875",
-      "reach": 9,
-      "views": 53,
+      "reach": 10,
+      "views": 54,
       "engagement": 0,
       "followers": 0,
       "posts_recent": 6
@@ -254,8 +254,8 @@
     },
     {
       "date": "2026-12-10",
-      "reach": 12668,
-      "views": 12873,
+      "reach": 12669,
+      "views": 12875,
       "engagement": 286,
       "followers": 47,
       "by_page": {
@@ -285,13 +285,13 @@
         },
         "1382397188299767": {
           "reach": 1224,
-          "views": 1385,
+          "views": 1386,
           "engagement": 1,
           "followers": 1
         },
         "1494306517102766": {
-          "reach": 9,
-          "views": 53,
+          "reach": 10,
+          "views": 54,
           "engagement": 0,
           "followers": 0
         }

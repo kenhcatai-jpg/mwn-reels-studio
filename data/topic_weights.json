@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T23:18:49+07:00",
+  "updated_at": "2026-12-10T23:46:05+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -86,11 +86,6 @@
       "score": 0.0
     }
   ],
-  "pinterest_priority": [
-    "Readiness",
-    "Business",
-    "Earth"
-  ],
   "bluesky_priority": [
     "US & Canada",
     "Innovation",
@@ -99,7 +94,6 @@
   "channel_signals": {
     "facebook": 66,
     "bluesky": 0,
-    "pinterest": 0,
     "youtube": 8,
     "search": 10
   },
