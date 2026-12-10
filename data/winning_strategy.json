@@ -3,16 +3,16 @@
   "top_caption_style": "question_hook",
   "top_comment_style": "binary_debate",
   "caption_styles": {
-    "question_hook": "{headline}\n\nMost people missed the biggest detail in this story. What is your honest take? ðŸ‘‡\n\n#USNews #BreakingNews #{cat_tag}",
-    "stat_shock": "BREAKING: {headline}\n\n{summary}\n\nFull breakdown in the first comment ðŸ‘‡\n\n#America #NewsUpdate #{cat_tag}",
-    "debate_split": "{headline} â€” Smart move or major mistake?\n\nWatch the 3 key takeaways and drop your take below. ðŸ‘‡\n\n#USPolitics #WorldNews #{cat_tag}",
-    "urgent_alert": "âš ï¸ ALERT: {headline}\n\nHere are the 3 things American households need to watch right now. Full report in the comments ðŸ‘‡\n\n#USAlert #Preparedness #{cat_tag}"
+    "question_hook": "{headline}\n\nMost people missed the biggest detail in this story. What is your honest take? 👇\n\n#USNews #BreakingNews #{cat_tag}",
+    "stat_shock": "BREAKING: {headline}\n\n{summary}\n\nFull breakdown in the first comment 👇\n\n#America #NewsUpdate #{cat_tag}",
+    "debate_split": "{headline} — Smart move or major mistake?\n\nWatch the 3 key takeaways and drop your take below. 👇\n\n#USPolitics #WorldNews #{cat_tag}",
+    "urgent_alert": "⚠️ ALERT: {headline}\n\nHere are the 3 things American households need to watch right now. Full report in the comments 👇\n\n#USAlert #Preparedness #{cat_tag}"
   },
   "comment_styles": {
-    "binary_debate": "{article_url}\n\nWhich side are you on here?",
-    "stat_provoke": "{article_url}\n\nLook at the numbers in this report—does that seem sustainable to you?",
-    "personal_impact": "{article_url}\n\nHow is this hitting your household budget or daily life right now?",
-    "curiosity_gap": "{article_url}\n\nThere's one key detail we couldn't fit into the clip—check the full breakdown above."
+    "binary_debate": "The key detail left out of the clip could affect U.S. households next—where do you stand?\n{article_url}",
+    "stat_provoke": "The full numbers in this report hit closer to home than the headline shows—see the breakdown:\n{article_url}",
+    "personal_impact": "See what this means for U.S. families, bills, and local readiness right now:\n{article_url}",
+    "curiosity_gap": "One crucial detail didn't fit in the 30-second clip—read the full breakdown here:\n{article_url}"
   },
   "window_hours": [
     18,

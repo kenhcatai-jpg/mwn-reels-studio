@@ -51,7 +51,7 @@ def synthesize_scenes(script_path: Path, voice: str, speed: float, model_dir: Pa
     wav_path = out_dir / f"{script['channel']}_narration.wav"
     sf.write(str(wav_path), np.concatenate(full_audio), sr)
     timing_path = out_dir / f"{script['channel']}_timings.json"
-    timing_path.write_text(json.dumps({"wav": str(wav_path), "total_duration": round(cursor, 3), "scenes": timings}, indent=2))
+    timing_path.write_text(json.dumps({"wav": str(wav_path), "total_duration": round(cursor, 3), "scenes": timings}, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[TTS OK] {voice} -> {wav_path} ({cursor:.1f}s)")
 
 if __name__ == "__main__":

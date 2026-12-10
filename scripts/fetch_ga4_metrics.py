@@ -5,7 +5,7 @@ Pulls 7-day behavioral & conversion metrics by:
   1) pagePath: screenPageViews, engagedSessions, averageSessionDuration,
      scroll, click (outbound to elesurvivor.com), generate_lead / newsletter_signup
   2) sessionSource + sessionMedium: engagedSessions, eventCount, conversions
-     for tracked UTM channels (fb_mwn, fb_usfd, fb_atw, fb_agw, fb_mwnd, fb_sd, bsky, pinterest)
+     for tracked UTM channels (fb_mwn, fb_usfd, fb_atw, fb_agw, fb_mwnd, fb_sd, bsky, telegram, instagram, youtube)
 
 Graceful fallback: never raises on missing credentials, 24-48h GA4 lag (0 rows),
 or transient API errors.
@@ -26,7 +26,8 @@ TRACKED_UTM_CHANNELS = (
     "fb_mwnd",
     "fb_sd",
     "bsky",
-    "pinterest",
+    "telegram",
+    "instagram",
     "youtube",
 )
 
@@ -97,8 +98,10 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
             return ch
     if "bluesky" in s or "bsky" in s:
         return "bsky"
-    if "pinterest" in s or "pin" in s or "mwn_pin" in s:
-        return "pinterest"
+    if s in ("telegram", "tg", "mwn_tg", "t.me") or s.startswith("tg_") or "telegram" in s or "t.me" in s or "mwn_tg" in s or "telegram" in m:
+        return "telegram"
+    if s in ("instagram", "ig", "l.instagram.com", "m.instagram.com") or s.startswith("ig_") or "instagram" in s or "instagram" in m:
+        return "instagram"
     if "stateside" in s or ("facebook" in s and "stateside" in m):
         return "fb_sd"
     if "youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts"):

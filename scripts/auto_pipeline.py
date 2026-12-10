@@ -182,23 +182,23 @@ OUTRO_OPTIONS = {
 COMMENT_STYLE_OPTIONS = {
     "binary_debate": (
         "Binary Debate",
-        "Ask ONE short, punchy 2-sided debate question for everyday American readers, then include the exact article URL naturally.",
-        "{article_url}\n\nWhich side are you on here?",
+        "Tease ONE missing detail or direct impact on U.S. households, ask a sharp 2-sided question, and include the exact article URL (never repeat the Reel's opening line).",
+        "The key detail left out of the clip could affect U.S. households next—where do you stand?\n{article_url}",
     ),
     "stat_provoke": (
         "Stat Provoke",
-        "Lead with ONE surprising or provocative concrete number/figure from the story, ask a quick opinion question, and include the exact article URL.",
-        "{article_url}\n\nLook at the numbers in this report—does that seem sustainable to you?",
+        "Lead with ONE concrete number or household cost impact not in the Reel's opening line, then include the exact article URL.",
+        "The full numbers in this report hit closer to home than the headline shows—see the breakdown:\n{article_url}",
     ),
     "personal_impact": (
         "Personal Impact",
-        "Ask directly how this hits everyday American households, wallets, bills, or daily life, and include the exact article URL.",
-        "{article_url}\n\nHow is this hitting your household budget or daily life right now?",
+        "Highlight how this directly hits U.S. families, bills, or local readiness, and include the exact article URL (never repeat the Reel's opening line).",
+        "See what this means for U.S. families, bills, and local readiness right now:\n{article_url}",
     ),
     "curiosity_gap": (
         "Curiosity Gap",
-        "Tease ONE concrete important detail, document, or twist not fully told in the clip, and include the exact article URL.",
-        "{article_url}\n\nThere's one key detail we couldn't fit into the clip—check the full breakdown above.",
+        "Tease ONE concrete unanswered detail, document, or twist not told in the clip, and include the exact article URL.",
+        "One crucial detail didn't fit in the 30-second clip—read the full breakdown here:\n{article_url}",
     ),
 }
 
@@ -440,7 +440,8 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         "- Caption MUST be ONLY 1-2 short debate-sparking sentences + 2-3 clean hashtags (max 3).\n"
         "- STRICTLY FORBIDDEN in caption: any URL (http://, https://, www.), any domain name (.com, .live, .net, .org, mwnwire.live, elesurvivor.com). Facebook throttles reach when captions contain URLs or domains.\n"
         "- ALL links (article_url, and elesurvivor.com ONLY when explicitly allowed by First-Comment Gear Rule) go ONLY in first_comment.\n"
-        f"First-Comment Style ({com_label}): {com_rule} Keep it 1-2 short natural lines—NEVER use stiff robotic phrases like 'Read the full report & join the reader debate here' or 'Vote in the replies: YES or NO?'.\n"
+        f"First-Comment Style ({com_label}): {com_rule} Keep it 1-2 short natural lines that spotlight ONE missing detail or direct impact on U.S. households to drive clicks—NEVER repeat the Reel's hook_narration or headline verbatim, and NEVER use stiff robotic phrases like 'Read the full report & join the reader debate here'.\n"
+        + ("USFD FIRST-COMMENT CTR RULE: Lead with the specific unanswered detail or direct impact on U.S. households, communities, or national security (never repeating the Reel's opening line), followed by the exact article URL.\n" if channel_key == "usfd" else "")
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
         + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
         + (f"Recent Top-Performing First Comments on this channel (learn the conversational tone & hook rhythm, NEVER copy verbatim): {top_first_comments[:3]}\n" if top_first_comments else "")
@@ -1103,7 +1104,7 @@ def main():
             subprocess.run(["python3", "scripts/tts_kokoro.py", "--download-models", "--script", str(script_path),
                             "--voice", ch["kokoro_voice"], "--speed", str(ch["kokoro_speed"]), "--out-dir", "out"], check=True)
             wav_path = out_dir / f"{ck}_narration.wav"
-            timings = json.loads((out_dir / f"{ck}_timings.json").read_text())
+            timings = json.loads((out_dir / f"{ck}_timings.json").read_text(encoding="utf-8"))
             for sc, tm in zip(script["scenes"], timings["scenes"]):
                 sc["duration"] = tm["duration"]
             duration_sec = round(sum(float(tm.get("duration", 0)) for tm in timings.get("scenes", [])), 2)

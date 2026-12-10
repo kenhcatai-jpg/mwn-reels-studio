@@ -27,6 +27,19 @@ VALID_COMMENT_STYLES = {"binary_debate", "stat_provoke", "personal_impact", "cur
 VALID_REPLY_STYLES = {"flip_question", "two_sides", "fact_nudge", "short_human"}
 
 
+def _normalize_caption_styles(styles: dict) -> dict:
+    if not isinstance(styles, dict):
+        return styles
+    rep = {"ðŸ‘‡": "👇", "â€”": "—", "âš ï¸ ": "⚠️ ", "âš ï¸": "⚠️"}
+    out = {}
+    for k, v in styles.items():
+        if isinstance(v, str):
+            for bad, good in rep.items():
+                v = v.replace(bad, good)
+        out[k] = v
+    return out
+
+
 def http_get_json(url: str) -> dict:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
@@ -679,11 +692,13 @@ def main():
     strat["updated_at"] = datetime.now(timezone.utc).isoformat()
     strat["window_hours"] = [18, 168]
     strat["pwa_boost_reasons"] = pwa_boost_reasons[:20]
+    if isinstance(strat.get("caption_styles"), dict):
+        strat["caption_styles"] = _normalize_caption_styles(strat["caption_styles"])
     strat["comment_styles"] = {
-        "binary_debate": "{article_url}\n\nWhich side are you on here?",
-        "stat_provoke": "{article_url}\n\nLook at the numbers in this report—does that seem sustainable to you?",
-        "personal_impact": "{article_url}\n\nHow is this hitting your household budget or daily life right now?",
-        "curiosity_gap": "{article_url}\n\nThere's one key detail we couldn't fit into the clip—check the full breakdown above.",
+        "binary_debate": "The key detail left out of the clip could affect U.S. households next—where do you stand?\n{article_url}",
+        "stat_provoke": "The full numbers in this report hit closer to home than the headline shows—see the breakdown:\n{article_url}",
+        "personal_impact": "See what this means for U.S. families, bills, and local readiness right now:\n{article_url}",
+        "curiosity_gap": "One crucial detail didn't fit in the 30-second clip—read the full breakdown here:\n{article_url}",
     }
     strat["top_caption_style"] = global_summary["top_caption_style"]
     strat["top_comment_style"] = global_summary["top_comment_style"]

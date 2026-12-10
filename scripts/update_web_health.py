@@ -31,10 +31,10 @@ SEARCH_DOMAINS = (
 )
 SOCIAL_DOMAINS = (
     "facebook.", "fb.com", "m.facebook.", "l.facebook.", "lm.facebook.", "instagram.", "t.co", "twitter.", "x.com",
-    "bsky.app", "bsky.social", "bluesky", "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "pinterest.", "pin.it", "threads.net"
+    "bsky.app", "bsky.social", "bluesky", "reddit.", "tiktok.", "youtube.", "youtu.be", "linkedin.", "t.me", "telegram.", "threads.net"
 )
 SOCIAL_EXACT = (
-    "facebook", "instagram", "twitter", "x", "bluesky", "bsky", "reddit", "tiktok", "youtube", "linkedin", "pinterest", "mwn_pin", "threads"
+    "facebook", "instagram", "twitter", "x", "bluesky", "bsky", "reddit", "tiktok", "youtube", "linkedin", "telegram", "mwn_tg", "threads"
 )
 
 
