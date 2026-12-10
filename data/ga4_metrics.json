@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T10:11:35+07:00",
+  "updated_at": "2026-12-10T12:11:34+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
@@ -7,8 +7,8 @@
   "summary": {
     "total_views": 98,
     "total_sessions": 90,
-    "total_engaged_sessions": 31,
-    "avg_session_duration_sec": 36.58,
+    "total_engaged_sessions": 32,
+    "avg_session_duration_sec": 36.8,
     "scroll_events": 11,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -47,6 +47,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+      "screen_page_views": 4,
+      "sessions": 4,
+      "engaged_sessions": 3,
+      "average_session_duration": 43.51,
+      "scroll_events": 3,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 2,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
       "screen_page_views": 4,
       "sessions": 4,
@@ -57,19 +70,6 @@
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-      "screen_page_views": 4,
-      "sessions": 4,
-      "engaged_sessions": 2,
-      "average_session_duration": 38.5,
-      "scroll_events": 3,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 2,
       "pwa_app_installed": 0
     },
     {
@@ -581,14 +581,14 @@
     },
     "fb_usfd": {
       "sessions": 8,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 23.09,
-      "event_count": 32,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 25.6,
+      "event_count": 34,
       "conversions": 0,
-      "custom_conversions": 1,
+      "custom_conversions": 2,
       "elesurvivor_clicks": 0,
       "newsletter_signups": 0,
-      "pwa_install_clicks": 1,
+      "pwa_install_clicks": 2,
       "alerts_state_changes": 0
     },
     "fb_atw": {
@@ -699,9 +699,9 @@
       "source": "fb_usfd",
       "medium": "reel_comment",
       "sessions": 8,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 23.09,
-      "event_count": 32,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 25.6,
+      "event_count": 34,
       "conversions": 0
     },
     {
@@ -765,15 +765,6 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 6,
-      "conversions": 0
-    },
-    {
-      "source": "(not set)",
-      "medium": "(not set)",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 2,
       "conversions": 0
     },
     {

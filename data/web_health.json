@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T10:11:16+07:00",
+  "updated_at": "2026-12-10T12:11:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 446,
+    "ttfb_ms": 180,
     "seo_score": 100,
-    "published_articles": 233,
-    "sitemap_urls": 293,
+    "published_articles": 237,
+    "sitemap_urls": 297,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 446
+        "ms": 180
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 295,
-        "detail": "293 URL"
+        "ms": 176,
+        "detail": "297 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 354
+        "ms": 197
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 215,
+        "ms": 199,
         "detail": "20 mục"
       },
       {
@@ -113,10 +113,10 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 446,
+      "ttfb_ms": 180,
       "seo_score": 100,
-      "published_articles": 233,
-      "sitemap_urls": 293
+      "published_articles": 237,
+      "sitemap_urls": 297
     }
   ],
   "traffic": {
@@ -864,12 +864,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T10:11:35+07:00",
+    "updated_at": "2026-12-10T12:11:34+07:00",
     "summary": {
       "total_views": 98,
       "total_sessions": 90,
-      "total_engaged_sessions": 31,
-      "avg_session_duration_sec": 36.58,
+      "total_engaged_sessions": 32,
+      "avg_session_duration_sec": 36.8,
       "scroll_events": 11,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -908,6 +908,19 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+        "screen_page_views": 4,
+        "sessions": 4,
+        "engaged_sessions": 3,
+        "average_session_duration": 43.51,
+        "scroll_events": 3,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 2,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
         "screen_page_views": 4,
         "sessions": 4,
@@ -918,19 +931,6 @@
         "elesurvivor_clicks": 0,
         "lead_events": 0,
         "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-        "screen_page_views": 4,
-        "sessions": 4,
-        "engaged_sessions": 2,
-        "average_session_duration": 38.5,
-        "scroll_events": 3,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 2,
         "pwa_app_installed": 0
       },
       {
@@ -1027,14 +1027,14 @@
       },
       "fb_usfd": {
         "sessions": 8,
-        "engaged_sessions": 3,
-        "avg_duration_sec": 23.09,
-        "event_count": 32,
+        "engaged_sessions": 4,
+        "avg_duration_sec": 25.6,
+        "event_count": 34,
         "conversions": 0,
-        "custom_conversions": 1,
+        "custom_conversions": 2,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
-        "pwa_install_clicks": 1,
+        "pwa_install_clicks": 2,
         "alerts_state_changes": 0
       },
       "fb_atw": {
