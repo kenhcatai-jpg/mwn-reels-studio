@@ -121,7 +121,6 @@ def prune_json_targets(root: Path, retention_days: int, max_items: int, dry_run:
     list_targets = [
         ("data/posted_reels.json", ("posted_at",)),
         ("data/bsky_posted.json", ("posted_at",)),
-        ("data/pinterest_posted.json", ("posted_at",)),
     ]
     for rel, keys in list_targets:
         p = root / rel

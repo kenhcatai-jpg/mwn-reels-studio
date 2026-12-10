@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-Closed-Loop Topic & Channel Optimizer (GA4 + GoatCounter + Bluesky + Pinterest).
+Closed-Loop Topic & Channel Optimizer (GA4 + GoatCounter + Bluesky).
 Reads:
   - data/ga4_metrics.json
   - data/web_health.json
   - data/bsky_strategy.json
-  - data/pinterest_posted.json
 Outputs:
   - data/topic_weights.json
 Consumed by:
-  - scripts/publish_pinterest.py (category priority + evergreen guide / state alert rotation)
+  - scripts/publish_pinterest.py (removed)
   - scripts/post_bluesky.py (GA4 conversion & engagement topic boost)
   - https://mwnwire.live/dashboard.html (Auto-Optimization Winners card)
 """
@@ -264,7 +263,7 @@ def compute_weights(
 
     # Channel referrer summary from web_health
     refs = (web_health.get("traffic") or {}).get("referrers") or []
-    channel_signals = {"facebook": 0, "bluesky": 0, "pinterest": 0, "youtube": 0, "search": 0}
+    channel_signals = {"facebook": 0, "bluesky": 0, "youtube": 0, "search": 0}
     for r in refs:
         src = str(r.get("source") or "").lower()
         vis = int(r.get("visits") or 0)
@@ -272,18 +271,11 @@ def compute_weights(
             channel_signals["facebook"] += vis
         elif "bsky" in src or "bluesky" in src:
             channel_signals["bluesky"] += vis
-        elif "pin" in src:
-            channel_signals["pinterest"] += vis
         elif "youtube" in src or "youtu" in src:
             channel_signals["youtube"] += vis
         elif any(k in src for k in ("google", "bing", "duckduckgo", "yahoo")):
             channel_signals["search"] += vis
 
-    pinterest_cats = sorted(
-        ("Readiness", "Earth", "Business"),
-        key=lambda c: category_weights.get(c, 1.0),
-        reverse=True,
-    )
     bsky_boost_cats = [x["category"] for x in category_breakdown[:3]]
 
     return {
@@ -292,7 +284,6 @@ def compute_weights(
         "ga4_has_data": bool(ga4.get("has_data")),
         "category_weights": category_weights,
         "category_breakdown": category_breakdown,
-        "pinterest_priority": pinterest_cats,
         "bluesky_priority": bsky_boost_cats,
         "channel_signals": channel_signals,
         "top_pages": top_converting_pages[:8],
@@ -311,7 +302,7 @@ def main():
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     print(
-        f"[OPTIMIZER] Wrote {out_path} | pinterest_priority={result['pinterest_priority']} "
+        f"[OPTIMIZER] Wrote {out_path} "
         f"| bluesky_priority={result['bluesky_priority']} | evergreen_assets={len(result['evergreen_rotation'])}"
     )
 
