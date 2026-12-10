@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T21:41:58+07:00",
+  "updated_at": "2026-12-10T23:17:21+07:00",
   "pages": [
     {
       "channel": "mwn",
@@ -10,7 +10,7 @@
       "views": 999,
       "engagement": 15,
       "followers": 7,
-      "posts_recent": 20
+      "posts_recent": 21
     },
     {
       "channel": "usfd",
@@ -21,7 +21,7 @@
       "views": 9332,
       "engagement": 256,
       "followers": 38,
-      "posts_recent": 20
+      "posts_recent": 21
     },
     {
       "channel": "agw",
@@ -32,7 +32,7 @@
       "views": 713,
       "engagement": 7,
       "followers": 0,
-      "posts_recent": 17
+      "posts_recent": 18
     },
     {
       "channel": "atw",
@@ -43,15 +43,15 @@
       "views": 391,
       "engagement": 7,
       "followers": 1,
-      "posts_recent": 16
+      "posts_recent": 17
     },
     {
       "channel": "mwnd",
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 1223,
-      "views": 1383,
+      "reach": 1224,
+      "views": 1385,
       "engagement": 1,
       "followers": 1,
       "posts_recent": 9
@@ -254,8 +254,8 @@
     },
     {
       "date": "2026-12-10",
-      "reach": 12667,
-      "views": 12871,
+      "reach": 12668,
+      "views": 12873,
       "engagement": 286,
       "followers": 47,
       "by_page": {
@@ -284,8 +284,8 @@
           "followers": 1
         },
         "1382397188299767": {
-          "reach": 1223,
-          "views": 1383,
+          "reach": 1224,
+          "views": 1385,
           "engagement": 1,
           "followers": 1
         },

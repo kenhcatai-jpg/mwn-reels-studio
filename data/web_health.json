@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T22:11:28+07:00",
+  "updated_at": "2026-12-10T23:18:28+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 188,
+    "ttfb_ms": 222,
     "seo_score": 100,
-    "published_articles": 262,
-    "sitemap_urls": 322,
+    "published_articles": 268,
+    "sitemap_urls": 328,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 188
+        "ms": 222
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 125,
-        "detail": "322 URL"
+        "ms": 339,
+        "detail": "328 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 126
+        "ms": 581
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 123,
+        "ms": 204,
         "detail": "20 mục"
       },
       {
@@ -113,10 +113,10 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 188,
+      "ttfb_ms": 222,
       "seo_score": 100,
-      "published_articles": 262,
-      "sitemap_urls": 322
+      "published_articles": 268,
+      "sitemap_urls": 328
     }
   ],
   "traffic": {
@@ -574,8 +574,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 32,
-        "pageviews": 32
+        "visits": 34,
+        "pageviews": 34
       },
       {
         "date": "2026-12-11",
@@ -632,7 +632,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 8
+        "visits": 10
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -659,6 +659,11 @@
         "visits": 37
       },
       {
+        "source": "Google",
+        "channel": "Organic Search",
+        "visits": 9
+      },
+      {
         "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
         "visits": 8
@@ -667,11 +672,6 @@
         "source": "fb_atw",
         "channel": "Social (Facebook/MXH)",
         "visits": 8
-      },
-      {
-        "source": "Google",
-        "channel": "Organic Search",
-        "visits": 7
       },
       {
         "source": "fb_agw",
@@ -716,7 +716,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 115
+        "visits": 117
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -727,7 +727,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 64
+        "visits": 66
       },
       {
         "code": "VN",
@@ -801,7 +801,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 4,
+        "views": 6,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -864,20 +864,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T22:11:47+07:00",
+    "updated_at": "2026-12-10T23:18:48+07:00",
     "summary": {
-      "total_views": 117,
-      "total_sessions": 104,
-      "total_engaged_sessions": 38,
-      "avg_session_duration_sec": 38.93,
-      "scroll_events": 15,
+      "total_views": 118,
+      "total_sessions": 105,
+      "total_engaged_sessions": 39,
+      "avg_session_duration_sec": 38.87,
+      "scroll_events": 16,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 0,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 11,
+      "deep_read_pages": 12,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
