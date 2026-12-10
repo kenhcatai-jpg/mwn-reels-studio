@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 AI-Vision-Guided Multi-Source Public-Domain & Royalty-Free Video B-Roll Fetcher.
-1. Searches Pexels, Pixabay, and NASA using dynamic story keywords.
+1. Searches Pixabay, Coverr, NASA (and optional Pexels) using dynamic story keywords.
 2. Uses Gemini 3.5 Flash Lite (multimodal vision + tags) to inspect candidate thumbnails & tags
    and pick the single most visually relevant, editorial-grade clip for the story!
 3. Falls back cleanly to keyword-tag overlap scoring if API keys are unavailable.
@@ -143,6 +143,50 @@ def search_pixabay_candidates(query: str) -> list[dict]:
     return []
 
 
+def search_coverr_candidates(query: str) -> list[dict]:
+    key = os.environ.get("COVERR_API_KEY", "").strip()
+    if not key:
+        return []
+    try:
+        url = (
+            f"https://api.coverr.co/videos?api_key={urllib.parse.quote(key)}"
+            f"&query={urllib.parse.quote(query)}&urls=true&page_size=10"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        hits = data.get("hits") or data.get("videos") or []
+        out = []
+        for h in hits:
+            urls = h.get("urls") or {}
+            mp4 = urls.get("mp4") or urls.get("mp4_download") or urls.get("mp4_preview") or ""
+            if not mp4:
+                continue
+            vw = int(h.get("max_width") or h.get("width") or 0)
+            vh = int(h.get("max_height") or h.get("height") or 0)
+            is_portrait = bool(h.get("is_vertical")) or (vh >= vw and vh >= 720)
+            raw_tags = h.get("tags")
+            if isinstance(raw_tags, list):
+                tags = ", ".join(str(t) for t in raw_tags if t)
+            else:
+                tags = str(raw_tags or h.get("title") or query)
+            thumb = h.get("thumbnail") or h.get("poster") or ""
+            out.append({
+                "url": mp4,
+                "thumb": thumb,
+                "tags": tags,
+                "duration": h.get("duration", 0),
+                "is_portrait": is_portrait,
+                "height": vh,
+                "source": "coverr",
+            })
+        out.sort(key=lambda c: (not c["is_portrait"], -(c.get("height") or 0), -(c.get("duration") or 0)))
+        return out
+    except Exception as e:
+        print(f"[WARN] Coverr failed: {type(e).__name__}")
+    return []
+
+
 def search_pexels_candidates(query: str) -> list[dict]:
     key = os.environ.get("PEXELS_API_KEY", "").strip()
     if not key:
@@ -219,7 +263,18 @@ def _dl_one(url: str, dest: Path, label: str) -> Path | None:
 
 def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) -> list[Path]:
     gen_q, nasa_q = build_queries(headline, channel)
-    candidates = search_pexels_candidates(gen_q) or search_pixabay_candidates(gen_q)
+    pexels_cands = search_pexels_candidates(gen_q)
+    pixabay_cands = search_pixabay_candidates(gen_q)
+    coverr_cands = search_coverr_candidates(gen_q)
+
+    # Interleave Pixabay + Coverr (and optional Pexels) so all active clean sources rotate naturally
+    candidates: list[dict] = []
+    max_len = max(len(pixabay_cands), len(coverr_cands), len(pexels_cands), 0)
+    for i in range(max_len):
+        for pool in (pixabay_cands, coverr_cands, pexels_cands):
+            if i < len(pool):
+                candidates.append(pool[i])
+    candidates.sort(key=lambda c: not c.get("is_portrait", False))
 
     ordered_urls = []
     if candidates:
@@ -231,7 +286,7 @@ def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) 
             ordered_urls.append((c["url"], c["source"]))
     if len(ordered_urls) < count:
         sec_q = "city aerial traffic night" if channel != "usfd" else "storm clouds lightning dark"
-        sec_cands = search_pexels_candidates(sec_q) + search_pixabay_candidates(sec_q)
+        sec_cands = search_pexels_candidates(sec_q) + search_pixabay_candidates(sec_q) + search_coverr_candidates(sec_q)
         random.shuffle(sec_cands)
         for c in sec_cands:
             if c["url"] not in {u for u, _ in ordered_urls}:
