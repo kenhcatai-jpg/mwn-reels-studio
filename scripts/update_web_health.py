@@ -88,6 +88,7 @@ def check_site_health() -> dict:
     sitemap_urls = len(re.findall(r"<loc>", sm_xml)) if sm_code == 200 else 0
     rss_items = len(re.findall(r"<item>", fd_xml)) if fd_code == 200 else 0
     has_gsc = "google-site-verification" in home_html if home_code == 200 else False
+    has_pinterest_verify = "p:domain_verify" in home_html if home_code == 200 else False
     has_elesurvivor = "elesurvivor.com" in home_html.lower() if home_code == 200 else False
     has_analytics_js = "analytics.js" in home_html if home_code == 200 else False
 
@@ -108,6 +109,7 @@ def check_site_health() -> dict:
         {"name": "Robots.txt", "url": f"{SITE_URL}/robots.txt", "status": rb_code, "ok": rb_code == 200, "ms": rb_ms},
         {"name": "RSS Feed (feed.xml)", "url": f"{SITE_URL}/feed.xml", "status": fd_code, "ok": fd_code == 200 and rss_items > 0, "ms": fd_ms, "detail": f"{rss_items} mục"},
         {"name": "Xác minh Google Search Console", "url": f"{SITE_URL}/", "status": 200 if has_gsc else 0, "ok": has_gsc, "ms": 0, "detail": "Đã gắn thẻ" if has_gsc else "Chưa thấy"},
+        {"name": "Xác minh Pinterest Domain", "url": f"{SITE_URL}/", "status": 200 if has_pinterest_verify else 0, "ok": has_pinterest_verify, "ms": 0, "detail": "Đã gắn thẻ" if has_pinterest_verify else "Chưa thấy"},
         {"name": "Link cửa hàng EleSurvivor", "url": "https://elesurvivor.com/", "status": 200 if has_elesurvivor else 0, "ok": has_elesurvivor, "ms": 0, "detail": "Hoạt động" if has_elesurvivor else "Thiếu link"},
     ]
 
@@ -121,6 +123,7 @@ def check_site_health() -> dict:
         "sitemap_urls": sitemap_urls,
         "rss_items": rss_items,
         "has_analytics_loader": has_analytics_js,
+        "has_pinterest_verify": has_pinterest_verify,
         "checks": checks,
     }
 
@@ -414,6 +417,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         ("youtube", "YouTube (@mwnwire)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
         ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 56.0, 72.0, False),
         ("bluesky", "Bluesky", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
+        ("pinterest", "Pinterest", "pinterest_posted.json", "list", ("posted_at",), 24.0, 48.0, False),
         ("instagram", "Instagram (@mwnwire)", "ig_posted.json", "list", ("posted_at",), 24.0, 48.0, False),
         ("telegram", "Telegram (@mwnwire)", "tg_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
         ("followup_c2", "FB Comment #2", "followup_c2_log.json", "posted_list", ("posted_c2_at",), 48.0, 96.0, False),
@@ -431,6 +435,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
     pipelines = []
     social_counts = {
         "bsky_24h": 0, "bsky_7d": 0,
+        "pinterest_24h": 0, "pinterest_7d": 0,
         "instagram_24h": 0, "instagram_7d": 0,
         "telegram_members": tg_members, "telegram_24h": 0, "telegram_7d": 0,
         "c2_7d": 0,
@@ -490,6 +495,10 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                     social_counts["bsky_24h"] = c24
                     social_counts["bsky_7d"] = c7
                     detail = f"{c24} bài/24h · {c7} bài/7d"
+                elif key == "pinterest":
+                    social_counts["pinterest_24h"] = c24
+                    social_counts["pinterest_7d"] = c7
+                    detail = f"Tạm dừng · {c7} pin/7d"
                 elif key == "instagram":
                     social_counts["instagram_24h"] = c24
                     social_counts["instagram_7d"] = c7
@@ -522,7 +531,9 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
             latest_dt = datetime.fromtimestamp(fp.stat().st_mtime, tz=timezone.utc)
 
         age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
-        if age_h <= ok_h:
+        if key == "pinterest":
+            st = "paused"
+        elif age_h <= ok_h:
             st = "ok"
         elif age_h <= warn_h:
             st = "warn"
