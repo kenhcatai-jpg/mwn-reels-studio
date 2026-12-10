@@ -495,16 +495,51 @@ def pick_points_layout(scene: dict, variant: str = "", title: str = "") -> str:
 
 def _extract_kpi_badge(text: str, fallback_idx: int) -> tuple[str, str]:
     txt = (text or "").strip()
-    m = re.search(r"(\$[\d,.]+[MBKT]?|\d[\d,.]*\s*(?:%|BPS|JOBS|HOURS|DAYS|GW|MW|M|B|K)\b|\b\d{2,4}\b)", txt, re.I)
+    m = re.search(
+        r"(\$\s*\d+(?:[.,]\d+)?(?:\s*[KMBT](?!\w))?|\d+(?:[.,]\d+)?\s*(?:%|(?:BPS|GW|MW|JOBS|HOURS|DAYS|[KMBT])(?!\w))|\b\d{2,4}\b)",
+        txt,
+        re.I,
+    )
     if m:
-        badge = m.group(1).upper()
-        return badge[:12], txt
+        badge = re.sub(r"\s+", " ", m.group(1).strip()).upper()
+        badge = re.sub(r"\$\s+", "$", badge)
+        badge = re.sub(r"\s+([%KMBT])$", r"\1", badge)
+        return badge[:14], txt
     words = [w for w in re.findall(r"[A-Za-z0-9]+", txt) if len(w) >= 3]
     badge = (words[0].upper() if words else f"KEY 0{fallback_idx + 1}")[:12]
     return badge, txt
 
 
-def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None, variant: str = "", title: str = "") -> Image.Image:
+def pick_outro_cta(ch: dict, scene: dict, outro_style: str = "", title: str = "", channel_key: str = "") -> tuple[str, str]:
+    style = (scene.get("outro_style") or outro_style or "").strip().lower()
+    ck = (channel_key or "").strip().lower()
+    ctx = f"{title} {scene.get('narration', '')}".lower()
+    is_alert_ctx = bool(
+        re.search(
+            r"\b(storm|hurricane|tornado|wildfire|blackout|outage|power grid|grid|ercot|fema|heatwave|flood|blizzard|emergency|alert|evacuat|readiness)\b",
+            ctx,
+        )
+    )
+    if style == "alerts_tool" or ck == "agw" or is_alert_ctx:
+        return ("LIVE STATE ALERTS IN COMMENTS ↓", "Check your state's 72-hour readiness tool below")
+    if style in ("debate_cliffhanger", "short_punchy_stop"):
+        return ("WHAT'S YOUR TAKE? ↓", "Drop your opinion below — full report in comments")
+    if style == "follow_daily":
+        return ("STAY AHEAD OF U.S. NEWS", f"Save this clip & follow {ch['name']} for daily briefings")
+    if style in ("read_full", "missing_detail", "first_comment_pointer", "insider_follow_up"):
+        return ("FULL BREAKDOWN IN COMMENTS ↓", "Read the complete MWN report & source links below")
+
+    rot_key = ("read_full", "debate_cliffhanger", "follow_daily")[
+        zlib.crc32((title or scene.get("narration") or ch["name"]).encode("utf-8")) % 3
+    ]
+    if rot_key == "debate_cliffhanger":
+        return ("WHAT'S YOUR TAKE? ↓", "Drop your opinion below — full report in comments")
+    if rot_key == "follow_daily":
+        return ("STAY AHEAD OF U.S. NEWS", f"Save this clip & follow {ch['name']} for daily briefings")
+    return ("FULL BREAKDOWN IN COMMENTS ↓", "Read the complete MWN report & source links below")
+
+
+def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None, variant: str = "", title: str = "", outro_style: str = "", channel_key: str = "") -> Image.Image:
     th = ch["theme"]
     mode = th["mode"]
     stype = scene["type"]
@@ -822,11 +857,11 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
             for idx_k, (bx0, bx1, badge, desc) in enumerate([(64, 522, b0, d0), (558, W - 64, b1, d1)]):
                 draw.rounded_rectangle([bx0, 550, bx1, 956], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=2)
                 draw.rectangle([bx0, 550, bx1, 562], fill=hex_rgb(th["accent"]))
-                f_kpi, k_lines = fit_text_lines(draw, badge, max_width=396, start_size=56, min_size=32, max_lines=1, bold=True)
-                draw.text((bx0 + 30, 594), k_lines[0], font=f_kpi, fill=emph_col)
+                f_kpi, k_lines = fit_text_lines(draw, badge, max_width=396, start_size=86, min_size=46, max_lines=1, bold=True)
+                draw.text((bx0 + 30, 582), k_lines[0], font=f_kpi, fill=emph_col)
                 f_kd, kd_lines = fit_text_lines(draw, desc, max_width=396, start_size=32, min_size=24, max_lines=4, bold=True)
                 for j, ln in enumerate(kd_lines):
-                    draw.text((bx0 + 30, 686 + j * 44), ln, font=f_kd, fill=hex_rgb(th["card_text"]))
+                    draw.text((bx0 + 30, 710 + j * 44), ln, font=f_kd, fill=hex_rgb(th["card_text"]))
 
             draw.rounded_rectangle([64, 984, W - 64, 1230], radius=18, fill=card_bg_rgb)
             draw.rectangle([64, 984, 82, 1230], fill=hex_rgb(th["accent"]))
@@ -956,11 +991,11 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
     text_x = bx0 + 52  # 20px bar + 32px padding
     max_cta_w = (bx1 - 32) - text_x  # 868px
     lbl_col = hex_rgb(th["accent"]) if is_light_card else hex_rgb(th["highlight"])
-    f_lbl, lbl_lines = fit_text_lines(draw, "FULL BREAKDOWN IN COMMENTS ↓", max_width=max_cta_w, start_size=34, min_size=24, max_lines=1, bold=True)
+    cta_title, cta_sub = pick_outro_cta(ch, scene, outro_style=outro_style, title=title, channel_key=channel_key)
+    f_lbl, lbl_lines = fit_text_lines(draw, cta_title, max_width=max_cta_w, start_size=34, min_size=24, max_lines=1, bold=True)
     draw.text((text_x, by0 + 32), lbl_lines[0], font=f_lbl, fill=lbl_col)
 
-    cta_line = (scene.get("cta_prompt") or f"Follow {ch['name']} for live updates").strip()
-    f_sub, cta_lines = fit_text_lines(draw, cta_line, max_width=max_cta_w, start_size=40, min_size=24, max_lines=2, bold=True)
+    f_sub, cta_lines = fit_text_lines(draw, cta_sub, max_width=max_cta_w, start_size=38, min_size=24, max_lines=2, bold=True)
     for li, cln in enumerate(cta_lines):
         draw.text((text_x, by0 + 96 + li * 52), cln, font=f_sub, fill=hex_rgb(th["card_text"]))
 
@@ -1047,7 +1082,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
             t_norm = fidx / max(1, n_frames - 1)
             t_sec = global_f / FPS
             g_prog = global_f / max(1, total_frames - 1)
-            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog, photo2=photo2, variant=script.get("variant", ""), title=script.get("title", ""))
+            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog, photo2=photo2, variant=script.get("variant", ""), title=script.get("title", ""), outro_style=script.get("outro_style", ""), channel_key=channel_key)
             if prev_last_frame is not None and fidx < 6:
                 img = Image.blend(prev_last_frame, img, (fidx + 1) / 7.0)
             if preview_png and global_f == int(FPS * 4.8):
