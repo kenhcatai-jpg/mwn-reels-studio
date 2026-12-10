@@ -5,7 +5,7 @@
   and composites crisp Wealbee-style news cards, highlighter sweeps, and karaoke captions directly on top.
 - Zero pixel-stepping jitter via floating-point Image.AFFINE sub-pixel Ken Burns transform.
 """
-import argparse, json, math, os, re, shutil, subprocess, textwrap, urllib.parse, urllib.request
+import argparse, json, math, os, re, shutil, subprocess, textwrap, urllib.parse, urllib.request, zlib
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -476,7 +476,35 @@ def draw_credit(draw: ImageDraw.ImageDraw, source: str, mode: str = ""):
     draw.text((W - tw - 51, y_top + 12), txt, font=f_cr, fill=(220, 224, 230))
 
 
-def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None) -> Image.Image:
+POINTS_LAYOUTS = ("timeline", "versus_split", "kpi_cards", "cause_effect", "numbered_cards")
+
+
+def pick_points_layout(scene: dict, variant: str = "", title: str = "") -> str:
+    explicit = (scene.get("layout") or "").strip().lower()
+    if explicit in POINTS_LAYOUTS:
+        return explicit
+    if variant == "versus_conflict":
+        return "versus_split"
+    if variant in ("stat_flash", "daily_60s_brief"):
+        return "kpi_cards"
+    if variant == "timeline_chronicle":
+        return "timeline"
+    seed = (title or scene.get("heading") or "mwn").encode("utf-8")
+    return ("numbered_cards", "cause_effect", "kpi_cards", "versus_split", "timeline")[zlib.crc32(seed) % 5]
+
+
+def _extract_kpi_badge(text: str, fallback_idx: int) -> tuple[str, str]:
+    txt = (text or "").strip()
+    m = re.search(r"(\$[\d,.]+[MBKT]?|\d[\d,.]*\s*(?:%|BPS|JOBS|HOURS|DAYS|GW|MW|M|B|K)\b|\b\d{2,4}\b)", txt, re.I)
+    if m:
+        badge = m.group(1).upper()
+        return badge[:12], txt
+    words = [w for w in re.findall(r"[A-Za-z0-9]+", txt) if len(w) >= 3]
+    badge = (words[0].upper() if words else f"KEY 0{fallback_idx + 1}")[:12]
+    return badge, txt
+
+
+def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None, variant: str = "", title: str = "") -> Image.Image:
     th = ch["theme"]
     mode = th["mode"]
     stype = scene["type"]
@@ -553,27 +581,47 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         paste_rounded_photo(canvas, sec_im, (64, 170, W - 64, 520), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=-0.03)
         draw = ImageDraw.Draw(canvas)
         draw_badge(draw, ch, t_sec)
-        cx0, cy0, cx1, cy1 = 64, 552, W - 64, 1140
-        draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=20, fill=(255, 255, 255))
-        f_src = load_font(30, True)
-        draw.text((cx0 + 42, cy0 + 34), f"{source.upper()} · KEY EXCERPT", font=f_src, fill=hex_rgb(th["accent"]))
-        f_body = load_font(40, False)
-        quote_lines = textwrap.wrap(scene["quote"], width=34)[:6]
+        cx0, cy0, cx1, cy1 = 64, 552, W - 64, 1170
+        draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=20, fill=(255, 255, 255), outline=(226, 232, 240), width=2)
+
+        # MWN Branded Newspaper Masthead
+        draw.rounded_rectangle([cx0 + 36, cy0 + 24, cx0 + 150, cy0 + 68], radius=6, fill=(200, 16, 46))
+        f_box = load_font(22, True)
+        bw = int(draw.textlength("M | W | N", font=f_box))
+        draw.text((cx0 + 36 + (114 - bw) // 2, cy0 + 34), "M | W | N", font=f_box, fill=(255, 255, 255))
+        f_brand = load_font(25, True)
+        draw.text((cx0 + 166, cy0 + 33), "MERIDIAN WORLD NEWS", font=f_brand, fill=(15, 23, 42))
+        f_dom = load_font(24, True)
+        dom_txt = "mwnwire.live"
+        dom_w = int(draw.textlength(dom_txt, font=f_dom))
+        draw.text((cx1 - 36 - dom_w, cy0 + 35), dom_txt, font=f_dom, fill=(200, 16, 46))
+        draw.line([(cx0 + 36, cy0 + 82), (cx1 - 36, cy0 + 82)], fill=(203, 213, 225), width=2)
+        draw.rectangle([cx0 + 36, cy0 + 81, cx0 + 166, cy0 + 85], fill=(200, 16, 46))
+
+        # Body quote with animated highlighter sweep
+        f_body, quote_lines = fit_text_lines(draw, scene.get("quote", ""), max_width=(cx1 - cx0 - 84), start_size=40, min_size=28, max_lines=6, bold=False)
         hl_idx = min(1, len(quote_lines) - 1)
         sweep = min(1.0, t_norm * 2.0)
         sweep = sweep * sweep * (3.0 - 2.0 * sweep)
+        hl_col = (253, 224, 71) if _is_light_color(hex_rgb(th["highlight"])) else (254, 215, 170)
         for i, ln in enumerate(quote_lines):
-            ly = cy0 + 102 + i * 64
+            ly = cy0 + 104 + i * 62
             if i == hl_idx:
                 lw = int(draw.textlength(ln, font=f_body) * sweep)
-                draw.rectangle([cx0 + 36, ly - 4, cx0 + 48 + lw, ly + 48], fill=hex_rgb(th["highlight"]))
+                draw.rectangle([cx0 + 36, ly - 4, cx0 + 48 + lw, ly + 46], fill=hl_col)
             draw.text((cx0 + 42, ly), ln, font=f_body, fill=(18, 22, 28))
-        f_pill = load_font(36, True)
+
+        # Subtle source attribution in bottom-left footer
+        f_foot = load_font(22, False)
+        draw.text((cx0 + 42, cy1 - 46), f"Source: {source} · MWN Report", font=f_foot, fill=(100, 116, 139))
+
+        # Callout pill cleanly below card
         pill_txt = scene.get("callout", "Key Takeaway")
-        pw = int(draw.textlength(pill_txt, font=f_pill))
+        f_pill, pill_lines = fit_text_lines(draw, pill_txt, max_width=W - 180, start_size=34, min_size=24, max_lines=1, bold=True)
+        pw = int(draw.textlength(pill_lines[0], font=f_pill))
         px0 = (W - pw) // 2
-        draw.rounded_rectangle([px0 - 32, cy1 + 36, px0 + pw + 32, cy1 + 106], radius=14, fill=hex_rgb(th["accent"]))
-        draw.text((px0, cy1 + 50), pill_txt, font=f_pill, fill=(255, 255, 255))
+        draw.rounded_rectangle([px0 - 32, cy1 + 26, px0 + pw + 32, cy1 + 92], radius=14, fill=hex_rgb(th["accent"]))
+        draw.text((px0, cy1 + 40), pill_lines[0], font=f_pill, fill=(255, 255, 255))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
@@ -714,15 +762,117 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         title_txt = scene.get("heading", "3 THINGS TO WATCH")
         tw = int(draw.textlength(title_txt, font=f_title))
         draw.text(((W - tw) // 2, 170), title_txt, font=f_title, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
-        pts = scene.get("points", [])[:3]
-        f_num, f_pt = load_font(50, True), load_font(36, True)
-        visible_n = max(1, min(len(pts), int(t_norm * (len(pts) + 0.5)) + 1))
-        for i in range(visible_n):
-            py = 544 + i * 218
-            draw.rounded_rectangle([64, py, W - 64, py + 194], radius=18, fill=hex_rgb(th["card_bg"]))
-            draw.text((104, py + 60), f"0{i + 1}", font=f_num, fill=hex_rgb(th["accent"]))
-            for j, pl in enumerate(textwrap.wrap(pts[i], width=29)[:3]):
-                draw.text((216, py + 36 + j * 44), pl, font=f_pt, fill=hex_rgb(th["card_text"]))
+
+        pts = (scene.get("points") or ["Key development", "Immediate impact", "What happens next"])[:3]
+        while len(pts) < 3:
+            pts.append("Follow live updates on mwnwire.live")
+        layout = pick_points_layout(scene, variant=variant, title=title)
+        card_bg_rgb = hex_rgb(th["card_bg"])
+        is_light_card = _is_light_color(card_bg_rgb)
+        emph_col = hex_rgb(th["accent"]) if is_light_card else hex_rgb(th["highlight"])
+
+        if layout == "timeline":
+            draw.rectangle([124, 558, 134, 1180], fill=hex_rgb(th["accent"]))
+            f_lbl = load_font(26, True)
+            vis = max(1, min(3, int(t_norm * 3.5) + 1))
+            for i in range(vis):
+                sy = 544 + i * 218
+                draw.ellipse([104, sy + 22, 154, sy + 72], fill=hex_rgb(th["highlight"]), outline=hex_rgb(th["accent"]), width=6)
+                draw.rounded_rectangle([184, sy, W - 56, sy + 194], radius=18, fill=card_bg_rgb)
+                draw.text((218, sy + 20), f"STEP 0{i + 1}", font=f_lbl, fill=emph_col)
+                f_pt, p_lines = fit_text_lines(draw, pts[i], max_width=W - 310, start_size=36, min_size=26, max_lines=3, bold=True)
+                for j, pl in enumerate(p_lines):
+                    draw.text((218, sy + 62 + j * 42), pl, font=f_pt, fill=hex_rgb(th["card_text"]))
+
+        elif layout == "versus_split":
+            # Left vs Right comparison cards + centered VS badge + bottom takeaway
+            draw.rounded_rectangle([64, 550, 522, 1068], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["sub_accent"]), width=2)
+            draw.rectangle([64, 550, 522, 562], fill=hex_rgb(th["sub_accent"]))
+            draw.rounded_rectangle([558, 550, W - 64, 1068], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=2)
+            draw.rectangle([558, 550, W - 64, 562], fill=hex_rgb(th["accent"]))
+
+            f_hd = load_font(28, True)
+            draw.text((92, 588), "THE PUSH", font=f_hd, fill=hex_rgb(th["accent"]) if is_light_card else hex_rgb(th["sub_accent"]))
+            draw.text((586, 588), "THE PUSHBACK", font=f_hd, fill=hex_rgb(th["accent"]))
+
+            f_l, l_lines = fit_text_lines(draw, pts[0], max_width=396, start_size=36, min_size=26, max_lines=6, bold=True)
+            for j, ln in enumerate(l_lines):
+                draw.text((92, 646 + j * 48), ln, font=f_l, fill=hex_rgb(th["card_text"]))
+            f_r, r_lines = fit_text_lines(draw, pts[1], max_width=396, start_size=36, min_size=26, max_lines=6, bold=True)
+            for j, ln in enumerate(r_lines):
+                draw.text((586, 646 + j * 48), ln, font=f_r, fill=hex_rgb(th["card_text"]))
+
+            # Centered VS badge
+            draw.ellipse([W // 2 - 44, 766, W // 2 + 44, 854], fill=hex_rgb(th["accent"]), outline=(255, 255, 255), width=4)
+            f_vs = load_font(36, True)
+            vw = int(draw.textlength("VS", font=f_vs))
+            draw.text(((W - vw) // 2, 790), "VS", font=f_vs, fill=(255, 255, 255))
+
+            # Bottom summary bar
+            draw.rounded_rectangle([64, 1094, W - 64, 1230], radius=16, fill=card_bg_rgb)
+            draw.rectangle([64, 1094, 80, 1230], fill=hex_rgb(th["accent"]))
+            f_b, b_lines = fit_text_lines(draw, pts[2], max_width=W - 196, start_size=32, min_size=24, max_lines=2, bold=True)
+            for j, ln in enumerate(b_lines):
+                draw.text((108, 1118 + j * 44), ln, font=f_b, fill=hex_rgb(th["card_text"]))
+
+        elif layout == "kpi_cards":
+            # 2 side-by-side KPI/stat boxes + 1 bottom impact bar
+            b0, d0 = _extract_kpi_badge(pts[0], 0)
+            b1, d1 = _extract_kpi_badge(pts[1], 1)
+            for idx_k, (bx0, bx1, badge, desc) in enumerate([(64, 522, b0, d0), (558, W - 64, b1, d1)]):
+                draw.rounded_rectangle([bx0, 550, bx1, 956], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=2)
+                draw.rectangle([bx0, 550, bx1, 562], fill=hex_rgb(th["accent"]))
+                f_kpi, k_lines = fit_text_lines(draw, badge, max_width=396, start_size=56, min_size=32, max_lines=1, bold=True)
+                draw.text((bx0 + 30, 594), k_lines[0], font=f_kpi, fill=emph_col)
+                f_kd, kd_lines = fit_text_lines(draw, desc, max_width=396, start_size=32, min_size=24, max_lines=4, bold=True)
+                for j, ln in enumerate(kd_lines):
+                    draw.text((bx0 + 30, 686 + j * 44), ln, font=f_kd, fill=hex_rgb(th["card_text"]))
+
+            draw.rounded_rectangle([64, 984, W - 64, 1230], radius=18, fill=card_bg_rgb)
+            draw.rectangle([64, 984, 82, 1230], fill=hex_rgb(th["accent"]))
+            f_kl = load_font(26, True)
+            draw.text((110, 1008), "KEY IMPACT", font=f_kl, fill=emph_col)
+            f_kb, kb_lines = fit_text_lines(draw, pts[2], max_width=W - 210, start_size=36, min_size=26, max_lines=3, bold=True)
+            for j, ln in enumerate(kb_lines):
+                draw.text((110, 1054 + j * 46), ln, font=f_kb, fill=hex_rgb(th["card_text"]))
+
+        elif layout == "cause_effect":
+            # 2-tier vertical cause -> arrow -> effect flow
+            draw.rounded_rectangle([64, 550, W - 64, 830], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=2)
+            f_ce = load_font(26, True)
+            draw.rounded_rectangle([96, 578, 356, 622], radius=8, fill=hex_rgb(th["accent"]))
+            draw.text((114, 586), "WHAT HAPPENED", font=f_ce, fill=(255, 255, 255))
+            f_c, c_lines = fit_text_lines(draw, pts[0], max_width=W - 196, start_size=38, min_size=26, max_lines=3, bold=True)
+            for j, ln in enumerate(c_lines):
+                draw.text((96, 646 + j * 48), ln, font=f_c, fill=hex_rgb(th["card_text"]))
+
+            if t_norm >= 0.25:
+                # Downward arrow
+                cx = W // 2
+                draw.rectangle([cx - 14, 844, cx + 14, 904], fill=hex_rgb(th["accent"]))
+                draw.polygon([(cx - 38, 898), (cx + 38, 898), (cx, 940)], fill=hex_rgb(th["accent"]))
+
+            if t_norm >= 0.35:
+                draw.rounded_rectangle([64, 952, W - 64, 1232], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=2)
+                draw.rounded_rectangle([96, 980, 356, 1024], radius=8, fill=hex_rgb(th["highlight"]))
+                draw.text((114, 988), "WHY IT MATTERS", font=f_ce, fill=(15, 23, 42))
+                eff_txt = f"{pts[1]} • {pts[2]}"
+                f_e, e_lines = fit_text_lines(draw, eff_txt, max_width=W - 196, start_size=34, min_size=24, max_lines=3, bold=True)
+                for j, ln in enumerate(e_lines):
+                    draw.text((96, 1048 + j * 46), ln, font=f_e, fill=hex_rgb(th["card_text"]))
+
+        else:
+            # numbered_cards
+            f_num = load_font(50, True)
+            visible_n = max(1, min(len(pts), int(t_norm * (len(pts) + 0.5)) + 1))
+            for i in range(visible_n):
+                py = 544 + i * 218
+                draw.rounded_rectangle([64, py, W - 64, py + 194], radius=18, fill=card_bg_rgb)
+                draw.text((104, py + 60), f"0{i + 1}", font=f_num, fill=hex_rgb(th["accent"]))
+                f_pt, p_lines = fit_text_lines(draw, pts[i], max_width=W - 290, start_size=36, min_size=26, max_lines=3, bold=True)
+                for j, pl in enumerate(p_lines):
+                    draw.text((216, py + 36 + j * 44), pl, font=f_pt, fill=hex_rgb(th["card_text"]))
+
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
@@ -897,7 +1047,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
             t_norm = fidx / max(1, n_frames - 1)
             t_sec = global_f / FPS
             g_prog = global_f / max(1, total_frames - 1)
-            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog, photo2=photo2)
+            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog, photo2=photo2, variant=script.get("variant", ""), title=script.get("title", ""))
             if prev_last_frame is not None and fidx < 6:
                 img = Image.blend(prev_last_frame, img, (fidx + 1) / 7.0)
             if preview_png and global_f == int(FPS * 4.8):
