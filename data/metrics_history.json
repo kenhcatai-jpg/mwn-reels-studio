@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T20:50:55+07:00",
+  "updated_at": "2026-12-10T21:33:53+07:00",
   "pages": [
     {
       "channel": "mwn",
@@ -50,8 +50,8 @@
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 1222,
-      "views": 1380,
+      "reach": 1223,
+      "views": 1382,
       "engagement": 1,
       "followers": 1,
       "posts_recent": 9
@@ -254,8 +254,8 @@
     },
     {
       "date": "2026-12-10",
-      "reach": 12666,
-      "views": 12868,
+      "reach": 12667,
+      "views": 12870,
       "engagement": 286,
       "followers": 47,
       "by_page": {
@@ -284,8 +284,8 @@
           "followers": 1
         },
         "1382397188299767": {
-          "reach": 1222,
-          "views": 1380,
+          "reach": 1223,
+          "views": 1382,
           "engagement": 1,
           "followers": 1
         },

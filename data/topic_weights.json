@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T20:52:17+07:00",
+  "updated_at": "2026-12-10T21:35:28+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -8,7 +8,7 @@
     "Business": 1.06,
     "US & Canada": 1.6,
     "Innovation": 1.37,
-    "World": 0.98,
+    "World": 1.02,
     "Culture": 1.02,
     "Sport": 0.9
   },
@@ -59,6 +59,15 @@
       "score": 9.64
     },
     {
+      "category": "World",
+      "weight": 1.02,
+      "sessions": 9,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 7.8,
+      "conversions": 0,
+      "score": 9.08
+    },
+    {
       "category": "Culture",
       "weight": 1.02,
       "sessions": 2,
@@ -66,15 +75,6 @@
       "avg_duration_sec": 286.6,
       "conversions": 0,
       "score": 8.78
-    },
-    {
-      "category": "World",
-      "weight": 0.98,
-      "sessions": 8,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 6.4,
-      "conversions": 0,
-      "score": 5.81
     },
     {
       "category": "Sport",
@@ -150,6 +150,15 @@
       "score": 8.78
     },
     {
+      "page_path": "/about.html",
+      "category": "World",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 31.8,
+      "conversions": 0,
+      "score": 7.53
+    },
+    {
       "page_path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
       "category": "Earth",
       "sessions": 2,
@@ -166,15 +175,6 @@
       "avg_duration_sec": 31.1,
       "conversions": 0,
       "score": 7.52
-    },
-    {
-      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "category": "Business",
-      "sessions": 3,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 29.5,
-      "conversions": 0,
-      "score": 7.49
     }
   ],
   "evergreen_rotation": [

@@ -1,0 +1,33 @@
+{
+  "updated_at": "2026-12-10T21:35:28+07:00",
+  "site_url": "https://mwnwire.live/",
+  "source": "gsc_webmasters_v3",
+  "status": "api_disabled",
+  "has_data": false,
+  "message": "Google Search Console API chưa được bật trong Google Cloud Project.",
+  "windows": {
+    "7d": {
+      "days": 7,
+      "start_date": "",
+      "end_date": "",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0.0,
+      "position": 0.0,
+      "top_queries": [],
+      "top_pages": []
+    },
+    "28d": {
+      "days": 28,
+      "start_date": "",
+      "end_date": "",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0.0,
+      "position": 0.0,
+      "top_queries": [],
+      "top_pages": []
+    }
+  },
+  "enable_api_url": "https://console.developers.google.com/apis/api/searchconsole.googleapis.com/overview?project=556581716815"
+}

@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T20:51:56+07:00",
+  "updated_at": "2026-12-10T21:35:08+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 166,
+    "ttfb_ms": 265,
     "seo_score": 100,
-    "published_articles": 256,
-    "sitemap_urls": 316,
+    "published_articles": 262,
+    "sitemap_urls": 322,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 166
+        "ms": 265
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 172,
-        "detail": "316 URL"
+        "ms": 396,
+        "detail": "322 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 173
+        "ms": 271
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 161,
+        "ms": 177,
         "detail": "20 mục"
       },
       {
@@ -113,10 +113,10 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 166,
+      "ttfb_ms": 265,
       "seo_score": 100,
-      "published_articles": 256,
-      "sitemap_urls": 316
+      "published_articles": 262,
+      "sitemap_urls": 322
     }
   ],
   "traffic": {
@@ -574,8 +574,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 29,
-        "pageviews": 29
+        "visits": 30,
+        "pageviews": 30
       },
       {
         "date": "2026-12-11",
@@ -640,7 +640,7 @@
       },
       {
         "name": "Direct",
-        "visits": 36
+        "visits": 37
       },
       {
         "name": "Referral",
@@ -651,7 +651,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 36
+        "visits": 37
       },
       {
         "source": "www.facebook.com",
@@ -716,7 +716,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 112
+        "visits": 113
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -732,7 +732,7 @@
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 42
+        "visits": 43
       },
       {
         "code": "SE",
@@ -864,13 +864,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T20:52:16+07:00",
+    "updated_at": "2026-12-10T21:35:26+07:00",
     "summary": {
-      "total_views": 113,
-      "total_sessions": 101,
-      "total_engaged_sessions": 36,
-      "avg_session_duration_sec": 39.13,
-      "scroll_events": 13,
+      "total_views": 117,
+      "total_sessions": 104,
+      "total_engaged_sessions": 38,
+      "avg_session_duration_sec": 38.93,
+      "scroll_events": 15,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 0,
@@ -883,11 +883,11 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 29,
-        "sessions": 26,
-        "engaged_sessions": 6,
-        "average_session_duration": 40.76,
-        "scroll_events": 1,
+        "screen_page_views": 32,
+        "sessions": 28,
+        "engaged_sessions": 7,
+        "average_session_duration": 40.65,
+        "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -960,6 +960,19 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/about.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 2,
+        "average_session_duration": 31.78,
+        "scroll_events": 2,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
         "screen_page_views": 2,
         "sessions": 2,
@@ -992,19 +1005,6 @@
         "engaged_sessions": 2,
         "average_session_duration": 30.91,
         "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/senator-hawley-introduces-a-data-center-moratorium-bill-the-firs-b2b842.html",
-        "screen_page_views": 3,
-        "sessions": 3,
-        "engaged_sessions": 1,
-        "average_session_duration": 3.36,
-        "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1145,7 +1145,7 @@
       },
       {
         "state": "Iowa",
-        "sessions": 3,
+        "sessions": 4,
         "engaged_sessions": 0
       },
       {
