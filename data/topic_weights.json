@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-10T15:18:28+07:00",
+  "updated_at": "2026-12-10T20:52:17+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.14,
+    "Readiness": 1.26,
     "Earth": 1.03,
-    "Business": 1.01,
+    "Business": 1.06,
     "US & Canada": 1.6,
-    "Innovation": 1.05,
+    "Innovation": 1.37,
     "World": 0.98,
     "Culture": 1.02,
     "Sport": 0.9
@@ -23,22 +23,31 @@
       "score": 51.88
     },
     {
-      "category": "Readiness",
-      "weight": 1.14,
-      "sessions": 10,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 151.4,
-      "conversions": 0,
-      "score": 17.94
+      "category": "Innovation",
+      "weight": 1.37,
+      "sessions": 13,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 7.4,
+      "conversions": 2,
+      "score": 34.97
     },
     {
-      "category": "Innovation",
-      "weight": 1.05,
-      "sessions": 10,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 7.2,
+      "category": "Readiness",
+      "weight": 1.26,
+      "sessions": 12,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 128.5,
+      "conversions": 1,
+      "score": 26.69
+    },
+    {
+      "category": "Business",
+      "weight": 1.06,
+      "sessions": 7,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 15.1,
       "conversions": 0,
-      "score": 11.07
+      "score": 11.78
     },
     {
       "category": "Earth",
@@ -57,15 +66,6 @@
       "avg_duration_sec": 286.6,
       "conversions": 0,
       "score": 8.78
-    },
-    {
-      "category": "Business",
-      "weight": 1.01,
-      "sessions": 8,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 6.0,
-      "conversions": 0,
-      "score": 8.05
     },
     {
       "category": "World",
@@ -88,20 +88,20 @@
   ],
   "pinterest_priority": [
     "Readiness",
-    "Earth",
-    "Business"
+    "Business",
+    "Earth"
   ],
   "bluesky_priority": [
     "US & Canada",
-    "Readiness",
-    "Innovation"
+    "Innovation",
+    "Readiness"
   ],
   "channel_signals": {
-    "facebook": 62,
+    "facebook": 64,
     "bluesky": 0,
     "pinterest": 0,
     "youtube": 8,
-    "search": 5
+    "search": 8
   },
   "top_pages": [
     {
@@ -114,6 +114,24 @@
       "score": 27.23
     },
     {
+      "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
+      "category": "Innovation",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 24.0,
+      "conversions": 2,
+      "score": 23.9
+    },
+    {
+      "page_path": "/alerts.html",
+      "category": "Readiness",
+      "sessions": 6,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 225.1,
+      "conversions": 1,
+      "score": 19.75
+    },
+    {
       "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
       "category": "US & Canada",
       "sessions": 1,
@@ -121,15 +139,6 @@
       "avg_duration_sec": 33.1,
       "conversions": 1,
       "score": 10.55
-    },
-    {
-      "page_path": "/alerts.html",
-      "category": "Readiness",
-      "sessions": 4,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 330.5,
-      "conversions": 0,
-      "score": 11.0
     },
     {
       "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
@@ -159,22 +168,13 @@
       "score": 7.52
     },
     {
-      "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
-      "category": "Readiness",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 161.3,
-      "conversions": 0,
-      "score": 4.69
-    },
-    {
-      "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
-      "category": "US & Canada",
-      "sessions": 2,
+      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+      "category": "Business",
+      "sessions": 3,
       "engaged_sessions": 2,
-      "avg_duration_sec": 30.9,
+      "avg_duration_sec": 29.5,
       "conversions": 0,
-      "score": 4.52
+      "score": 7.49
     }
   ],
   "evergreen_rotation": [

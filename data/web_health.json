@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-10T20:11:20+07:00",
+  "updated_at": "2026-12-10T20:51:56+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 310,
+    "ttfb_ms": 166,
     "seo_score": 100,
     "published_articles": 256,
     "sitemap_urls": 316,
@@ -18,14 +18,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 310
+        "ms": 166
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 162,
+        "ms": 172,
         "detail": "316 URL"
       },
       {
@@ -33,14 +33,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 119
+        "ms": 173
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 120,
+        "ms": 161,
         "detail": "20 mục"
       },
       {
@@ -113,7 +113,7 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 310,
+      "ttfb_ms": 166,
       "seo_score": 100,
       "published_articles": 256,
       "sitemap_urls": 316
@@ -574,8 +574,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 26,
-        "pageviews": 26
+        "visits": 29,
+        "pageviews": 29
       },
       {
         "date": "2026-12-11",
@@ -626,17 +626,17 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 0
+        "visits": 2
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 7
+        "visits": 8
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 73
+        "visits": 75
       },
       {
         "name": "Direct",
@@ -656,7 +656,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 35
+        "visits": 36
       },
       {
         "source": "YouTube",
@@ -671,12 +671,12 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 6
+        "visits": 7
       },
       {
         "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 6
+        "visits": 7
       },
       {
         "source": "fb_usfd",
@@ -712,11 +712,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 24
+        "visits": 25
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 110
+        "visits": 112
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -727,7 +727,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 62
+        "visits": 64
       },
       {
         "code": "VN",
@@ -801,7 +801,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 3,
+        "views": 4,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -841,6 +841,12 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/texas-virtual-power-plant-pilot-how-home-battery-plans-protect-u-91a02b.html",
+        "title": "Texas Virtual Power Plant Pilot: How Home Battery Plans Protect U.S. Households During Blackouts — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/texas-virtual-power-plant-pilot-how-home-battery-plans-protect-u-91a02b.html"
+      },
+      {
         "path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
         "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient — MWN",
         "views": 2,
@@ -851,12 +857,6 @@
         "title": "Aerial footage shows tornado destruction in Arkansas as severe weather hits southern US – video — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html"
-      },
-      {
-        "path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
-        "title": "Disgruntled Claude user gins up benchmark to nab nerfing AIs — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html"
       }
     ]
   },
@@ -864,13 +864,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T20:11:40+07:00",
+    "updated_at": "2026-12-10T20:52:16+07:00",
     "summary": {
-      "total_views": 112,
-      "total_sessions": 100,
-      "total_engaged_sessions": 35,
-      "avg_session_duration_sec": 38.94,
-      "scroll_events": 12,
+      "total_views": 113,
+      "total_sessions": 101,
+      "total_engaged_sessions": 36,
+      "avg_session_duration_sec": 39.13,
+      "scroll_events": 13,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 0,
@@ -927,6 +927,19 @@
         "engaged_sessions": 2,
         "average_session_duration": 29.62,
         "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+        "screen_page_views": 3,
+        "sessions": 3,
+        "engaged_sessions": 2,
+        "average_session_duration": 29.48,
+        "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -991,19 +1004,6 @@
         "sessions": 3,
         "engaged_sessions": 1,
         "average_session_duration": 3.36,
-        "scroll_events": 1,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 1,
-        "average_session_duration": 15.38,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,

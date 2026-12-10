@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T15:17:16+07:00",
+  "updated_at": "2026-12-10T20:50:55+07:00",
   "pages": [
     {
       "channel": "mwn",
@@ -50,8 +50,8 @@
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 1219,
-      "views": 1372,
+      "reach": 1222,
+      "views": 1380,
       "engagement": 1,
       "followers": 1,
       "posts_recent": 9
@@ -61,11 +61,11 @@
       "name": "Stateside Dispatch",
       "page_id": "1494306517102766",
       "url": "https://www.facebook.com/profile.php?id=61597294921875",
-      "reach": 7,
-      "views": 46,
+      "reach": 9,
+      "views": 53,
       "engagement": 0,
       "followers": 0,
-      "posts_recent": 5
+      "posts_recent": 6
     }
   ],
   "daily": [
@@ -254,8 +254,8 @@
     },
     {
       "date": "2026-12-10",
-      "reach": 12661,
-      "views": 12853,
+      "reach": 12666,
+      "views": 12868,
       "engagement": 286,
       "followers": 47,
       "by_page": {
@@ -284,14 +284,14 @@
           "followers": 1
         },
         "1382397188299767": {
-          "reach": 1219,
-          "views": 1372,
+          "reach": 1222,
+          "views": 1380,
           "engagement": 1,
           "followers": 1
         },
         "1494306517102766": {
-          "reach": 7,
-          "views": 46,
+          "reach": 9,
+          "views": 53,
           "engagement": 0,
           "followers": 0
         }
