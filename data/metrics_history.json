@@ -1,68 +1,68 @@
 {
-  "updated_at": "2026-12-10T07:17:20+07:00",
+  "updated_at": "2026-12-10T15:17:16+07:00",
   "pages": [
     {
       "channel": "mwn",
       "name": "Meridian World News",
       "page_id": "1531460410046280",
       "url": "https://www.facebook.com/1531460410046280",
-      "reach": 1595,
-      "views": 1595,
-      "engagement": 23,
-      "followers": 6,
-      "posts_recent": 19
+      "reach": 999,
+      "views": 999,
+      "engagement": 15,
+      "followers": 7,
+      "posts_recent": 20
     },
     {
       "channel": "usfd",
       "name": "US Frontline Dispatch",
       "page_id": "1484406524758332",
       "url": "https://www.facebook.com/1484406524758332",
-      "reach": 840,
-      "views": 840,
-      "engagement": 26,
-      "followers": 37,
-      "posts_recent": 19
+      "reach": 9332,
+      "views": 9332,
+      "engagement": 256,
+      "followers": 38,
+      "posts_recent": 20
     },
     {
       "channel": "agw",
       "name": "American Grid Watch",
       "page_id": "1375529128986682",
       "url": "https://www.facebook.com/1375529128986682",
-      "reach": 708,
-      "views": 708,
+      "reach": 713,
+      "views": 713,
       "engagement": 7,
       "followers": 0,
-      "posts_recent": 16
+      "posts_recent": 17
     },
     {
       "channel": "atw",
       "name": "American Tech Wire",
       "page_id": "1489084377623417",
       "url": "https://www.facebook.com/1489084377623417",
-      "reach": 395,
-      "views": 395,
-      "engagement": 6,
+      "reach": 391,
+      "views": 391,
+      "engagement": 7,
       "followers": 1,
-      "posts_recent": 15
+      "posts_recent": 16
     },
     {
       "channel": "mwnd",
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 1195,
-      "views": 1347,
-      "engagement": 4,
+      "reach": 1219,
+      "views": 1372,
+      "engagement": 1,
       "followers": 1,
-      "posts_recent": 8
+      "posts_recent": 9
     },
     {
       "channel": "sd",
       "name": "Stateside Dispatch",
       "page_id": "1494306517102766",
       "url": "https://www.facebook.com/profile.php?id=61597294921875",
-      "reach": 6,
-      "views": 45,
+      "reach": 7,
+      "views": 46,
       "engagement": 0,
       "followers": 0,
       "posts_recent": 5
@@ -254,44 +254,44 @@
     },
     {
       "date": "2026-12-10",
-      "reach": 4739,
-      "views": 4930,
-      "engagement": 66,
-      "followers": 45,
+      "reach": 12661,
+      "views": 12853,
+      "engagement": 286,
+      "followers": 47,
       "by_page": {
         "1531460410046280": {
-          "reach": 1595,
-          "views": 1595,
-          "engagement": 23,
-          "followers": 6
+          "reach": 999,
+          "views": 999,
+          "engagement": 15,
+          "followers": 7
         },
         "1484406524758332": {
-          "reach": 840,
-          "views": 840,
-          "engagement": 26,
-          "followers": 37
+          "reach": 9332,
+          "views": 9332,
+          "engagement": 256,
+          "followers": 38
         },
         "1375529128986682": {
-          "reach": 708,
-          "views": 708,
+          "reach": 713,
+          "views": 713,
           "engagement": 7,
           "followers": 0
         },
         "1489084377623417": {
-          "reach": 395,
-          "views": 395,
-          "engagement": 6,
+          "reach": 391,
+          "views": 391,
+          "engagement": 7,
           "followers": 1
         },
         "1382397188299767": {
-          "reach": 1195,
-          "views": 1347,
-          "engagement": 4,
+          "reach": 1219,
+          "views": 1372,
+          "engagement": 1,
           "followers": 1
         },
         "1494306517102766": {
-          "reach": 6,
-          "views": 45,
+          "reach": 7,
+          "views": 46,
           "engagement": 0,
           "followers": 0
         }

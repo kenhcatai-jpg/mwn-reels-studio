@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-10T07:18:28+07:00",
+  "updated_at": "2026-12-10T15:18:28+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.15,
-    "Earth": 0.93,
+    "Readiness": 1.14,
+    "Earth": 1.03,
     "Business": 1.01,
     "US & Canada": 1.6,
-    "Innovation": 1.01,
+    "Innovation": 1.05,
     "World": 0.98,
     "Culture": 1.02,
     "Sport": 0.9
@@ -16,20 +16,38 @@
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "sessions": 19,
-      "engaged_sessions": 9,
-      "avg_duration_sec": 22.8,
+      "sessions": 25,
+      "engaged_sessions": 10,
+      "avg_duration_sec": 18.1,
       "conversions": 3,
-      "score": 49.8
+      "score": 51.88
     },
     {
       "category": "Readiness",
-      "weight": 1.15,
+      "weight": 1.14,
       "sessions": 10,
       "engaged_sessions": 5,
       "avg_duration_sec": 151.4,
       "conversions": 0,
       "score": 17.94
+    },
+    {
+      "category": "Innovation",
+      "weight": 1.05,
+      "sessions": 10,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 7.2,
+      "conversions": 0,
+      "score": 11.07
+    },
+    {
+      "category": "Earth",
+      "weight": 1.03,
+      "sessions": 8,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 8.7,
+      "conversions": 0,
+      "score": 9.64
     },
     {
       "category": "Culture",
@@ -43,20 +61,11 @@
     {
       "category": "Business",
       "weight": 1.01,
-      "sessions": 6,
+      "sessions": 8,
       "engaged_sessions": 3,
-      "avg_duration_sec": 8.1,
+      "avg_duration_sec": 6.0,
       "conversions": 0,
       "score": 8.05
-    },
-    {
-      "category": "Innovation",
-      "weight": 1.01,
-      "sessions": 7,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 8.9,
-      "conversions": 0,
-      "score": 7.52
     },
     {
       "category": "World",
@@ -66,15 +75,6 @@
       "avg_duration_sec": 6.4,
       "conversions": 0,
       "score": 5.81
-    },
-    {
-      "category": "Earth",
-      "weight": 0.93,
-      "sessions": 6,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 1.2,
-      "conversions": 0,
-      "score": 2.12
     },
     {
       "category": "Sport",
@@ -88,13 +88,13 @@
   ],
   "pinterest_priority": [
     "Readiness",
-    "Business",
-    "Earth"
+    "Earth",
+    "Business"
   ],
   "bluesky_priority": [
     "US & Canada",
     "Readiness",
-    "Culture"
+    "Innovation"
   ],
   "channel_signals": {
     "facebook": 62,
@@ -108,10 +108,10 @@
       "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
       "category": "US & Canada",
       "sessions": 4,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 38.5,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 43.5,
       "conversions": 2,
-      "score": 25.14
+      "score": 27.23
     },
     {
       "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
@@ -141,6 +141,15 @@
       "score": 8.78
     },
     {
+      "page_path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
+      "category": "Earth",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 31.1,
+      "conversions": 0,
+      "score": 7.52
+    },
+    {
       "page_path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
       "category": "Innovation",
       "sessions": 2,
@@ -166,15 +175,6 @@
       "avg_duration_sec": 30.9,
       "conversions": 0,
       "score": 4.52
-    },
-    {
-      "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
-      "category": "US & Canada",
-      "sessions": 4,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 29.6,
-      "conversions": 0,
-      "score": 4.49
     }
   ],
   "evergreen_rotation": [
