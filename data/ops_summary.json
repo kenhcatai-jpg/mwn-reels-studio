@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T15:18:28+07:00",
+  "updated_at": "2026-12-10T16:11:41+07:00",
   "overall_status": "warn",
   "social_counts": {
     "bsky_24h": 6,
@@ -8,7 +8,7 @@
     "pinterest_7d": 4,
     "instagram_24h": 1,
     "instagram_7d": 1,
-    "c2_7d": 2
+    "c2_7d": 3
   },
   "pipelines": [
     {
@@ -17,7 +17,7 @@
       "file": "web_health.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-10T15:18:10+07:00",
+      "updated_at": "2026-12-10T16:11:22+07:00",
       "age_hours": 0.0,
       "detail": "HTTP 200 · SEO 100%"
     },
@@ -27,7 +27,7 @@
       "file": "ga4_metrics.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-10T15:18:28+07:00",
+      "updated_at": "2026-12-10T16:11:41+07:00",
       "age_hours": 0.0,
       "detail": "ok"
     },
@@ -38,8 +38,8 @@
       "status": "ok",
       "critical": true,
       "updated_at": "2026-12-10T15:17:16+07:00",
-      "age_hours": 0.0,
-      "detail": "0.0h trước"
+      "age_hours": 0.9,
+      "detail": "0.9h trước"
     },
     {
       "key": "youtube",
@@ -48,8 +48,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-10T08:25:19+07:00",
-      "age_hours": 6.9,
-      "detail": "6.9h trước"
+      "age_hours": 7.8,
+      "detail": "7.8h trước"
     },
     {
       "key": "strategy",
@@ -58,8 +58,8 @@
       "status": "warn",
       "critical": false,
       "updated_at": "2026-12-09T10:31:33+07:00",
-      "age_hours": 28.8,
-      "detail": "28.8h trước"
+      "age_hours": 29.7,
+      "detail": "29.7h trước"
     },
     {
       "key": "bluesky",
@@ -68,7 +68,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-10T10:34:20+07:00",
-      "age_hours": 4.7,
+      "age_hours": 5.6,
       "detail": "6 bài/24h · 33 bài/7d"
     },
     {
@@ -78,7 +78,7 @@
       "status": "warn",
       "critical": false,
       "updated_at": "2026-12-09T00:23:17+07:00",
-      "age_hours": 38.9,
+      "age_hours": 39.8,
       "detail": "0 pin/24h · 4 pin/7d"
     },
     {
@@ -88,7 +88,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-10T04:09:37+07:00",
-      "age_hours": 11.1,
+      "age_hours": 12.0,
       "detail": "1 reel/24h · 1 reel/7d"
     },
     {
@@ -97,9 +97,9 @@
       "file": "followup_c2_log.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-10T06:25:20+07:00",
-      "age_hours": 8.9,
-      "detail": "2 C2/7d"
+      "updated_at": "2026-12-10T15:25:18+07:00",
+      "age_hours": 0.8,
+      "detail": "3 C2/7d"
     }
   ]
 }
