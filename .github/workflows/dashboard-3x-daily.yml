@@ -23,6 +23,8 @@ jobs:
         run: |
           if [ -n "${{ secrets.GA4_PROPERTY_ID }}" ]; then
             pip install --quiet google-auth google-analytics-data requests
+          elif [ -n "${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}" ]; then
+            pip install --quiet google-auth requests
           fi
       - name: Collect live Fanpage Reach & Growth metrics via Composio
         env:
@@ -38,12 +40,14 @@ jobs:
         run: |
           python3 scripts/update_web_health.py
           python3 scripts/compute_topic_weights.py
+          python3 scripts/fetch_gsc.py
       - name: Commit updated metrics history
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/metrics_history.json data/web_health.json data/ga4_metrics.json data/topic_weights.json
           [ -f data/ops_summary.json ] && git add data/ops_summary.json || true
+          [ -f data/gsc_metrics.json ] && git add data/gsc_metrics.json || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(metrics): update Fanpage reach & Web health dashboard $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do
