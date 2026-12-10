@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-10T08:11:38+07:00",
+  "updated_at": "2026-12-10T10:11:35+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 88,
-    "total_sessions": 80,
-    "total_engaged_sessions": 28,
-    "avg_session_duration_sec": 40.25,
-    "scroll_events": 8,
+    "total_views": 98,
+    "total_sessions": 90,
+    "total_engaged_sessions": 31,
+    "avg_session_duration_sec": 36.58,
+    "scroll_events": 11,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 3,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 9,
+    "deep_read_pages": 10,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -86,6 +86,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 31.12,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -105,6 +118,19 @@
       "engaged_sessions": 2,
       "average_session_duration": 30.91,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/senator-hawley-introduces-a-data-center-moratorium-bill-the-firs-b2b842.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "average_session_duration": 3.36,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -294,11 +320,37 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/fed-raises-rates-despite-trump-s-push-for-cuts-c27388.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 3.18,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/house-votes-to-ban-sales-of-chinese-cars-in-the-u-s-93b57e.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -321,6 +373,19 @@
     },
     {
       "page_path": "/articles/is-the-federal-reserve-likely-to-raise-interest-rates-on-wednesd-580f83.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
@@ -399,19 +464,6 @@
     },
     {
       "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/senator-hawley-introduces-a-data-center-moratorium-bill-the-firs-b2b842.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -516,10 +568,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 4,
+      "sessions": 6,
       "engaged_sessions": 1,
-      "avg_duration_sec": 7.86,
-      "event_count": 13,
+      "avg_duration_sec": 5.24,
+      "event_count": 19,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -528,10 +580,10 @@
       "alerts_state_changes": 0
     },
     "fb_usfd": {
-      "sessions": 7,
+      "sessions": 8,
       "engaged_sessions": 3,
-      "avg_duration_sec": 26.39,
-      "event_count": 29,
+      "avg_duration_sec": 23.09,
+      "event_count": 32,
       "conversions": 0,
       "custom_conversions": 1,
       "elesurvivor_clicks": 0,
@@ -540,10 +592,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 5,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 12.52,
-      "event_count": 18,
+      "sessions": 6,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 12.12,
+      "event_count": 23,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -552,10 +604,10 @@
       "alerts_state_changes": 0
     },
     "fb_agw": {
-      "sessions": 7,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 21,
+      "sessions": 8,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 3.86,
+      "event_count": 26,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -626,6 +678,15 @@
   },
   "utm_rows": [
     {
+      "source": "facebook.com",
+      "medium": "referral",
+      "sessions": 13,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 18.45,
+      "event_count": 48,
+      "conversions": 0
+    },
+    {
       "source": "(direct)",
       "medium": "(none)",
       "sessions": 25,
@@ -635,39 +696,39 @@
       "conversions": 0
     },
     {
-      "source": "facebook.com",
-      "medium": "referral",
-      "sessions": 12,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 17.37,
-      "event_count": 43,
-      "conversions": 0
-    },
-    {
       "source": "fb_usfd",
       "medium": "reel_comment",
-      "sessions": 7,
+      "sessions": 8,
       "engaged_sessions": 3,
-      "avg_duration_sec": 26.39,
-      "event_count": 29,
+      "avg_duration_sec": 23.09,
+      "event_count": 32,
       "conversions": 0
     },
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 5,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 12.52,
-      "event_count": 18,
+      "sessions": 6,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 12.12,
+      "event_count": 23,
+      "conversions": 0
+    },
+    {
+      "source": "fb_agw",
+      "medium": "reel_comment",
+      "sessions": 7,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 4.41,
+      "event_count": 23,
       "conversions": 0
     },
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 3,
+      "sessions": 4,
       "engaged_sessions": 1,
-      "avg_duration_sec": 10.48,
-      "event_count": 10,
+      "avg_duration_sec": 7.86,
+      "event_count": 13,
       "conversions": 0
     },
     {
@@ -691,19 +752,19 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 10,
+      "sessions": 14,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 30,
+      "event_count": 42,
       "conversions": 0
     },
     {
-      "source": "fb_agw",
+      "source": "fb_mwnd",
       "medium": "reel_comment",
-      "sessions": 6,
+      "sessions": 2,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 18,
+      "event_count": 6,
       "conversions": 0
     },
     {
@@ -723,32 +784,23 @@
       "avg_duration_sec": 0.0,
       "event_count": 3,
       "conversions": 0
-    },
-    {
-      "source": "fb_mwnd",
-      "medium": "reel_comment",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 3,
-      "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 19,
+      "sessions": 22,
+      "engaged_sessions": 4
+    },
+    {
+      "state": "North Carolina",
+      "sessions": 9,
       "engaged_sessions": 3
     },
     {
       "state": "Virginia",
       "sessions": 8,
       "engaged_sessions": 0
-    },
-    {
-      "state": "North Carolina",
-      "sessions": 7,
-      "engaged_sessions": 3
     },
     {
       "state": "Illinois",
@@ -769,6 +821,11 @@
       "state": "Iowa",
       "sessions": 2,
       "engaged_sessions": 0
+    },
+    {
+      "state": "Arizona",
+      "sessions": 1,
+      "engaged_sessions": 1
     },
     {
       "state": "District of Columbia",
