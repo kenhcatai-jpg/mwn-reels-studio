@@ -1,39 +1,39 @@
 {
-  "updated_at": "2026-12-09T23:21:52+07:00",
+  "updated_at": "2026-12-10T07:18:28+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.15,
-    "Earth": 0.95,
-    "Business": 0.95,
+    "Earth": 0.93,
+    "Business": 1.01,
     "US & Canada": 1.6,
-    "Innovation": 0.9,
-    "World": 0.93,
-    "Culture": 1.09,
+    "Innovation": 1.01,
+    "World": 0.98,
+    "Culture": 1.02,
     "Sport": 0.9
   },
   "category_breakdown": [
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "sessions": 16,
+      "sessions": 19,
       "engaged_sessions": 9,
-      "avg_duration_sec": 26.6,
-      "conversions": 1,
-      "score": 32.47
+      "avg_duration_sec": 22.8,
+      "conversions": 3,
+      "score": 49.8
     },
     {
       "category": "Readiness",
       "weight": 1.15,
-      "sessions": 5,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 284.7,
+      "sessions": 10,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 151.4,
       "conversions": 0,
-      "score": 11.69
+      "score": 17.94
     },
     {
       "category": "Culture",
-      "weight": 1.09,
+      "weight": 1.02,
       "sessions": 2,
       "engaged_sessions": 2,
       "avg_duration_sec": 286.6,
@@ -42,39 +42,39 @@
     },
     {
       "category": "Business",
-      "weight": 0.95,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 12.0,
+      "weight": 1.01,
+      "sessions": 6,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 8.1,
       "conversions": 0,
-      "score": 2.2
-    },
-    {
-      "category": "Earth",
-      "weight": 0.95,
-      "sessions": 4,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 1.8,
-      "conversions": 0,
-      "score": 2.12
-    },
-    {
-      "category": "World",
-      "weight": 0.93,
-      "sessions": 3,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 2.1,
-      "conversions": 0,
-      "score": 1.55
+      "score": 8.05
     },
     {
       "category": "Innovation",
-      "weight": 0.9,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
+      "weight": 1.01,
+      "sessions": 7,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 8.9,
       "conversions": 0,
-      "score": 0.0
+      "score": 7.52
+    },
+    {
+      "category": "World",
+      "weight": 0.98,
+      "sessions": 8,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 6.4,
+      "conversions": 0,
+      "score": 5.81
+    },
+    {
+      "category": "Earth",
+      "weight": 0.93,
+      "sessions": 6,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 1.2,
+      "conversions": 0,
+      "score": 2.12
     },
     {
       "category": "Sport",
@@ -88,8 +88,8 @@
   ],
   "pinterest_priority": [
     "Readiness",
-    "Earth",
-    "Business"
+    "Business",
+    "Earth"
   ],
   "bluesky_priority": [
     "US & Canada",
@@ -97,13 +97,22 @@
     "Culture"
   ],
   "channel_signals": {
-    "facebook": 53,
+    "facebook": 62,
     "bluesky": 0,
     "pinterest": 0,
     "youtube": 8,
     "search": 5
   },
   "top_pages": [
+    {
+      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
+      "category": "US & Canada",
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 38.5,
+      "conversions": 2,
+      "score": 25.14
+    },
     {
       "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
       "category": "US & Canada",
@@ -112,6 +121,15 @@
       "avg_duration_sec": 33.1,
       "conversions": 1,
       "score": 10.55
+    },
+    {
+      "page_path": "/alerts.html",
+      "category": "Readiness",
+      "sessions": 4,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 330.5,
+      "conversions": 0,
+      "score": 11.0
     },
     {
       "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
@@ -123,22 +141,13 @@
       "score": 8.78
     },
     {
-      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-      "category": "US & Canada",
-      "sessions": 3,
+      "page_path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
+      "category": "Innovation",
+      "sessions": 2,
       "engaged_sessions": 2,
-      "avg_duration_sec": 48.8,
+      "avg_duration_sec": 31.1,
       "conversions": 0,
-      "score": 7.81
-    },
-    {
-      "page_path": "/alerts.html",
-      "category": "Readiness",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 1262.1,
-      "conversions": 0,
-      "score": 7.0
+      "score": 7.52
     },
     {
       "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
@@ -166,15 +175,6 @@
       "avg_duration_sec": 29.6,
       "conversions": 0,
       "score": 4.49
-    },
-    {
-      "page_path": "/articles/dusty-baker-bruce-bochy-elected-to-baseball-s-hall-of-fame-5005a4.html",
-      "category": "US & Canada",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 56.6,
-      "conversions": 0,
-      "score": 2.94
     }
   ],
   "evergreen_rotation": [

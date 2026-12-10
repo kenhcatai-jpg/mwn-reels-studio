@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-09T23:17:19+07:00",
+  "updated_at": "2026-12-10T07:17:20+07:00",
   "pages": [
     {
       "channel": "mwn",
       "name": "Meridian World News",
       "page_id": "1531460410046280",
       "url": "https://www.facebook.com/1531460410046280",
-      "reach": 1594,
-      "views": 1594,
+      "reach": 1595,
+      "views": 1595,
       "engagement": 23,
       "followers": 6,
-      "posts_recent": 18
+      "posts_recent": 19
     },
     {
       "channel": "usfd",
@@ -20,8 +20,8 @@
       "reach": 840,
       "views": 840,
       "engagement": 26,
-      "followers": 35,
-      "posts_recent": 18
+      "followers": 37,
+      "posts_recent": 19
     },
     {
       "channel": "agw",
@@ -32,7 +32,7 @@
       "views": 708,
       "engagement": 7,
       "followers": 0,
-      "posts_recent": 15
+      "posts_recent": 16
     },
     {
       "channel": "atw",
@@ -43,18 +43,18 @@
       "views": 395,
       "engagement": 6,
       "followers": 1,
-      "posts_recent": 14
+      "posts_recent": 15
     },
     {
       "channel": "mwnd",
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 766,
-      "views": 866,
+      "reach": 1195,
+      "views": 1347,
       "engagement": 4,
-      "followers": 0,
-      "posts_recent": 6
+      "followers": 1,
+      "posts_recent": 8
     },
     {
       "channel": "sd",
@@ -65,7 +65,7 @@
       "views": 45,
       "engagement": 0,
       "followers": 0,
-      "posts_recent": 3
+      "posts_recent": 5
     }
   ],
   "daily": [
@@ -243,6 +243,51 @@
           "views": 866,
           "engagement": 4,
           "followers": 0
+        },
+        "1494306517102766": {
+          "reach": 6,
+          "views": 45,
+          "engagement": 0,
+          "followers": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "reach": 4739,
+      "views": 4930,
+      "engagement": 66,
+      "followers": 45,
+      "by_page": {
+        "1531460410046280": {
+          "reach": 1595,
+          "views": 1595,
+          "engagement": 23,
+          "followers": 6
+        },
+        "1484406524758332": {
+          "reach": 840,
+          "views": 840,
+          "engagement": 26,
+          "followers": 37
+        },
+        "1375529128986682": {
+          "reach": 708,
+          "views": 708,
+          "engagement": 7,
+          "followers": 0
+        },
+        "1489084377623417": {
+          "reach": 395,
+          "views": 395,
+          "engagement": 6,
+          "followers": 1
+        },
+        "1382397188299767": {
+          "reach": 1195,
+          "views": 1347,
+          "engagement": 4,
+          "followers": 1
         },
         "1494306517102766": {
           "reach": 6,

@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T06:11:17+07:00",
+  "updated_at": "2026-12-10T07:18:10+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 431,
+    "ttfb_ms": 338,
     "seo_score": 100,
-    "published_articles": 229,
-    "sitemap_urls": 289,
+    "published_articles": 230,
+    "sitemap_urls": 290,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 431
+        "ms": 338
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 397,
-        "detail": "289 URL"
+        "ms": 209,
+        "detail": "290 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 168
+        "ms": 163
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 154,
+        "ms": 153,
         "detail": "20 mục"
       },
       {
@@ -113,20 +113,15 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 431,
+      "ttfb_ms": 338,
       "seo_score": 100,
-      "published_articles": 229,
-      "sitemap_urls": 289
+      "published_articles": 230,
+      "sitemap_urls": 290
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-10",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-11",
         "visits": 0,
@@ -579,8 +574,13 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 7,
-        "pageviews": 7
+        "visits": 10,
+        "pageviews": 10
+      },
+      {
+        "date": "2026-12-11",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -622,7 +622,11 @@
       },
       {
         "date": "2026-12-09",
-        "visits": 15
+        "visits": 18
+      },
+      {
+        "date": "2026-12-10",
+        "visits": 0
       }
     ],
     "channels": [
@@ -632,7 +636,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 70
+        "visits": 73
       },
       {
         "name": "Direct",
@@ -647,7 +651,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 34
+        "visits": 35
       },
       {
         "source": "Direct",
@@ -662,12 +666,12 @@
       {
         "source": "fb_atw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 7
+        "visits": 8
       },
       {
         "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 5
+        "visits": 6
       },
       {
         "source": "fb_usfd",
@@ -712,7 +716,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 103
+        "visits": 106
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -723,7 +727,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 58
+        "visits": 60
       },
       {
         "code": "VN",
@@ -731,13 +735,13 @@
         "visits": 33
       },
       {
-        "code": "IE",
-        "name": "Ireland",
-        "visits": 13
-      },
-      {
         "code": "SE",
         "name": "Sweden",
+        "visits": 14
+      },
+      {
+        "code": "IE",
+        "name": "Ireland",
         "visits": 13
       },
       {
@@ -819,6 +823,12 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
+        "title": "Aerial footage shows tornado destruction in Arkansas as severe weather hits southern US – video — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html"
+      },
+      {
         "path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
         "title": "Disgruntled Claude user gins up benchmark to nab nerfing AIs — MWN",
         "views": 2,
@@ -847,12 +857,6 @@
         "title": "Only half of U.S. workers can cover their basic needs, study finds — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/only-half-of-u-s-workers-can-cover-their-basic-needs-study-finds-8e2eca.html"
-      },
-      {
-        "path": "/articles/steven-cheung-trumps-communications-director-will-leave-the-whit-94f1aa.html",
-        "title": "Steven Cheung, Trump’s Communications Director, Will Leave the White House — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/steven-cheung-trumps-communications-director-will-leave-the-whit-94f1aa.html"
       }
     ]
   },
@@ -860,30 +864,30 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T06:11:25+07:00",
+    "updated_at": "2026-12-10T07:18:27+07:00",
     "summary": {
-      "total_views": 77,
-      "total_sessions": 69,
-      "total_engaged_sessions": 24,
-      "avg_session_duration_sec": 44.69,
-      "scroll_events": 6,
+      "total_views": 86,
+      "total_sessions": 78,
+      "total_engaged_sessions": 28,
+      "avg_session_duration_sec": 41.21,
+      "scroll_events": 8,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 3,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 8,
+      "deep_read_pages": 9,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 17,
-        "sessions": 16,
-        "engaged_sessions": 4,
-        "average_session_duration": 29.64,
-        "scroll_events": 0,
+        "screen_page_views": 21,
+        "sessions": 20,
+        "engaged_sessions": 5,
+        "average_session_duration": 26.26,
+        "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -892,10 +896,10 @@
       },
       {
         "page_path": "/alerts.html",
-        "screen_page_views": 5,
-        "sessions": 2,
-        "engaged_sessions": 2,
-        "average_session_duration": 646.41,
+        "screen_page_views": 7,
+        "sessions": 4,
+        "engaged_sessions": 3,
+        "average_session_duration": 330.52,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1046,10 +1050,10 @@
         "alerts_state_changes": 0
       },
       "fb_agw": {
-        "sessions": 6,
+        "sessions": 7,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
-        "event_count": 18,
+        "event_count": 21,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1126,12 +1130,12 @@
       },
       {
         "state": "North Carolina",
-        "sessions": 6,
+        "sessions": 7,
         "engaged_sessions": 3
       },
       {
         "state": "Virginia",
-        "sessions": 5,
+        "sessions": 7,
         "engaged_sessions": 0
       },
       {

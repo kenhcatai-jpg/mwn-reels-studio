@@ -1,32 +1,32 @@
 {
-  "updated_at": "2026-12-10T06:11:25+07:00",
+  "updated_at": "2026-12-10T07:18:27+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 77,
-    "total_sessions": 69,
-    "total_engaged_sessions": 24,
-    "avg_session_duration_sec": 44.69,
-    "scroll_events": 6,
+    "total_views": 86,
+    "total_sessions": 78,
+    "total_engaged_sessions": 28,
+    "avg_session_duration_sec": 41.21,
+    "scroll_events": 8,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 3,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 8,
+    "deep_read_pages": 9,
     "quick_bounce_pages": 2
   },
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 17,
-      "sessions": 16,
-      "engaged_sessions": 4,
-      "average_session_duration": 29.64,
-      "scroll_events": 0,
+      "screen_page_views": 21,
+      "sessions": 20,
+      "engaged_sessions": 5,
+      "average_session_duration": 26.26,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/alerts.html",
-      "screen_page_views": 5,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "average_session_duration": 646.41,
+      "screen_page_views": 7,
+      "sessions": 4,
+      "engaged_sessions": 3,
+      "average_session_duration": 330.52,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -177,6 +177,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/about.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 45.19,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/dusty-baker-bruce-bochy-elected-to-baseball-s-hall-of-fame-5005a4.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -216,6 +229,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/these-documents-are-missing-from-the-epstein-files-42af66.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 5.58,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/ai-may-have-become-dangerously-radioactive-microsoft-president-w-b3e567.html",
       "screen_page_views": 3,
       "sessions": 3,
@@ -243,6 +269,19 @@
     },
     {
       "page_path": "/articles/anthropic-bans-use-of-claude-to-research-vulnerabilities-in-wide-42d6fa.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/fed-expected-to-raise-rates-as-trump-demands-a-cut-here-s-what-i-04f12f.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
@@ -334,19 +373,6 @@
     },
     {
       "page_path": "/articles/aoc-made-her-high-stakes-senate-decision-after-sharing-her-musin-df0c9d.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/fed-expected-to-raise-rates-as-trump-demands-a-cut-here-s-what-i-04f12f.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -513,10 +539,10 @@
       "alerts_state_changes": 0
     },
     "fb_agw": {
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 18,
+      "event_count": 21,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -589,19 +615,19 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 20,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 126.33,
-      "event_count": 85,
+      "sessions": 24,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 109.51,
+      "event_count": 104,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 11,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 16.29,
-      "event_count": 39,
+      "sessions": 12,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 17.37,
+      "event_count": 43,
       "conversions": 0
     },
     {
@@ -652,10 +678,10 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 9,
+      "sessions": 10,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 27,
+      "event_count": 30,
       "conversions": 0
     },
     {
@@ -677,6 +703,15 @@
       "conversions": 0
     },
     {
+      "source": "fb_agw",
+      "medium": "social",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 3,
+      "conversions": 0
+    },
+    {
       "source": "fb_mwnd",
       "medium": "reel_comment",
       "sessions": 1,
@@ -694,12 +729,12 @@
     },
     {
       "state": "North Carolina",
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 3
     },
     {
       "state": "Virginia",
-      "sessions": 5,
+      "sessions": 7,
       "engaged_sessions": 0
     },
     {
