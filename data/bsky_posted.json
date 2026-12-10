@@ -372,5 +372,16 @@
     "style": "wire_sharp",
     "text": "FBI Director Kash Patel completed an unannounced visit to Moscow this week, marking the first high-level security contact between the new administration and the Kremlin. The secret mission suggests a back-channel effort to bypass traditional diplomacy.",
     "posted_at": "2026-12-10T12:39:33.445668+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4d7gg5cbd2q",
+    "cid": "bafyreidcr4fhgbotfpgszlc6l4ypqwhu2xyoruhisf5yq3xjpxcknoztru",
+    "story_url": "https://www.cbsnews.com/news/outages-hit-multiple-state-unemployment-websites/",
+    "article_url": "https://mwnwire.live/articles/outages-impacting-multiple-state-unemployment-websites-45bc87.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_us_canada&utm_content=wire_sharp",
+    "title": "Suspected AI cyberattacks hit multiple state unemployment websites",
+    "category": "US & Canada",
+    "style": "wire_sharp",
+    "text": "Maryland Governor Wes Moore and state labor officials confirmed that suspected AI-driven cyberattacks have paralyzed unemployment websites across several states. The outages block thousands from benefits, risking a massive administrative bottleneck.",
+    "posted_at": "2026-12-10T15:37:17.603599+00:00"
   }
 ]
