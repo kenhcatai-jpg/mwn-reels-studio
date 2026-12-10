@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T16:11:22+07:00",
+  "updated_at": "2026-12-10T18:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 157,
+    "ttfb_ms": 147,
     "seo_score": 100,
-    "published_articles": 244,
-    "sitemap_urls": 304,
+    "published_articles": 250,
+    "sitemap_urls": 310,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 157
+        "ms": 147
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 336,
-        "detail": "304 URL"
+        "ms": 171,
+        "detail": "310 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 185
+        "ms": 138
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 163,
+        "ms": 143,
         "detail": "20 mục"
       },
       {
@@ -113,10 +113,10 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 157,
+      "ttfb_ms": 147,
       "seo_score": 100,
-      "published_articles": 244,
-      "sitemap_urls": 304
+      "published_articles": 250,
+      "sitemap_urls": 310
     }
   ],
   "traffic": {
@@ -574,8 +574,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 12,
-        "pageviews": 12
+        "visits": 25,
+        "pageviews": 25
       },
       {
         "date": "2026-12-11",
@@ -632,7 +632,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 5
+        "visits": 6
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -640,23 +640,23 @@
       },
       {
         "name": "Direct",
-        "visits": 34
+        "visits": 36
       },
       {
         "name": "Referral",
-        "visits": 2
+        "visits": 3
       }
     ],
     "referrers": [
       {
+        "source": "Direct",
+        "channel": "Direct",
+        "visits": 36
+      },
+      {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
         "visits": 35
-      },
-      {
-        "source": "Direct",
-        "channel": "Direct",
-        "visits": 34
       },
       {
         "source": "YouTube",
@@ -674,14 +674,14 @@
         "visits": 6
       },
       {
-        "source": "fb_usfd",
-        "channel": "Social (Facebook/MXH)",
+        "source": "Google",
+        "channel": "Organic Search",
         "visits": 5
       },
       {
-        "source": "Google",
-        "channel": "Organic Search",
-        "visits": 4
+        "source": "fb_usfd",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 5
       },
       {
         "source": "fb_mwn",
@@ -696,7 +696,7 @@
       {
         "source": "PWA",
         "channel": "Referral",
-        "visits": 1
+        "visits": 2
       },
       {
         "source": "bing.com",
@@ -712,11 +712,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 14
+        "visits": 24
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 106
+        "visits": 109
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -732,7 +732,7 @@
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 33
+        "visits": 42
       },
       {
         "code": "SE",
@@ -750,8 +750,18 @@
         "visits": 4
       },
       {
+        "code": "PH",
+        "name": "Philippines",
+        "visits": 3
+      },
+      {
         "code": "FR",
         "name": "France",
+        "visits": 2
+      },
+      {
+        "code": "IN",
+        "name": "India",
         "visits": 2
       },
       {
@@ -773,30 +783,32 @@
         "code": "GB",
         "name": "United Kingdom",
         "visits": 1
-      },
-      {
-        "code": "IN",
-        "name": "India",
-        "visits": 1
-      },
-      {
-        "code": "PL",
-        "name": "Poland",
-        "visits": 1
       }
     ],
     "top_pages": [
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 43,
+        "views": 47,
         "url": "https://mwnwire.live/"
       },
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 8,
+        "views": 10,
         "url": "https://mwnwire.live/alerts.html"
+      },
+      {
+        "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+        "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
+      },
+      {
+        "path": "pwa_install_click/alerts-tool",
+        "title": "pwa_install_click (Alerts & Tool)",
+        "views": 3,
+        "url": "https://mwnwire.live"
       },
       {
         "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
@@ -817,10 +829,22 @@
         "url": "https://mwnwire.live/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html"
       },
       {
+        "path": "/about.html",
+        "title": "About Us — Meridian World News (MWN)",
+        "views": 3,
+        "url": "https://mwnwire.live/about.html"
+      },
+      {
         "path": "/editorial-policy.html",
         "title": "Editorial Policy & Standards — Meridian World News (MWN)",
         "views": 3,
         "url": "https://mwnwire.live/editorial-policy.html"
+      },
+      {
+        "path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
+        "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
       },
       {
         "path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
@@ -833,30 +857,6 @@
         "title": "Disgruntled Claude user gins up benchmark to nab nerfing AIs — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html"
-      },
-      {
-        "path": "/articles/el-nino-climate-shift-strains-natural-carbon-sinks-and-utility-g-f293a4.html",
-        "title": "El Niño Climate Shift Strains Natural Carbon Sinks and Utility Grids — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/el-nino-climate-shift-strains-natural-carbon-sinks-and-utility-g-f293a4.html"
-      },
-      {
-        "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
-      },
-      {
-        "path": "/articles/the-challenge-to-arizonas-law-must-grapple-with-a-2013-precedent-d282af.html",
-        "title": "The challenge to Arizona’s law must grapple with a 2013 precedent. — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/the-challenge-to-arizonas-law-must-grapple-with-a-2013-precedent-d282af.html"
-      },
-      {
-        "path": "/articles/only-half-of-u-s-workers-can-cover-their-basic-needs-study-finds-8e2eca.html",
-        "title": "Only half of U.S. workers can cover their basic needs, study finds — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/only-half-of-u-s-workers-can-cover-their-basic-needs-study-finds-8e2eca.html"
       }
     ]
   },
@@ -864,12 +864,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T16:11:41+07:00",
+    "updated_at": "2026-12-10T18:11:37+07:00",
     "summary": {
-      "total_views": 100,
-      "total_sessions": 92,
+      "total_views": 102,
+      "total_sessions": 94,
       "total_engaged_sessions": 32,
-      "avg_session_duration_sec": 36.0,
+      "avg_session_duration_sec": 35.24,
       "scroll_events": 11,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -883,10 +883,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 22,
-        "sessions": 21,
+        "screen_page_views": 24,
+        "sessions": 23,
         "engaged_sessions": 5,
-        "average_session_duration": 25.26,
+        "average_session_duration": 23.06,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1140,7 +1140,7 @@
       },
       {
         "state": "Illinois",
-        "sessions": 3,
+        "sessions": 5,
         "engaged_sessions": 0
       },
       {
