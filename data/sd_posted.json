@@ -10,7 +10,7 @@
     "day7_profile_last_alert_vn_date": null,
     "day7_reminder_sent": false,
     "day7_reminder_at": null,
-    "last_metrics_sync_at": "2026-12-10T18:30:30Z",
+    "last_metrics_sync_at": "2026-12-10T23:30:28Z",
     "last_auto_reply_at": null
   },
   "learning": {
@@ -25,12 +25,12 @@
       "economy": 0.0
     },
     "hook_stats": {
-      "contrast": 0.24,
+      "contrast": 0.12,
       "question": 0.0,
       "stat": 0.0
     },
     "pwa_boost_reasons": [],
-    "updated_at": "2026-12-10T18:30:30Z"
+    "updated_at": "2026-12-10T23:30:28Z"
   },
   "replied_comment_ids": [],
   "posts": [
@@ -126,8 +126,8 @@
         "comments": 0,
         "shares": 0,
         "engagement": 0,
-        "checks": 0,
-        "checked_at": null
+        "checks": 1,
+        "checked_at": "2026-12-10T23:30:28Z"
       }
     },
     {
@@ -191,6 +191,30 @@
       "category": "Business",
       "topic": "economy",
       "hook_style": "question",
+      "has_link": false,
+      "comment_posted": false,
+      "metrics": {
+        "reactions": 0,
+        "comments": 0,
+        "shares": 0,
+        "engagement": 0,
+        "checks": 0,
+        "checked_at": null
+      }
+    },
+    {
+      "vn_date": "2026-12-11",
+      "day_num": 4,
+      "posted_at": "2026-12-10T23:43:03Z",
+      "posted_ts": 1796946183,
+      "post_id": "122101399905576497",
+      "composite_id": "1494306517102766_122101399959576497",
+      "source_url": "https://mwnwire.live/readiness/2026-12-10-78c5227e",
+      "article_url": "https://mwnwire.live/articles/texas-virtual-power-plant-pilot-how-home-battery-plans-protect-u-91a02b.html",
+      "title": "Texas Virtual Power Plant Pilot: How Home Battery Plans Protect U.S. Households During Blackouts",
+      "category": "Readiness",
+      "topic": "infrastructure",
+      "hook_style": "contrast",
       "has_link": false,
       "comment_posted": false,
       "metrics": {
