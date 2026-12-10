@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T08:25:19+07:00",
+  "updated_at": "2026-12-10T20:25:21+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -13,8 +13,8 @@
       "status": "ok"
     },
     "youtube_data_api": {
-      "connected": false,
-      "status": "http_403"
+      "connected": true,
+      "status": "ok"
     },
     "ga4": {
       "connected": true,
@@ -216,7 +216,7 @@
       "utm_campaign": "ep002_weather_grid",
       "impressions": null,
       "ctr_pct": null,
-      "views": 1,
+      "views": 3,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
