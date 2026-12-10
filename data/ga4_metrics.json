@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T07:18:27+07:00",
+  "updated_at": "2026-12-10T08:11:38+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 86,
-    "total_sessions": 78,
+    "total_views": 88,
+    "total_sessions": 80,
     "total_engaged_sessions": 28,
-    "avg_session_duration_sec": 41.21,
+    "avg_session_duration_sec": 40.25,
     "scroll_events": 8,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 21,
-      "sessions": 20,
+      "screen_page_views": 22,
+      "sessions": 21,
       "engaged_sessions": 5,
-      "average_session_duration": 26.26,
+      "average_session_duration": 25.26,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -411,6 +411,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/senator-hawley-introduces-a-data-center-moratorium-bill-the-firs-b2b842.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -527,10 +540,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 4,
+      "sessions": 5,
       "engaged_sessions": 2,
-      "avg_duration_sec": 15.65,
-      "event_count": 15,
+      "avg_duration_sec": 12.52,
+      "event_count": 18,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -615,10 +628,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 24,
+      "sessions": 25,
       "engaged_sessions": 6,
-      "avg_duration_sec": 109.51,
-      "event_count": 104,
+      "avg_duration_sec": 105.34,
+      "event_count": 108,
       "conversions": 0
     },
     {
@@ -642,10 +655,10 @@
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 4,
+      "sessions": 5,
       "engaged_sessions": 2,
-      "avg_duration_sec": 15.65,
-      "event_count": 15,
+      "avg_duration_sec": 12.52,
+      "event_count": 18,
       "conversions": 0
     },
     {
@@ -728,14 +741,14 @@
       "engaged_sessions": 3
     },
     {
+      "state": "Virginia",
+      "sessions": 8,
+      "engaged_sessions": 0
+    },
+    {
       "state": "North Carolina",
       "sessions": 7,
       "engaged_sessions": 3
-    },
-    {
-      "state": "Virginia",
-      "sessions": 7,
-      "engaged_sessions": 0
     },
     {
       "state": "Illinois",

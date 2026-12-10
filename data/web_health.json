@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-10T07:18:10+07:00",
+  "updated_at": "2026-12-10T08:11:19+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 338,
+    "ttfb_ms": 184,
     "seo_score": 100,
     "published_articles": 230,
     "sitemap_urls": 290,
@@ -18,14 +18,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 338
+        "ms": 184
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 209,
+        "ms": 117,
         "detail": "290 URL"
       },
       {
@@ -33,14 +33,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 163
+        "ms": 123
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 153,
+        "ms": 117,
         "detail": "20 mục"
       },
       {
@@ -113,7 +113,7 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 338,
+      "ttfb_ms": 184,
       "seo_score": 100,
       "published_articles": 230,
       "sitemap_urls": 290
@@ -864,12 +864,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T07:18:27+07:00",
+    "updated_at": "2026-12-10T08:11:38+07:00",
     "summary": {
-      "total_views": 86,
-      "total_sessions": 78,
+      "total_views": 88,
+      "total_sessions": 80,
       "total_engaged_sessions": 28,
-      "avg_session_duration_sec": 41.21,
+      "avg_session_duration_sec": 40.25,
       "scroll_events": 8,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -883,10 +883,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 21,
-        "sessions": 20,
+        "screen_page_views": 22,
+        "sessions": 21,
         "engaged_sessions": 5,
-        "average_session_duration": 26.26,
+        "average_session_duration": 25.26,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1038,10 +1038,10 @@
         "alerts_state_changes": 0
       },
       "fb_atw": {
-        "sessions": 4,
+        "sessions": 5,
         "engaged_sessions": 2,
-        "avg_duration_sec": 15.65,
-        "event_count": 15,
+        "avg_duration_sec": 12.52,
+        "event_count": 18,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1129,14 +1129,14 @@
         "engaged_sessions": 3
       },
       {
+        "state": "Virginia",
+        "sessions": 8,
+        "engaged_sessions": 0
+      },
+      {
         "state": "North Carolina",
         "sessions": 7,
         "engaged_sessions": 3
-      },
-      {
-        "state": "Virginia",
-        "sessions": 7,
-        "engaged_sessions": 0
       },
       {
         "state": "Illinois",
