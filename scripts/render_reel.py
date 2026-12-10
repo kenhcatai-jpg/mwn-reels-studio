@@ -28,6 +28,60 @@ def load_font(size: int, bold: bool = True):
     return ImageFont.load_default()
 
 
+def _is_light_color(rgb: tuple[int, int, int]) -> bool:
+    r, g, b = rgb
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 170
+
+
+def fit_text_lines(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    max_width: int,
+    start_size: int,
+    min_size: int = 24,
+    max_lines: int = 2,
+    bold: bool = True,
+) -> tuple[ImageFont.FreeTypeFont, list[str]]:
+    words = (text or "").split()
+    if not words:
+        return load_font(start_size, bold), [""]
+    for size in range(start_size, min_size - 1, -2):
+        font = load_font(size, bold)
+        lines: list[str] = []
+        cur = ""
+        for w in words:
+            cand = f"{cur} {w}".strip()
+            if draw.textlength(cand, font=font) <= max_width:
+                cur = cand
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = w
+        if cur:
+            lines.append(cur)
+        if len(lines) <= max_lines and all(draw.textlength(ln, font=font) <= max_width for ln in lines):
+            return font, lines
+    font = load_font(min_size, bold)
+    lines = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if draw.textlength(cand, font=font) <= max_width:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        while len(lines[-1]) > 3 and draw.textlength(lines[-1] + "…", font=font) > max_width:
+            lines[-1] = lines[-1][:-1].rstrip()
+        lines[-1] = lines[-1] + "…"
+    return font, lines
+
+
 def hex_rgb(h: str):
     h = h.lstrip("#")
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -309,24 +363,101 @@ def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
         draw.ellipse([W - 96, 88, W - 72, 112], fill=hex_rgb(th["accent"]))
 
 
+def _build_subtitle_chunks(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    max_width: int = W - 180,
+    max_words: int = 8,
+) -> list[list[str]]:
+    words = [w for w in (text or "").strip().split() if w]
+    if not words:
+        return []
+    chunks: list[list[str]] = []
+    cur: list[str] = []
+    for w in words:
+        cur.append(w)
+        # Natural phrase break on punctuation when chunk already has >= 3 words, or at max_words
+        if len(cur) >= max_words or (len(cur) >= 3 and w[-1] in ".?!,;:") or len(cur) >= 6:
+            # Verify it fits in <= 2 lines within max_width
+            lines: list[str] = []
+            line = ""
+            for cw in cur:
+                cand = f"{line} {cw}".strip()
+                if draw.textlength(cand, font=font) <= max_width:
+                    line = cand
+                else:
+                    if line:
+                        lines.append(line)
+                    line = cw
+            if line:
+                lines.append(line)
+            if len(lines) <= 2:
+                chunks.append(cur)
+                cur = []
+            else:
+                # Pop last word so current chunk stays <= 2 lines
+                last = cur.pop()
+                if cur:
+                    chunks.append(cur)
+                cur = [last]
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
 def draw_subtitle(draw: ImageDraw.ImageDraw, ch: dict, text: str, progress: float):
     th = ch["theme"]
-    f_sub = load_font(44, True)
-    lines = textwrap.wrap(text, width=28)[:2]
+    f_sub = load_font(42, True)
+    chunks = _build_subtitle_chunks(draw, text, f_sub, max_width=W - 180, max_words=8)
+    if not chunks:
+        return
+
+    all_words = [w for ck in chunks for w in ck]
+    total_words = len(all_words)
+    clamped_prog = max(0.0, min(0.9999, float(progress)))
+    global_word_idx = min(total_words - 1, int(clamped_prog * total_words))
+
+    # Locate which chunk contains global_word_idx
+    running = 0
+    active_chunk = chunks[0]
+    active_local_idx = 0
+    for ck in chunks:
+        if running + len(ck) > global_word_idx:
+            active_chunk = ck
+            active_local_idx = global_word_idx - running
+            break
+        running += len(ck)
+
+    # Wrap active_chunk into 1 or 2 lines within W - 180
+    lines: list[list[str]] = []
+    cur_line: list[str] = []
+    for w in active_chunk:
+        cand = " ".join(cur_line + [w])
+        if draw.textlength(cand, font=f_sub) <= (W - 180):
+            cur_line.append(w)
+        else:
+            if cur_line:
+                lines.append(cur_line)
+            cur_line = [w]
+    if cur_line:
+        lines.append(cur_line)
+    lines = lines[:2]
+
     y_base = 1480
-    all_words = " ".join(lines).split(" ")
-    global_active = min(max(0, len(all_words) - 1), int(progress * len(all_words)))
     word_counter = 0
-    for li, line in enumerate(lines):
-        lw = int(draw.textlength(line, font=f_sub))
+    for li, line_words in enumerate(lines):
+        line_str = " ".join(line_words)
+        lw = int(draw.textlength(line_str, font=f_sub))
         x0 = (W - lw) // 2
-        y0 = y_base + li * 68
-        draw.rounded_rectangle([x0 - 26, y0 - 12, x0 + lw + 26, y0 + 56], radius=14, fill=hex_rgb(th["sub_bg"]))
+        y0 = y_base + li * 66
+        draw.rounded_rectangle([x0 - 26, y0 - 12, x0 + lw + 26, y0 + 54], radius=14, fill=hex_rgb(th["sub_bg"]))
         cx = x0
-        for w in line.split(" "):
-            color = hex_rgb(th["sub_accent"]) if word_counter == global_active else (255, 255, 255)
-            draw.text((cx, y0), w + " ", font=f_sub, fill=color)
-            cx += int(draw.textlength(w + " ", font=f_sub))
+        for wi, w in enumerate(line_words):
+            color = hex_rgb(th["sub_accent"]) if word_counter == active_local_idx else (255, 255, 255)
+            suffix = " " if wi < len(line_words) - 1 else ""
+            draw.text((cx, y0), w + suffix, font=f_sub, fill=color)
+            cx += int(draw.textlength(w + suffix, font=f_sub))
             word_counter += 1
 
 
@@ -468,13 +599,20 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         draw.text(((W - sw) // 2, py0 + (18 if len(stat_txt) <= 10 else 28)), stat_txt, font=f_stat, fill=(255, 255, 255))
         # Crisp headline card cleanly below the subject photo & stat pill
         cy = 860 + slide
-        draw.rounded_rectangle([54, cy, W - 54, cy + 410], radius=20, fill=hex_rgb(th["card_bg"]))
-        f_k = load_font(28, True)
+        card_bg_rgb = hex_rgb(th["card_bg"])
+        is_light_card = _is_light_color(card_bg_rgb)
+        draw.rounded_rectangle([54, cy, W - 54, cy + 410], radius=20, fill=card_bg_rgb)
+        f_k = load_font(26, True)
         k_txt = scene.get("kicker", "BY THE NUMBERS").upper()
-        draw.text((92, cy + 32), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
+        if is_light_card:
+            kw = int(draw.textlength(k_txt, font=f_k))
+            draw.rounded_rectangle([88, cy + 24, min(W - 88, 124 + kw), cy + 68], radius=8, fill=hex_rgb(th["accent"]))
+            draw.text((106, cy + 32), k_txt, font=f_k, fill=(255, 255, 255))
+        else:
+            draw.text((92, cy + 32), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
         f_h = load_font(52, True)
         for i, ln in enumerate(textwrap.wrap(scene["headline"], width=23)[:4]):
-            draw.text((92, cy + 82 + i * 70), ln, font=f_h, fill=hex_rgb(th["card_text"]))
+            draw.text((92, cy + 84 + i * 70), ln, font=f_h, fill=hex_rgb(th["card_text"]))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
@@ -558,7 +696,9 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         start_y = cy + 48
         for i, ln in enumerate(qlines):
             lw = int(draw.textlength(ln, font=f_q))
-            col = hex_rgb(th["highlight"]) if i == len(qlines) - 1 else hex_rgb(th["card_text"])
+            is_light_card = _is_light_color(hex_rgb(th["card_bg"]))
+            emph_col = hex_rgb(th["accent"]) if is_light_card else hex_rgb(th["highlight"])
+            col = emph_col if i == len(qlines) - 1 else hex_rgb(th["card_text"])
             draw.text(((W - lw) // 2, start_y + i * 82), ln, font=f_q, fill=col)
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source, mode=mode)
@@ -588,49 +728,105 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         draw_progress_bar(draw, ch, global_prog)
         return canvas
 
-    # 3 dynamic non-repetitive TV-news outro styles (no boring static logo/URL end-card!)
+    if stype == "context":
+        paste_rounded_photo(canvas, photo, (64, 170, W - 64, 580), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=-0.035)
+        draw = ImageDraw.Draw(canvas)
+        draw_badge(draw, ch, t_sec)
+        cy0, cy1 = 610, 1210
+        card_bg_rgb = hex_rgb(th["card_bg"])
+        is_light_card = _is_light_color(card_bg_rgb)
+        draw.rounded_rectangle([64, cy0, W - 64, cy1], radius=20, fill=card_bg_rgb)
+        draw.rectangle([64, cy0, W - 64, cy0 + 12], fill=hex_rgb(th["accent"]))
+        f_k = load_font(28, True)
+        k_txt = scene.get("heading", "THE CONTEXT").upper()
+        if is_light_card:
+            kw = int(draw.textlength(k_txt, font=f_k))
+            draw.rounded_rectangle([100, cy0 + 34, min(W - 100, 136 + kw), cy0 + 80], radius=8, fill=hex_rgb(th["accent"]))
+            draw.text((118, cy0 + 42), k_txt, font=f_k, fill=(255, 255, 255))
+        else:
+            draw.text((100, cy0 + 38), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
+        fact_txt = (scene.get("fact") or scene.get("headline") or scene.get("narration") or "").strip()
+        f_fact, fact_lines = fit_text_lines(draw, fact_txt, max_width=W - 208, start_size=48, min_size=34, max_lines=5, bold=True)
+        for i, ln in enumerate(fact_lines):
+            draw.text((100, cy0 + 108 + i * 72), ln, font=f_fact, fill=hex_rgb(th["card_text"]))
+        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_credit(draw, source, mode=mode)
+        draw_progress_bar(draw, ch, global_prog)
+        return canvas
+
+    if stype == "angle":
+        # Open-frame B-roll showcase with sleek lower-mid editorial angle card
+        draw = ImageDraw.Draw(canvas)
+        draw_badge(draw, ch, t_sec)
+        cy0, cy1 = 760, 1220
+        card_bg_rgb = hex_rgb(th["card_bg"])
+        is_light_card = _is_light_color(card_bg_rgb)
+        draw.rounded_rectangle([64, cy0, W - 64, cy1], radius=20, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=3)
+        draw.rectangle([64, cy0, 84, cy1], fill=hex_rgb(th["accent"]))
+        f_k = load_font(28, True)
+        k_txt = scene.get("heading", "WHAT HAPPENS NEXT").upper()
+        if is_light_card:
+            kw = int(draw.textlength(k_txt, font=f_k))
+            draw.rounded_rectangle([112, cy0 + 32, min(W - 100, 148 + kw), cy0 + 78], radius=8, fill=hex_rgb(th["accent"]))
+            draw.text((130, cy0 + 40), k_txt, font=f_k, fill=(255, 255, 255))
+        else:
+            draw.text((112, cy0 + 36), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
+        ang_txt = (scene.get("angle_text") or scene.get("headline") or scene.get("narration") or "").strip()
+        f_ang, ang_lines = fit_text_lines(draw, ang_txt, max_width=W - 220, start_size=48, min_size=34, max_lines=4, bold=True)
+        for i, ln in enumerate(ang_lines):
+            draw.text((112, cy0 + 106 + i * 72), ln, font=f_ang, fill=hex_rgb(th["card_text"]))
+        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_credit(draw, source, mode=mode)
+        draw_progress_bar(draw, ch, global_prog)
+        return canvas
+
+    # Unified high-contrast TV-news Outro (ALWAYS shows CTA box + synced subtitles, never blank!)
     narr = (scene.get("narration") or "").strip()
-    outro_mode = sum(ord(c) for c in (narr or ch["name"])) % 3
     draw = ImageDraw.Draw(canvas)
     draw_badge(draw, ch, t_sec)
     text_col = (255, 255, 255) if mode != "light_paper" else (15, 23, 42)
 
-    if outro_mode == 0:
-        # Mode 0: Big bold debate prompt over live B-roll + live subtitles
-        f_q = load_font(66, True)
-        prompt_txt = "WHAT IS YOUR TAKE?" if "?" not in narr else narr.split("?")[0].split(".")[-1].strip().upper() + "?"
-        qlines = textwrap.wrap(prompt_txt[:72], width=18)[:3]
-        sy = 640 - len(qlines) * 40
-        for i, ln in enumerate(qlines):
-            lw = int(draw.textlength(ln, font=f_q))
-            col = hex_rgb(th["highlight"]) if i == len(qlines) - 1 else text_col
-            draw.text(((W - lw) // 2, sy + i * 84), ln, font=f_q, fill=col)
-        draw_subtitle(draw, ch, narr, t_norm)
-    elif outro_mode == 1:
-        # Mode 1: Clean TV news lower-third cliffhanger card (pointing to comments)
-        draw.rounded_rectangle([64, 1180, W - 64, 1380], radius=18, fill=hex_rgb(th["card_bg"]))
-        draw.rectangle([64, 1180, 84, 1380], fill=hex_rgb(th["accent"]))
-        f_lbl = load_font(34, True)
-        f_sub = load_font(42, True)
-        draw.text((112, 1212), "FULL BREAKDOWN IN COMMENTS ↓", font=f_lbl, fill=hex_rgb(th["highlight"]))
-        draw.text((112, 1278), f"Follow {ch['name']} for live updates", font=f_sub, fill=hex_rgb(th["card_text"]))
-        draw_subtitle(draw, ch, narr, t_norm)
-    else:
-        # Mode 2: Seamless loop — pure live B-roll + dynamic subtitles (no static end-card!)
-        draw_subtitle(draw, ch, narr, t_norm)
+    # Top-center debate prompt over live B-roll
+    f_q = load_font(60, True)
+    prompt_txt = "WHAT IS YOUR TAKE?" if "?" not in narr else narr.split("?")[0].split(".")[-1].strip().upper() + "?"
+    qlines = textwrap.wrap(prompt_txt[:72], width=19)[:3]
+    sy = 540 - len(qlines) * 38
+    for i, ln in enumerate(qlines):
+        lw = int(draw.textlength(ln, font=f_q))
+        col = hex_rgb(th["highlight"]) if i == len(qlines) - 1 else text_col
+        draw.text(((W - lw) // 2, sy + i * 80), ln, font=f_q, fill=col)
 
+    # Mandatory high-contrast CTA box with >= 32px inner horizontal padding and auto-fit text
+    card_bg_rgb = hex_rgb(th["card_bg"])
+    is_light_card = _is_light_color(card_bg_rgb)
+    bx0, by0, bx1, by1 = 64, 1120, W - 64, 1380
+    draw.rounded_rectangle([bx0, by0, bx1, by1], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=3)
+    draw.rectangle([bx0, by0, bx0 + 20, by1], fill=hex_rgb(th["accent"]))
+
+    text_x = bx0 + 52  # 20px bar + 32px padding
+    max_cta_w = (bx1 - 32) - text_x  # 868px
+    lbl_col = hex_rgb(th["accent"]) if is_light_card else hex_rgb(th["highlight"])
+    f_lbl, lbl_lines = fit_text_lines(draw, "FULL BREAKDOWN IN COMMENTS ↓", max_width=max_cta_w, start_size=34, min_size=24, max_lines=1, bold=True)
+    draw.text((text_x, by0 + 32), lbl_lines[0], font=f_lbl, fill=lbl_col)
+
+    cta_line = (scene.get("cta_prompt") or f"Follow {ch['name']} for live updates").strip()
+    f_sub, cta_lines = fit_text_lines(draw, cta_line, max_width=max_cta_w, start_size=40, min_size=24, max_lines=2, bold=True)
+    for li, cln in enumerate(cta_lines):
+        draw.text((text_x, by0 + 96 + li * 52), cln, font=f_sub, fill=hex_rgb(th["card_text"]))
+
+    draw_subtitle(draw, ch, narr, t_norm)
     draw_credit(draw, source, mode=mode)
     draw_progress_bar(draw, ch, global_prog)
     return canvas
 
 
-def open_broll_decoder(ffmpeg_bin: str, broll_mp4: Path | None):
+def open_broll_decoder(ffmpeg_bin: str, broll_mp4: Path | None, start_sec: float = 0.0):
     if not broll_mp4 or not broll_mp4.exists():
         return None
     cmd = [
-        ffmpeg_bin, "-loglevel", "error", "-stream_loop", "-1", "-ss", "3",
+        ffmpeg_bin, "-loglevel", "error", "-stream_loop", "-1", "-ss", f"{start_sec:.2f}",
         "-i", str(broll_mp4),
-        "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}",
+        "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"
     ]
     return subprocess.Popen(cmd, stdout=subprocess.PIPE)
@@ -650,14 +846,32 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     clips = [p for p in (broll_list or ([broll_mp4] if broll_mp4 else [])) if p and p.exists()]
     dec = None
 
+    total_frames = sum(max(1, int(float(sc.get("duration", 3.5)) * FPS)) for sc in script["scenes"])
+    total_dur = total_frames / FPS
+    fade_out_st = max(0.4, total_dur - 0.4)
+
     cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
     if audio_wav and audio_wav.exists():
-        cmd += ["-i", str(audio_wav), "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        bed_expr = (
+            "0.18*sin(2*PI*110*t)+0.12*sin(2*PI*164.81*t)+0.10*sin(2*PI*220*t)+0.06*sin(2*PI*329.63*t)*(0.5+0.5*sin(2*PI*2*t))"
+            "|0.18*sin(2*PI*110.3*t)+0.12*sin(2*PI*165.1*t)+0.10*sin(2*PI*220.4*t)+0.06*sin(2*PI*329.63*t)*(0.5+0.5*cos(2*PI*2*t))"
+        )
+        fc = (
+            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11[voice];"
+            f"[2:a]lowpass=f=850,highpass=f=65,volume=-25dB,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[bed];"
+            f"[voice][bed]amix=inputs=2:duration=first:dropout_transition=0.3:normalize=0,alimiter=limit=0.95[aout]"
+        )
+        cmd += [
+            "-i", str(audio_wav),
+            "-f", "lavfi", "-i", f"aevalsrc=exprs='{bed_expr}':s=48000:c=stereo",
+            "-filter_complex", fc,
+            "-map", "0:v:0", "-map", "[aout]",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
+        ]
     else:
-        cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-c:a", "aac", "-shortest"]
+        cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest"]
     cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", "60", "-preset", "veryfast", "-crf", "19", "-movflags", "+faststart", str(out_mp4)]
 
-    total_frames = sum(max(1, int(float(sc.get("duration", 3.5)) * FPS)) for sc in script["scenes"])
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     global_f = 0
     prev_last_frame = None
@@ -668,7 +882,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
             dec.terminate()
             dec = None
         if clips:
-            dec = open_broll_decoder(ffmpeg_bin, clips[sc_idx % len(clips)])
+            dec = open_broll_decoder(ffmpeg_bin, clips[sc_idx % len(clips)], start_sec=(sc_idx * 3.5) % 12.0)
         dur = float(sc.get("duration", 3.5))
         n_frames = max(1, int(dur * FPS))
         for fidx in range(n_frames):
@@ -688,7 +902,10 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
                 img = Image.blend(prev_last_frame, img, (fidx + 1) / 7.0)
             if preview_png and global_f == int(FPS * 4.8):
                 img.save(preview_png, "JPEG", quality=88)
-            proc.stdin.write(img.tobytes())
+            try:
+                proc.stdin.write(img.tobytes())
+            except (BrokenPipeError, OSError):
+                break
             if fidx == n_frames - 1:
                 prev_last_frame = img
             global_f += 1

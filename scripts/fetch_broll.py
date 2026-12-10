@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 AI-Vision-Guided Multi-Source Public-Domain & Royalty-Free Video B-Roll Fetcher.
-1. Searches Pixabay (and optional Pexels / Wikimedia / NASA) using dynamic story keywords.
+1. Searches Pexels, Pixabay, and NASA using dynamic story keywords.
 2. Uses Gemini 3.5 Flash Lite (multimodal vision + tags) to inspect candidate thumbnails & tags
    and pick the single most visually relevant, editorial-grade clip for the story!
 3. Falls back cleanly to keyword-tag overlap scoring if API keys are unavailable.
@@ -127,13 +127,16 @@ def search_pixabay_candidates(query: str) -> list[dict]:
             vids = h.get("videos", {})
             vid = vids.get("medium") or vids.get("small") or vids.get("large") or {}
             if vid.get("url"):
+                vw, vh = vid.get("width") or 0, vid.get("height") or 0
                 out.append({
                     "url": vid["url"],
                     "thumb": vid.get("thumbnail", ""),
                     "tags": h.get("tags", ""),
                     "duration": h.get("duration", 0),
+                    "is_portrait": vh >= vw and vh >= 720,
                     "source": "pixabay",
                 })
+        out.sort(key=lambda c: (not c["is_portrait"], -(c.get("duration") or 0)))
         return out
     except Exception as e:
         print(f"[WARN] Pixabay failed: {e}")
@@ -152,7 +155,18 @@ def search_pexels_candidates(query: str) -> list[dict]:
         out = []
         for v in vids:
             files = sorted(v.get("video_files", []), key=lambda x: x.get("height", 0))
-            mp4 = next((f["link"] for f in files if f.get("file_type") == "video/mp4" and 720 <= (f.get("height") or 0) <= 1920), None)
+            mp4 = next(
+                (
+                    f["link"] for f in files
+                    if f.get("file_type") == "video/mp4"
+                    and 720 <= (f.get("height") or 0) <= 1920
+                    and (f.get("height") or 0) >= (f.get("width") or 0)
+                ),
+                None,
+            ) or next(
+                (f["link"] for f in files if f.get("file_type") == "video/mp4" and 720 <= (f.get("height") or 0) <= 1920),
+                None,
+            )
             if mp4:
                 out.append({"url": mp4, "thumb": v.get("image", ""), "tags": query, "duration": v.get("duration", 0), "source": "pexels"})
         return out
@@ -216,14 +230,16 @@ def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) 
         for c in rest:
             ordered_urls.append((c["url"], c["source"]))
     if len(ordered_urls) < count:
-        # Add secondary distinct clips so every scene gets a unique visual cut
-        sec_cands = search_pixabay_candidates("city aerial traffic night" if channel != "usfd" else "storm clouds lightning dark")
+        sec_q = "city aerial traffic night" if channel != "usfd" else "storm clouds lightning dark"
+        sec_cands = search_pexels_candidates(sec_q) + search_pixabay_candidates(sec_q)
         random.shuffle(sec_cands)
         for c in sec_cands:
             if c["url"] not in {u for u, _ in ordered_urls}:
                 ordered_urls.append((c["url"], c["source"]))
-    if not ordered_urls:
-        ordered_urls.append((search_nasa(nasa_q) or random.choice(VERIFIED_FALLBACKS[channel]), "nasa"))
+    if len(ordered_urls) < count:
+        nasa_url = search_nasa(nasa_q) or random.choice(VERIFIED_FALLBACKS[channel])
+        if nasa_url not in {u for u, _ in ordered_urls}:
+            ordered_urls.append((nasa_url, "nasa"))
 
     saved = []
     for i, (u, lbl) in enumerate(ordered_urls):

@@ -165,9 +165,9 @@ def cleanup_old_release_assets(max_age_hours: int = 24) -> None:
 
 
 PACING_OPTIONS = {
-    "fast_flash": ("FAST FLASH (13-16s total)", "1 ultra-short punchy sentence per scene (8-14 words max).", [3.2, 3.4, 3.8, 2.2]),
-    "standard_news": ("STANDARD NEWS (18-22s total)", "1 crisp spoken sentence per scene (14-20 words).", [4.2, 4.5, 5.0, 2.8]),
-    "deep_teaser": ("DEEP TEASER (24-30s total)", "2 tight analytical sentences on scenes 2 & 3 (22-30 words) to build tension before the cliffhanger.", [4.5, 6.2, 6.8, 3.2]),
+    "fast_flash": ("FAST FLASH (24-28s, 5 scenes)", "Hook 8-12 words; Context/Evidence/Points 11-14 words each; Outro 10-13 words.", [3.5, 5.2, 5.2, 5.8, 4.5]),
+    "standard_news": ("STANDARD NEWS (28-32s, 6 scenes)", "Hook 8-12 words; Context/Evidence/Points/Angle 12-15 words each; Outro 10-14 words.", [3.8, 5.2, 5.2, 5.8, 4.8, 4.5]),
+    "deep_teaser": ("DEEP TEASER (31-35s, 6 scenes)", "Hook 9-13 words; Context/Evidence/Points/Angle 13-17 words each; Outro 11-15 words.", [4.0, 5.5, 5.5, 6.0, 5.2, 4.8]),
 }
 
 OUTRO_OPTIONS = {
@@ -233,7 +233,9 @@ US_GEO_RE = re.compile(
     r"mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|"
     r"new mexico|north carolina|north dakota|ohio|oklahoma|oregon|"
     r"pennsylvania|rhode island|south carolina|south dakota|tennessee|"
-    r"texas|utah|vermont|virginia|west virginia|wisconsin|wyoming"
+    r"texas|utah|vermont|virginia|west virginia|wisconsin|wyoming|"
+    r"pentagon|federal reserve|\bfed\b|wall street|irs|tsa|faa|fda|cdc|fbi|doj|"
+    r"supreme court|capitol hill|homeland security|dhs|national guard|american households?|taxpayers?"
     r")\b",
     re.IGNORECASE,
 )
@@ -274,7 +276,8 @@ FOREIGN_LOCAL_RE = re.compile(
     r"philippines|malaysia|australia|new zealand|u\.k\.|uk|britain|british|"
     r"england|scotland|wales|london|cornwall|yorkshire|manchester|france|"
     r"germany|spain|italy|poland|greece|kenya|nigeria|south africa|brazil|"
-    r"argentina|chile|japan|korea"
+    r"argentina|chile|japan|korea|"
+    r"gatwick|heathrow|nhs|westminster|downing street|eurozone|brussels|paris|berlin|rome|madrid|gbp"
     r")\b",
     re.IGNORECASE,
 )
@@ -324,7 +327,60 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
         if not AGW_TOPIC_RE.search(title_summary) and cat != "Readiness":
             return False, "agw_missing_grid_weather_topic"
 
+    if ck == "usfd":
+        has_us_geo = bool(US_GEO_RE.search(full_blob))
+        has_title_us_geo = bool(US_GEO_RE.search(title_summary))
+        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url) or re.search(r"£\s*\d", title_summary)) and not has_title_us_geo:
+            return False, "usfd_foreign_local"
+        if not has_us_geo and cat != "Readiness":
+            return False, "usfd_missing_us_geo"
+
     return True, "ok"
+
+
+_TOPIC_STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "into", "over", "after",
+    "amid", "says", "said", "will", "new", "more", "than", "about", "what", "when",
+    "where", "why", "how", "who", "are", "was", "were", "has", "have", "had",
+    "its", "their", "his", "her", "you", "your", "out", "now", "just", "here",
+    "report", "reports", "update", "updates", "breaking", "news", "latest",
+}
+
+
+def extract_topic_keywords(title: str) -> set[str]:
+    tokens = re.findall(r"[a-z0-9]{3,}", (title or "").lower())
+    return {t for t in tokens if t not in _TOPIC_STOPWORDS}
+
+
+def is_duplicate_topic_24h(ck: str, title: str, posted: list[dict], now_utc: datetime | None = None) -> tuple[bool, str]:
+    now_utc = now_utc or datetime.now(timezone.utc)
+    cand_kw = extract_topic_keywords(title)
+    if len(cand_kw) < 2:
+        return False, ""
+    for item in posted:
+        if item.get("channel") != ck:
+            continue
+        ts_raw = item.get("posted_at") or item.get("timestamp") or ""
+        if not ts_raw:
+            continue
+        try:
+            ts = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+            if ts.tzinfo is None:
+                ts = ts.replace(tzinfo=timezone.utc)
+            if not (0 <= (now_utc - ts).total_seconds() < 86400):
+                continue
+        except Exception:
+            continue
+        prev_title = item.get("title") or ""
+        prev_kw = extract_topic_keywords(prev_title)
+        if not prev_kw:
+            continue
+        common = cand_kw & prev_kw
+        overlap_coeff = len(common) / max(1, min(len(cand_kw), len(prev_kw)))
+        jaccard = len(common) / max(1, len(cand_kw | prev_kw))
+        if len(common) >= 2 and (overlap_coeff >= 0.45 or jaccard >= 0.30):
+            return True, f"24h_topic_dup ({', '.join(sorted(common)[:4])})"
+    return False, ""
 
 
 def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: str = "USNews") -> str:
@@ -455,10 +511,12 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         "- Avoid AI clichés (no 'delve', 'tapestry', 'pivotal', 'underscore', 'landscape').\n"
         "- Return ONLY valid JSON with keys:\n"
         '  {"main_subject": "exact full name of main person/leader/entity in story", "secondary_visual": "2-4 word concrete Wikipedia photo query for a second real subject/place/building/object in the story (different from main_subject)", "kicker": "3-4 words uppercase", "headline": "punchy <= 75 chars", '
-        '"hook_narration": "...", "quote": "key 1-sentence excerpt <= 140 chars", '
+        '"hook_narration": "...", "context_heading": "2-4 words uppercase", "context_fact": "crisp 1-sentence context <= 115 chars", "context_narration": "...", '
+        '"quote": "key 1-sentence excerpt <= 140 chars", '
         '"callout": "3-5 words", "evidence_narration": "...", '
         '"points_heading": "3-4 words uppercase", "points": ["point 1 <= 65 chars", "point 2", "point 3"], '
-        '"points_narration": "...", "outro_narration": "...", '
+        '"points_narration": "...", "angle_heading": "2-4 words uppercase", "angle_text": "next implication <= 110 chars", "angle_narration": "...", '
+        '"cta_prompt": "Follow channel or comment prompt <= 52 chars", "outro_narration": "...", '
         '"caption": "1-2 short debate-sparking sentences + 2-3 clean hashtags (NO URLs, NO .com/.live domains, NO mwnwire.live or elesurvivor.com)", '
         '"first_comment": "natural comment including the exact article URL"}'
     )
@@ -487,6 +545,24 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                 with urllib.request.urlopen(req, timeout=30) as r:
                     data = json.loads(r.read().decode("utf-8"))
                 parsed = json.loads(extract_gemini_text(data))
+                scenes_list = [
+                    {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
+                    {"type": "context", "duration": scene_durs[1], "heading": parsed.get("context_heading", "THE CONTEXT"), "fact": (parsed.get("context_fact") or parsed.get("quote", ""))[:130], "narration": parsed.get("context_narration") or parsed["evidence_narration"]},
+                    {"type": "evidence", "duration": scene_durs[2], "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
+                    {"type": "points", "duration": scene_durs[3], "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
+                ]
+                if len(scene_durs) >= 6:
+                    scenes_list.append({
+                        "type": "angle", "duration": scene_durs[4],
+                        "heading": parsed.get("angle_heading", "WHAT HAPPENS NEXT"),
+                        "angle_text": (parsed.get("angle_text") or parsed.get("callout") or "")[:120],
+                        "narration": parsed.get("angle_narration") or parsed["outro_narration"],
+                    })
+                scenes_list.append({
+                    "type": "outro", "duration": scene_durs[-1],
+                    "cta_prompt": (parsed.get("cta_prompt") or f"Follow {ch['name']} for live updates")[:64],
+                    "narration": parsed["outro_narration"],
+                })
                 script = {
                     "channel": channel_key,
                     "source": story["source"],
@@ -495,12 +571,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                     "secondary_visual": parsed.get("secondary_visual", ""),
                     "bottom_line": parsed.get("bottom_line", ""),
                     "image": story.get("image", ""),
-                    "scenes": [
-                        {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
-                        {"type": "evidence", "duration": scene_durs[1], "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
-                        {"type": "points", "duration": scene_durs[2], "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
-                        {"type": "outro", "duration": scene_durs[3], "narration": parsed["outro_narration"]},
-                    ],
+                    "scenes": scenes_list,
                 }
                 cat_tag = re.sub(r"[^A-Za-z0-9]", "", story.get("category", "")) or "USNews"
                 clean_cap = sanitize_reel_caption(parsed["caption"], fallback_headline=story.get("title", ""), cat_tag=cat_tag)
@@ -549,10 +620,12 @@ def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
         "title": story.get("title", ""),
         "image": story.get("image", ""),
         "scenes": [
-            {"type": "hook", "duration": 4.0, "kicker": kicker, "headline": story["title"][:84], "narration": p0[:160]},
-            {"type": "evidence", "duration": 4.0, "quote": story.get("summary") or p0[:160], "callout": callout, "narration": p1[:160]},
-            {"type": "points", "duration": 4.5, "heading": heading, "points": pts[:3], "narration": "Here are three key points everyone is watching on this story right now."},
-            {"type": "outro", "duration": 2.5, "narration": outro}
+            {"type": "hook", "duration": 3.8, "kicker": kicker, "headline": story["title"][:84], "narration": p0[:130]},
+            {"type": "context", "duration": 5.2, "heading": "THE CONTEXT", "fact": (story.get("summary") or p0)[:120], "narration": (story.get("summary") or p0)[:130]},
+            {"type": "evidence", "duration": 5.2, "quote": story.get("summary") or p0[:160], "callout": callout, "narration": p1[:130]},
+            {"type": "points", "duration": 5.8, "heading": heading, "points": pts[:3], "narration": "Here are three key points everyone is watching on this story right now."},
+            {"type": "angle", "duration": 4.8, "heading": "WHAT HAPPENS NEXT", "angle_text": callout, "narration": "Officials and markets are now watching what comes next."},
+            {"type": "outro", "duration": 4.5, "narration": outro}
         ]
     }
 
@@ -576,68 +649,79 @@ def pick_video_variant(story: dict, last_variant: str = "") -> str:
     return preferred
 
 def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dict) -> dict:
-    """Transforms the 4-scene structure into one of 4 distinct visual formats so consecutive Reels never look identical."""
-    s0, s1, s2, s3 = script["scenes"][0], script["scenes"][1], script["scenes"][2], script["scenes"][3]
+    """Transforms the 4-6 scene structure into one of 4 distinct visual formats so consecutive Reels never look identical."""
+    scenes = script.get("scenes", [])
+    by_type = {sc.get("type"): sc for sc in scenes}
+    s0 = by_type.get("hook") or scenes[0]
+    s_ctx = by_type.get("context")
+    s1 = by_type.get("evidence") or (scenes[1] if len(scenes) > 1 else s0)
+    s2 = by_type.get("points") or (scenes[2] if len(scenes) > 2 else s1)
+    s_ang = by_type.get("angle")
+    s3 = by_type.get("outro") or scenes[-1]
     if variant == "breaking_explainer":
         return script
     if variant == "daily_60s_brief":
         m = re.search(r"(\$[\d,.]+[MBKT]?|[\d,.]+\s*(?:%|BPS|JOBS|HOURS|DAYS))", story["title"] + " " + story.get("summary", ""), re.I)
         big_stat = m.group(1).upper() if m else "60S BRIEF"
-        return {
-            **script,
-            "variant": variant,
-            "scenes": [
-                {"type": "daily_brief", "duration": s0["duration"], "kicker": s0.get("kicker", "60S ECONOMY BRIEF"), "stat": big_stat, "headline": s0["headline"], "bottom_line": script.get("bottom_line") or s1.get("callout", "What this means for your wallet"), "narration": s0["narration"]},
-                s1,
-                s2,
-                s3,
-            ],
-        }
+        new_scenes = [
+            {"type": "daily_brief", "duration": s0["duration"], "kicker": s0.get("kicker", "60S ECONOMY BRIEF"), "stat": big_stat, "headline": s0["headline"], "bottom_line": script.get("bottom_line") or s1.get("callout", "What this means for your wallet"), "narration": s0["narration"]},
+        ]
+        if s_ctx:
+            new_scenes.append(s_ctx)
+        new_scenes.extend([s1, s2])
+        if s_ang:
+            new_scenes.append(s_ang)
+        new_scenes.append(s3)
+        return {**script, "variant": variant, "scenes": new_scenes}
     if variant == "stat_flash":
         m = re.search(r"(\$[\d,.]+[MBK]?|[\d,]+\s*(?:JOBS|HOURS|DAYS|%))", story["title"] + " " + story.get("summary", ""), re.I)
         big_stat = m.group(1).upper() if m else "BREAKING"
-        return {
-            **script,
-            "variant": variant,
-            "scenes": [
-                {"type": "stat_hero", "duration": s0["duration"], "kicker": s0.get("kicker", "BY THE NUMBERS"), "stat": big_stat, "headline": s0["headline"], "narration": s0["narration"]},
-                s1,
-                s2,
-                s3,
-            ],
-        }
+        new_scenes = [
+            {"type": "stat_hero", "duration": s0["duration"], "kicker": s0.get("kicker", "BY THE NUMBERS"), "stat": big_stat, "headline": s0["headline"], "narration": s0["narration"]},
+        ]
+        if s_ctx:
+            new_scenes.append(s_ctx)
+        new_scenes.extend([s1, s2])
+        if s_ang:
+            new_scenes.append(s_ang)
+        new_scenes.append(s3)
+        return {**script, "variant": variant, "scenes": new_scenes}
     if variant == "timeline_chronicle":
         pts = s2.get("points", ["Initial development breaks", "Key official response", "What happens next"])
         steps = [
-            {"label": "STEP 01 · TRIGGER", "text": pts[0] if len(pts) > 0 else s0["headline"]},
+            {"label": "STEP 01 · TRIGGER", "text": pts[0] if len(pts) > 0 else s0.get("headline", "")},
             {"label": "STEP 02 · FALLOUT", "text": pts[1] if len(pts) > 1 else s1.get("callout", "")},
             {"label": "STEP 03 · NEXT MOVE", "text": pts[2] if len(pts) > 2 else "Markets and officials respond"},
         ]
-        return {
-            **script,
-            "variant": variant,
-            "scenes": [
-                {"type": "question", "duration": s0["duration"], "question": s0["headline"], "narration": s0["narration"]},
-                {"type": "timeline", "duration": s2["duration"], "heading": "HOW IT UNFOLDED", "steps": steps, "narration": s2["narration"]},
-                s1,
-                s3,
-            ],
-        }
+        new_scenes = [
+            {"type": "question", "duration": s0["duration"], "headline": s0.get("headline", story.get("title", "")), "question": s0.get("headline", story.get("title", "")), "narration": s0["narration"]},
+        ]
+        if s_ctx:
+            new_scenes.append(s_ctx)
+        new_scenes.extend([
+            {"type": "timeline", "duration": s2["duration"], "heading": "HOW IT UNFOLDED", "steps": steps, "narration": s2["narration"]},
+            s1,
+        ])
+        if s_ang:
+            new_scenes.append(s_ang)
+        new_scenes.append(s3)
+        return {**script, "variant": variant, "scenes": new_scenes}
     if variant == "versus_conflict":
         pts = s2.get("points", [])
-        return {
-            **script,
-            "variant": variant,
-            "scenes": [
-                s0,
-                {"type": "versus", "duration": s1["duration"], "heading": "TWO SIDES OF THE CLASH",
-                 "side_a_title": "THE PUSH", "side_a_text": pts[0] if len(pts) > 0 else s1.get("quote", "")[:90],
-                 "side_b_title": "THE PUSHBACK", "side_b_text": pts[1] if len(pts) > 1 else s1.get("callout", "Growing scrutiny from critics"),
-                 "narration": s1["narration"]},
-                {"type": "question", "duration": 3.5, "question": "WHO WINS THIS STANDOFF?", "narration": s2["narration"]},
-                s3,
-            ],
-        }
+        new_scenes = [s0]
+        if s_ctx:
+            new_scenes.append(s_ctx)
+        new_scenes.extend([
+            {"type": "versus", "duration": s1["duration"], "heading": "TWO SIDES OF THE CLASH",
+             "side_a_title": "THE PUSH", "side_a_text": pts[0] if len(pts) > 0 else s1.get("quote", "")[:90],
+             "side_b_title": "THE PUSHBACK", "side_b_text": pts[1] if len(pts) > 1 else s1.get("callout", "Growing scrutiny from critics"),
+             "narration": s1["narration"]},
+            {"type": "question", "duration": s2.get("duration", 4.5), "headline": "WHO WINS THIS STANDOFF?", "question": "WHO WINS THIS STANDOFF?", "narration": s2["narration"]},
+        ])
+        if s_ang:
+            new_scenes.append(s_ang)
+        new_scenes.append(s3)
+        return {**script, "variant": variant, "scenes": new_scenes}
     return script
 
 
@@ -959,6 +1043,12 @@ def main():
                     if args.dry_run:
                         break
                     continue
+                dup_ok, dup_reason = is_duplicate_topic_24h(ck, c_title, posted)
+                if dup_ok:
+                    print(f"[{ck.upper()}] [SKIP AI_QUEUE] {c_title[:60]} ({dup_reason})")
+                    if args.dry_run:
+                        break
+                    continue
                 if safe_ok and c_url not in (global_posted_urls | used_urls_this_run) and c_norm not in (global_posted_titles | used_titles_this_run):
                     q_item = cand
                     break
@@ -1001,6 +1091,7 @@ def main():
                 filtered_pool = [
                     a for a in base_pool
                     if passes_channel_hard_filter(ck, a, reports.get(a["url"]))[0]
+                    and not is_duplicate_topic_24h(ck, a.get("title", ""), posted)[0]
                 ]
                 if not filtered_pool:
                     print(f"[{ck.upper()}] [SKIP] No story passed 2-layer hard filter — skipping channel")
@@ -1114,7 +1205,7 @@ def main():
             broll_base = out_dir / f"{ck}_broll.mp4"
             for old_c in out_dir.glob(f"{ck}_broll_*.mp4"):
                 old_c.unlink(missing_ok=True)
-            subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_base), "--count", "3"], check=False)
+            subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_base), "--count", "6"], check=False)
             clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
             render_cmd = ["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
                           "--audio", str(wav_path), "--out", str(mp4_path)]
@@ -1151,14 +1242,23 @@ def main():
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
                         print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
+                    _sc0 = (script.get("scenes") or [{}])[0]
+                    _hook_txt = (
+                        _sc0.get("headline")
+                        or _sc0.get("question")
+                        or _sc0.get("kicker")
+                        or script.get("title")
+                        or story.get("title")
+                        or ""
+                    ).strip()
                     posted.append({
                         "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
                         "video_url": video_url,
                         "story_url": story["url"], "article_url": article_url, "title": story["title"],
                         "category": story.get("category", ""),
                         "variant": script.get("variant", "breaking_explainer"),
-                        "hook": (script.get("scenes") or [{}])[0].get("headline", ""),
-                        "hook_narration": (script.get("scenes") or [{}])[0].get("narration", ""),
+                        "hook": _hook_txt,
+                        "hook_narration": _sc0.get("narration", ""),
                         "duration_sec": duration_sec,
                         "pacing": pacing_key,
                         "outro_style": outro_key,
