@@ -1,31 +1,31 @@
 {
-  "updated_at": "2026-12-10T18:11:37+07:00",
+  "updated_at": "2026-12-10T20:11:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 102,
-    "total_sessions": 94,
-    "total_engaged_sessions": 32,
-    "avg_session_duration_sec": 35.24,
-    "scroll_events": 11,
+    "total_views": 112,
+    "total_sessions": 100,
+    "total_engaged_sessions": 35,
+    "avg_session_duration_sec": 38.94,
+    "scroll_events": 12,
     "outbound_clicks": 0,
-    "elesurvivor_clicks": 0,
+    "elesurvivor_clicks": 1,
     "lead_events": 0,
-    "pwa_install_clicks": 3,
+    "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 10,
+    "deep_read_pages": 11,
     "quick_bounce_pages": 2
   },
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 24,
-      "sessions": 23,
-      "engaged_sessions": 5,
-      "average_session_duration": 23.06,
+      "screen_page_views": 29,
+      "sessions": 26,
+      "engaged_sessions": 6,
+      "average_session_duration": 40.76,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -35,15 +35,15 @@
     },
     {
       "page_path": "/alerts.html",
-      "screen_page_views": 7,
-      "sessions": 4,
-      "engaged_sessions": 3,
-      "average_session_duration": 330.52,
+      "screen_page_views": 11,
+      "sessions": 6,
+      "engaged_sessions": 4,
+      "average_session_duration": 225.14,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
-      "pwa_install_clicks": 0,
+      "pwa_install_clicks": 1,
       "pwa_app_installed": 0
     },
     {
@@ -213,6 +213,19 @@
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 23.99,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 1,
+      "lead_events": 0,
+      "pwa_install_clicks": 1,
       "pwa_app_installed": 0
     },
     {
@@ -529,7 +542,7 @@
     }
   ],
   "pwa_metrics": {
-    "install_clicks": 3,
+    "install_clicks": 5,
     "app_installed": 0,
     "return_sessions": 0,
     "top_articles": [
@@ -544,6 +557,16 @@
         "url": "https://mwnwire.live/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html"
       },
       {
+        "page_path": "/alerts.html",
+        "slug": "",
+        "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
+        "category": "Alerts & Tool",
+        "desk": "MWN Wire",
+        "install_clicks": 1,
+        "app_installed": 0,
+        "url": "https://mwnwire.live/alerts.html"
+      },
+      {
         "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
         "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
         "title": "Chinese chef's US death sparks outrage in China as Asian stars pay tribute — MWN",
@@ -552,9 +575,24 @@
         "install_clicks": 1,
         "app_installed": 0,
         "url": "https://mwnwire.live/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html"
+      },
+      {
+        "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
+        "slug": "broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4",
+        "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient",
+        "category": "Innovation",
+        "desk": "MWN Tech & Silicon Valley Desk",
+        "install_clicks": 1,
+        "app_installed": 0,
+        "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
       }
     ],
     "by_category": {
+      "Alerts & Tool": {
+        "install_clicks": 1,
+        "app_installed": 0,
+        "articles": 1
+      },
       "US & Canada": {
         "install_clicks": 2,
         "app_installed": 0,
@@ -564,15 +602,25 @@
         "install_clicks": 1,
         "app_installed": 0,
         "articles": 1
+      },
+      "Innovation": {
+        "install_clicks": 1,
+        "app_installed": 0,
+        "articles": 1
       }
     },
     "by_desk": {
+      "MWN Wire": {
+        "install_clicks": 2,
+        "app_installed": 0,
+        "articles": 2
+      },
       "MWN Washington & National Desk": {
         "install_clicks": 2,
         "app_installed": 0,
         "articles": 1
       },
-      "MWN Wire": {
+      "MWN Tech & Silicon Valley Desk": {
         "install_clicks": 1,
         "app_installed": 0,
         "articles": 1
@@ -617,10 +665,10 @@
       "alerts_state_changes": 0
     },
     "fb_agw": {
-      "sessions": 8,
+      "sessions": 9,
       "engaged_sessions": 1,
-      "avg_duration_sec": 3.86,
-      "event_count": 26,
+      "avg_duration_sec": 3.43,
+      "event_count": 29,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -691,21 +739,21 @@
   },
   "utm_rows": [
     {
+      "source": "(direct)",
+      "medium": "(none)",
+      "sessions": 30,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 107.19,
+      "event_count": 142,
+      "conversions": 0
+    },
+    {
       "source": "facebook.com",
       "medium": "referral",
       "sessions": 13,
       "engaged_sessions": 7,
       "avg_duration_sec": 18.45,
       "event_count": 48,
-      "conversions": 0
-    },
-    {
-      "source": "(direct)",
-      "medium": "(none)",
-      "sessions": 27,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 97.54,
-      "event_count": 114,
       "conversions": 0
     },
     {
@@ -772,8 +820,8 @@
       "conversions": 0
     },
     {
-      "source": "fb_mwnd",
-      "medium": "reel_comment",
+      "source": "fb_agw",
+      "medium": "social",
       "sessions": 2,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
@@ -781,30 +829,30 @@
       "conversions": 0
     },
     {
-      "source": "fb_agw",
-      "medium": "social",
-      "sessions": 1,
+      "source": "fb_mwnd",
+      "medium": "reel_comment",
+      "sessions": 2,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 3,
+      "event_count": 6,
       "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 22,
+      "sessions": 23,
       "engaged_sessions": 4
+    },
+    {
+      "state": "Virginia",
+      "sessions": 10,
+      "engaged_sessions": 0
     },
     {
       "state": "North Carolina",
       "sessions": 9,
       "engaged_sessions": 3
-    },
-    {
-      "state": "Virginia",
-      "sessions": 8,
-      "engaged_sessions": 0
     },
     {
       "state": "Illinois",

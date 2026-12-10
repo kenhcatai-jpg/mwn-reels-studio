@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T18:11:18+07:00",
+  "updated_at": "2026-12-10T20:11:20+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 147,
+    "ttfb_ms": 310,
     "seo_score": 100,
-    "published_articles": 250,
-    "sitemap_urls": 310,
+    "published_articles": 256,
+    "sitemap_urls": 316,
     "rss_items": 20,
     "has_analytics_loader": true,
     "has_pinterest_verify": true,
@@ -18,29 +18,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 147
+        "ms": 310
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 171,
-        "detail": "310 URL"
+        "ms": 162,
+        "detail": "316 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 138
+        "ms": 119
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 143,
+        "ms": 120,
         "detail": "20 mục"
       },
       {
@@ -113,10 +113,10 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 147,
+      "ttfb_ms": 310,
       "seo_score": 100,
-      "published_articles": 250,
-      "sitemap_urls": 310
+      "published_articles": 256,
+      "sitemap_urls": 316
     }
   ],
   "traffic": {
@@ -574,8 +574,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 25,
-        "pageviews": 25
+        "visits": 26,
+        "pageviews": 26
       },
       {
         "date": "2026-12-11",
@@ -632,7 +632,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 6
+        "visits": 7
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -669,14 +669,14 @@
         "visits": 8
       },
       {
-        "source": "fb_agw",
-        "channel": "Social (Facebook/MXH)",
+        "source": "Google",
+        "channel": "Organic Search",
         "visits": 6
       },
       {
-        "source": "Google",
-        "channel": "Organic Search",
-        "visits": 5
+        "source": "fb_agw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 6
       },
       {
         "source": "fb_usfd",
@@ -716,7 +716,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 109
+        "visits": 110
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -750,6 +750,11 @@
         "visits": 4
       },
       {
+        "code": "IN",
+        "name": "India",
+        "visits": 3
+      },
+      {
         "code": "PH",
         "name": "Philippines",
         "visits": 3
@@ -757,11 +762,6 @@
       {
         "code": "FR",
         "name": "France",
-        "visits": 2
-      },
-      {
-        "code": "IN",
-        "name": "India",
         "visits": 2
       },
       {
@@ -864,29 +864,29 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T18:11:37+07:00",
+    "updated_at": "2026-12-10T20:11:40+07:00",
     "summary": {
-      "total_views": 102,
-      "total_sessions": 94,
-      "total_engaged_sessions": 32,
-      "avg_session_duration_sec": 35.24,
-      "scroll_events": 11,
+      "total_views": 112,
+      "total_sessions": 100,
+      "total_engaged_sessions": 35,
+      "avg_session_duration_sec": 38.94,
+      "scroll_events": 12,
       "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
+      "elesurvivor_clicks": 1,
       "lead_events": 0,
-      "pwa_install_clicks": 3,
+      "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 10,
+      "deep_read_pages": 11,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 24,
-        "sessions": 23,
-        "engaged_sessions": 5,
-        "average_session_duration": 23.06,
+        "screen_page_views": 29,
+        "sessions": 26,
+        "engaged_sessions": 6,
+        "average_session_duration": 40.76,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -896,15 +896,15 @@
       },
       {
         "page_path": "/alerts.html",
-        "screen_page_views": 7,
-        "sessions": 4,
-        "engaged_sessions": 3,
-        "average_session_duration": 330.52,
+        "screen_page_views": 11,
+        "sessions": 6,
+        "engaged_sessions": 4,
+        "average_session_duration": 225.14,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
-        "pwa_install_clicks": 0,
+        "pwa_install_clicks": 1,
         "pwa_app_installed": 0
       },
       {
@@ -1050,10 +1050,10 @@
         "alerts_state_changes": 0
       },
       "fb_agw": {
-        "sessions": 8,
+        "sessions": 9,
         "engaged_sessions": 1,
-        "avg_duration_sec": 3.86,
-        "event_count": 26,
+        "avg_duration_sec": 3.43,
+        "event_count": 29,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1125,18 +1125,18 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 22,
+        "sessions": 23,
         "engaged_sessions": 4
+      },
+      {
+        "state": "Virginia",
+        "sessions": 10,
+        "engaged_sessions": 0
       },
       {
         "state": "North Carolina",
         "sessions": 9,
         "engaged_sessions": 3
-      },
-      {
-        "state": "Virginia",
-        "sessions": 8,
-        "engaged_sessions": 0
       },
       {
         "state": "Illinois",
@@ -1175,7 +1175,7 @@
       }
     ],
     "pwa_metrics": {
-      "install_clicks": 3,
+      "install_clicks": 5,
       "app_installed": 0,
       "return_sessions": 0,
       "top_articles": [
@@ -1190,6 +1190,16 @@
           "url": "https://mwnwire.live/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html"
         },
         {
+          "page_path": "/alerts.html",
+          "slug": "",
+          "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
+          "category": "Alerts & Tool",
+          "desk": "MWN Wire",
+          "install_clicks": 1,
+          "app_installed": 0,
+          "url": "https://mwnwire.live/alerts.html"
+        },
+        {
           "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
           "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
           "title": "Chinese chef's US death sparks outrage in China as Asian stars pay tribute — MWN",
@@ -1198,9 +1208,24 @@
           "install_clicks": 1,
           "app_installed": 0,
           "url": "https://mwnwire.live/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html"
+        },
+        {
+          "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
+          "slug": "broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4",
+          "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient",
+          "category": "Innovation",
+          "desk": "MWN Tech & Silicon Valley Desk",
+          "install_clicks": 1,
+          "app_installed": 0,
+          "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
         }
       ],
       "by_category": {
+        "Alerts & Tool": {
+          "install_clicks": 1,
+          "app_installed": 0,
+          "articles": 1
+        },
         "US & Canada": {
           "install_clicks": 2,
           "app_installed": 0,
@@ -1210,15 +1235,25 @@
           "install_clicks": 1,
           "app_installed": 0,
           "articles": 1
+        },
+        "Innovation": {
+          "install_clicks": 1,
+          "app_installed": 0,
+          "articles": 1
         }
       },
       "by_desk": {
+        "MWN Wire": {
+          "install_clicks": 2,
+          "app_installed": 0,
+          "articles": 2
+        },
         "MWN Washington & National Desk": {
           "install_clicks": 2,
           "app_installed": 0,
           "articles": 1
         },
-        "MWN Wire": {
+        "MWN Tech & Silicon Valley Desk": {
           "install_clicks": 1,
           "app_installed": 0,
           "articles": 1
