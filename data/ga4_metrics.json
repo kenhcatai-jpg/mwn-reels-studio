@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-11T00:11:39+07:00",
+  "updated_at": "2026-12-11T02:11:36+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 118,
-    "total_sessions": 105,
-    "total_engaged_sessions": 39,
-    "avg_session_duration_sec": 38.87,
-    "scroll_events": 16,
+    "total_views": 123,
+    "total_sessions": 110,
+    "total_engaged_sessions": 41,
+    "avg_session_duration_sec": 37.79,
+    "scroll_events": 18,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 0,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 12,
+    "deep_read_pages": 13,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -74,11 +74,11 @@
     },
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 3,
-      "sessions": 3,
+      "screen_page_views": 4,
+      "sessions": 4,
       "engaged_sessions": 2,
-      "average_session_duration": 29.48,
-      "scroll_events": 2,
+      "average_session_duration": 24.2,
+      "scroll_events": 3,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -151,6 +151,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/texas-virtual-power-plant-pilot-how-home-battery-plans-protect-u-91a02b.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 31.29,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/senator-hawley-introduces-a-data-center-moratorium-bill-the-firs-b2b842.html",
       "screen_page_views": 3,
       "sessions": 3,
@@ -161,6 +174,19 @@
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 12.0,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 1,
+      "lead_events": 0,
+      "pwa_install_clicks": 1,
       "pwa_app_installed": 0
     },
     {
@@ -213,19 +239,6 @@
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 23.99,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 1,
-      "lead_events": 0,
-      "pwa_install_clicks": 1,
       "pwa_app_installed": 0
     },
     {
@@ -489,6 +502,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/five-killed-in-explosion-at-russian-nuclear-centre-officials-say-45.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 4.89,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -580,16 +606,6 @@
         "url": "https://mwnwire.live/alerts.html"
       },
       {
-        "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
-        "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
-        "title": "Chinese chef's US death sparks outrage in China as Asian stars pay tribute — MWN",
-        "category": "General",
-        "desk": "MWN Wire",
-        "install_clicks": 1,
-        "app_installed": 0,
-        "url": "https://mwnwire.live/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html"
-      },
-      {
         "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
         "slug": "broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4",
         "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient",
@@ -598,6 +614,16 @@
         "install_clicks": 1,
         "app_installed": 0,
         "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
+      },
+      {
+        "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
+        "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
+        "title": "Chinese chef's US death sparks outrage in China as Asian stars pay tribute — MWN",
+        "category": "General",
+        "desk": "MWN Wire",
+        "install_clicks": 1,
+        "app_installed": 0,
+        "url": "https://mwnwire.live/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html"
       }
     ],
     "by_category": {
@@ -611,12 +637,12 @@
         "app_installed": 0,
         "articles": 1
       },
-      "General": {
+      "Innovation": {
         "install_clicks": 1,
         "app_installed": 0,
         "articles": 1
       },
-      "Innovation": {
+      "General": {
         "install_clicks": 1,
         "app_installed": 0,
         "articles": 1
@@ -678,10 +704,10 @@
       "alerts_state_changes": 0
     },
     "fb_agw": {
-      "sessions": 9,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 3.43,
-      "event_count": 29,
+      "sessions": 10,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 6.25,
+      "event_count": 33,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -754,19 +780,19 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 32,
+      "sessions": 33,
       "engaged_sessions": 8,
-      "avg_duration_sec": 103.52,
-      "event_count": 156,
+      "avg_duration_sec": 100.53,
+      "event_count": 160,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 13,
-      "engaged_sessions": 7,
-      "avg_duration_sec": 18.45,
-      "event_count": 48,
+      "sessions": 14,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 19.34,
+      "event_count": 52,
       "conversions": 0
     },
     {
@@ -790,19 +816,19 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 3,
+      "sessions": 4,
       "engaged_sessions": 3,
-      "avg_duration_sec": 34.06,
-      "event_count": 16,
+      "avg_duration_sec": 27.63,
+      "event_count": 23,
       "conversions": 0
     },
     {
       "source": "fb_agw",
       "medium": "reel_comment",
-      "sessions": 7,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 4.41,
-      "event_count": 23,
+      "sessions": 8,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 7.81,
+      "event_count": 27,
       "conversions": 0
     },
     {
@@ -826,10 +852,10 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 15,
+      "sessions": 16,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 45,
+      "event_count": 48,
       "conversions": 0
     },
     {
@@ -848,6 +874,15 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 6,
+      "conversions": 0
+    },
+    {
+      "source": "(not set)",
+      "medium": "(not set)",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 1,
       "conversions": 0
     }
   ],
@@ -868,6 +903,11 @@
       "engaged_sessions": 3
     },
     {
+      "state": "Texas",
+      "sessions": 5,
+      "engaged_sessions": 1
+    },
+    {
       "state": "Illinois",
       "sessions": 5,
       "engaged_sessions": 0
@@ -875,11 +915,6 @@
     {
       "state": "Iowa",
       "sessions": 4,
-      "engaged_sessions": 0
-    },
-    {
-      "state": "Texas",
-      "sessions": 3,
       "engaged_sessions": 0
     },
     {
@@ -894,6 +929,11 @@
     },
     {
       "state": "District of Columbia",
+      "sessions": 1,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "Nebraska",
       "sessions": 1,
       "engaged_sessions": 1
     },

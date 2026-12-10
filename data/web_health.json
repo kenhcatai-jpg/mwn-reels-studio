@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T00:11:20+07:00",
+  "updated_at": "2026-12-11T02:11:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 242,
+    "ttfb_ms": 194,
     "seo_score": 100,
-    "published_articles": 268,
-    "sitemap_urls": 328,
+    "published_articles": 275,
+    "sitemap_urls": 335,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 242
+        "ms": 194
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 229,
-        "detail": "328 URL"
+        "ms": 206,
+        "detail": "335 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 105
+        "ms": 287
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 215,
+        "ms": 195,
         "detail": "20 mục"
       },
       {
@@ -112,10 +112,10 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 242,
+      "ttfb_ms": 194,
       "seo_score": 100,
-      "published_articles": 268,
-      "sitemap_urls": 328
+      "published_articles": 275,
+      "sitemap_urls": 335
     }
   ],
   "traffic": {
@@ -578,8 +578,8 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 1,
-        "pageviews": 1
+        "visits": 11,
+        "pageviews": 11
       }
     ],
     "fb_daily": [
@@ -625,17 +625,17 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 4
+        "visits": 12
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 11
+        "visits": 13
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 77
+        "visits": 85
       },
       {
         "name": "Direct",
@@ -648,19 +648,24 @@
     ],
     "referrers": [
       {
+        "source": "www.facebook.com",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 40
+      },
+      {
         "source": "Direct",
         "channel": "Direct",
         "visits": 37
       },
       {
-        "source": "www.facebook.com",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 37
-      },
-      {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 10
+        "visits": 12
+      },
+      {
+        "source": "fb_atw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 9
       },
       {
         "source": "YouTube",
@@ -668,19 +673,14 @@
         "visits": 8
       },
       {
-        "source": "fb_atw",
+        "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
         "visits": 8
       },
       {
-        "source": "fb_agw",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 7
-      },
-      {
         "source": "fb_mwn",
         "channel": "Social (Facebook/MXH)",
-        "visits": 5
+        "visits": 7
       },
       {
         "source": "fb_usfd",
@@ -698,24 +698,24 @@
         "visits": 2
       },
       {
-        "source": "bing.com",
-        "channel": "Organic Search",
-        "visits": 1
+        "source": "fb_mwnd",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 2
       },
       {
-        "source": "www.facebook.com",
-        "channel": "Social (Facebook/MXH)",
+        "source": "bing.com",
+        "channel": "Organic Search",
         "visits": 1
       }
     ],
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 25
+        "visits": 26
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 118
+        "visits": 127
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -726,7 +726,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 66
+        "visits": 72
       },
       {
         "code": "VN",
@@ -736,12 +736,12 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 16
+        "visits": 18
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 13
+        "visits": 15
       },
       {
         "code": "CA",
@@ -800,7 +800,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 6,
+        "views": 8,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -840,22 +840,22 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
-        "path": "/articles/fbi-director-kash-patel-made-unannounced-russia-visit-us-confirm-772eb9.html",
-        "title": "FBI Director Kash Patel made unannounced Russia visit, US confirms — MWN",
+        "path": "/articles/nvidia-cuts-jensen-huang-s-salary-to-1-and-warns-of-potential-fi-1cb55e.html",
+        "title": "Nvidia cuts Jensen Huang's pay to $1 and warns of potential fines after alleged China spy scandal — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/fbi-director-kash-patel-made-unannounced-russia-visit-us-confirm-772eb9.html"
+        "url": "https://mwnwire.live/articles/nvidia-cuts-jensen-huang-s-salary-to-1-and-warns-of-potential-fi-1cb55e.html"
       },
       {
-        "path": "/articles/texas-virtual-power-plant-pilot-how-home-battery-plans-protect-u-91a02b.html",
-        "title": "Texas Virtual Power Plant Pilot: How Home Battery Plans Protect U.S. Households During Blackouts — MWN",
+        "path": "/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html",
+        "title": "NOAA advances the future of fire detection — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/texas-virtual-power-plant-pilot-how-home-battery-plans-protect-u-91a02b.html"
+        "url": "https://mwnwire.live/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html"
       },
       {
-        "path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
-        "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient — MWN",
+        "path": "/articles/jensen-huang-returns-to-capitol-hill-for-grilling-by-house-intel-8c4da3.html",
+        "title": "Nvidia CEO Jensen Huang to Testify Before House Intelligence Panel in Closed-Door Hearing — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
+        "url": "https://mwnwire.live/articles/jensen-huang-returns-to-capitol-hill-for-grilling-by-house-intel-8c4da3.html"
       }
     ]
   },
@@ -863,20 +863,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T00:11:39+07:00",
+    "updated_at": "2026-12-11T02:11:36+07:00",
     "summary": {
-      "total_views": 118,
-      "total_sessions": 105,
-      "total_engaged_sessions": 39,
-      "avg_session_duration_sec": 38.87,
-      "scroll_events": 16,
+      "total_views": 123,
+      "total_sessions": 110,
+      "total_engaged_sessions": 41,
+      "avg_session_duration_sec": 37.79,
+      "scroll_events": 18,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 0,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 12,
+      "deep_read_pages": 13,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
@@ -934,11 +934,11 @@
       },
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 3,
-        "sessions": 3,
+        "screen_page_views": 4,
+        "sessions": 4,
         "engaged_sessions": 2,
-        "average_session_duration": 29.48,
-        "scroll_events": 2,
+        "average_session_duration": 24.2,
+        "scroll_events": 3,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1049,10 +1049,10 @@
         "alerts_state_changes": 0
       },
       "fb_agw": {
-        "sessions": 9,
-        "engaged_sessions": 1,
-        "avg_duration_sec": 3.43,
-        "event_count": 29,
+        "sessions": 10,
+        "engaged_sessions": 2,
+        "avg_duration_sec": 6.25,
+        "event_count": 33,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1138,6 +1138,11 @@
         "engaged_sessions": 3
       },
       {
+        "state": "Texas",
+        "sessions": 5,
+        "engaged_sessions": 1
+      },
+      {
         "state": "Illinois",
         "sessions": 5,
         "engaged_sessions": 0
@@ -1145,11 +1150,6 @@
       {
         "state": "Iowa",
         "sessions": 4,
-        "engaged_sessions": 0
-      },
-      {
-        "state": "Texas",
-        "sessions": 3,
         "engaged_sessions": 0
       },
       {
@@ -1164,6 +1164,11 @@
       },
       {
         "state": "District of Columbia",
+        "sessions": 1,
+        "engaged_sessions": 1
+      },
+      {
+        "state": "Nebraska",
         "sessions": 1,
         "engaged_sessions": 1
       },
@@ -1199,16 +1204,6 @@
           "url": "https://mwnwire.live/alerts.html"
         },
         {
-          "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
-          "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
-          "title": "Chinese chef's US death sparks outrage in China as Asian stars pay tribute — MWN",
-          "category": "General",
-          "desk": "MWN Wire",
-          "install_clicks": 1,
-          "app_installed": 0,
-          "url": "https://mwnwire.live/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html"
-        },
-        {
           "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
           "slug": "broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4",
           "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient",
@@ -1217,6 +1212,16 @@
           "install_clicks": 1,
           "app_installed": 0,
           "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
+        },
+        {
+          "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
+          "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
+          "title": "Chinese chef's US death sparks outrage in China as Asian stars pay tribute — MWN",
+          "category": "General",
+          "desk": "MWN Wire",
+          "install_clicks": 1,
+          "app_installed": 0,
+          "url": "https://mwnwire.live/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html"
         }
       ],
       "by_category": {
@@ -1230,12 +1235,12 @@
           "app_installed": 0,
           "articles": 1
         },
-        "General": {
+        "Innovation": {
           "install_clicks": 1,
           "app_installed": 0,
           "articles": 1
         },
-        "Innovation": {
+        "General": {
           "install_clicks": 1,
           "app_installed": 0,
           "articles": 1
