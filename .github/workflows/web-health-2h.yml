@@ -27,6 +27,7 @@ jobs:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
           GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 scripts/update_web_health.py
       - name: Commit updated web_health.json & ga4_metrics.json
         run: |
@@ -53,6 +54,7 @@ jobs:
               GOATCOUNTER_TOKEN="${{ secrets.GOATCOUNTER_TOKEN }}" \
               GA4_PROPERTY_ID="${{ secrets.GA4_PROPERTY_ID }}" \
               GA4_SERVICE_ACCOUNT_JSON="${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}" \
+              TELEGRAM_BOT_TOKEN="${{ secrets.TELEGRAM_BOT_TOKEN }}" \
               python3 scripts/update_web_health.py
               git add data/web_health.json
               if [ -f data/ga4_metrics.json ]; then git add data/ga4_metrics.json; fi

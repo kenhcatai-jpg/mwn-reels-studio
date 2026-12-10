@@ -55,6 +55,14 @@ GENERAL_TOP_COPY_VARIANTS = [
     ("top_4", "If you're getting your household ready for storm & outage season, here's our free live alert + 72-hour blackout calculator: {url}"),
 ]
 
+TELEGRAM_CHANNEL_URL = "https://t.me/mwnwire"
+TELEGRAM_ROTATION_PROB = 0.22
+TELEGRAM_COPY_VARIANTS = [
+    ("tg_1", "Want faster U.S. breaking news, power grid updates & severe weather alerts without relying on social algorithms? Follow our free Telegram wire: {url}"),
+    ("tg_2", "We post our top U.S. & world news briefings plus live severe weather and outage alerts directly on Telegram — free, no clutter: {url}"),
+    ("tg_3", "If you prefer getting urgent U.S. headlines, grid watch updates, and storm warnings straight to your phone, join our free Telegram channel: {url}"),
+]
+
 
 US_STATE_PATTERNS: list[tuple[str, re.Pattern]] = [
     (code, re.compile(rf"\b(?:{pat})\b", re.I))
@@ -338,8 +346,11 @@ def pick_copy_variant(
     last_variant_by_channel: dict[str, str],
     state_code: str | None = None,
 ) -> tuple[str, str]:
+    last_id = str(last_variant_by_channel.get(channel) or "")
+    if not last_id.startswith("tg_") and random.random() < TELEGRAM_ROTATION_PROB:
+        vid, tpl = random.choice(TELEGRAM_COPY_VARIANTS)
+        return vid, tpl.format(url=TELEGRAM_CHANNEL_URL)
     pool = EMERGENCY_COPY_VARIANTS if is_emg else GENERAL_TOP_COPY_VARIANTS
-    last_id = last_variant_by_channel.get(channel)
     candidates = [v for v in pool if v[0] != last_id] or pool
     vid, tpl = random.choice(candidates)
     url = build_alerts_url(channel, state_code=state_code)

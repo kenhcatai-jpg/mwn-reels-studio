@@ -389,6 +389,22 @@ def _parse_any_iso_utc(raw: str | None) -> datetime | None:
     return None
 
 
+def fetch_telegram_member_count(chat_id: str = "@mwnwire") -> int | None:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return None
+    try:
+        url = f"https://api.telegram.org/bot{token}/getChatMemberCount?chat_id={urllib.parse.quote(chat_id)}"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        if data.get("ok") and isinstance(data.get("result"), int):
+            return data["result"]
+    except Exception as e:
+        print(f"[TG WARN] getChatMemberCount failed: {e}")
+    return None
+
+
 def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = None) -> dict:
     """Summarize freshness & activity of key MWN automation pipelines for dashboard.html."""
     now_utc = now_utc or datetime.now(timezone.utc)
@@ -399,15 +415,31 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         ("ga4_metrics", "GA4 Quality", "ga4_metrics.json", "dict", ("updated_at", "last_checked_at"), 12.0, 24.0, True),
         ("fb_metrics", "FB 6 Pages (3x/d)", "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
         ("youtube", "YouTube (@mwnwire)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
-        ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 24.0, 48.0, False),
+        ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 56.0, 72.0, False),
         ("bluesky", "Bluesky", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
         ("pinterest", "Pinterest", "pinterest_posted.json", "list", ("posted_at",), 24.0, 48.0, False),
         ("instagram", "Instagram (@mwnwire)", "ig_posted.json", "list", ("posted_at",), 24.0, 48.0, False),
+        ("telegram", "Telegram (@mwnwire)", "tg_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
         ("followup_c2", "FB Comment #2", "followup_c2_log.json", "posted_list", ("posted_c2_at",), 48.0, 96.0, False),
     ]
 
+    tg_members = fetch_telegram_member_count("@mwnwire")
+    telegram_summary = {
+        "channel": "@mwnwire",
+        "members": tg_members,
+        "posts_24h": 0,
+        "posts_7d": 0,
+        "detail": f"{tg_members} thành viên · 0 bài/24h · 0 bài/7d" if tg_members is not None else "0 bài/24h · 0 bài/7d",
+    }
+
     pipelines = []
-    social_counts = {"bsky_24h": 0, "bsky_7d": 0, "pinterest_24h": 0, "pinterest_7d": 0, "instagram_24h": 0, "instagram_7d": 0, "c2_7d": 0}
+    social_counts = {
+        "bsky_24h": 0, "bsky_7d": 0,
+        "pinterest_24h": 0, "pinterest_7d": 0,
+        "instagram_24h": 0, "instagram_7d": 0,
+        "telegram_members": tg_members, "telegram_24h": 0, "telegram_7d": 0,
+        "c2_7d": 0,
+    }
     cutoff_24h = now_utc - timedelta(hours=24)
     cutoff_7d = now_utc - timedelta(days=7)
 
@@ -466,11 +498,19 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                 elif key == "pinterest":
                     social_counts["pinterest_24h"] = c24
                     social_counts["pinterest_7d"] = c7
-                    detail = f"{c24} pin/24h · {c7} pin/7d"
+                    detail = f"Tạm dừng · {c7} pin/7d"
                 elif key == "instagram":
                     social_counts["instagram_24h"] = c24
                     social_counts["instagram_7d"] = c7
                     detail = f"{c24} reel/24h · {c7} reel/7d"
+                elif key == "telegram":
+                    social_counts["telegram_24h"] = c24
+                    social_counts["telegram_7d"] = c7
+                    social_counts["telegram_members"] = tg_members
+                    detail = f"{tg_members} thành viên · {c24} bài/24h · {c7} bài/7d" if tg_members is not None else f"{c24} bài/24h · {c7} bài/7d"
+                    telegram_summary["posts_24h"] = c24
+                    telegram_summary["posts_7d"] = c7
+                    telegram_summary["detail"] = detail
                 elif key == "followup_c2":
                     social_counts["c2_7d"] = c7
                     detail = f"{c7} C2/7d"
@@ -491,14 +531,16 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
             latest_dt = datetime.fromtimestamp(fp.stat().st_mtime, tz=timezone.utc)
 
         age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
-        if age_h <= ok_h:
+        if key == "pinterest":
+            st = "paused"
+        elif age_h <= ok_h:
             st = "ok"
         elif age_h <= warn_h:
             st = "warn"
         else:
             st = "stale"
 
-        pipelines.append({
+        entry = {
             "key": key,
             "label": label,
             "file": filename,
@@ -507,7 +549,12 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
             "updated_at": latest_dt.astimezone(VN_TZ).isoformat(timespec="seconds"),
             "age_hours": age_h,
             "detail": detail or f"{age_h}h trước",
-        })
+        }
+        if key == "telegram":
+            entry["members"] = tg_members
+            entry["posts_24h"] = social_counts["telegram_24h"]
+            entry["posts_7d"] = social_counts["telegram_7d"]
+        pipelines.append(entry)
 
     if any(p["critical"] and p["status"] in ("stale", "missing") for p in pipelines):
         overall = "stale"
@@ -520,6 +567,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         "updated_at": now_vn.isoformat(timespec="seconds"),
         "overall_status": overall,
         "social_counts": social_counts,
+        "telegram": telegram_summary,
         "pipelines": pipelines,
     }
 
