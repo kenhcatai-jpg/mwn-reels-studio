@@ -38,13 +38,17 @@ jobs:
           else
             python3 scripts/post_bluesky.py --jitter-max-sec 900
           fi
+      - name: Publish curated article to Telegram (@mwnwire)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 scripts/post_telegram.py
       - name: Commit updated Bluesky post log
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/bsky_posted.json
+          git add data/bsky_posted.json data/tg_posted.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(bluesky): log published Bluesky Link Card $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "chore(social): log published Bluesky & Telegram posts $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do
               if git pull --rebase --autostash origin main && git push origin main; then
                 break
