@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-10T12:11:34+07:00",
+  "updated_at": "2026-12-10T14:11:35+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 98,
-    "total_sessions": 90,
+    "total_views": 100,
+    "total_sessions": 92,
     "total_engaged_sessions": 32,
-    "avg_session_duration_sec": 36.8,
+    "avg_session_duration_sec": 36.0,
     "scroll_events": 11,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -398,6 +398,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/solar-savings-may-vanish-for-many-californians-amid-new-tax-hit-29576b.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -568,10 +581,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 1,
-      "avg_duration_sec": 5.24,
-      "event_count": 19,
+      "avg_duration_sec": 4.49,
+      "event_count": 22,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -725,10 +738,10 @@
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 4,
+      "sessions": 5,
       "engaged_sessions": 1,
-      "avg_duration_sec": 7.86,
-      "event_count": 13,
+      "avg_duration_sec": 6.29,
+      "event_count": 16,
       "conversions": 0
     },
     {
@@ -752,10 +765,10 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 14,
+      "sessions": 15,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 42,
+      "event_count": 45,
       "conversions": 0
     },
     {
@@ -799,17 +812,17 @@
       "engaged_sessions": 0
     },
     {
+      "state": "Iowa",
+      "sessions": 3,
+      "engaged_sessions": 0
+    },
+    {
       "state": "Texas",
       "sessions": 3,
       "engaged_sessions": 0
     },
     {
       "state": "Colorado",
-      "sessions": 2,
-      "engaged_sessions": 0
-    },
-    {
-      "state": "Iowa",
       "sessions": 2,
       "engaged_sessions": 0
     },
