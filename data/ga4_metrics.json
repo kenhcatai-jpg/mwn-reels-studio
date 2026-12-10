@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-11T04:51:23+07:00",
+  "updated_at": "2026-12-11T06:11:26+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 135,
-    "total_sessions": 122,
-    "total_engaged_sessions": 47,
-    "avg_session_duration_sec": 35.8,
-    "scroll_events": 24,
+    "total_views": 141,
+    "total_sessions": 128,
+    "total_engaged_sessions": 52,
+    "avg_session_duration_sec": 35.4,
+    "scroll_events": 29,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 0,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 14,
+    "deep_read_pages": 15,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -35,11 +35,11 @@
     },
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 7,
-      "sessions": 7,
-      "engaged_sessions": 5,
-      "average_session_duration": 33.02,
-      "scroll_events": 6,
+      "screen_page_views": 8,
+      "sessions": 8,
+      "engaged_sessions": 6,
+      "average_session_duration": 34.34,
+      "scroll_events": 7,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -130,6 +130,19 @@
       "sessions": 2,
       "engaged_sessions": 2,
       "average_session_duration": 31.14,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/nvidia-cuts-jensen-huang-s-salary-to-1-and-warns-of-potential-fi-1cb55e.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 30.75,
       "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -268,6 +281,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 15.06,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
       "screen_page_views": 2,
       "sessions": 1,
@@ -339,6 +365,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 5.58,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/u-s-inflation-eased-in-november-new-cpi-data-shows-e64d58.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 29.16,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -554,6 +593,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/gatwick-airport-announces-7bn-investment-acb67b.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -568,19 +620,6 @@
     },
     {
       "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -720,10 +759,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 9,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 5.08,
-      "event_count": 31,
+      "sessions": 11,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 9.63,
+      "event_count": 40,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -844,10 +883,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 16,
-      "engaged_sessions": 9,
-      "avg_duration_sec": 18.85,
-      "event_count": 60,
+      "sessions": 19,
+      "engaged_sessions": 11,
+      "avg_duration_sec": 19.06,
+      "event_count": 72,
       "conversions": 0
     },
     {
@@ -862,10 +901,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 7,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 34.98,
-      "event_count": 41,
+      "sessions": 8,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 36.06,
+      "event_count": 47,
       "conversions": 0
     },
     {
@@ -887,6 +926,15 @@
       "conversions": 0
     },
     {
+      "source": "fb_mwn",
+      "medium": "reel_comment",
+      "sessions": 8,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 9.59,
+      "event_count": 30,
+      "conversions": 0
+    },
+    {
       "source": "fb_agw",
       "medium": "reel_comment",
       "sessions": 9,
@@ -896,12 +944,12 @@
       "conversions": 0
     },
     {
-      "source": "fb_mwn",
+      "source": "fb_mwnd",
       "medium": "reel_comment",
-      "sessions": 7,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 6.53,
-      "event_count": 25,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 9.72,
+      "event_count": 10,
       "conversions": 0
     },
     {
@@ -932,15 +980,6 @@
       "conversions": 0
     },
     {
-      "source": "fb_mwnd",
-      "medium": "reel_comment",
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 6,
-      "conversions": 0
-    },
-    {
       "source": "(not set)",
       "medium": "(not set)",
       "sessions": 1,
@@ -953,13 +992,13 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 24,
-      "engaged_sessions": 4
+      "sessions": 26,
+      "engaged_sessions": 5
     },
     {
       "state": "North Carolina",
-      "sessions": 10,
-      "engaged_sessions": 3
+      "sessions": 11,
+      "engaged_sessions": 4
     },
     {
       "state": "Virginia",
@@ -1012,6 +1051,11 @@
       "engaged_sessions": 1
     },
     {
+      "state": "New Jersey",
+      "sessions": 1,
+      "engaged_sessions": 1
+    },
+    {
       "state": "New York",
       "sessions": 1,
       "engaged_sessions": 1
@@ -1020,11 +1064,6 @@
       "state": "Washington",
       "sessions": 1,
       "engaged_sessions": 1
-    },
-    {
-      "state": "Tennessee",
-      "sessions": 1,
-      "engaged_sessions": 0
     }
   ]
 }
