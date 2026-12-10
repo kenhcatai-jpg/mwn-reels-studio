@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-10T21:35:08+07:00",
+  "updated_at": "2026-12-10T21:42:58+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 265,
+    "ttfb_ms": 136,
     "seo_score": 100,
     "published_articles": 262,
     "sitemap_urls": 322,
@@ -18,14 +18,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 265
+        "ms": 136
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 396,
+        "ms": 271,
         "detail": "322 URL"
       },
       {
@@ -33,14 +33,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 271
+        "ms": 128
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 177,
+        "ms": 92,
         "detail": "20 mục"
       },
       {
@@ -113,7 +113,7 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 265,
+      "ttfb_ms": 136,
       "seo_score": 100,
       "published_articles": 262,
       "sitemap_urls": 322
@@ -574,8 +574,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 30,
-        "pageviews": 30
+        "visits": 32,
+        "pageviews": 32
       },
       {
         "date": "2026-12-11",
@@ -626,7 +626,7 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 2
+        "visits": 4
       }
     ],
     "channels": [
@@ -636,7 +636,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 75
+        "visits": 77
       },
       {
         "name": "Direct",
@@ -656,7 +656,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 36
+        "visits": 37
       },
       {
         "source": "YouTube",
@@ -679,14 +679,14 @@
         "visits": 7
       },
       {
-        "source": "fb_usfd",
+        "source": "fb_mwn",
         "channel": "Social (Facebook/MXH)",
         "visits": 5
       },
       {
-        "source": "fb_mwn",
+        "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 4
+        "visits": 5
       },
       {
         "source": "Facebook",
@@ -716,7 +716,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 113
+        "visits": 115
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -737,7 +737,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 14
+        "visits": 16
       },
       {
         "code": "IE",
@@ -841,6 +841,12 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/fbi-director-kash-patel-made-unannounced-russia-visit-us-confirm-772eb9.html",
+        "title": "FBI Director Kash Patel made unannounced Russia visit, US confirms — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/fbi-director-kash-patel-made-unannounced-russia-visit-us-confirm-772eb9.html"
+      },
+      {
         "path": "/articles/texas-virtual-power-plant-pilot-how-home-battery-plans-protect-u-91a02b.html",
         "title": "Texas Virtual Power Plant Pilot: How Home Battery Plans Protect U.S. Households During Blackouts — MWN",
         "views": 2,
@@ -851,12 +857,6 @@
         "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
-      },
-      {
-        "path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
-        "title": "Aerial footage shows tornado destruction in Arkansas as severe weather hits southern US – video — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html"
       }
     ]
   },
@@ -864,7 +864,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T21:35:26+07:00",
+    "updated_at": "2026-12-10T21:43:15+07:00",
     "summary": {
       "total_views": 117,
       "total_sessions": 104,

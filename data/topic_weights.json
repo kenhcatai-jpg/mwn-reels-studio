@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T21:35:28+07:00",
+  "updated_at": "2026-12-10T21:43:16+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -97,7 +97,7 @@
     "Readiness"
   ],
   "channel_signals": {
-    "facebook": 64,
+    "facebook": 66,
     "bluesky": 0,
     "pinterest": 0,
     "youtube": 8,
