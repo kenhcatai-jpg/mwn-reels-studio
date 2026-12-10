@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T02:11:17+07:00",
+  "updated_at": "2026-12-11T04:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 194,
+    "ttfb_ms": 237,
     "seo_score": 100,
-    "published_articles": 275,
-    "sitemap_urls": 335,
+    "published_articles": 281,
+    "sitemap_urls": 341,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 194
+        "ms": 237
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 206,
-        "detail": "335 URL"
+        "ms": 72,
+        "detail": "341 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 287
+        "ms": 90
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 195,
+        "ms": 240,
         "detail": "20 mục"
       },
       {
@@ -112,10 +112,10 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 194,
+      "ttfb_ms": 237,
       "seo_score": 100,
-      "published_articles": 275,
-      "sitemap_urls": 335
+      "published_articles": 281,
+      "sitemap_urls": 341
     }
   ],
   "traffic": {
@@ -578,8 +578,8 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 11,
-        "pageviews": 11
+        "visits": 14,
+        "pageviews": 14
       }
     ],
     "fb_daily": [
@@ -625,7 +625,7 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 12
+        "visits": 14
       }
     ],
     "channels": [
@@ -635,11 +635,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 85
+        "visits": 87
       },
       {
         "name": "Direct",
-        "visits": 37
+        "visits": 38
       },
       {
         "name": "Referral",
@@ -650,12 +650,12 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 40
+        "visits": 41
       },
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 37
+        "visits": 38
       },
       {
         "source": "Google",
@@ -685,7 +685,7 @@
       {
         "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 5
+        "visits": 6
       },
       {
         "source": "Facebook",
@@ -715,7 +715,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 127
+        "visits": 130
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -726,7 +726,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 72
+        "visits": 74
       },
       {
         "code": "VN",
@@ -741,7 +741,7 @@
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 15
+        "visits": 16
       },
       {
         "code": "CA",
@@ -800,7 +800,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 8,
+        "views": 9,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -840,6 +840,12 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/gatwick-airport-announces-7bn-investment-acb67b.html",
+        "title": "Gatwick Airport announces £7bn investment — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/gatwick-airport-announces-7bn-investment-acb67b.html"
+      },
+      {
         "path": "/articles/nvidia-cuts-jensen-huang-s-salary-to-1-and-warns-of-potential-fi-1cb55e.html",
         "title": "Nvidia cuts Jensen Huang's pay to $1 and warns of potential fines after alleged China spy scandal — MWN",
         "views": 2,
@@ -850,12 +856,6 @@
         "title": "NOAA advances the future of fire detection — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html"
-      },
-      {
-        "path": "/articles/jensen-huang-returns-to-capitol-hill-for-grilling-by-house-intel-8c4da3.html",
-        "title": "Nvidia CEO Jensen Huang to Testify Before House Intelligence Panel in Closed-Door Hearing — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/jensen-huang-returns-to-capitol-hill-for-grilling-by-house-intel-8c4da3.html"
       }
     ]
   },
@@ -863,13 +863,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T02:11:36+07:00",
+    "updated_at": "2026-12-11T04:11:37+07:00",
     "summary": {
-      "total_views": 123,
-      "total_sessions": 110,
-      "total_engaged_sessions": 41,
-      "avg_session_duration_sec": 37.79,
-      "scroll_events": 18,
+      "total_views": 131,
+      "total_sessions": 118,
+      "total_engaged_sessions": 44,
+      "avg_session_duration_sec": 36.07,
+      "scroll_events": 21,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 0,
@@ -907,6 +907,19 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+        "screen_page_views": 6,
+        "sessions": 6,
+        "engaged_sessions": 4,
+        "average_session_duration": 27.57,
+        "scroll_events": 5,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
         "screen_page_views": 4,
         "sessions": 4,
@@ -926,19 +939,6 @@
         "engaged_sessions": 2,
         "average_session_duration": 29.62,
         "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 4,
-        "sessions": 4,
-        "engaged_sessions": 2,
-        "average_session_duration": 24.2,
-        "scroll_events": 3,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1013,10 +1013,10 @@
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 7,
+        "sessions": 8,
         "engaged_sessions": 1,
-        "avg_duration_sec": 4.49,
-        "event_count": 22,
+        "avg_duration_sec": 3.93,
+        "event_count": 25,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1025,10 +1025,10 @@
         "alerts_state_changes": 0
       },
       "fb_usfd": {
-        "sessions": 8,
+        "sessions": 9,
         "engaged_sessions": 4,
-        "avg_duration_sec": 25.6,
-        "event_count": 34,
+        "avg_duration_sec": 22.75,
+        "event_count": 37,
         "conversions": 0,
         "custom_conversions": 2,
         "elesurvivor_clicks": 0,
@@ -1037,10 +1037,10 @@
         "alerts_state_changes": 0
       },
       "fb_atw": {
-        "sessions": 6,
+        "sessions": 7,
         "engaged_sessions": 3,
-        "avg_duration_sec": 12.12,
-        "event_count": 23,
+        "avg_duration_sec": 10.39,
+        "event_count": 26,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1124,8 +1124,13 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 23,
+        "sessions": 24,
         "engaged_sessions": 4
+      },
+      {
+        "state": "North Carolina",
+        "sessions": 10,
+        "engaged_sessions": 3
       },
       {
         "state": "Virginia",
@@ -1133,13 +1138,8 @@
         "engaged_sessions": 0
       },
       {
-        "state": "North Carolina",
-        "sessions": 9,
-        "engaged_sessions": 3
-      },
-      {
         "state": "Texas",
-        "sessions": 5,
+        "sessions": 6,
         "engaged_sessions": 1
       },
       {
@@ -1173,7 +1173,22 @@
         "engaged_sessions": 1
       },
       {
+        "state": "Nevada",
+        "sessions": 1,
+        "engaged_sessions": 1
+      },
+      {
+        "state": "New York",
+        "sessions": 1,
+        "engaged_sessions": 1
+      },
+      {
         "state": "California",
+        "sessions": 1,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "Tennessee",
         "sessions": 1,
         "engaged_sessions": 0
       }
