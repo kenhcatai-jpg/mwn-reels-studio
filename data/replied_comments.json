@@ -38,5 +38,27 @@
     "reply_text": "Some argue rate hikes are a tool to cool inflation, while others see them as a threat to growth. Do you view this move as a necessary fix or a policy mistake?",
     "reply_id": "122104466157571766_2940886099609828",
     "replied_at": "2026-12-09T22:15:47.452948+00:00"
+  },
+  {
+    "comment_id": "122104688265571766_1193395123130215",
+    "platform": "facebook",
+    "channel": "usfd",
+    "page_id": "1484406524758332",
+    "post_id": "1713053056884146",
+    "reply_style": "flip_question",
+    "reply_text": "It’s a major shift in how legal standards are being guarded. Do you think these accommodations compromise the integrity of the profession?",
+    "reply_id": "122104688265571766_2382285069295409",
+    "replied_at": "2026-12-10T04:16:02.060018+00:00"
+  },
+  {
+    "comment_id": "122107994721567869_1492601692972537",
+    "platform": "facebook",
+    "channel": "mwn",
+    "page_id": "1531460410046280",
+    "post_id": "1138622232312662",
+    "reply_style": "fact_nudge",
+    "reply_text": "Her final speech actually focused on the fragility of democracy. We have the full report in the first comment.",
+    "reply_id": "122107994721567869_1185775800453049",
+    "replied_at": "2026-12-10T04:16:21.761662+00:00"
   }
 ]
