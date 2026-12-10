@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-11T04:11:37+07:00",
+  "updated_at": "2026-12-11T04:51:23+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 131,
-    "total_sessions": 118,
-    "total_engaged_sessions": 44,
-    "avg_session_duration_sec": 36.07,
-    "scroll_events": 21,
+    "total_views": 135,
+    "total_sessions": 122,
+    "total_engaged_sessions": 47,
+    "avg_session_duration_sec": 35.8,
+    "scroll_events": 24,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 0,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 13,
+    "deep_read_pages": 14,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -34,6 +34,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+      "screen_page_views": 7,
+      "sessions": 7,
+      "engaged_sessions": 5,
+      "average_session_duration": 33.02,
+      "scroll_events": 6,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/alerts.html",
       "screen_page_views": 11,
       "sessions": 6,
@@ -44,19 +57,6 @@
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 1,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 6,
-      "sessions": 6,
-      "engaged_sessions": 4,
-      "average_session_duration": 27.57,
-      "scroll_events": 5,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
     {
@@ -177,6 +177,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "average_session_duration": 4.76,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/senator-hawley-introduces-a-data-center-moratorium-bill-the-firs-b2b842.html",
       "screen_page_views": 3,
       "sessions": 3,
@@ -234,6 +247,19 @@
       "sessions": 2,
       "engaged_sessions": 1,
       "average_session_duration": 15.39,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/jensen-huang-returns-to-capitol-hill-for-grilling-by-house-intel-8c4da3.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 15.26,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -450,19 +476,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -554,7 +567,7 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/jensen-huang-returns-to-capitol-hill-for-grilling-by-house-intel-8c4da3.html",
+      "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -567,7 +580,7 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
+      "page_path": "/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -707,10 +720,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 8,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 3.93,
-      "event_count": 25,
+      "sessions": 9,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 5.08,
+      "event_count": 31,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -731,10 +744,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 7,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 10.39,
-      "event_count": 26,
+      "sessions": 8,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 12.9,
+      "event_count": 31,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -743,10 +756,10 @@
       "alerts_state_changes": 0
     },
     "fb_agw": {
-      "sessions": 10,
+      "sessions": 11,
       "engaged_sessions": 2,
-      "avg_duration_sec": 6.25,
-      "event_count": 33,
+      "avg_duration_sec": 5.68,
+      "event_count": 36,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -790,7 +803,19 @@
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
-    "pinterest": {
+    "telegram": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "instagram": {
       "sessions": 0,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
@@ -837,10 +862,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 6,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 29.86,
-      "event_count": 35,
+      "sessions": 7,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 34.98,
+      "event_count": 41,
       "conversions": 0
     },
     {
@@ -855,28 +880,28 @@
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 7,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 10.39,
-      "event_count": 26,
+      "sessions": 8,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 12.9,
+      "event_count": 31,
       "conversions": 0
     },
     {
       "source": "fb_agw",
       "medium": "reel_comment",
-      "sessions": 8,
+      "sessions": 9,
       "engaged_sessions": 2,
-      "avg_duration_sec": 7.81,
-      "event_count": 27,
+      "avg_duration_sec": 6.94,
+      "event_count": 30,
       "conversions": 0
     },
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 6,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 5.24,
-      "event_count": 19,
+      "sessions": 7,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 6.53,
+      "event_count": 25,
       "conversions": 0
     },
     {
@@ -957,6 +982,11 @@
       "engaged_sessions": 0
     },
     {
+      "state": "California",
+      "sessions": 2,
+      "engaged_sessions": 1
+    },
+    {
       "state": "Colorado",
       "sessions": 2,
       "engaged_sessions": 0
@@ -987,9 +1017,9 @@
       "engaged_sessions": 1
     },
     {
-      "state": "California",
+      "state": "Washington",
       "sessions": 1,
-      "engaged_sessions": 0
+      "engaged_sessions": 1
     },
     {
       "state": "Tennessee",

@@ -1,75 +1,75 @@
 {
-  "updated_at": "2026-12-10T23:52:11+07:00",
+  "updated_at": "2026-12-11T04:51:24+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.26,
-    "Earth": 1.03,
-    "Business": 1.11,
+    "Readiness": 1.29,
+    "Earth": 1.02,
+    "Business": 1.25,
     "US & Canada": 1.6,
-    "Innovation": 1.37,
-    "World": 1.02,
-    "Culture": 1.02,
+    "Innovation": 1.39,
+    "World": 1.08,
+    "Culture": 1.01,
     "Sport": 0.9
   },
   "category_breakdown": [
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "sessions": 25,
-      "engaged_sessions": 10,
-      "avg_duration_sec": 18.1,
+      "sessions": 28,
+      "engaged_sessions": 11,
+      "avg_duration_sec": 16.7,
       "conversions": 3,
-      "score": 51.88
+      "score": 55.46
     },
     {
       "category": "Innovation",
-      "weight": 1.37,
-      "sessions": 13,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 7.4,
+      "weight": 1.39,
+      "sessions": 17,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 7.5,
       "conversions": 2,
-      "score": 34.97
+      "score": 38.46
     },
     {
       "category": "Readiness",
-      "weight": 1.26,
-      "sessions": 12,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 128.5,
+      "weight": 1.29,
+      "sessions": 14,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 114.6,
       "conversions": 1,
-      "score": 26.69
+      "score": 31.21
     },
     {
       "category": "Business",
-      "weight": 1.11,
-      "sessions": 8,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 17.3,
+      "weight": 1.25,
+      "sessions": 12,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 23.4,
       "conversions": 0,
-      "score": 15.83
+      "score": 27.88
+    },
+    {
+      "category": "World",
+      "weight": 1.08,
+      "sessions": 12,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 8.8,
+      "conversions": 0,
+      "score": 14.42
     },
     {
       "category": "Earth",
-      "weight": 1.03,
-      "sessions": 8,
+      "weight": 1.02,
+      "sessions": 9,
       "engaged_sessions": 3,
-      "avg_duration_sec": 8.7,
+      "avg_duration_sec": 7.7,
       "conversions": 0,
       "score": 9.64
     },
     {
-      "category": "World",
-      "weight": 1.02,
-      "sessions": 9,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 7.8,
-      "conversions": 0,
-      "score": 9.08
-    },
-    {
       "category": "Culture",
-      "weight": 1.02,
+      "weight": 1.01,
       "sessions": 2,
       "engaged_sessions": 2,
       "avg_duration_sec": 286.6,
@@ -92,10 +92,10 @@
     "Readiness"
   ],
   "channel_signals": {
-    "facebook": 66,
+    "facebook": 76,
     "bluesky": 0,
     "youtube": 8,
-    "search": 10
+    "search": 13
   },
   "top_pages": [
     {
@@ -110,11 +110,11 @@
     {
       "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
       "category": "Innovation",
-      "sessions": 1,
+      "sessions": 3,
       "engaged_sessions": 1,
-      "avg_duration_sec": 24.0,
+      "avg_duration_sec": 8.0,
       "conversions": 2,
-      "score": 23.9
+      "score": 23.63
     },
     {
       "page_path": "/alerts.html",
@@ -133,6 +133,15 @@
       "avg_duration_sec": 33.1,
       "conversions": 1,
       "score": 10.55
+    },
+    {
+      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+      "category": "Business",
+      "sessions": 7,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 33.0,
+      "conversions": 0,
+      "score": 19.55
     },
     {
       "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
@@ -155,15 +164,6 @@
     {
       "page_path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
       "category": "Earth",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 31.1,
-      "conversions": 0,
-      "score": 7.52
-    },
-    {
-      "page_path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
-      "category": "Innovation",
       "sessions": 2,
       "engaged_sessions": 2,
       "avg_duration_sec": 31.1,
