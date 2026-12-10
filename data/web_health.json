@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-10T23:45:46+07:00",
+  "updated_at": "2026-12-10T23:51:54+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 138,
+    "ttfb_ms": 101,
     "seo_score": 100,
     "published_articles": 268,
     "sitemap_urls": 328,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 138
+        "ms": 101
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 117,
+        "ms": 40,
         "detail": "328 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 108
+        "ms": 41
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 114,
+        "ms": 49,
         "detail": "20 mục"
       },
       {
@@ -104,7 +104,7 @@
     {
       "date": "2026-12-10",
       "status_code": 200,
-      "ttfb_ms": 138,
+      "ttfb_ms": 101,
       "seo_score": 100,
       "published_articles": 268,
       "sitemap_urls": 328
@@ -855,7 +855,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-10T23:46:04+07:00",
+    "updated_at": "2026-12-10T23:52:09+07:00",
     "summary": {
       "total_views": 118,
       "total_sessions": 105,
