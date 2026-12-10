@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 5 Facebook Fanpages + Bluesky).
+Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 5 Facebook Fanpages + Bluesky + Instagram @mwnwire).
 - Scans real reader comments directly on each Reel's video ID (post_id) across all 5 Fanpages
   using each Page's own live Graph API token (with Composio fallback).
 - Sends TRUE nested replies directly under each reader's comment using each Page's own live Graph API token
   (fetched in memory from FACEBOOK_LIST_MANAGED_PAGES) so every reply appears under the exact Author Page.
+- Scans recent Instagram Reels on @mwnwire via Composio, filters spam/emoji-only/own comments,
+  and replies selectively (capped at 4/day) with zero URLs in comments.
 - Adaptive selective reply rate: 100% when comment volume is small (<=3), 55-75% for 4-8, 25-45% for >8.
 - Generates calm, concise 1-2 sentence U.S. newsroom replies via gemini-3-flash-preview (key rotation).
 """
@@ -12,6 +14,7 @@ import argparse
 import json
 import os
 import random
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -73,6 +76,40 @@ BANNED_AI_REPLY_PATTERNS = (
 )
 
 FORBIDDEN_URL_TOKENS = ("http://", "https://", "www.", "mwnwire.live", "elesurvivor.com")
+
+TARGET_IG_USERNAME = "mwnwire"
+TARGET_IG_USER_ID = "29548820724745424"
+IG_MAX_REELS_SCAN = 10
+IG_MAX_REPLIES_PER_DAY = 4
+IG_MAX_REPLIES_PER_RUN = 3
+IG_URL_DOMAIN_RE = re.compile(
+    r"(https?://|www\.|\b[a-z0-9-]+\.(?:com|net|org|live|io|gov|edu|co|us|me|ly)\b)",
+    re.IGNORECASE,
+)
+IG_SPAM_KEYWORDS = (
+    "whatsapp", "telegram", "crypto", "forex", "invest now", "dm me", "dm for",
+    "check my bio", "link in bio", "follow me", "follow back", "f4f", "l4l",
+    "promo", "promote", "collab", "make money", "cashapp", "venmo", "onlyfans",
+    "click my profile", "burn in hell", "kill yourself", "aatankwadi", "saale",
+)
+IG_REPLY_STYLE_OPTIONS = {
+    "flip_question": (
+        "Flip Question",
+        "Briefly acknowledge the reader's point in a few natural words, then ask ONE crisp follow-up question back so they want to reply again.",
+    ),
+    "two_sides": (
+        "Two Sides",
+        "Lightly raise the opposing or alternative angle in a neutral, non-partisan way, then ask which side they lean toward.",
+    ),
+    "fact_nudge": (
+        "Fact Nudge",
+        "Add ONE small concrete detail or context from the story (never invent facts); NEVER include any URL, link, or domain name.",
+    ),
+    "short_human": (
+        "Short Human",
+        "Write ONE ultra-short, natural sentence (<= 120 characters) like a real American newsroom editor—casual, sharp, zero filler.",
+    ),
+}
 
 
 def load_winning_strategy() -> dict:
@@ -545,9 +582,468 @@ def process_bluesky(handle: str, app_pw: str, seen: set[str], mark_seen, dry_run
     return replied_cnt
 
 
+def mcp_call_raw(comp_key: str, tool_name: str, arguments: dict, timeout: int = 60) -> dict:
+    payload = json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": tool_name, "arguments": arguments},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        COMP_URL,
+        data=payload,
+        method="POST",
+        headers={
+            "x-consumer-api-key": comp_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": UA,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read().decode("utf-8", errors="ignore")
+    for line in raw.splitlines():
+        if line.startswith("data: "):
+            return json.loads(line[6:])
+    try:
+        return json.loads(raw)
+    except Exception:
+        return {"raw": raw}
+
+
+def unwrap_mcp_text(resp: dict) -> dict:
+    if not isinstance(resp, dict):
+        return {}
+    try:
+        txt = resp.get("result", {}).get("content", [{}])[0].get("text")
+        if isinstance(txt, str) and txt.strip():
+            return json.loads(txt)
+    except Exception:
+        pass
+    return resp
+
+
+def mcp_exec_account(comp_key: str, tool_slug: str, arguments: dict, account: str = "", timeout: int = 60) -> dict:
+    item = {"tool_slug": tool_slug, "arguments": arguments}
+    if account:
+        item["account"] = account
+    return mcp_call_raw(
+        comp_key,
+        "COMPOSIO_MULTI_EXECUTE_TOOL",
+        {"sync_response_to_workbench": False, "tools": [item]},
+        timeout=timeout,
+    )
+
+
+def extract_composio_result(resp: dict) -> tuple[bool, dict, str]:
+    inner = unwrap_mcp_text(resp)
+    results = inner.get("data", {}).get("results") or []
+    first = results[0] if results else {}
+    tool_resp = first.get("response") or {}
+    ok = bool(
+        tool_resp.get("successful") is True
+        or (first.get("successful") is True and not first.get("error"))
+        or (inner.get("successful") is True and not inner.get("error") and tool_resp.get("data"))
+    )
+    err = (
+        tool_resp.get("error")
+        or first.get("error")
+        or inner.get("error")
+        or json.dumps(inner)[:400]
+    )
+    return ok, (tool_resp.get("data") or {}), str(err)
+
+
+def is_ig_permission_error(msg: str) -> bool:
+    low = (msg or "").lower()
+    return any(
+        k in low
+        for k in (
+            "instagram_manage_comments",
+            "permission",
+            "(#10)",
+            "(#200)",
+            "code 10",
+            "code 200",
+            "oauth",
+            "missing scope",
+            "not authorized",
+            "403",
+        )
+    )
+
+
+def resolve_instagram_account(comp_key: str) -> tuple[str, str, str]:
+    resp = mcp_call_raw(
+        comp_key,
+        "COMPOSIO_MANAGE_CONNECTIONS",
+        {"toolkits": [{"name": "instagram", "action": "list"}]},
+    )
+    inner = unwrap_mcp_text(resp)
+    accounts = (
+        inner.get("data", {})
+        .get("results", {})
+        .get("instagram", {})
+        .get("accounts", [])
+    )
+    active = [a for a in accounts if isinstance(a, dict) and str(a.get("status", "")).lower() == "active"]
+    if not active:
+        raise RuntimeError(f"No active Instagram connection in Composio: {json.dumps(inner)[:300]}")
+
+    chosen = None
+    for acc in active:
+        u = acc.get("user_info") or {}
+        if (
+            (u.get("username") or "").lower() == TARGET_IG_USERNAME.lower()
+            or str(u.get("id") or "") == TARGET_IG_USER_ID
+        ):
+            chosen = acc
+            break
+    if not chosen:
+        chosen = next((a for a in active if a.get("is_default")), active[0])
+
+    account_id = str(chosen["id"])
+    uinfo = chosen.get("user_info") or {}
+    ig_user_id = str(uinfo.get("id") or TARGET_IG_USER_ID)
+    username = str(uinfo.get("username") or TARGET_IG_USERNAME)
+
+    info_resp = mcp_exec_account(comp_key, "INSTAGRAM_GET_USER_INFO", {"ig_user_id": "me"}, account=account_id)
+    ok, data, err = extract_composio_result(info_resp)
+    if ok and isinstance(data, dict):
+        ig_user_id = str(data.get("id") or data.get("user_id") or ig_user_id)
+        username = str(data.get("username") or username)
+    else:
+        print(f"[IG WARN] INSTAGRAM_GET_USER_INFO fallback to connection metadata ({err[:140]})")
+
+    return account_id, ig_user_id, username
+
+
+def is_worthy_ig_comment(text: str) -> bool:
+    t = (text or "").strip()
+    if not t:
+        return False
+    low = t.lower()
+    if IG_URL_DOMAIN_RE.search(low):
+        return False
+    if any(w in low for w in IG_SPAM_KEYWORDS):
+        return False
+    # Strip @mentions and non-alphanumeric characters to reject 1-2 emoji-only or tag-only comments
+    no_mentions = re.sub(r"@[a-zA-Z0-9._]+", " ", t)
+    words = re.findall(r"[a-zA-Z0-9']+", no_mentions)
+    alnum_len = sum(len(w) for w in words)
+    if alnum_len < 8:
+        return False
+    if len(words) < 2 and not (len(words) == 1 and len(words[0]) >= 10 and "?" in no_mentions):
+        return False
+    return True
+
+
+def is_valid_ig_reply(txt: str) -> bool:
+    if not txt or len(txt) < 12 or len(txt) > 280:
+        return False
+    if txt.isupper():
+        return False
+    if IG_URL_DOMAIN_RE.search(txt):
+        return False
+    return is_valid_human_reply(txt)
+
+
+def count_ig_replies_today(seen_list: list) -> int:
+    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    cnt = 0
+    for item in seen_list:
+        if not isinstance(item, dict):
+            continue
+        cid = str(item.get("comment_id") or "")
+        if item.get("platform") != "instagram" and not cid.startswith("ig:"):
+            continue
+        replied_at = str(item.get("replied_at") or "")
+        if replied_at.startswith(today_utc):
+            cnt += 1
+    return cnt
+
+
+def ai_write_ig_reply(
+    story_title: str,
+    reader_comment: str,
+    reply_style: str = "flip_question",
+    story_context: str = "",
+) -> str | None:
+    if not GEMINI_KEYS:
+        print("[AI WARN] No Gemini API keys configured.")
+        return None
+    style_label, style_rule = IG_REPLY_STYLE_OPTIONS.get(reply_style, IG_REPLY_STYLE_OPTIONS["flip_question"])
+    max_len = 120 if reply_style == "short_human" else 200
+    sys_prompt = (
+        "You are a calm, sharp American newsroom editor at Meridian World News (@mwnwire) on Instagram.\n"
+        "Write a brief, natural reply directly answering a reader's comment under our Instagram Reel.\n"
+        f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"
+        "STRICT RULES:\n"
+        "- 1 to 2 short English sentences maximum (<= 200 characters total; <= 120 chars for Short Human).\n"
+        "- Directly address the reader's question or point.\n"
+        "- Sound like a real human journalist—NEVER use AI clichés ('Thanks for sharing!', 'Great point!', 'Interesting perspective!', 'Well said!').\n"
+        "- ABSOLUTELY NEVER include any URL, link, domain name, hashtag, or all-caps text.\n"
+        "- ONLY if the reader explicitly asks where to read more, asks for the full story, source, link, or tracker, gently end with: \"Full report and live 50-state tracker are in our bio link.\" Otherwise do NOT mention the bio link.\n"
+        "- Return ONLY plain text."
+    )
+    user_txt = (
+        f"Our Reel: {story_title or 'MWN U.S. News Update'}\n"
+        + (f"Context: {story_context[:240]}\n" if story_context else "")
+        + f"Reader comment: {reader_comment[:400]}"
+    )
+    for model in GEMINI_MODELS:
+        gen_cfg: dict = {"temperature": 0.72, "maxOutputTokens": 512}
+        if "gemini-3-flash" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        payload = {
+            "systemInstruction": {"parts": [{"text": sys_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
+            "generationConfig": gen_cfg,
+        }
+        start_idx = KEY_IDX.get(model, 0)
+        for idx in range(start_idx, len(GEMINI_KEYS)):
+            key = GEMINI_KEYS[idx]
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            try:
+                res = http_json(url, payload)
+                cand = (res.get("candidates") or [{}])[0]
+                parts = cand.get("content", {}).get("parts") or []
+                txt = " ".join(
+                    p.get("text", "").strip() for p in parts if not p.get("thought") and p.get("text")
+                ).strip().strip('"').strip()
+                txt = " ".join(txt.split())
+                if len(txt) > max_len:
+                    pos = max(txt[:max_len].rfind("."), txt[:max_len].rfind("?"), txt[:max_len].rfind("!"))
+                    if pos >= 14:
+                        txt = txt[: pos + 1]
+                if txt and txt[-1] not in ".?!":
+                    txt += "."
+                if is_valid_ig_reply(txt):
+                    return txt
+                print(f"[IG AI WARN] model={model} key#{idx + 1} rejected_output len={len(txt)} preview={txt[:60]!r}")
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", errors="ignore")[:180].replace("\n", " ")
+                print(f"[IG AI WARN] model={model} key#{idx + 1} HTTP {e.code}: {body}")
+                if e.code in (429, 403, 400, 404, 500, 503):
+                    KEY_IDX[model] = idx + 1
+                    continue
+            except Exception as e:
+                print(f"[IG AI WARN] model={model} key#{idx + 1} exc={e}")
+                continue
+    return None
+
+
+def process_instagram(comp_key: str, seen: set[str], seen_list: list, mark_seen, dry_run: bool, strategy: dict | None = None) -> int:
+    strategy = strategy or {}
+    try:
+        used_today = count_ig_replies_today(seen_list)
+        remaining_today = max(0, IG_MAX_REPLIES_PER_DAY - used_today)
+        if remaining_today <= 0 and not dry_run:
+            print(f"[IG] Daily reply cap reached ({used_today}/{IG_MAX_REPLIES_PER_DAY}). Skipping.")
+            return 0
+
+        account_id, ig_user_id, own_username = resolve_instagram_account(comp_key)
+        print(f"[IG] Connected @{own_username} (account={account_id}, ig_user_id={ig_user_id}, today={used_today}/{IG_MAX_REPLIES_PER_DAY})")
+
+        # Build up to IG_MAX_REELS_SCAN (10) recent Reels from data/ig_posted.json + live IG media endpoint
+        reels: list[dict] = []
+        seen_media_ids: set[str] = set()
+        ig_posted_path = Path("data/ig_posted.json")
+        if ig_posted_path.exists():
+            try:
+                ig_posted = json.loads(ig_posted_path.read_text(encoding="utf-8-sig"))
+                for item in reversed(ig_posted):
+                    mid = str(item.get("ig_media_id") or "").strip()
+                    if mid and mid not in seen_media_ids:
+                        seen_media_ids.add(mid)
+                        reels.append({
+                            "id": mid,
+                            "title": item.get("title") or "",
+                            "caption": item.get("caption") or "",
+                        })
+                        if len(reels) >= IG_MAX_REELS_SCAN:
+                            break
+            except Exception as e:
+                print(f"[IG WARN] Could not read data/ig_posted.json: {str(e)[:120]}")
+
+        if len(reels) < IG_MAX_REELS_SCAN:
+            m_resp = mcp_exec_account(
+                comp_key,
+                "INSTAGRAM_GET_IG_USER_MEDIA",
+                {
+                    "ig_user_id": ig_user_id,
+                    "fields": "id,caption,media_type,media_product_type,timestamp,username,comments_count",
+                    "limit": 15,
+                },
+                account=account_id,
+            )
+            mok, mdata, merr = extract_composio_result(m_resp)
+            if mok:
+                media_items = mdata.get("data") or []
+                for m in media_items:
+                    mid = str(m.get("id") or "").strip()
+                    if not mid or mid in seen_media_ids:
+                        continue
+                    mtype = str(m.get("media_type") or "").upper()
+                    mprod = str(m.get("media_product_type") or "").upper()
+                    if mprod and mprod != "REELS" and mtype != "VIDEO":
+                        continue
+                    seen_media_ids.add(mid)
+                    cap = str(m.get("caption") or "")
+                    reels.append({
+                        "id": mid,
+                        "title": cap.splitlines()[0][:120] if cap else "",
+                        "caption": cap,
+                    })
+                    if len(reels) >= IG_MAX_REELS_SCAN:
+                        break
+            else:
+                if is_ig_permission_error(merr):
+                    print(f"[IG PERMISSION WARN] Cannot list @mwnwire media: {merr[:200]}")
+                    return 0
+                print(f"[IG WARN] INSTAGRAM_GET_IG_USER_MEDIA failed: {merr[:180]}")
+
+        if not reels:
+            print("[IG] No recent Reels found to scan.")
+            return 0
+
+        scanned_reels = 0
+        candidates: list[dict] = []
+        for reel in reels[:IG_MAX_REELS_SCAN]:
+            mid = reel["id"]
+            scanned_reels += 1
+            c_resp = mcp_exec_account(
+                comp_key,
+                "INSTAGRAM_GET_IG_MEDIA_COMMENTS",
+                {
+                    "ig_media_id": mid,
+                    "fields": "id,text,username,timestamp,like_count,from,hidden,parent_id,replies{id,text,username,from}",
+                    "limit": 50,
+                },
+                account=account_id,
+            )
+            cok, cdata, cerr = extract_composio_result(c_resp)
+            if not cok and not is_ig_permission_error(cerr):
+                # Retry without nested replies field in case Graph API rejects it
+                c_resp = mcp_exec_account(
+                    comp_key,
+                    "INSTAGRAM_GET_IG_MEDIA_COMMENTS",
+                    {
+                        "ig_media_id": mid,
+                        "fields": "id,text,username,timestamp,like_count,from,hidden,parent_id",
+                        "limit": 50,
+                    },
+                    account=account_id,
+                )
+                cok, cdata, cerr = extract_composio_result(c_resp)
+
+            if not cok:
+                if is_ig_permission_error(cerr):
+                    print(f"[IG PERMISSION WARN] Cannot read comments (missing instagram_manage_comments?): {cerr[:220]}")
+                    return 0
+                print(f"[IG WARN] Failed to read comments for media={mid}: {cerr[:180]}")
+                continue
+
+            comments = cdata.get("data") or []
+            for c in comments:
+                cid = str(c.get("id") or "").strip()
+                seen_key = f"ig:{cid}"
+                if not cid or seen_key in seen:
+                    continue
+                if c.get("hidden") is True:
+                    continue
+                c_user = str(c.get("username") or (c.get("from") or {}).get("username") or "").strip()
+                c_uid = str((c.get("from") or {}).get("id") or "").strip()
+                if c_user.lower() == own_username.lower() or (c_uid and c_uid == ig_user_id):
+                    continue
+                existing_replies = (c.get("replies") or {}).get("data") or []
+                if any(
+                    str(r.get("username") or (r.get("from") or {}).get("username") or "").lower() == own_username.lower()
+                    or (str((r.get("from") or {}).get("id") or "") == ig_user_id)
+                    for r in existing_replies
+                ):
+                    mark_seen(seen_key)
+                    continue
+                msg = str(c.get("text") or "").strip()
+                if not is_worthy_ig_comment(msg):
+                    mark_seen(seen_key)
+                    continue
+                candidates.append({
+                    "cid": cid,
+                    "seen_key": seen_key,
+                    "media_id": mid,
+                    "title": reel.get("title") or "",
+                    "story_context": reel.get("caption") or "",
+                    "msg": msg,
+                })
+
+        eff_prob = adaptive_reply_prob(len(candidates))
+        print(f"[IG SCAN] scanned_reels={scanned_reels} eligible_comments={len(candidates)} reply_rate={int(eff_prob * 100)}% daily_quota={used_today}/{IG_MAX_REPLIES_PER_DAY}")
+
+        max_this_run = min(IG_MAX_REPLIES_PER_RUN, max(1, remaining_today) if dry_run else remaining_today)
+        replied_cnt = 0
+        ch_strat = get_channel_reply_strategy(strategy, "instagram")
+        for cand in candidates:
+            if replied_cnt >= max_this_run:
+                break
+            seen_key = cand["seen_key"]
+            cid = cand["cid"]
+            mid = cand["media_id"]
+            msg = cand["msg"]
+            if random.random() > eff_prob:
+                print(f"[IG SKIP {int(eff_prob * 100)}%] {msg[:60]}")
+                mark_seen(seen_key)
+                continue
+            r_style = pick_reply_style(ch_strat)
+            reply_txt = ai_write_ig_reply(
+                cand["title"],
+                msg,
+                reply_style=r_style,
+                story_context=cand.get("story_context", ""),
+            )
+            if not reply_txt:
+                print(f"[IG AI SKIP] {msg[:60]}")
+                continue
+            print(f"[IG REPLY:{r_style}] @{own_username} -> {reply_txt}")
+            if dry_run:
+                replied_cnt += 1
+                continue
+
+            time.sleep(random.randint(4, 10))
+            r_resp = mcp_exec_account(
+                comp_key,
+                "INSTAGRAM_POST_IG_COMMENT_REPLIES",
+                {"ig_comment_id": cid, "message": reply_txt},
+                account=account_id,
+            )
+            rok, rdata, rerr = extract_composio_result(r_resp)
+            if not rok:
+                if is_ig_permission_error(rerr):
+                    print(f"[IG PERMISSION WARN] Reply blocked (missing instagram_manage_comments?): {rerr[:220]}")
+                    break
+                print(f"[IG REPLY WARN] Failed to reply cid={cid}: {rerr[:180]}")
+                continue
+            reply_id = str(rdata.get("id") or "")
+            mark_seen(seen_key, {
+                "platform": "instagram",
+                "channel": "instagram",
+                "page_id": ig_user_id,
+                "post_id": mid,
+                "reply_style": r_style,
+                "reply_text": reply_txt,
+                "reply_id": reply_id,
+            })
+            replied_cnt += 1
+        return replied_cnt
+    except Exception as e:
+        print(f"[IG WARN] Instagram auto-reply failed safely (FB/Bluesky unaffected): {str(e)[:220]}")
+        return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--only", choices=("all", "fb", "bsky", "ig"), default="all")
     args = ap.parse_args()
     print(f"[AUTO-REPLY] Loaded Gemini keys: {len(GEMINI_KEYS)}, models: {GEMINI_MODELS}")
 
@@ -582,13 +1078,26 @@ def main():
     strategy = load_winning_strategy()
     total = 0
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
-    if comp_key:
-        total += process_facebook(comp_key, seen, mark_seen, args.dry_run, strategy)
+    if comp_key and args.only in ("all", "fb"):
+        try:
+            total += process_facebook(comp_key, seen, mark_seen, args.dry_run, strategy)
+        except Exception as e:
+            print(f"[FB WARN] Facebook auto-reply failed: {str(e)[:220]}")
 
     b_handle = os.environ.get("BSKY_HANDLE", "").strip()
     b_pw = os.environ.get("BSKY_APP_PASSWORD", "").strip()
-    if b_handle and b_pw:
-        total += process_bluesky(b_handle, b_pw, seen, mark_seen, args.dry_run, strategy)
+    if b_handle and b_pw and args.only in ("all", "bsky"):
+        try:
+            total += process_bluesky(b_handle, b_pw, seen, mark_seen, args.dry_run, strategy)
+        except Exception as e:
+            print(f"[BSKY WARN] Bluesky auto-reply failed: {str(e)[:220]}")
+
+    ig_comp_key = (os.environ.get("IG_COMPOSIO_API_KEY") or comp_key).strip()
+    if ig_comp_key and args.only in ("all", "ig"):
+        try:
+            total += process_instagram(ig_comp_key, seen, seen_list, mark_seen, args.dry_run, strategy)
+        except Exception as e:
+            print(f"[IG ERROR] Unhandled Instagram auto-reply error (FB/Bluesky unaffected): {str(e)[:220]}")
 
     if not args.dry_run and dirty[0]:
         try:

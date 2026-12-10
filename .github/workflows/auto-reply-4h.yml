@@ -1,4 +1,4 @@
-name: Selective Reader Comment Auto-Reply (FB + Bluesky)
+name: Selective Reader Comment Auto-Reply (FB + Bluesky + Instagram)
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Reply selectively (20-40%) to real reader comments on all 5 Fanpages & Bluesky
+      - name: Reply selectively to real reader comments on all 5 Fanpages, Bluesky & Instagram (@mwnwire)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
