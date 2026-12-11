@@ -6,7 +6,7 @@ AI-Vision-Guided Multi-Source Public-Domain & Royalty-Free Video B-Roll Fetcher.
    and pick the single most visually relevant, editorial-grade clip for the story!
 3. Falls back cleanly to keyword-tag overlap scoring if API keys are unavailable.
 """
-import argparse, base64, json, os, random, re, urllib.error, urllib.parse, urllib.request
+import argparse, base64, io, json, os, random, re, subprocess, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
@@ -242,11 +242,196 @@ def search_nasa(query: str) -> str | None:
     return None
 
 
+def _get_ffmpeg_bin() -> str:
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+
+
+def _is_weather_topic(headline: str, channel: str) -> bool:
+    return channel == "agw" or bool(re.search(
+        r"\b(storm|hurricane|tornado|wildfire|blizzard|flood|el nino|heatwave|cyclone|weather|rain|snow|power grid|blackout|outage)\b",
+        (headline or "").lower(),
+    ))
+
+
+def _is_military_rescue_topic(headline: str, channel: str) -> bool:
+    return bool(re.search(
+        r"\b(pentagon|military|army|navy|air force|national guard|marine|f-16|jet|missile|defense|rescue|fema|wildfire|hurricane|flood|aviation|airport|infrastructure|war|strike|hormuz)\b",
+        (headline or "").lower(),
+    ))
+
+
+def _is_us_gov_topic(headline: str, channel: str) -> bool:
+    return channel == "usfd" or bool(re.search(
+        r"\b(white house|congress|senate|capitol|president|trump|biden|federal|supreme court|doj|fbi|agency|nasa|faa|usda|energy|policy|military|defense|fema)\b",
+        (headline or "").lower(),
+    ))
+
+
+def search_dvids_candidates(query: str) -> list[dict]:
+    key = os.environ.get("DVIDS_API_KEY", "").strip()
+    if not key:
+        return []
+    try:
+        url = f"https://api.dvidshub.net/search?type=video&q={urllib.parse.quote(query)}&max_results=8&api_key={urllib.parse.quote(key)}"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            results = json.loads(r.read().decode("utf-8")).get("results") or []
+        out = []
+        for it in results[:4]:
+            item_id = str(it.get("id") or "").strip()
+            mp4 = ""
+            thumb = it.get("thumbnail") or ""
+            if isinstance(it.get("files"), list):
+                for f in it["files"]:
+                    u = f.get("url") or f.get("src") or ""
+                    if ".mp4" in u.lower() and int(f.get("size") or 0) < 80_000_000:
+                        mp4 = u
+                        break
+            if not mp4 and item_id:
+                try:
+                    aurl = f"https://api.dvidshub.net/asset?id={urllib.parse.quote(item_id)}&api_key={urllib.parse.quote(key)}"
+                    areq = urllib.request.Request(aurl, headers={"User-Agent": UA})
+                    with urllib.request.urlopen(areq, timeout=10) as ar:
+                        adata = json.loads(ar.read().decode("utf-8")).get("results") or {}
+                    files = adata.get("files") if isinstance(adata, dict) else []
+                    for f in (files or []):
+                        u = f.get("url") or f.get("src") or ""
+                        h = int(f.get("height") or 0)
+                        sz = int(f.get("size") or 0)
+                        if ".mp4" in u.lower() and (h == 0 or 720 <= h <= 1920) and sz < 80_000_000:
+                            mp4 = u
+                            break
+                except Exception:
+                    pass
+            if mp4:
+                out.append({
+                    "url": mp4,
+                    "thumb": thumb,
+                    "tags": it.get("title") or query,
+                    "duration": it.get("duration", 0),
+                    "is_portrait": False,
+                    "source": "dvids",
+                })
+        return out
+    except Exception as e:
+        print(f"[WARN] DVIDS failed: {type(e).__name__}")
+    return []
+
+
+def generate_noaa_goes_clip(dest: Path) -> Path | None:
+    from PIL import Image
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    img = None
+    for sat in ("GOES19", "GOES16"):
+        try:
+            url = f"https://cdn.star.nesdis.noaa.gov/{sat}/ABI/CONUS/GEOCOLOR/latest.jpg"
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                raw = r.read()
+            im = Image.open(io.BytesIO(raw)).convert("RGB")
+            if im.width >= 1000 and im.height >= 600:
+                img = im
+                break
+        except Exception:
+            continue
+    if img is None:
+        print("[WARN] NOAA GOES-19/16 satellite fetch failed")
+        return None
+    try:
+        ffmpeg_bin = _get_ffmpeg_bin()
+        tw, th, fps, dur = 1080, 1920, 30, 6.0
+        n_frames = int(fps * dur)
+        iw, ih = img.size
+        cmd = [
+            ffmpeg_bin, "-y", "-loglevel", "error",
+            "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{tw}x{th}", "-pix_fmt", "rgb24", "-r", str(fps), "-i", "-",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(fps), "-preset", "veryfast", "-crf", "20", "-movflags", "+faststart", str(dest),
+        ]
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        for fidx in range(n_frames):
+            t_norm = fidx / max(1, n_frames - 1)
+            ease = t_norm * t_norm * (3.0 - 2.0 * t_norm)
+            zoom = 1.04 + 0.10 * ease
+            base_scale = max(tw / iw, th / ih) * zoom
+            inv = 1.0 / base_scale
+            src_w, src_h = tw * inv, th * inv
+            cx = iw * (0.44 + 0.12 * ease)
+            cy = ih * 0.46
+            x0 = max(0.0, min(iw - src_w, cx - src_w * 0.5))
+            y0 = max(0.0, min(ih - src_h, cy - src_h * 0.5))
+            frame = img.transform((tw, th), Image.Transform.AFFINE, (inv, 0.0, x0, 0.0, inv, y0), resample=Image.Resampling.BICUBIC)
+            try:
+                proc.stdin.write(frame.tobytes())
+            except (BrokenPipeError, OSError):
+                break
+        proc.stdin.close()
+        ret = proc.wait()
+        if ret == 0 and dest.exists() and dest.stat().st_size > 180_000:
+            print(f"[BROLL OK:noaa_goes19] {dest} ({dest.stat().st_size / 1e6:.2f} MB)")
+            return dest
+    except Exception as e:
+        print(f"[WARN] NOAA GOES clip render failed: {type(e).__name__}")
+    return None
+
+
+def search_internet_archive_candidates(query: str) -> list[dict]:
+    terms = [w for w in re.findall(r"[A-Za-z0-9]{3,}", query or "")][:4]
+    if not terms:
+        terms = ["america", "government"]
+    q_expr = f"mediatype:movies AND (collection:usgovernment OR collection:fedflix OR collection:whitehouse) AND year:[2018 TO 2030] AND ({' OR '.join(terms)})"
+    try:
+        url = (
+            "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(q_expr)
+            + "&fl[]=identifier&fl[]=title&fl[]=year&rows=8&output=json"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            docs = json.loads(r.read().decode("utf-8")).get("response", {}).get("docs", [])
+        out = []
+        for d in docs[:4]:
+            ident = d.get("identifier")
+            if not ident:
+                continue
+            try:
+                murl = f"https://archive.org/metadata/{urllib.parse.quote(ident)}/files"
+                mreq = urllib.request.Request(murl, headers={"User-Agent": UA})
+                with urllib.request.urlopen(mreq, timeout=10) as mr:
+                    files = json.loads(mr.read().decode("utf-8")).get("result") or []
+                for f in files:
+                    name = f.get("name") or ""
+                    if not name.lower().endswith(".mp4") or name.lower().endswith("_512kb.mp4"):
+                        continue
+                    h = int(f.get("height") or 0)
+                    sz = int(f.get("size") or 0)
+                    if h >= 720 and 300_000 < sz < 80_000_000:
+                        out.append({
+                            "url": f"https://archive.org/download/{urllib.parse.quote(ident)}/{urllib.parse.quote(name)}",
+                            "thumb": f"https://archive.org/services/img/{urllib.parse.quote(ident)}",
+                            "tags": str(d.get("title") or query),
+                            "duration": float(f.get("length") or 0),
+                            "is_portrait": False,
+                            "source": "internet_archive",
+                        })
+                        break
+            except Exception:
+                continue
+            if len(out) >= 2:
+                break
+        return out
+    except Exception as e:
+        print(f"[WARN] Internet Archive failed: {type(e).__name__}")
+    return []
+
+
 def _dl_one(url: str, dest: Path, label: str) -> Path | None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=45) as r, open(dest, "wb") as f:
+        with urllib.request.urlopen(req, timeout=15) as r, open(dest, "wb") as f:
             total = 0
             while chunk := r.read(1024 * 256):
                 f.write(chunk)
@@ -263,6 +448,17 @@ def _dl_one(url: str, dest: Path, label: str) -> Path | None:
 
 def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) -> list[Path]:
     gen_q, nasa_q = build_queries(headline, channel)
+    saved: list[Path] = []
+
+    if _is_weather_topic(headline, channel):
+        noaa_dest = out_path if count == 1 else out_path.with_name(f"{out_path.stem}_0{out_path.suffix}")
+        noaa_p = generate_noaa_goes_clip(noaa_dest)
+        if noaa_p:
+            saved.append(noaa_p)
+
+    dvids_cands = search_dvids_candidates(gen_q) if _is_military_rescue_topic(headline, channel) else []
+    ia_cands = search_internet_archive_candidates(gen_q) if (_is_us_gov_topic(headline, channel) or _is_military_rescue_topic(headline, channel)) else []
+
     pexels_cands = search_pexels_candidates(gen_q)
     pixabay_cands = search_pixabay_candidates(gen_q)
     coverr_cands = search_coverr_candidates(gen_q)
@@ -277,27 +473,31 @@ def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) 
     candidates.sort(key=lambda c: not c.get("is_portrait", False))
 
     ordered_urls = []
+    for c in (dvids_cands[:1] + ia_cands[:1]):
+        if c["url"] not in {u for u, _ in ordered_urls}:
+            ordered_urls.append((c["url"], c["source"]))
     if candidates:
         best = pick_best_with_ai_vision(headline, candidates)
-        ordered_urls.append((best["url"], best["source"]))
+        if best["url"] not in {u for u, _ in ordered_urls}:
+            ordered_urls.append((best["url"], best["source"]))
         rest = [c for c in candidates if c["url"] != best["url"]]
         random.shuffle(rest)
         for c in rest:
-            ordered_urls.append((c["url"], c["source"]))
-    if len(ordered_urls) < count:
+            if c["url"] not in {u for u, _ in ordered_urls}:
+                ordered_urls.append((c["url"], c["source"]))
+    if len(saved) + len(ordered_urls) < count:
         sec_q = "city aerial traffic night" if channel != "usfd" else "storm clouds lightning dark"
         sec_cands = search_pexels_candidates(sec_q) + search_pixabay_candidates(sec_q) + search_coverr_candidates(sec_q)
         random.shuffle(sec_cands)
         for c in sec_cands:
             if c["url"] not in {u for u, _ in ordered_urls}:
                 ordered_urls.append((c["url"], c["source"]))
-    if len(ordered_urls) < count:
+    if len(saved) + len(ordered_urls) < count:
         nasa_url = search_nasa(nasa_q) or random.choice(VERIFIED_FALLBACKS[channel])
         if nasa_url not in {u for u, _ in ordered_urls}:
             ordered_urls.append((nasa_url, "nasa"))
 
-    saved = []
-    for i, (u, lbl) in enumerate(ordered_urls):
+    for u, lbl in ordered_urls:
         if len(saved) >= count:
             break
         dest = out_path if count == 1 else out_path.with_name(f"{out_path.stem}_{len(saved)}{out_path.suffix}")
