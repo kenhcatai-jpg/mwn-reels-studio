@@ -98,34 +98,40 @@
     },
     "niche_rule": "ONLY AI, semiconductors/chips, Big Tech (Nvidia, OpenAI, Anthropic, Apple, Google, Meta, Microsoft, Tesla), data centers, cybersecurity, robotics, or how major tech shifts impact U.S. jobs and consumer costs. STRICTLY REJECT sports, celebrity gossip, or non-tech politics."
   },
-  "mwnd": {
-    "enabled": false,
-    "name": "MWN Daily",
-    "badge": "MWN DAILY · 60S",
-    "page_id": "1382397188299767",
+  "msp": {
+    "enabled": true,
+    "name": "Main Street Pulse",
+    "badge": "MSP",
+    "default_kicker": "MONEY PULSE",
+    "creator_kickers": ["MONEY PULSE", "MARKET CHECK", "COST OF LIVING"],
+    "page_id": "1460361837166267",
+    "url": "https://www.facebook.com/MainStreetPulse/",
     "kokoro_voice": "af_heart",
-    "kokoro_speed": 1.06,
+    "kokoro_speed": 1.05,
     "preferred_categories": [
       "Business",
-      "US & Canada"
+      "US & Canada",
+      "Economy",
+      "Markets",
+      "Personal Finance"
     ],
-    "writing_style": "Crisp, fast-paced 60-second Bloomberg/CNBC morning anchor: opens with the exact dollar, rate, or pocketbook impact in the first 3 seconds, unpacks why markets and everyday Americans care, and leaves a sharp open loop to mwnwire.live.",
-    "cta_line": "Full 60-second market briefing at mwnwire.live",
+    "writing_style": "Crisp American money, markets & cost-of-living creator: opens within 3 seconds with the exact dollar, price, rate, or paycheck impact on everyday U.S. households, unpacks why markets and families care, and sparks natural reader discussion without ever mentioning MWN or news-network jargon.",
+    "cta_line": "Follow Main Street Pulse for daily money & market checks",
     "theme": {
-      "mode": "daily_crimson",
-      "bg": "#070B18",
-      "card_bg": "#11182C",
+      "mode": "emerald_pulse",
+      "bg": "#09131D",
+      "card_bg": "#0F1E2E",
       "card_text": "#F8FAFC",
-      "accent": "#E11D48",
-      "highlight": "#10B981",
-      "sub_bg": "#0A0F1F",
+      "accent": "#10B981",
+      "accent_dark": "#059669",
+      "highlight": "#EAB308",
+      "sub_bg": "#060D15",
       "sub_accent": "#34D399"
     },
-    "niche_rule": "ONLY U.S. & global economy, Wall Street/markets, Federal Reserve & interest rates, inflation, consumer prices, jobs & layoffs, housing/mortgages, tariffs & trade, energy/oil prices, corporate earnings, taxes, or policy shifts that directly impact American wallets, paychecks, and cost of living. STRICTLY REJECT sports, celebrity gossip, pure weather/grid outages (covered by AGW), pure AI/gadget reviews without financial or market stakes (covered by ATW), or graphic crime/war casualties.",
-    "warmup_until": "2026-12-10",
-    "warmup_max_daily_posts": 2,
-    "warmup_no_link_until": "2026-12-09",
-    "warmup_link_comment_prob": 0.5
+    "niche_rule": "ONLY U.S. & global economy, Wall Street/markets, Federal Reserve & interest rates, inflation, grocery/gas/consumer prices, jobs & layoffs, housing/mortgages, tariffs & trade, energy/oil prices, corporate earnings, taxes, or personal finance shifts that directly impact American wallets, paychecks, and cost of living. STRICTLY REJECT sports, celebrity gossip, pure weather/grid outages (covered by AGW), pure AI/gadget reviews without financial or market stakes (covered by ATW), or graphic crime/war casualties.",
+    "link_comment_prob": 0.50,
+    "comment_delay_min_sec": 180,
+    "comment_delay_max_sec": 900
   },
   "sd": {
     "enabled": true,

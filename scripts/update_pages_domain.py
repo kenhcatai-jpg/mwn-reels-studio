@@ -41,11 +41,11 @@ PAGES = [
         "description": "American Tech Wire delivers fast U.S. technology, AI, chip war, and cybersecurity briefings. Full reports: https://mwnwire.live/",
     },
     {
-        "page_id": "1382397188299767",
-        "name": "MWN Daily",
+        "page_id": "1460361837166267",
+        "name": "Main Street Pulse",
         "website": "https://mwnwire.live/",
-        "about": "Daily US & world headlines, economy shifts, and breaking news in 60 seconds. mwnwire.live | Contact: contact@mwnwire.live",
-        "description": "MWN Daily delivers fast 60-second U.S. & world headlines, economy shifts, and breaking news updates every day. Full stories: https://mwnwire.live/ | Contact: contact@mwnwire.live",
+        "about": "Daily U.S. economy, markets, prices & personal finance checks for everyday American households. mwnwire.live",
+        "description": "Main Street Pulse breaks down U.S. economy shifts, markets, grocery & gas prices, jobs, and personal finance in plain English. Full stories: https://mwnwire.live/",
     },
 ]
 

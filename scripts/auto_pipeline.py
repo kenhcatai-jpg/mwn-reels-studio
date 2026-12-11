@@ -347,7 +347,7 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
     title_summary = f"{story.get('title', '')} {story.get('summary', '')}".strip()
     full_blob = " ".join([title_summary, " ".join((report or {}).get("paragraphs", [])[:2])])
 
-    if ck in ("agw", "atw", "mwnd", "usfd", "sd"):
+    if ck in ("agw", "atw", "msp", "usfd", "sd"):
         if cat in {"Sport", "Sports", "Culture", "Entertainment", "Lifestyle"}:
             return False, "excluded_category"
         if NON_CORE_URL_RE.search(url) or NON_CORE_RE.search(title_summary):
@@ -379,7 +379,7 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
         if not has_us_geo and cat != "Readiness":
             return False, "usfd_missing_us_geo"
 
-    if ck == "sd":
+    if ck in ("sd", "msp"):
         if AGW_WILDLIFE_RE.search(title_summary) and not re.search(
             r"\b(blackout|outage|power grid|hurricane|tornado|wildfire|emergency|evacuat)\b", title_summary, re.IGNORECASE
         ):
@@ -469,6 +469,7 @@ _SATELLITE_DEFAULT_TAGS = {
     "agw": ("#GridWatch", "#StormPrep"),
     "usfd": ("#USExplained", "#DailyBrief"),
     "atw": ("#GlobalBrief", "#TechExplained"),
+    "msp": ("#MoneyPulse", "#CostOfLiving"),
     "sd": ("#DailyStory", "#USReadiness"),
 }
 
@@ -625,7 +626,7 @@ def resolve_comment_delay_sec(ch: dict | None = None) -> int:
 
 def should_use_linkless_trust_comment(story: dict, channel_key: str, outro_key: str = "") -> bool:
     ck = (channel_key or "").strip().lower()
-    if ck == "sd":
+    if ck in ("sd", "msp"):
         return False
     title = (story.get("title") or "").strip()
     ctx = f"{title} {story.get('summary', '')}".lower()
@@ -753,7 +754,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
         + (f"Recent Top-Performing First Comments on this channel (learn the conversational tone & hook rhythm, NEVER copy verbatim): {top_first_comments[:3]}\n" if top_first_comments else "")
         + (f"Low-Engagement First Comments to AVOID repeating: {avoid_first_comments[:2]}\n" if avoid_first_comments else "")
-        + ("MWN DAILY 60-SECOND HOOK RULE: Open hook_narration within the first 5 words with a concrete dollar figure, percentage, rate, or direct American household wallet impact (e.g., 'Your mortgage rate just shifted...', 'A $X billion move just hit...'). Keep a crisp 60-second Bloomberg/Morning Brew cadence and include \"bottom_line\": \"<= 52 char wallet takeaway\" in JSON.\n" if channel_key == "mwnd" else "")
+        + ("MAIN STREET PULSE CREATOR RULE: Open hook_narration within the first 5 words with a concrete dollar figure, price, rate, or American household wallet impact (e.g., 'Your grocery bill just shifted...', 'A $X billion move just hit...'). Set kicker to one of 'MONEY PULSE', 'MARKET CHECK', or 'COST OF LIVING' (NEVER 'BREAKING', NEVER 'MWN' or 'mwnwire.live'), and include \"bottom_line\": \"<= 52 char wallet takeaway\" in JSON.\n" if channel_key == "msp" else "")
         + ("First-Comment Gear Rule: Since this story is about weather/outages/readiness, you may add ONE brief natural mention of https://elesurvivor.com/ AFTER the exact article URL.\n" if allow_gear_promo else "First-Comment Gear Rule: Do NOT promote elesurvivor.com in this comment—link ONLY the exact article URL plus a natural reader debate question.\n")
         + "STRICT RULES:\n"
         "- Never invent facts, quotes, or numbers not in the article.\n"
@@ -867,9 +868,10 @@ def build_channel_script(channel_key: str, story: dict, report: dict, is_emergen
     elif channel_key == "atw":
         kicker, heading, callout = "GLOBAL BRIEF", "WHAT CHANGES NEXT", "Impact on Jobs & Tech"
         outro = "Follow American Tech Wire for daily AI and tech explainers."
-    elif channel_key == "mwnd":
-        kicker, heading, callout = "60S ECONOMY BRIEF", "3 WALLET TAKEAWAYS", "What It Means For You"
-        outro = "Read the full market breakdown."
+    elif channel_key == "msp":
+        kicker = random.choice(["MONEY PULSE", "MARKET CHECK", "COST OF LIVING"])
+        heading, callout = "3 WALLET TAKEAWAYS", "What It Means For Your Money"
+        outro = "Follow Main Street Pulse for daily money and market checks."
     elif channel_key == "sd":
         kicker, heading, callout = "DAILY STORY", "FAMILY ACTION PLAN", "Practical Readiness Steps"
         outro = "Save this guide and follow Stateside Dispatch for daily stories."
@@ -927,9 +929,9 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
         return script
     if variant == "daily_60s_brief":
         m = re.search(r"(\$[\d,.]+[MBKT]?|[\d,.]+\s*(?:%|BPS|JOBS|HOURS|DAYS))", story["title"] + " " + story.get("summary", ""), re.I)
-        big_stat = m.group(1).upper() if m else "60S BRIEF"
+        big_stat = m.group(1).upper() if m else ("MONEY PULSE" if script.get("channel") == "msp" else "60S BRIEF")
         new_scenes = [
-            {"type": "daily_brief", "duration": s0["duration"], "kicker": s0.get("kicker", "60S ECONOMY BRIEF"), "stat": big_stat, "headline": s0["headline"], "bottom_line": script.get("bottom_line") or s1.get("callout", "What this means for your wallet"), "narration": s0["narration"]},
+            {"type": "daily_brief", "duration": s0["duration"], "kicker": s0.get("kicker", "MONEY PULSE" if script.get("channel") == "msp" else "60S ECONOMY BRIEF"), "stat": big_stat, "headline": s0["headline"], "bottom_line": script.get("bottom_line") or s1.get("callout", "What this means for your wallet"), "narration": s0["narration"]},
         ]
         if s_ctx:
             new_scenes.append(s_ctx)
@@ -1143,7 +1145,7 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
             "max_daily_posts": None,
             "recent_24h": 0,
             "skip": False,
-            "link_comment_prob": 1.0,
+            "link_comment_prob": float(ch.get("link_comment_prob", 1.0)),
         }
 
     recent_24h = 0
@@ -1178,12 +1180,12 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     }
 
 
-NICHE_PRIORITY_CHANNELS = ("agw", "atw", "sd")
+NICHE_PRIORITY_CHANNELS = ("agw", "atw", "msp", "sd")
 GENERAL_CHANNELS = ("mwn", "usfd")
 
 
 def order_channels_niche_first(ch_list: list[str], rng=None) -> list[str]:
-    """Order channels so strict niche pages (agw, atw, mwnd) pick stories before broad pages (mwn, usfd).
+    """Order channels so strict niche pages (agw, atw, msp, sd) pick stories before broad pages (mwn, usfd).
     Shuffles within each tier to preserve natural posting cadence without letting broad pages steal niche stories.
     """
     r = rng if rng is not None else random
@@ -1208,7 +1210,7 @@ def _load_json_safe(path: Path, default):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channels", default="mwn,usfd,agw,atw,sd")
+    ap.add_argument("--channels", default="mwn,usfd,agw,atw,msp,sd")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     ap.add_argument("--page-stagger-min-sec", type=int, default=900)
@@ -1457,10 +1459,10 @@ def main():
                         first_comment = f"{first_comment}\nBackup readiness gear: https://elesurvivor.com/"
                     print(f"[{ck.upper()}] FALLBACK: {story['title'][:70]}")
                 prev_v = next((p.get("video_variant", "") for p in reversed(posted) if p.get("channel") == ck), "")
-                channel_variants = ALL_VARIANTS + ["daily_60s_brief"] if ck == "mwnd" else ALL_VARIANTS
+                channel_variants = ALL_VARIANTS + ["daily_60s_brief"] if ck == "msp" else ALL_VARIANTS
                 avail_v = [v for v in channel_variants if v not in used_variants_this_run and v != prev_v] or [v for v in channel_variants if v not in used_variants_this_run] or channel_variants
                 top_v = ch_strat.get("top_variant")
-                if ck == "mwnd" and "daily_60s_brief" in avail_v and random.random() < 0.55:
+                if ck == "msp" and "daily_60s_brief" in avail_v and random.random() < 0.55:
                     variant = "daily_60s_brief"
                 elif top_v in avail_v and random.random() < 0.50:
                     variant = top_v
@@ -1533,7 +1535,7 @@ def main():
                     has_link = False
                     link_prob = warmup["link_comment_prob"]
                     if link_prob <= 0.0:
-                        if ck in ("agw", "sd"):
+                        if ck in ("agw", "sd", "msp"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             delay_s = resolve_comment_delay_sec(ch)
                             target_ts = time.time() + delay_s
@@ -1559,7 +1561,7 @@ def main():
                         has_link = True
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
-                        if ck in ("agw", "sd"):
+                        if ck in ("agw", "sd", "msp"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             delay_s = resolve_comment_delay_sec(ch)
                             target_ts = time.time() + delay_s

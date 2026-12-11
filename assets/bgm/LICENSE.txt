@@ -29,7 +29,7 @@ Each channel has its own strictly disjoint pool of 4 tracks (normalized to -16 L
 - atw_signal_03.mp3     : Mixkit #132
 - atw_world_04.mp3      : Mixkit #148
 
-[mwnd] Investigative / Documentary / Economy Briefing
+[msp] Investigative / Documentary / Economy Briefing
 - investigative.mp3     : "Epical Drums 05" (Mixkit #680)
 - mwnd_brief_02.mp3     : Mixkit #682
 - mwnd_market_03.mp3    : Mixkit #175

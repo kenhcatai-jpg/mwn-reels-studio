@@ -5,7 +5,7 @@ Pulls 7-day behavioral & conversion metrics by:
   1) pagePath: screenPageViews, engagedSessions, averageSessionDuration,
      scroll, click (outbound to elesurvivor.com), generate_lead / newsletter_signup
   2) sessionSource + sessionMedium: engagedSessions, eventCount, conversions
-     for tracked UTM channels (fb_mwn, fb_usfd, fb_atw, fb_agw, fb_mwnd, fb_sd, bsky, telegram, instagram, youtube)
+     for tracked UTM channels (fb_mwn, fb_usfd, fb_atw, fb_agw, fb_msp, fb_sd, bsky, telegram, instagram, youtube)
 
 Graceful fallback: never raises on missing credentials, 24-48h GA4 lag (0 rows),
 or transient API errors.
@@ -23,7 +23,7 @@ TRACKED_UTM_CHANNELS = (
     "fb_usfd",
     "fb_atw",
     "fb_agw",
-    "fb_mwnd",
+    "fb_msp",
     "fb_sd",
     "bsky",
     "telegram",
