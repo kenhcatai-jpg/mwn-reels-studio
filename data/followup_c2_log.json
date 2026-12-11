@@ -55,6 +55,17 @@
       "variant_id": "emg_7",
       "message": "Stay ahead of severe weather & grid disruptions — check live NWS alerts for your state and save the offline checklist: https://mwnwire.live/alerts.html?utm_source=fb_agw&utm_medium=social&utm_campaign=alerts_c2",
       "posted_c2_at": "2026-12-11T00:15:53.065318+00:00"
+    },
+    {
+      "channel": "agw",
+      "page_id": "1375529128986682",
+      "post_id": "1687488432785006",
+      "composite_id": "1375529128986682_122109219837564861",
+      "title": "‘The most detailed utility data ever made public’ could change everything",
+      "reason": "emergency_topic",
+      "variant_id": "emg_2",
+      "message": "Quick resource for anyone prepping backup power or water ahead of severe weather — live NWS state alerts + offline 72h calculator: https://mwnwire.live/alerts.html?state=VA&utm_source=fb_agw&utm_medium=social&utm_campaign=alerts_c2",
+      "posted_c2_at": "2026-12-11T05:25:18.122579+00:00"
     }
   ]
 }
