@@ -13,6 +13,7 @@ import base64
 import json
 import os
 import re
+import urllib.parse
 import zlib
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,7 @@ import requests
 GDRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
 GDRIVE_ABOUT_URL = "https://www.googleapis.com/drive/v3/about"
 OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
 
 MIN_DRIVE_BGM_TRACKS = int(os.environ.get("GDRIVE_BGM_MIN_TRACKS", "6") or "6")
 DRIVE_BGM_NAME_RE = re.compile(r"^mwn_yt_bgm_.*\.mp3$", re.IGNORECASE)
@@ -90,28 +92,113 @@ def get_gdrive_access_token(session: requests.Session) -> str:
     return tok
 
 
-def verify_drive_email(session: requests.Session, access_token: str) -> str:
+def composio_mcp_call(
+    session: requests.Session,
+    comp_key: str,
+    tool_name: str,
+    arguments: dict[str, Any],
+) -> dict[str, Any]:
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": tool_name, "arguments": arguments},
+    }
+    resp = session.post(
+        COMPOSIO_MCP_URL,
+        json=payload,
+        headers={
+            "x-consumer-api-key": comp_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": "MWN-Reels-BGM-Drive",
+        },
+        timeout=120,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Composio MCP HTTP {resp.status_code}: {resp.text[:500]}")
+    raw = resp.text
+    parsed: dict[str, Any] | None = None
+    for line in raw.splitlines():
+        if line.startswith("data: "):
+            parsed = json.loads(line[6:])
+            break
+    if parsed is None:
+        parsed = resp.json()
+    try:
+        txt = parsed.get("result", {}).get("content", [{}])[0].get("text")
+        if isinstance(txt, str) and txt.strip():
+            return json.loads(txt)
+    except Exception:
+        pass
+    return parsed
+
+
+def _normalize_drive_auth(drive_auth: dict[str, str] | str) -> dict[str, str]:
+    if isinstance(drive_auth, str):
+        return {"mode": "oauth", "token": drive_auth}
+    return drive_auth
+
+
+def get_gdrive_auth(session: requests.Session) -> dict[str, str]:
+    has_oauth = bool(
+        os.environ.get("GDRIVE_TOKEN_JSON", "").strip()
+        or os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
+    )
+    comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
+    if has_oauth:
+        try:
+            return {"mode": "oauth", "token": get_gdrive_access_token(session)}
+        except Exception as exc:
+            if comp_key:
+                print(f"[BGM DRIVE] OAuth2 failed ({exc}); falling back to Composio googledrive")
+                return {"mode": "composio", "comp_key": comp_key}
+            raise
+    if comp_key:
+        return {"mode": "composio", "comp_key": comp_key}
+    raise RuntimeError("Missing Google Drive credentials (GDRIVE_* or COMPOSIO_API_KEY)")
+
+
+def verify_drive_email(session: requests.Session, drive_auth: dict[str, str] | str) -> str:
     expected = os.environ.get("GDRIVE_EXPECTED_EMAIL", "").strip()
     if not expected:
         return ""
-    resp = session.get(
-        GDRIVE_ABOUT_URL,
-        params={"fields": "user(emailAddress)"},
-        headers={"Authorization": f"Bearer {access_token}"},
-        timeout=30,
-    )
-    if resp.status_code != 200:
-        raise RuntimeError(f"Drive about.get failed ({resp.status_code}): {resp.text[:300]}")
-    email = str(((resp.json().get("user") or {}).get("emailAddress")) or "").strip()
+    auth = _normalize_drive_auth(drive_auth)
+    if auth["mode"] == "composio":
+        res = composio_mcp_call(
+            session,
+            auth["comp_key"],
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "googledrive",
+                "method": "GET",
+                "endpoint": f"{GDRIVE_ABOUT_URL}?fields=user(emailAddress)",
+            },
+        )
+        proxy_data = res.get("data") or {}
+        if not res.get("successful") or proxy_data.get("status") != 200:
+            raise RuntimeError(f"Composio Drive about.get failed: {json.dumps(res, ensure_ascii=False)[:300]}")
+        user = (proxy_data.get("data") or {}).get("user") or {}
+    else:
+        resp = session.get(
+            GDRIVE_ABOUT_URL,
+            params={"fields": "user(emailAddress)"},
+            headers={"Authorization": f"Bearer {auth['token']}"},
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"Drive about.get failed ({resp.status_code}): {resp.text[:300]}")
+        user = resp.json().get("user") or {}
+    email = str(user.get("emailAddress") or "").strip()
     if email.lower() != expected.lower():
         raise RuntimeError(f"Drive account mismatch: expected {expected}, got {email}")
     return email
 
 
-def _drive_list_files(session: requests.Session, access_token: str, q: str) -> list[dict[str, Any]]:
+def _drive_list_files(session: requests.Session, drive_auth: dict[str, str] | str, q: str) -> list[dict[str, Any]]:
+    auth = _normalize_drive_auth(drive_auth)
     items: list[dict[str, Any]] = []
     page_token: str | None = None
-    headers = {"Authorization": f"Bearer {access_token}"}
     while True:
         params: dict[str, Any] = {
             "q": q,
@@ -122,10 +209,28 @@ def _drive_list_files(session: requests.Session, access_token: str, q: str) -> l
         }
         if page_token:
             params["pageToken"] = page_token
-        resp = session.get(GDRIVE_FILES_URL, params=params, headers=headers, timeout=30)
-        if resp.status_code != 200:
-            raise RuntimeError(f"Drive files.list failed ({resp.status_code}): {resp.text[:300]}")
-        data = resp.json()
+        if auth["mode"] == "composio":
+            ep = f"{GDRIVE_FILES_URL}?{urllib.parse.urlencode(params)}"
+            res = composio_mcp_call(
+                session,
+                auth["comp_key"],
+                "COMPOSIO_PROXY_EXECUTE",
+                {"toolkit_slug": "googledrive", "method": "GET", "endpoint": ep},
+            )
+            proxy_data = res.get("data") or {}
+            if not res.get("successful") or proxy_data.get("status") != 200:
+                raise RuntimeError(f"Composio Drive files.list failed: {json.dumps(res, ensure_ascii=False)[:300]}")
+            data = proxy_data.get("data") or {}
+        else:
+            resp = session.get(
+                GDRIVE_FILES_URL,
+                params=params,
+                headers={"Authorization": f"Bearer {auth['token']}"},
+                timeout=30,
+            )
+            if resp.status_code != 200:
+                raise RuntimeError(f"Drive files.list failed ({resp.status_code}): {resp.text[:300]}")
+            data = resp.json()
         items.extend(data.get("files") or [])
         page_token = data.get("nextPageToken")
         if not page_token:
@@ -133,22 +238,26 @@ def _drive_list_files(session: requests.Session, access_token: str, q: str) -> l
     return items
 
 
-def resolve_bgm_folder_id(session: requests.Session, access_token: str) -> str:
+def resolve_bgm_folder_id(session: requests.Session, drive_auth: dict[str, str] | str) -> str:
     folder_id = os.environ.get("GDRIVE_BGM_FOLDER_ID", "").strip()
     if folder_id:
         return folder_id
     folder_name = os.environ.get("GDRIVE_BGM_FOLDER_NAME", "BGM_Library").strip() or "BGM_Library"
     safe_name = folder_name.replace("'", "\\'")
     q = f"name = '{safe_name}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
-    matches = _drive_list_files(session, access_token, q)
+    matches = _drive_list_files(session, drive_auth, q)
     if not matches:
         raise RuntimeError(f"Google Drive folder '{folder_name}' not found")
     return str(matches[0]["id"])
 
 
-def list_drive_bgm_tracks(session: requests.Session, access_token: str, folder_id: str) -> list[dict[str, Any]]:
+def list_drive_bgm_tracks(
+    session: requests.Session,
+    drive_auth: dict[str, str] | str,
+    folder_id: str,
+) -> list[dict[str, Any]]:
     q = f"'{folder_id}' in parents and trashed = false"
-    raw_files = _drive_list_files(session, access_token, q)
+    raw_files = _drive_list_files(session, drive_auth, q)
     tracks: list[dict[str, Any]] = []
     for item in raw_files:
         if item.get("mimeType") == "application/vnd.google-apps.folder":
@@ -166,18 +275,47 @@ def list_drive_bgm_tracks(session: requests.Session, access_token: str, folder_i
     return tracks
 
 
-def download_drive_bgm_track(session: requests.Session, access_token: str, file_id: str, dest_path: Path) -> Path:
+def _composio_drive_download_url(session: requests.Session, comp_key: str, file_id: str) -> str:
+    res = composio_mcp_call(
+        session,
+        comp_key,
+        "COMPOSIO_MULTI_EXECUTE_TOOL",
+        {"tools": [{"tool_slug": "GOOGLEDRIVE_DOWNLOAD_FILE", "arguments": {"fileId": file_id}}]},
+    )
+    results = (res.get("data") or {}).get("results") or []
+    if not results:
+        raise RuntimeError(f"Composio GOOGLEDRIVE_DOWNLOAD_FILE returned no results for {file_id}")
+    r0 = results[0].get("response") or {}
+    if not r0.get("successful"):
+        raise RuntimeError(f"Composio GOOGLEDRIVE_DOWNLOAD_FILE failed for {file_id}: {json.dumps(r0, ensure_ascii=False)[:300]}")
+    s3url = ((r0.get("data") or {}).get("downloaded_file_content") or {}).get("s3url")
+    if not s3url:
+        raise RuntimeError(f"Composio GOOGLEDRIVE_DOWNLOAD_FILE missing s3url for {file_id}")
+    return str(s3url)
+
+
+def download_drive_bgm_track(
+    session: requests.Session,
+    drive_auth: dict[str, str] | str,
+    file_id: str,
+    dest_path: Path,
+) -> Path:
+    auth = _normalize_drive_auth(drive_auth)
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = dest_path.with_suffix(".mp3.part")
-    url = f"{GDRIVE_FILES_URL}/{file_id}"
-    headers = {"Authorization": f"Bearer {access_token}"}
-    with session.get(
-        url,
-        params={"alt": "media", "supportsAllDrives": "true"},
-        headers=headers,
-        stream=True,
-        timeout=60,
-    ) as resp:
+    if auth["mode"] == "composio":
+        s3url = _composio_drive_download_url(session, auth["comp_key"], file_id)
+        req_ctx = session.get(s3url, stream=True, timeout=120)
+    else:
+        url = f"{GDRIVE_FILES_URL}/{file_id}"
+        req_ctx = session.get(
+            url,
+            params={"alt": "media", "supportsAllDrives": "true"},
+            headers={"Authorization": f"Bearer {auth['token']}"},
+            stream=True,
+            timeout=60,
+        )
+    with req_ctx as resp:
         if resp.status_code != 200:
             raise RuntimeError(f"Drive download failed ({resp.status_code}): {resp.text[:300]}")
         with open(tmp_path, "wb") as f:
@@ -242,13 +380,16 @@ class DriveBGMResolver:
         *,
         active: bool,
         session: requests.Session | None = None,
+        drive_auth: dict[str, str] | None = None,
         access_token: str = "",
         tracks: list[dict[str, Any]] | None = None,
         min_tracks: int = MIN_DRIVE_BGM_TRACKS,
     ) -> None:
         self.active = active
         self.session = session
-        self.access_token = access_token
+        if drive_auth is None and access_token:
+            drive_auth = {"mode": "oauth", "token": access_token}
+        self.drive_auth = drive_auth
         self.tracks = tracks or []
         self.min_tracks = min_tracks
         self.used_this_run: set[str] = set()
@@ -266,32 +407,34 @@ class DriveBGMResolver:
             os.environ.get("GDRIVE_TOKEN_JSON", "").strip()
             or os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
         )
-        if not has_oauth:
-            print("[BGM DRIVE] Fallback to local assets/bgm (no GDrive OAuth env configured)")
+        has_composio = bool(os.environ.get("COMPOSIO_API_KEY", "").strip())
+        if not (has_oauth or has_composio):
+            print("[BGM DRIVE] Fallback to local assets/bgm (no GDrive OAuth or COMPOSIO_API_KEY configured)")
             return cls(active=False, min_tracks=threshold)
 
         session = requests.Session()
         try:
-            access_token = get_gdrive_access_token(session)
-            verify_drive_email(session, access_token)
-            folder_id = resolve_bgm_folder_id(session, access_token)
-            tracks = list_drive_bgm_tracks(session, access_token, folder_id)
+            drive_auth = get_gdrive_auth(session)
+            verify_drive_email(session, drive_auth)
+            folder_id = resolve_bgm_folder_id(session, drive_auth)
+            tracks = list_drive_bgm_tracks(session, drive_auth, folder_id)
         except Exception as exc:
             print(f"[BGM DRIVE] Fallback to local assets/bgm (Drive init failed: {exc})")
             return cls(active=False, min_tracks=threshold)
 
+        mode = drive_auth["mode"]
         if len(tracks) < threshold:
             print(
-                f"[BGM DRIVE] Found {len(tracks)}/{threshold} mwn_yt_bgm_*.mp3 in BGM_Library "
+                f"[BGM DRIVE] Found {len(tracks)}/{threshold} mwn_yt_bgm_*.mp3 in BGM_Library via {mode} "
                 "-> fallback to local assets/bgm"
             )
             return cls(active=False, tracks=tracks, min_tracks=threshold)
 
-        print(f"[BGM DRIVE] Active with {len(tracks)} tracks from BGM_Library (>= {threshold} threshold)")
+        print(f"[BGM DRIVE] Active with {len(tracks)} tracks from BGM_Library via {mode} (>= {threshold} threshold)")
         return cls(
             active=True,
             session=session,
-            access_token=access_token,
+            drive_auth=drive_auth,
             tracks=tracks,
             min_tracks=threshold,
         )
@@ -305,7 +448,7 @@ class DriveBGMResolver:
         out_dir: Path,
         mood: str,
     ) -> tuple[Path | None, str]:
-        if not self.active or self.session is None or not self.access_token:
+        if not self.active or self.session is None or not self.drive_auth:
             return None, "local"
         chosen = pick_drive_bgm_track(
             self.tracks,
@@ -321,7 +464,7 @@ class DriveBGMResolver:
 
         dest_path = out_dir / chosen["name"]
         try:
-            download_drive_bgm_track(self.session, self.access_token, chosen["id"], dest_path)
+            download_drive_bgm_track(self.session, self.drive_auth, chosen["id"], dest_path)
         except Exception as exc:
             print(f"[BGM DRIVE] Download failed for {chosen['name']} ({exc}) -> fallback to local assets/bgm")
             return None, "local"
