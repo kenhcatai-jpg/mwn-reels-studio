@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T20:11:19+07:00",
+  "updated_at": "2026-12-11T22:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 82,
+    "ttfb_ms": 163,
     "seo_score": 100,
-    "published_articles": 317,
-    "sitemap_urls": 377,
+    "published_articles": 323,
+    "sitemap_urls": 383,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 82
+        "ms": 163
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 107,
-        "detail": "377 URL"
+        "ms": 177,
+        "detail": "383 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 183
+        "ms": 176
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 92,
+        "ms": 149,
         "detail": "20 mục"
       },
       {
@@ -112,10 +112,10 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 82,
+      "ttfb_ms": 163,
       "seo_score": 100,
-      "published_articles": 317,
-      "sitemap_urls": 377
+      "published_articles": 323,
+      "sitemap_urls": 383
     }
   ],
   "traffic": {
@@ -573,8 +573,8 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 44,
-        "pageviews": 44
+        "visits": 52,
+        "pageviews": 52
       },
       {
         "date": "2026-12-12",
@@ -629,21 +629,21 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 19
+        "visits": 24
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 25
+        "visits": 27
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 124
+        "visits": 129
       },
       {
         "name": "Direct",
-        "visits": 45
+        "visits": 46
       },
       {
         "name": "Referral",
@@ -654,32 +654,32 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 69
+        "visits": 71
       },
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 45
+        "visits": 46
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 24
+        "visits": 26
       },
       {
         "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 11
+        "visits": 12
       },
       {
         "source": "fb_atw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 10
+        "visits": 11
       },
       {
         "source": "fb_mwn",
         "channel": "Social (Facebook/MXH)",
-        "visits": 9
+        "visits": 10
       },
       {
         "source": "YouTube",
@@ -715,11 +715,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 36
+        "visits": 39
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 170
+        "visits": 175
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -730,7 +730,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 107
+        "visits": 114
       },
       {
         "code": "VN",
@@ -740,7 +740,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 28
+        "visits": 29
       },
       {
         "code": "IE",
@@ -798,7 +798,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 15,
+        "views": 17,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -844,22 +844,22 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html",
+        "title": "Cubans' mental health at breaking point as US blockade bites — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html"
+      },
+      {
+        "path": "/articles/wildfire-crew-shortages-leave-u-s-homes-exposed-how-to-prep-befo-958f7d.html",
+        "title": "Wildfire Crew Shortages Leave U.S. Homes Exposed: How to Prep Before Evacuation Orders — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/wildfire-crew-shortages-leave-u-s-homes-exposed-how-to-prep-befo-958f7d.html"
+      },
+      {
         "path": "/articles/two-emerging-timelines-in-the-nvidia-scandal-5d7c6f.html",
         "title": "Two Emerging Timelines in the Nvidia Scandal — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/two-emerging-timelines-in-the-nvidia-scandal-5d7c6f.html"
-      },
-      {
-        "path": "/articles/state-unemployment-benefits-systems-are-hit-in-cyberattack-122c02.html",
-        "title": "State Unemployment Benefits Systems Are Hit in Cyberattack — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/state-unemployment-benefits-systems-are-hit-in-cyberattack-122c02.html"
-      },
-      {
-        "path": "/articles/how-to-keep-pipes-from-freezing-when-power-is-out-step-by-step-w-365d68.html",
-        "title": "How to Keep Pipes From Freezing When Power Is Out: Step-by-Step Winter Plan — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/how-to-keep-pipes-from-freezing-when-power-is-out-step-by-step-w-365d68.html"
       }
     ]
   },
@@ -867,12 +867,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T20:11:35+07:00",
+    "updated_at": "2026-12-11T22:11:40+07:00",
     "summary": {
-      "total_views": 171,
-      "total_sessions": 158,
+      "total_views": 172,
+      "total_sessions": 159,
       "total_engaged_sessions": 73,
-      "avg_session_duration_sec": 33.55,
+      "avg_session_duration_sec": 33.36,
       "scroll_events": 44,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -899,10 +899,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 34,
-        "sessions": 30,
+        "screen_page_views": 35,
+        "sessions": 31,
         "engaged_sessions": 7,
-        "average_session_duration": 38.26,
+        "average_session_duration": 37.13,
         "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1155,7 +1155,7 @@
       },
       {
         "state": "Texas",
-        "sessions": 7,
+        "sessions": 8,
         "engaged_sessions": 1
       },
       {

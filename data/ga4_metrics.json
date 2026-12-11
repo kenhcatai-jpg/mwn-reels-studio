@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T20:11:35+07:00",
+  "updated_at": "2026-12-11T22:11:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 171,
-    "total_sessions": 158,
+    "total_views": 172,
+    "total_sessions": 159,
     "total_engaged_sessions": 73,
-    "avg_session_duration_sec": 33.55,
+    "avg_session_duration_sec": 33.36,
     "scroll_events": 44,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 34,
-      "sessions": 30,
+      "screen_page_views": 35,
+      "sessions": 31,
       "engaged_sessions": 7,
-      "average_session_duration": 38.26,
+      "average_session_duration": 37.13,
       "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1044,10 +1044,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 36,
+      "sessions": 37,
       "engaged_sessions": 8,
-      "avg_duration_sec": 92.57,
-      "event_count": 171,
+      "avg_duration_sec": 90.15,
+      "event_count": 175,
       "conversions": 0
     },
     {
@@ -1150,7 +1150,7 @@
     },
     {
       "state": "Texas",
-      "sessions": 7,
+      "sessions": 8,
       "engaged_sessions": 1
     },
     {
