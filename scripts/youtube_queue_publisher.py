@@ -83,10 +83,14 @@ def format_success_summary(payload: dict[str, Any]) -> str:
                 f"- **Watch URL:** {item.get('watch_url')}",
                 f"- **First Comment ID:** `{item.get('comment_id') or 'skipped'}`",
                 f"- **Drive Folder Deleted:** `{item.get('drive_deleted')}`",
-                "",
             ])
+            if item.get("related_video_id"):
+                lines.append(
+                    f"- **Attach Related Video (`{item.get('related_video_id')}`):** {item.get('studio_url')}"
+                )
+            lines.append("")
         return "\n".join(lines)
-    return "\n".join([
+    lines = [
         "### YouTube Queue Publisher — Success",
         f"- **Episode:** `{payload.get('episode')}` (`{payload.get('format') or '16:9'}`)",
         f"- **Channel:** `{payload.get('channel')}`",
@@ -99,7 +103,12 @@ def format_success_summary(payload: dict[str, Any]) -> str:
         f"- **Drive Folder Deleted:** `{payload.get('drive_deleted')}`",
         f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
         f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
-    ])
+    ]
+    if payload.get("related_video_id"):
+        lines.append(
+            f"- **Attach Related Video (`{payload.get('related_video_id')}`):** {payload.get('studio_url')}"
+        )
+    return "\n".join(lines)
 
 
 def format_failure_summary(payload: dict[str, Any]) -> str:
@@ -478,7 +487,21 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
         tags = [str(t).strip() for t in raw_tags if str(t).strip()]
     else:
         tags = []
-    category_id = str(meta.get("category_id") or meta.get("categoryId") or "25").strip()
+    category_id = str(meta.get("category_id") or meta.get("categoryId") or "25").strip() or "25"
+    default_language = str(meta.get("default_language") or meta.get("defaultLanguage") or "en-US").strip() or "en-US"
+    default_audio_language = (
+        str(meta.get("default_audio_language") or meta.get("defaultAudioLanguage") or "en-US").strip() or "en-US"
+    )
+    raw_synth = meta.get("contains_synthetic_media")
+    if raw_synth is None:
+        raw_synth = meta.get("containsSyntheticMedia")
+    if isinstance(raw_synth, bool):
+        contains_synthetic_media = raw_synth
+    elif isinstance(raw_synth, str):
+        contains_synthetic_media = raw_synth.strip().lower() in ("true", "1", "yes")
+    else:
+        contains_synthetic_media = False
+    related_video_id = str(meta.get("related_video_id") or meta.get("relatedVideoId") or "").strip() or None
     expected_sha256 = str(
         meta.get("sha256")
         or meta.get("video_sha256")
@@ -538,6 +561,10 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
         "utm_campaign": utm_campaign,
         "first_comment": first_comment,
         "include_elesurvivor": include_elesurvivor,
+        "default_language": default_language,
+        "default_audio_language": default_audio_language,
+        "contains_synthetic_media": contains_synthetic_media,
+        "related_video_id": related_video_id,
     }
 
 
@@ -600,8 +627,11 @@ def enrich_youtube_description(
     meta["utm_campaign"] = campaign
 
     parent_watch_url = None
-    if fmt == "9:16" and meta.get("parent_episode"):
-        parent_watch_url = resolve_parent_watch_url(meta.get("parent_episode"), registry_path=registry_path)
+    if fmt == "9:16":
+        if meta.get("parent_episode"):
+            parent_watch_url = resolve_parent_watch_url(meta.get("parent_episode"), registry_path=registry_path)
+        if not parent_watch_url and meta.get("related_video_id"):
+            parent_watch_url = f"https://youtu.be/{meta['related_video_id']}"
 
     utm_qs = f"utm_source=youtube&utm_medium={urllib.parse.quote(medium)}&utm_campaign={urllib.parse.quote(campaign)}"
     alerts_url = f"https://mwnwire.live/alerts.html?{utm_qs}"
@@ -807,6 +837,7 @@ def record_published_episode(
         "episode_folder_id": episode_folder_id or None,
         "format": meta.get("format") or "16:9",
         "parent_episode": meta.get("parent_episode"),
+        "related_video_id": meta.get("related_video_id"),
         "published_at": meta.get("_effective_publish_at") or now_iso,
         "uploaded_at": now_iso,
         "title": meta.get("title") or "",
@@ -1035,15 +1066,27 @@ def upload_youtube_video_resumable(
 ) -> str:
     file_size = mp4_path.stat().st_size
     effective_privacy, publish_at_iso = resolve_youtube_schedule(meta, privacy_status)
+    contains_synthetic_media = bool(meta.get("contains_synthetic_media", False))
+    default_lang = str(meta.get("default_language") or "en-US").strip() or "en-US"
+    default_audio_lang = str(meta.get("default_audio_language") or "en-US").strip() or "en-US"
+    category_id = str(meta.get("category_id") or "25").strip() or "25"
+
     status_body: dict[str, Any] = {
         "privacyStatus": effective_privacy,
         "selfDeclaredMadeForKids": False,
+        "containsSyntheticMedia": contains_synthetic_media,
     }
     if publish_at_iso:
         status_body["publishAt"] = publish_at_iso
         print(f"[YOUTUBE] Scheduled publish enabled: privacyStatus=private, publishAt={publish_at_iso}")
     meta["_effective_privacy_status"] = effective_privacy
     meta["_effective_publish_at"] = publish_at_iso
+
+    print(
+        f"[YOUTUBE] Upload metadata: categoryId={category_id}, "
+        f"defaultLanguage={default_lang}, defaultAudioLanguage={default_audio_lang}, "
+        f"containsSyntheticMedia={contains_synthetic_media}"
+    )
 
     init_resp = composio_mcp_call(
         session,
@@ -1063,7 +1106,9 @@ def upload_youtube_video_resumable(
                     "title": meta["title"],
                     "description": meta["description"],
                     "tags": meta["tags"],
-                    "categoryId": meta["category_id"],
+                    "categoryId": category_id,
+                    "defaultLanguage": default_lang,
+                    "defaultAudioLanguage": default_audio_lang,
                 },
                 "status": status_body,
             },
@@ -1359,6 +1404,13 @@ def main() -> int:
                 eff_privacy = prepared["meta"].get("_effective_privacy_status") or privacy_status
                 eff_publish_at = prepared["meta"].get("_effective_publish_at")
                 print(f"[YOUTUBE] Video uploaded ({ep_format}, {eff_privacy}, publishAt={eff_publish_at}): video_id={video_id}")
+                related_vid = prepared["meta"].get("related_video_id")
+                studio_edit_url = f"https://studio.youtube.com/video/{video_id}/edit"
+                if ep_format == "9:16" and related_vid:
+                    print(
+                        f"[YOUTUBE][SHORTS RELATED VIDEO] Open Studio to attach related_video_id={related_vid}: "
+                        f"{studio_edit_url}"
+                    )
 
                 # Record immediately after video upload so partial failures never cause duplicate uploads
                 channel_label = yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"]
@@ -1427,6 +1479,7 @@ def main() -> int:
                 "comment_error": comment_error,
                 "utm_campaign": prepared["meta"].get("utm_campaign"),
                 "parent_watch_url": parent_watch_url,
+                "related_video_id": related_vid,
                 "drive_deleted": True,
             })
 
