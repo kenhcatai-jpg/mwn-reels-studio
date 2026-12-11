@@ -2211,5 +2211,29 @@
     "link_skipped_warmup": false,
     "posted_at": "2026-12-11T14:53:42.549382+00:00",
     "composite_id": "1484406524758332_122106046035571766"
+  },
+  {
+    "channel": "sd",
+    "page_id": "1494306517102766",
+    "post_id": "3637389716424768",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/sd_1797006363.mp4",
+    "story_url": "https://mwnwire.live/readiness/2026-12-09-a96a5b4c",
+    "article_url": "https://mwnwire.live/articles/arizona-flood-rescue-how-u-s-drivers-and-households-can-survive-e430c9.html?utm_source=fb_sd&utm_medium=reel_comment&utm_campaign=sd&utm_content=debate_split",
+    "title": "Arizona Flood Rescue: How U.S. Drivers and Households Can Survive Flash Floods",
+    "category": "Readiness",
+    "variant": "timeline_chronicle",
+    "hook": "Arizona Rescue: How to Survive a Sudden Flash Flood Trap",
+    "hook_narration": "Firefighters just pulled two people and a dog from a vehicle sinking into Arizona’s surging floodwaters.",
+    "duration_sec": 30.24,
+    "pacing": "fast_flash",
+    "outro_style": "missing_detail",
+    "caption_style": "debate_split",
+    "comment_style": "binary_debate",
+    "video_variant": "timeline_chronicle",
+    "first_comment_text": "",
+    "linkless_trust_comment": false,
+    "has_link": false,
+    "link_skipped_warmup": true,
+    "posted_at": "2026-12-11T16:27:44.770729+00:00"
   }
 ]
