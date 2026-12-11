@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T12:11:18+07:00",
+  "updated_at": "2026-12-11T14:11:19+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 153,
+    "ttfb_ms": 180,
     "seo_score": 100,
-    "published_articles": 292,
-    "sitemap_urls": 352,
+    "published_articles": 298,
+    "sitemap_urls": 358,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 153
+        "ms": 180
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 236,
-        "detail": "352 URL"
+        "ms": 136,
+        "detail": "358 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 144
+        "ms": 147
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 134,
+        "ms": 167,
         "detail": "20 mục"
       },
       {
@@ -112,10 +112,10 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 153,
+      "ttfb_ms": 180,
       "seo_score": 100,
-      "published_articles": 292,
-      "sitemap_urls": 352
+      "published_articles": 298,
+      "sitemap_urls": 358
     }
   ],
   "traffic": {
@@ -573,8 +573,8 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 60,
-        "pageviews": 60
+        "visits": 61,
+        "pageviews": 61
       },
       {
         "date": "2026-12-12",
@@ -629,7 +629,7 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 18
+        "visits": 19
       }
     ],
     "channels": [
@@ -639,7 +639,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 123
+        "visits": 124
       },
       {
         "name": "Direct",
@@ -669,7 +669,7 @@
       {
         "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 10
+        "visits": 11
       },
       {
         "source": "fb_atw",
@@ -719,7 +719,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 168
+        "visits": 169
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -740,7 +740,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 27
+        "visits": 28
       },
       {
         "code": "IE",
@@ -810,7 +810,7 @@
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 10,
+        "views": 11,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -867,16 +867,16 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T12:11:36+07:00",
+    "updated_at": "2026-12-11T14:11:46+07:00",
     "summary": {
-      "total_views": 167,
-      "total_sessions": 154,
-      "total_engaged_sessions": 71,
-      "avg_session_duration_sec": 33.94,
-      "scroll_events": 43,
+      "total_views": 168,
+      "total_sessions": 155,
+      "total_engaged_sessions": 72,
+      "avg_session_duration_sec": 33.93,
+      "scroll_events": 44,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
-      "lead_events": 24,
+      "lead_events": 25,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
@@ -886,14 +886,14 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 11,
-        "sessions": 11,
-        "engaged_sessions": 8,
-        "average_session_duration": 34.23,
-        "scroll_events": 9,
+        "screen_page_views": 12,
+        "sessions": 12,
+        "engaged_sessions": 9,
+        "average_session_duration": 34.12,
+        "scroll_events": 10,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
-        "lead_events": 3,
+        "lead_events": 4,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
       },
@@ -1199,17 +1199,17 @@
         "engaged_sessions": 1
       },
       {
+        "state": "Louisiana",
+        "sessions": 1,
+        "engaged_sessions": 1
+      },
+      {
         "state": "Nevada",
         "sessions": 1,
         "engaged_sessions": 1
       },
       {
         "state": "New Jersey",
-        "sessions": 1,
-        "engaged_sessions": 1
-      },
-      {
-        "state": "New York",
         "sessions": 1,
         "engaged_sessions": 1
       }

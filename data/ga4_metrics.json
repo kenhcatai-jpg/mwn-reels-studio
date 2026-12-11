@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-11T12:11:36+07:00",
+  "updated_at": "2026-12-11T14:11:46+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 167,
-    "total_sessions": 154,
-    "total_engaged_sessions": 71,
-    "avg_session_duration_sec": 33.94,
-    "scroll_events": 43,
+    "total_views": 168,
+    "total_sessions": 155,
+    "total_engaged_sessions": 72,
+    "avg_session_duration_sec": 33.93,
+    "scroll_events": 44,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
-    "lead_events": 24,
+    "lead_events": 25,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
@@ -22,14 +22,14 @@
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 11,
-      "sessions": 11,
-      "engaged_sessions": 8,
-      "average_session_duration": 34.23,
-      "scroll_events": 9,
+      "screen_page_views": 12,
+      "sessions": 12,
+      "engaged_sessions": 9,
+      "average_session_duration": 34.12,
+      "scroll_events": 10,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
-      "lead_events": 3,
+      "lead_events": 4,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -1035,10 +1035,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 11,
-      "engaged_sessions": 10,
-      "avg_duration_sec": 39.3,
-      "event_count": 71,
+      "sessions": 12,
+      "engaged_sessions": 11,
+      "avg_duration_sec": 38.76,
+      "event_count": 78,
       "conversions": 0
     },
     {
@@ -1194,17 +1194,17 @@
       "engaged_sessions": 1
     },
     {
+      "state": "Louisiana",
+      "sessions": 1,
+      "engaged_sessions": 1
+    },
+    {
       "state": "Nevada",
       "sessions": 1,
       "engaged_sessions": 1
     },
     {
       "state": "New Jersey",
-      "sessions": 1,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "New York",
       "sessions": 1,
       "engaged_sessions": 1
     }
