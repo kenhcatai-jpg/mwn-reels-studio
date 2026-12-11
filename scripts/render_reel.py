@@ -1188,37 +1188,14 @@ def open_broll_decoder(ffmpeg_bin: str, broll_mp4: Path | None, start_sec: float
     return subprocess.Popen(cmd, stdout=subprocess.PIPE)
 
 
-_MOOD_BED_PROFILES = {
-    "urgent_crisis": {
-        "roots": (82.41, 87.31, 98.00),
-        "harm": ((1.0, 0.19), (1.189, 0.11), (1.498, 0.11), (2.0, 0.06)),
-        "pulses": (1.87, 2.13),  # 112-128 BPM
-        "filters": ((5500, 120), (5500, 120)),
-    },
-    "politics_dramatic": {
-        "roots": (92.50, 110.00, 123.47),
-        "harm": ((1.0, 0.18), (1.498, 0.13), (2.0, 0.09), (2.378, 0.05)),
-        "pulses": (1.60, 1.80),  # 96-108 BPM
-        "filters": ((5500, 120), (5500, 120)),
-    },
-    "tech_innovation": {
-        "roots": (110.00, 130.81, 146.83),
-        "harm": ((1.0, 0.17), (1.335, 0.12), (1.498, 0.10), (2.670, 0.06)),
-        "pulses": (1.73, 1.97),  # 104-118 BPM
-        "filters": ((5500, 120), (5500, 120)),
-    },
-    "business_wire": {
-        "roots": (98.00, 110.00, 130.81),
-        "harm": ((1.0, 0.18), (1.498, 0.12), (2.0, 0.10), (2.997, 0.05)),
-        "pulses": (1.53, 1.73),  # 92-104 BPM
-        "filters": ((5500, 120), (5500, 120)),
-    },
-    "human_culture": {
-        "roots": (116.54, 130.81, 146.83),
-        "harm": ((1.0, 0.18), (1.260, 0.12), (1.498, 0.10), (1.888, 0.05)),
-        "pulses": (1.27, 1.47),  # 76-88 BPM
-        "filters": ((5500, 120), (5500, 120)),
-    },
+BGM_DIR = Path(__file__).resolve().parent.parent / "assets" / "bgm"
+
+MOOD_BGM_FILES = {
+    "breaking_news": ("breaking_news.mp3", "breaking_news_alt.mp3"),
+    "tension_weather": ("tension_weather.mp3",),
+    "tech_economy": ("tech_economy.mp3",),
+    "investigative": ("investigative.mp3",),
+    "general_briefing": ("general_briefing.mp3",),
 }
 
 
@@ -1229,64 +1206,33 @@ def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
         r"\b(storm|hurricane|tornado|wildfire|blackout|outage|power grid|ercot|fema|earthquake|flood|blizzard|heatwave|emergency|evacuat|warning|alert|disaster|crisis|grid)\b",
         txt,
     ):
-        return "urgent_crisis"
-    if ck == "atw" or re.search(
-        r"\b(ai|artificial intelligence|chip|nvidia|semiconductor|openai|anthropic|google|apple|microsoft|tech|cyber|quantum|robot|space|nasa|rocket|startup|software|data center)\b",
+        return "tension_weather"
+    if ck in ("atw", "mwnd") or re.search(
+        r"\b(ai|artificial intelligence|chip|nvidia|semiconductor|openai|anthropic|google|apple|microsoft|tech|cyber|quantum|robot|space|nasa|rocket|startup|software|data center|fed|inflation|tariff|economy|market|stock|wall street|treasury|gdp|jobs|unemployment|mortgage|rate cut|bank|oil|gas price|recession|earnings|dollar|tax|budget|debt|wallet)\b",
         txt,
     ):
-        return "tech_innovation"
-    if ck == "mwnd" or re.search(
-        r"\b(fed|inflation|tariff|economy|market|stock|wall street|treasury|gdp|jobs|unemployment|mortgage|rate cut|bank|oil|gas price|recession|earnings|dollar|tax|budget|debt|wallet)\b",
-        txt,
-    ):
-        return "business_wire"
+        return "tech_economy"
     if ck == "usfd" or re.search(
-        r"\b(trump|biden|white house|congress|senate|house|lawmaker|supreme court|judge|lawsuit|doj|fbi|pentagon|military|war|missile|strike|sanction|border|election|voters|policy|governor|iran|china|russia|nato)\b",
+        r"\b(breaking|urgent|alert|pentagon|military|war|missile|strike|sanction|border|white house|trump|biden|iran|china|russia|nato|crash|surge|flash)\b",
         txt,
     ):
-        return "politics_dramatic"
-    return "human_culture"
+        return "breaking_news"
+    if re.search(
+        r"\b(investigati\w*|leaked|document|court|supreme court|judge|lawsuit|doj|fbi|congress|senate|scandal|timeline|report|insider|exposed)\b",
+        txt,
+    ):
+        return "investigative"
+    return "general_briefing"
 
 
-def build_parametric_audio_bed(seed_text: str, channel_key: str = "") -> tuple[str, int, int, float]:
+def select_bgm_track(seed_text: str, channel_key: str = "") -> tuple[str, Path]:
     mood = classify_audio_mood(seed_text, channel_key)
-    prof = _MOOD_BED_PROFILES[mood]
-    v = zlib.crc32(f"{channel_key}:{seed_text}".encode("utf-8")) % 12
-    f0 = prof["roots"][v % 3]
-    harm = prof["harm"]
-    pulse = prof["pulses"][(v // 3) % 2]
-    lp_hz, hp_hz = prof["filters"][(v // 6) % 2]
-    detune = 0.20 + (v % 4) * 0.06
-    bed_lufs = -18.5
-    f_pluck = max(1100.0, min(1750.0, f0 * 12.0))
-    f_tick1 = max(2100.0, min(2850.0, f0 * 22.0))
-    f_tick2 = max(2750.0, min(3450.0, f0 * 28.0))
-
-    l_terms = [
-        f"{harm[0][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[0][0]:.2f}*t)",
-        f"{harm[1][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[1][0]:.2f}*t)",
-        f"{harm[2][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[2][0]:.2f}*t)",
-        f"{harm[3][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*sin(2*PI*{pulse:.2f}*t))",
-        f"0.11*sin(2*PI*{f0 * 3.0:.2f}*t)*exp(-7*mod(t*{pulse:.2f},1))",
-        f"0.08*sin(2*PI*{f0 * 4.0:.2f}*t)*exp(-9*mod(t*{pulse:.2f}+0.5,1))",
-        f"0.04*sin(2*PI*{f0 * 6.0:.2f}*t)*exp(-11*mod(t*{pulse:.2f},1))",
-        f"0.14*sin(2*PI*{f_pluck:.2f}*t)*exp(-18*mod(t*{pulse * 2.0:.2f},1))",
-        f"0.11*sin(2*PI*{f_tick1:.2f}*t)*exp(-32*mod(t*{pulse * 2.0:.2f},1))",
-        f"0.08*sin(2*PI*{f_tick2:.2f}*t)*exp(-38*mod(t*{pulse * 4.0:.2f}+0.5,1))",
-    ]
-    r_terms = [
-        f"{harm[0][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[0][0] + detune:.2f}*t)",
-        f"{harm[1][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[1][0] + detune:.2f}*t)",
-        f"{harm[2][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[2][0] + detune * 1.2:.2f}*t)",
-        f"{harm[3][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*cos(2*PI*{pulse:.2f}*t))",
-        f"0.11*sin(2*PI*{f0 * 3.0 + detune:.2f}*t)*exp(-7*mod(t*{pulse:.2f},1))",
-        f"0.08*sin(2*PI*{f0 * 4.0 + detune * 1.3:.2f}*t)*exp(-9*mod(t*{pulse:.2f}+0.5,1))",
-        f"0.04*sin(2*PI*{f0 * 6.0 + detune * 1.5:.2f}*t)*exp(-11*mod(t*{pulse:.2f}+0.25,1))",
-        f"0.14*sin(2*PI*{f_pluck + detune * 2.5:.2f}*t)*exp(-18*mod(t*{pulse * 2.0:.2f}+0.5,1))",
-        f"0.11*sin(2*PI*{f_tick1 + detune * 3.0:.2f}*t)*exp(-32*mod(t*{pulse * 2.0:.2f},1))",
-        f"0.08*sin(2*PI*{f_tick2 + detune * 3.5:.2f}*t)*exp(-38*mod(t*{pulse * 4.0:.2f}+0.5,1))",
-    ]
-    return "+".join(l_terms) + "|" + "+".join(r_terms), lp_hz, hp_hz, bed_lufs
+    candidates = MOOD_BGM_FILES[mood]
+    idx = zlib.crc32(f"{channel_key}:{seed_text}".encode("utf-8")) % len(candidates)
+    bgm_path = BGM_DIR / candidates[idx]
+    if not bgm_path.exists() or bgm_path.stat().st_size < 50_000:
+        raise FileNotFoundError(f"Missing or invalid BGM MP3 for mood '{mood}': {bgm_path}")
+    return mood, bgm_path
 
 
 def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png: Path | None = None, audio_wav: Path | None = None, broll_mp4: Path | None = None, broll_list: list[Path] | None = None):
@@ -1305,30 +1251,38 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
     total_frames = sum(max(1, int(float(sc.get("duration", 3.5)) * FPS)) for sc in script["scenes"])
     total_dur = total_frames / FPS
-    fade_out_st = max(0.4, total_dur - 0.4)
+    fade_out_st = max(0.5, total_dur - 0.35)
 
-    bed_expr, lp_hz, hp_hz, bed_lufs = build_parametric_audio_bed(full_hl or script_path.stem, channel_key)
-    print(f"[AUDIO BED] mood={classify_audio_mood(full_hl or script_path.stem, channel_key)} lp={lp_hz}Hz hp={hp_hz}Hz target={bed_lufs:.1f}LUFS")
+    mood, bgm_path = select_bgm_track(full_hl or script_path.stem, channel_key)
+    print(f"[AUDIO BGM] mood={mood} file={bgm_path.name} voice=-14.0LUFS bed_solo=-16.0LUFS bed_duck=-18.5LUFS")
 
     cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
-    if audio_wav and audio_wav.exists():
+    if audio_wav is not None:
+        if not audio_wav.exists():
+            raise FileNotFoundError(f"Missing narration audio WAV: {audio_wav}")
         fc = (
-            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-14.5:TP=-1.5:LRA=11,asplit=2[v_sc][v_mix];"
-            f"[2:a]lowpass=f={lp_hz},highpass=f={hp_hz},loudnorm=I={bed_lufs:.1f}:TP=-3:LRA=9,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[bed];"
-            f"[bed][v_sc]sidechaincompress=threshold=0.04:ratio=2.2:attack=25:release=350:mix=0.55[bed_duck];"
-            f"[v_mix][bed_duck]amix=inputs=2:duration=first:dropout_transition=0.3:normalize=0,alimiter=limit=0.95[aout]"
+            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-14.0:TP=-1.5:LRA=11,asplit=2[v_sc][v_mix];"
+            f"[2:a]atrim=0:{total_dur + 0.5:.2f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+            f"highpass=f=90,lowpass=f=10000,loudnorm=I=-16.0:TP=-1.5:LRA=9,"
+            f"afade=t=in:st=0:d=0.08,afade=t=out:st={fade_out_st:.2f}:d=0.35[bed];"
+            f"[bed][v_sc]sidechaincompress=threshold=0.05:ratio=2.0:attack=20:release=180:knee=2.828427:mix=0.45[bed_duck];"
+            f"[v_mix][bed_duck]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]"
         )
         cmd += [
             "-i", str(audio_wav),
-            "-f", "lavfi", "-i", f"aevalsrc=exprs='{bed_expr}':s=48000:c=stereo:d={total_dur + 1.0:.2f}",
+            "-stream_loop", "-1", "-i", str(bgm_path),
             "-filter_complex", fc,
             "-map", "0:v:0", "-map", "[aout]",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
         ]
     else:
-        fc = f"[1:a]lowpass=f={lp_hz},highpass=f={hp_hz},loudnorm=I={bed_lufs:.1f}:TP=-3:LRA=9,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[aout]"
+        fc = (
+            f"[1:a]atrim=0:{total_dur + 0.5:.2f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+            f"highpass=f=90,lowpass=f=10000,loudnorm=I=-16.0:TP=-1.5:LRA=9,"
+            f"afade=t=in:st=0:d=0.08,afade=t=out:st={fade_out_st:.2f}:d=0.35[aout]"
+        )
         cmd += [
-            "-f", "lavfi", "-i", f"aevalsrc=exprs='{bed_expr}':s=48000:c=stereo:d={total_dur + 1.0:.2f}",
+            "-stream_loop", "-1", "-i", str(bgm_path),
             "-filter_complex", fc,
             "-map", "0:v:0", "-map", "[aout]",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
@@ -1358,9 +1312,15 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
                 else:
                     vframe = last_vframe
             t_norm = fidx / max(1, n_frames - 1)
+            sp_off = float(sc.get("speech_offset", 0.0))
+            sp_dur = float(sc.get("speech_duration", dur))
+            if sp_dur > 0.0:
+                sub_norm = max(0.0, min(0.9999, ((fidx / FPS) - sp_off) / sp_dur))
+            else:
+                sub_norm = t_norm
             t_sec = global_f / FPS
             g_prog = global_f / max(1, total_frames - 1)
-            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], t_norm, t_sec, g_prog, photo2=photo2, variant=script.get("variant", ""), title=script.get("title", ""), outro_style=script.get("outro_style", ""), channel_key=channel_key)
+            img = render_scene_frame(ch, sc, photo, blurred_photo, vframe, script["source"], sub_norm, t_sec, g_prog, photo2=photo2, variant=script.get("variant", ""), title=script.get("title", ""), outro_style=script.get("outro_style", ""), channel_key=channel_key)
             if prev_last_frame is not None and fidx < 6:
                 img = Image.blend(prev_last_frame, img, (fidx + 1) / 7.0)
             if preview_png and global_f == int(FPS * 4.8):

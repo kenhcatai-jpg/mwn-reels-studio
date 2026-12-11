@@ -1368,6 +1368,10 @@ def main():
             timings = json.loads((out_dir / f"{ck}_timings.json").read_text(encoding="utf-8"))
             for sc, tm in zip(script["scenes"], timings["scenes"]):
                 sc["duration"] = tm["duration"]
+                if "speech_offset" in tm:
+                    sc["speech_offset"] = tm["speech_offset"]
+                if "speech_duration" in tm:
+                    sc["speech_duration"] = tm["speech_duration"]
             duration_sec = round(sum(float(tm.get("duration", 0)) for tm in timings.get("scenes", [])), 2)
             script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 

@@ -40,6 +40,10 @@ def compute_natural_speed(base_speed: float, script: dict) -> float:
     return round(max(0.92, min(1.15, float(base_speed) * mult)), 3)
 
 
+INTRO_PAD_SEC = 0.8
+OUTRO_PAD_SEC = 1.5
+
+
 def synthesize_scenes(script_path: Path, voice: str, speed: float, model_dir: Path, out_dir: Path, fixed_speed: bool = False):
     import soundfile as sf
     import numpy as np
@@ -55,7 +59,9 @@ def synthesize_scenes(script_path: Path, voice: str, speed: float, model_dir: Pa
     full_audio = []
     timings = []
     sr = 24000
+    full_audio.append(np.zeros(int(sr * INTRO_PAD_SEC), dtype=np.float32))
     cursor = 0.0
+    n_scenes = len(script["scenes"])
     for idx, scene in enumerate(script["scenes"]):
         text = scene["narration"]
         sc_speed = eff_speed
@@ -67,16 +73,31 @@ def synthesize_scenes(script_path: Path, voice: str, speed: float, model_dir: Pa
                 sc_speed = max(0.92, round(eff_speed - 0.01, 3))
         samples, sr = kokoro.create(text, voice=voice, speed=sc_speed, lang="en-us")
         dur = len(samples) / sr
-        pause = np.zeros(int(sr * 0.25), dtype=np.float32)
+        speech_offset = INTRO_PAD_SEC if idx == 0 else 0.0
+        tail_pad = OUTRO_PAD_SEC if idx == n_scenes - 1 else 0.25
+        pause = np.zeros(int(sr * tail_pad), dtype=np.float32)
         full_audio.append(samples)
         full_audio.append(pause)
-        timings.append({"scene_index": idx, "start": round(cursor, 3), "duration": round(dur + 0.25, 3)})
-        cursor += dur + 0.25
+        scene_dur = speech_offset + dur + tail_pad
+        timings.append({
+            "scene_index": idx,
+            "start": round(cursor, 3),
+            "duration": round(scene_dur, 3),
+            "speech_offset": round(speech_offset, 3),
+            "speech_duration": round(dur, 3),
+        })
+        cursor += scene_dur
 
     wav_path = out_dir / f"{script['channel']}_narration.wav"
     sf.write(str(wav_path), np.concatenate(full_audio), sr)
     timing_path = out_dir / f"{script['channel']}_timings.json"
-    timing_path.write_text(json.dumps({"wav": str(wav_path), "total_duration": round(cursor, 3), "scenes": timings}, indent=2, ensure_ascii=False), encoding="utf-8")
+    timing_path.write_text(json.dumps({
+        "wav": str(wav_path),
+        "total_duration": round(cursor, 3),
+        "intro_pad": INTRO_PAD_SEC,
+        "outro_pad": OUTRO_PAD_SEC,
+        "scenes": timings,
+    }, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[TTS OK] {voice} -> {wav_path} ({cursor:.1f}s)")
 
 if __name__ == "__main__":

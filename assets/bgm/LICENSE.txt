@@ -1,0 +1,12 @@
+Mixkit Stock Music Free License
+https://mixkit.co/license/#sfxFree
+
+All MP3 tracks in assets/bgm/ are licensed under the Mixkit Stock Music Free License
+for commercial and non-commercial use on social media, YouTube, and web video without attribution:
+
+- breaking_news.mp3     : "New Bass 01" (Mixkit #720) — Breaking News / Urgent
+- breaking_news_alt.mp3 : "Welcome to The Games" (Mixkit #54) — Breaking News / Broadcast
+- tension_weather.mp3   : "Epical Drums 01" (Mixkit #676) — Severe Weather / Grid / Tension
+- tech_economy.mp3      : "Close Up" (Mixkit #1167) — Tech / AI / Economy / Markets
+- investigative.mp3     : "Epical Drums 05" (Mixkit #680) — Investigative / Policy / Court
+- general_briefing.mp3  : "Delayed Flight" (Mixkit #1024) — General News Briefing
