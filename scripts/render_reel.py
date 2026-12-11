@@ -1140,26 +1140,76 @@ def open_broll_decoder(ffmpeg_bin: str, broll_mp4: Path | None, start_sec: float
     return subprocess.Popen(cmd, stdout=subprocess.PIPE)
 
 
-_BED_BASE_FREQS = (82.41, 87.31, 92.50, 98.00, 103.83, 110.00, 116.54, 123.47, 130.81, 138.59, 146.83, 155.56)
-_BED_HARMONICS = (
-    ((1.0, 0.18), (1.498, 0.12), (2.0, 0.09), (2.997, 0.05)),   # newsroom
-    ((1.0, 0.18), (1.189, 0.11), (1.498, 0.10), (2.378, 0.05)),  # tension
-    ((1.0, 0.17), (1.335, 0.12), (2.0, 0.10), (2.670, 0.06)),    # tech
-    ((1.0, 0.18), (1.260, 0.11), (1.498, 0.10), (1.888, 0.05)),  # analysis
-)
-_BED_PULSES = (1.25, 1.75, 2.25, 2.75)
-_BED_FILTERS = ((680, 65), (780, 65), (900, 70), (1050, 75))
+_MOOD_BED_PROFILES = {
+    "urgent_crisis": {
+        "roots": (82.41, 87.31, 98.00),
+        "harm": ((1.0, 0.19), (1.189, 0.11), (1.498, 0.11), (2.0, 0.06)),
+        "pulses": (1.87, 2.13),  # 112-128 BPM
+        "filters": ((720, 65), (840, 65)),
+    },
+    "politics_dramatic": {
+        "roots": (92.50, 110.00, 123.47),
+        "harm": ((1.0, 0.18), (1.498, 0.13), (2.0, 0.09), (2.378, 0.05)),
+        "pulses": (1.60, 1.80),  # 96-108 BPM
+        "filters": ((760, 65), (880, 70)),
+    },
+    "tech_innovation": {
+        "roots": (110.00, 130.81, 146.83),
+        "harm": ((1.0, 0.17), (1.335, 0.12), (1.498, 0.10), (2.670, 0.06)),
+        "pulses": (1.73, 1.97),  # 104-118 BPM
+        "filters": ((920, 75), (1080, 80)),
+    },
+    "business_wire": {
+        "roots": (98.00, 110.00, 130.81),
+        "harm": ((1.0, 0.18), (1.498, 0.12), (2.0, 0.10), (2.997, 0.05)),
+        "pulses": (1.53, 1.73),  # 92-104 BPM
+        "filters": ((800, 70), (940, 70)),
+    },
+    "human_culture": {
+        "roots": (116.54, 130.81, 146.83),
+        "harm": ((1.0, 0.18), (1.260, 0.12), (1.498, 0.10), (1.888, 0.05)),
+        "pulses": (1.27, 1.47),  # 76-88 BPM
+        "filters": ((660, 65), (760, 65)),
+    },
+}
+
+
+def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
+    txt = (seed_text or "").lower()
+    ck = (channel_key or "").strip().lower()
+    if ck == "agw" or re.search(
+        r"\b(storm|hurricane|tornado|wildfire|blackout|outage|power grid|ercot|fema|earthquake|flood|blizzard|heatwave|emergency|evacuat|warning|alert|disaster|crisis|grid)\b",
+        txt,
+    ):
+        return "urgent_crisis"
+    if ck == "atw" or re.search(
+        r"\b(ai|artificial intelligence|chip|nvidia|semiconductor|openai|anthropic|google|apple|microsoft|tech|cyber|quantum|robot|space|nasa|rocket|startup|software|data center)\b",
+        txt,
+    ):
+        return "tech_innovation"
+    if ck == "mwnd" or re.search(
+        r"\b(fed|inflation|tariff|economy|market|stock|wall street|treasury|gdp|jobs|unemployment|mortgage|rate cut|bank|oil|gas price|recession|earnings|dollar|tax|budget|debt|wallet)\b",
+        txt,
+    ):
+        return "business_wire"
+    if ck == "usfd" or re.search(
+        r"\b(trump|biden|white house|congress|senate|house|lawmaker|supreme court|judge|lawsuit|doj|fbi|pentagon|military|war|missile|strike|sanction|border|election|voters|policy|governor|iran|china|russia|nato)\b",
+        txt,
+    ):
+        return "politics_dramatic"
+    return "human_culture"
 
 
 def build_parametric_audio_bed(seed_text: str, channel_key: str = "") -> tuple[str, int, int, float]:
-    h1 = zlib.crc32(f"{channel_key}:{seed_text}".encode("utf-8"))
-    h2 = zlib.crc32(f"bed:{seed_text}:{channel_key}".encode("utf-8"))
-    f0 = _BED_BASE_FREQS[h1 % len(_BED_BASE_FREQS)]
-    harm = _BED_HARMONICS[(h1 >> 4) % len(_BED_HARMONICS)]
-    pulse = _BED_PULSES[(h1 >> 8) % len(_BED_PULSES)]
-    lp_hz, hp_hz = _BED_FILTERS[(h2 >> 5) % len(_BED_FILTERS)]
-    detune = 0.22 + ((h2 >> 3) % 4) * 0.07
-    vol_db = -24.0 - float(h2 % 3)
+    mood = classify_audio_mood(seed_text, channel_key)
+    prof = _MOOD_BED_PROFILES[mood]
+    v = zlib.crc32(f"{channel_key}:{seed_text}".encode("utf-8")) % 12
+    f0 = prof["roots"][v % 3]
+    harm = prof["harm"]
+    pulse = prof["pulses"][(v // 3) % 2]
+    lp_hz, hp_hz = prof["filters"][(v // 6) % 2]
+    detune = 0.20 + (v % 4) * 0.06
+    vol_db = -24.0 - float(v % 3)
 
     l_terms = [
         f"{harm[0][1]}*sin(2*PI*{f0 * harm[0][0]:.2f}*t)",
@@ -1195,6 +1245,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     fade_out_st = max(0.4, total_dur - 0.4)
 
     bed_expr, lp_hz, hp_hz, bed_vol_db = build_parametric_audio_bed(full_hl or script_path.stem, channel_key)
+    print(f"[AUDIO BED] mood={classify_audio_mood(full_hl or script_path.stem, channel_key)} lp={lp_hz}Hz hp={hp_hz}Hz vol={bed_vol_db:.1f}dB")
 
     cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
     if audio_wav and audio_wav.exists():
