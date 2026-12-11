@@ -10,7 +10,7 @@
     "day7_profile_last_alert_vn_date": null,
     "day7_reminder_sent": false,
     "day7_reminder_at": null,
-    "last_metrics_sync_at": "2026-12-11T18:30:36Z",
+    "last_metrics_sync_at": "2026-12-11T23:30:32Z",
     "last_auto_reply_at": null
   },
   "learning": {
@@ -18,19 +18,19 @@
     "qualified_posts": 0,
     "min_qualified_posts": 5,
     "min_engagement": 3,
-    "top_topic": "us_news",
-    "top_hook_style": "contrast",
+    "top_topic": "economy",
+    "top_hook_style": "question",
     "topic_stats": {
       "us_news": 0.12,
-      "economy": 0.0
+      "economy": 1.15
     },
     "hook_stats": {
       "contrast": 0.12,
-      "question": 0.0,
+      "question": 1.91,
       "stat": 0.0
     },
     "pwa_boost_reasons": [],
-    "updated_at": "2026-12-11T18:30:36Z"
+    "updated_at": "2026-12-11T23:30:32Z"
   },
   "replied_comment_ids": [],
   "posts": [
@@ -174,8 +174,8 @@
         "comments": 0,
         "shares": 0,
         "engagement": 0,
-        "checks": 1,
-        "checked_at": "2026-12-11T18:30:36Z"
+        "checks": 2,
+        "checked_at": "2026-12-11T23:30:31Z"
       }
     },
     {
@@ -198,8 +198,8 @@
         "comments": 0,
         "shares": 0,
         "engagement": 0,
-        "checks": 0,
-        "checked_at": null
+        "checks": 1,
+        "checked_at": "2026-12-11T23:30:32Z"
       }
     },
     {
