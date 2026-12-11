@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T10:11:21+07:00",
+  "updated_at": "2026-12-11T12:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 179,
+    "ttfb_ms": 153,
     "seo_score": 100,
-    "published_articles": 290,
-    "sitemap_urls": 350,
+    "published_articles": 292,
+    "sitemap_urls": 352,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 179
+        "ms": 153
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 72,
-        "detail": "350 URL"
+        "ms": 236,
+        "detail": "352 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 53
+        "ms": 144
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 160,
+        "ms": 134,
         "detail": "20 mục"
       },
       {
@@ -112,10 +112,10 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 179,
+      "ttfb_ms": 153,
       "seo_score": 100,
-      "published_articles": 290,
-      "sitemap_urls": 350
+      "published_articles": 292,
+      "sitemap_urls": 352
     }
   ],
   "traffic": {
@@ -867,23 +867,36 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T10:11:36+07:00",
+    "updated_at": "2026-12-11T12:11:36+07:00",
     "summary": {
-      "total_views": 155,
-      "total_sessions": 142,
-      "total_engaged_sessions": 62,
-      "avg_session_duration_sec": 34.31,
-      "scroll_events": 35,
+      "total_views": 167,
+      "total_sessions": 154,
+      "total_engaged_sessions": 71,
+      "avg_session_duration_sec": 33.94,
+      "scroll_events": 43,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
-      "lead_events": 12,
+      "lead_events": 24,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 20,
+      "deep_read_pages": 23,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
+      {
+        "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+        "screen_page_views": 11,
+        "sessions": 11,
+        "engaged_sessions": 8,
+        "average_session_duration": 34.23,
+        "scroll_events": 9,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 3,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
       {
         "page_path": "/",
         "screen_page_views": 32,
@@ -894,19 +907,6 @@
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 9,
-        "sessions": 9,
-        "engaged_sessions": 6,
-        "average_session_duration": 31.12,
-        "scroll_events": 7,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 1,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
       },
@@ -1017,10 +1017,34 @@
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 13,
+        "sessions": 15,
+        "engaged_sessions": 8,
+        "avg_duration_sec": 15.29,
+        "event_count": 65,
+        "conversions": 0,
+        "custom_conversions": 4,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 4,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_usfd": {
+        "sessions": 12,
         "engaged_sessions": 6,
-        "avg_duration_sec": 12.92,
-        "event_count": 51,
+        "avg_duration_sec": 22.68,
+        "event_count": 52,
+        "conversions": 0,
+        "custom_conversions": 4,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 2,
+        "pwa_install_clicks": 2,
+        "alerts_state_changes": 0
+      },
+      "fb_atw": {
+        "sessions": 10,
+        "engaged_sessions": 5,
+        "avg_duration_sec": 14.17,
+        "event_count": 42,
         "conversions": 0,
         "custom_conversions": 2,
         "elesurvivor_clicks": 0,
@@ -1028,35 +1052,11 @@
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
       },
-      "fb_usfd": {
-        "sessions": 11,
-        "engaged_sessions": 6,
-        "avg_duration_sec": 24.2,
-        "event_count": 48,
-        "conversions": 0,
-        "custom_conversions": 3,
-        "elesurvivor_clicks": 0,
-        "newsletter_signups": 1,
-        "pwa_install_clicks": 2,
-        "alerts_state_changes": 0
-      },
-      "fb_atw": {
-        "sessions": 9,
-        "engaged_sessions": 4,
-        "avg_duration_sec": 12.29,
-        "event_count": 35,
-        "conversions": 0,
-        "custom_conversions": 1,
-        "elesurvivor_clicks": 0,
-        "newsletter_signups": 1,
-        "pwa_install_clicks": 0,
-        "alerts_state_changes": 0
-      },
       "fb_agw": {
-        "sessions": 13,
+        "sessions": 14,
         "engaged_sessions": 3,
-        "avg_duration_sec": 7.16,
-        "event_count": 44,
+        "avg_duration_sec": 6.66,
+        "event_count": 47,
         "conversions": 0,
         "custom_conversions": 1,
         "elesurvivor_clicks": 0,
@@ -1140,13 +1140,13 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 28,
-        "engaged_sessions": 6
+        "sessions": 30,
+        "engaged_sessions": 7
       },
       {
         "state": "North Carolina",
-        "sessions": 12,
-        "engaged_sessions": 5
+        "sessions": 16,
+        "engaged_sessions": 9
       },
       {
         "state": "Virginia",
@@ -1179,6 +1179,11 @@
         "engaged_sessions": 1
       },
       {
+        "state": "Tennessee",
+        "sessions": 2,
+        "engaged_sessions": 1
+      },
+      {
         "state": "Colorado",
         "sessions": 2,
         "engaged_sessions": 0
@@ -1205,11 +1210,6 @@
       },
       {
         "state": "New York",
-        "sessions": 1,
-        "engaged_sessions": 1
-      },
-      {
-        "state": "Washington",
         "sessions": 1,
         "engaged_sessions": 1
       }
