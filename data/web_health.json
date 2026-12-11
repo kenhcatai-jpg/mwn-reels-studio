@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T18:11:18+07:00",
+  "updated_at": "2026-12-11T20:11:19+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 198,
+    "ttfb_ms": 82,
     "seo_score": 100,
-    "published_articles": 311,
-    "sitemap_urls": 371,
+    "published_articles": 317,
+    "sitemap_urls": 377,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 198
+        "ms": 82
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 256,
-        "detail": "371 URL"
+        "ms": 107,
+        "detail": "377 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 208
+        "ms": 183
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 163,
+        "ms": 92,
         "detail": "20 mục"
       },
       {
@@ -112,10 +112,10 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 198,
+      "ttfb_ms": 82,
       "seo_score": 100,
-      "published_articles": 311,
-      "sitemap_urls": 371
+      "published_articles": 317,
+      "sitemap_urls": 377
     }
   ],
   "traffic": {
@@ -573,8 +573,8 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 39,
-        "pageviews": 39
+        "visits": 44,
+        "pageviews": 44
       },
       {
         "date": "2026-12-12",
@@ -635,7 +635,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 21
+        "visits": 25
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -643,7 +643,7 @@
       },
       {
         "name": "Direct",
-        "visits": 44
+        "visits": 45
       },
       {
         "name": "Referral",
@@ -659,12 +659,12 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 44
+        "visits": 45
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 20
+        "visits": 24
       },
       {
         "source": "fb_agw",
@@ -715,7 +715,7 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 32
+        "visits": 36
       },
       {
         "name": "Máy tính (Desktop)",
@@ -723,14 +723,14 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 21
+        "visits": 22
       }
     ],
     "countries": [
       {
         "code": "US",
         "name": "United States",
-        "visits": 102
+        "visits": 107
       },
       {
         "code": "VN",
@@ -798,7 +798,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 13,
+        "views": 15,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -806,6 +806,12 @@
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
         "views": 11,
         "url": "https://mwnwire.live/alerts.html"
+      },
+      {
+        "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
+        "title": "Lawsuit Challenges Extra Testing Time for Disabled Students in Law School — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html"
       },
       {
         "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
@@ -854,12 +860,6 @@
         "title": "How to Keep Pipes From Freezing When Power Is Out: Step-by-Step Winter Plan — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/how-to-keep-pipes-from-freezing-when-power-is-out-step-by-step-w-365d68.html"
-      },
-      {
-        "path": "/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html",
-        "title": "Nvidia Saga Is a ‘Game Changer’ for Europe’s Ties to the U.S. and China — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html"
       }
     ]
   },
@@ -867,16 +867,16 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T18:11:36+07:00",
+    "updated_at": "2026-12-11T20:11:35+07:00",
     "summary": {
-      "total_views": 169,
-      "total_sessions": 156,
+      "total_views": 171,
+      "total_sessions": 158,
       "total_engaged_sessions": 73,
-      "avg_session_duration_sec": 33.92,
+      "avg_session_duration_sec": 33.55,
       "scroll_events": 44,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
-      "lead_events": 25,
+      "lead_events": 26,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
@@ -899,14 +899,14 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 32,
-        "sessions": 28,
+        "screen_page_views": 34,
+        "sessions": 30,
         "engaged_sessions": 7,
-        "average_session_duration": 40.65,
+        "average_session_duration": 38.26,
         "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
-        "lead_events": 0,
+        "lead_events": 1,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
       },
@@ -1160,7 +1160,7 @@
       },
       {
         "state": "Illinois",
-        "sessions": 5,
+        "sessions": 7,
         "engaged_sessions": 0
       },
       {
