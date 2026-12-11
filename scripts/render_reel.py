@@ -1400,7 +1400,7 @@ def compute_bgm_variation(seed_basis: str, track_dur: float, total_dur: float) -
     return bgm_offset, rate_factor
 
 
-def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png: Path | None = None, audio_wav: Path | None = None, broll_mp4: Path | None = None, broll_list: list[Path] | None = None):
+def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png: Path | None = None, audio_wav: Path | None = None, broll_mp4: Path | None = None, broll_list: list[Path] | None = None, bgm_override: Path | None = None):
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     ch = channels[channel_key]
     script = json.loads(script_path.read_text(encoding="utf-8"))
@@ -1420,12 +1420,18 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
     article_id = str(script.get("slug") or script.get("article_id") or script.get("id") or script.get("url") or "").strip()
     seed_basis = f"{channel_key}:{article_id or full_hl or script_path.stem}"
-    mood, bgm_path = select_bgm_track(full_hl or script_path.stem, channel_key, variation_seed=seed_basis)
+    mood = classify_audio_mood(full_hl or script_path.stem, channel_key)
+    if bgm_override is not None and bgm_override.exists() and bgm_override.stat().st_size >= 50_000:
+        bgm_path = bgm_override
+        bgm_source = "gdrive"
+    else:
+        mood, bgm_path = select_bgm_track(full_hl or script_path.stem, channel_key, variation_seed=seed_basis)
+        bgm_source = "local"
     track_dur = get_audio_duration(bgm_path, ffmpeg_bin)
     bgm_offset, rate_factor = compute_bgm_variation(seed_basis, track_dur, total_dur)
     slice_dur = (total_dur + 2.5) * 1.05
     shifted_sr = int(round(48000 * rate_factor))
-    print(f"[AUDIO BGM] channel={channel_key} mood={mood} file={bgm_path.name} offset={bgm_offset:.2f}s rate={rate_factor:.5f}x voice=-14.0LUFS bed_solo=-20.0LUFS bed_duck=-27.5LUFS")
+    print(f"[AUDIO BGM] channel={channel_key} source={bgm_source} mood={mood} file={bgm_path.name} offset={bgm_offset:.2f}s rate={rate_factor:.5f}x voice=-14.0LUFS bed_solo=-20.0LUFS bed_duck=-27.5LUFS")
 
     bgm_chain = (
         f"atrim=start={bgm_offset:.2f}:duration={slice_dur:.2f},asetpts=PTS-STARTPTS,"
@@ -1525,6 +1531,7 @@ if __name__ == "__main__":
     ap.add_argument("--audio", type=Path)
     ap.add_argument("--broll", type=Path)
     ap.add_argument("--broll-list", type=str, default="")
+    ap.add_argument("--bgm-file", type=Path, default=None)
     args = ap.parse_args()
     blist = [Path(x.strip()) for x in args.broll_list.split(",") if x.strip()] if args.broll_list else None
-    render_video(args.channel, args.script, args.out, args.preview, args.audio, args.broll, blist)
+    render_video(args.channel, args.script, args.out, args.preview, args.audio, args.broll, blist, bgm_override=args.bgm_file)

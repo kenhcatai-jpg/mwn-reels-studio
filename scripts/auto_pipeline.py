@@ -9,6 +9,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:
+    from bgm_drive import DriveBGMResolver
+except ImportError:
+    from scripts.bgm_drive import DriveBGMResolver
+
+try:
+    from render_reel import classify_audio_mood, select_bgm_track
+except ImportError:
+    from scripts.render_reel import classify_audio_mood, select_bgm_track
+
+try:
     from cleanup_storage import prune_timestamped_records
 except ImportError:
     def prune_timestamped_records(items, **_kwargs):
@@ -1279,6 +1289,7 @@ def main():
         ch_list.append(ck)
     ch_list = order_channels_niche_first(ch_list)
     print(f"Channel allocation order (niche-first): {', '.join(c.upper() for c in ch_list)}")
+    bgm_resolver = DriveBGMResolver.from_env() if not args.dry_run else DriveBGMResolver.inactive("dry_run")
     for ci, ck in enumerate(ch_list):
         ch = channels[ck]
         warmup = get_warmup_state(ch, posted, ck)
@@ -1504,8 +1515,27 @@ def main():
                 old_c.unlink(missing_ok=True)
             subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_base), "--count", "6"], check=False)
             clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
+            full_hl = script.get("title") or (script.get("scenes") or [{}])[0].get("headline", "") or story["title"]
+            article_id = str(script.get("slug") or script.get("article_id") or script.get("id") or script.get("url") or "").strip()
+            seed_basis = f"{ck}:{article_id or full_hl or script_path.stem}"
+            bgm_mood = classify_audio_mood(full_hl or script_path.stem, ck)
+            drive_bgm_path, bgm_source = bgm_resolver.resolve_for_channel(
+                ck,
+                full_hl or script_path.stem,
+                seed_basis,
+                posted,
+                out_dir,
+                mood=bgm_mood,
+            )
             render_cmd = ["python3", "scripts/render_reel.py", "--channel", ck, "--script", str(script_path),
                           "--audio", str(wav_path), "--out", str(mp4_path)]
+            if drive_bgm_path is not None:
+                render_cmd += ["--bgm-file", str(drive_bgm_path)]
+                selected_bgm_file = drive_bgm_path.name
+            else:
+                bgm_mood, local_bgm_path = select_bgm_track(full_hl or script_path.stem, ck, variation_seed=seed_basis)
+                selected_bgm_file = local_bgm_path.name
+                bgm_source = "local"
             if clips:
                 render_cmd += ["--broll-list", ",".join(str(c) for c in clips)]
             subprocess.run(render_cmd, check=True)
@@ -1593,6 +1623,9 @@ def main():
                         "pacing": pacing_key,
                         "outro_style": outro_key,
                         "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
+                        "bgm_file": selected_bgm_file,
+                        "bgm_source": bgm_source,
+                        "bgm_mood": bgm_mood,
                         "first_comment_text": clean_comment,
                         "linkless_trust_comment": linkless_trust,
                         "has_link": has_link,
@@ -1611,6 +1644,7 @@ def main():
                     wav_path,
                     out_dir / f"{ck}_timings.json",
                     out_dir / f"{ck}_auto_script.json",
+                    *([drive_bgm_path] if drive_bgm_path is not None else []),
                     *out_dir.glob(f"{ck}_broll_*.mp4"),
                 ):
                     try:
