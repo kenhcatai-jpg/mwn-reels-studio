@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-12T00:11:18+07:00",
+  "updated_at": "2026-12-12T02:11:29+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 191,
+    "ttfb_ms": 207,
     "seo_score": 100,
-    "published_articles": 329,
-    "sitemap_urls": 389,
+    "published_articles": 335,
+    "sitemap_urls": 395,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 191
+        "ms": 207
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 210,
-        "detail": "389 URL"
+        "ms": 136,
+        "detail": "395 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 149
+        "ms": 128
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 150,
+        "ms": 127,
         "detail": "20 mục"
       },
       {
@@ -120,10 +120,10 @@
     {
       "date": "2026-12-12",
       "status_code": 200,
-      "ttfb_ms": 191,
+      "ttfb_ms": 207,
       "seo_score": 100,
-      "published_articles": 329,
-      "sitemap_urls": 389
+      "published_articles": 335,
+      "sitemap_urls": 395
     }
   ],
   "traffic": {
@@ -586,8 +586,8 @@
       },
       {
         "date": "2026-12-12",
-        "visits": 1,
-        "pageviews": 1
+        "visits": 12,
+        "pageviews": 12
       }
     ],
     "fb_daily": [
@@ -637,21 +637,21 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 24
+        "visits": 26
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 30
+        "visits": 31
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 129
+        "visits": 135
       },
       {
         "name": "Direct",
-        "visits": 48
+        "visits": 50
       },
       {
         "name": "Referral",
@@ -662,17 +662,22 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 71
+        "visits": 72
       },
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 48
+        "visits": 50
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 29
+        "visits": 30
+      },
+      {
+        "source": "YouTube",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 12
       },
       {
         "source": "fb_agw",
@@ -682,17 +687,12 @@
       {
         "source": "fb_atw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 11
+        "visits": 12
       },
       {
         "source": "fb_mwn",
         "channel": "Social (Facebook/MXH)",
         "visits": 10
-      },
-      {
-        "source": "YouTube",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 8
       },
       {
         "source": "fb_usfd",
@@ -723,27 +723,27 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 42
+        "visits": 44
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 178
+        "visits": 187
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 22
+        "visits": 23
       }
     ],
     "countries": [
       {
         "code": "US",
         "name": "United States",
-        "visits": 119
+        "visits": 121
       },
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 44
+        "visits": 51
       },
       {
         "code": "SE",
@@ -753,17 +753,17 @@
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 25
+        "visits": 26
       },
       {
         "code": "CA",
         "name": "Canada",
-        "visits": 6
+        "visits": 7
       },
       {
         "code": "IN",
         "name": "India",
-        "visits": 3
+        "visits": 4
       },
       {
         "code": "PH",
@@ -800,25 +800,25 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 52,
+        "views": 55,
         "url": "https://mwnwire.live/"
       },
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 18,
+        "views": 19,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 11,
+        "views": 13,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
         "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
         "title": "Lawsuit Challenges Extra Testing Time for Disabled Students in Law School — MWN",
-        "views": 4,
+        "views": 5,
         "url": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html"
       },
       {
@@ -852,22 +852,22 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/democrats-question-kpmg-for-details-on-how-trump-uses-venezuelan-27384a.html",
+        "title": "Democrats Question KPMG for Details on How Trump Uses Venezuelan Oil Money — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/democrats-question-kpmg-for-details-on-how-trump-uses-venezuelan-27384a.html"
+      },
+      {
+        "path": "/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html",
+        "title": "Canva’s new AI agent can design across its entire platform — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html"
+      },
+      {
         "path": "/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html",
         "title": "Cubans' mental health at breaking point as US blockade bites — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html"
-      },
-      {
-        "path": "/articles/wildfire-crew-shortages-leave-u-s-homes-exposed-how-to-prep-befo-958f7d.html",
-        "title": "Wildfire Crew Shortages Leave U.S. Homes Exposed: How to Prep Before Evacuation Orders — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/wildfire-crew-shortages-leave-u-s-homes-exposed-how-to-prep-befo-958f7d.html"
-      },
-      {
-        "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
-        "title": "Of All the Trains on the Northeast Corridor, Joe Biden Walked Onto Mine — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html"
       }
     ]
   },
@@ -875,13 +875,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-12T00:11:36+07:00",
+    "updated_at": "2026-12-12T02:11:47+07:00",
     "summary": {
-      "total_views": 179,
-      "total_sessions": 165,
-      "total_engaged_sessions": 78,
-      "avg_session_duration_sec": 36.14,
-      "scroll_events": 50,
+      "total_views": 191,
+      "total_sessions": 177,
+      "total_engaged_sessions": 83,
+      "avg_session_duration_sec": 39.04,
+      "scroll_events": 55,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -894,11 +894,11 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 14,
-        "sessions": 14,
-        "engaged_sessions": 11,
-        "average_session_duration": 34.82,
-        "scroll_events": 12,
+        "screen_page_views": 18,
+        "sessions": 17,
+        "engaged_sessions": 13,
+        "average_session_duration": 76.66,
+        "scroll_events": 15,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 4,
@@ -907,10 +907,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 35,
-        "sessions": 31,
+        "screen_page_views": 36,
+        "sessions": 32,
         "engaged_sessions": 7,
-        "average_session_duration": 37.13,
+        "average_session_duration": 36.13,
         "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1025,10 +1025,10 @@
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 15,
-        "engaged_sessions": 8,
-        "avg_duration_sec": 15.29,
-        "event_count": 65,
+        "sessions": 17,
+        "engaged_sessions": 9,
+        "avg_duration_sec": 15.28,
+        "event_count": 74,
         "conversions": 0,
         "custom_conversions": 4,
         "elesurvivor_clicks": 0,
@@ -1061,10 +1061,10 @@
         "alerts_state_changes": 0
       },
       "fb_agw": {
-        "sessions": 15,
+        "sessions": 16,
         "engaged_sessions": 4,
-        "avg_duration_sec": 8.28,
-        "event_count": 51,
+        "avg_duration_sec": 7.76,
+        "event_count": 54,
         "conversions": 0,
         "custom_conversions": 1,
         "elesurvivor_clicks": 0,
@@ -1148,12 +1148,12 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 31,
-        "engaged_sessions": 8
+        "sessions": 33,
+        "engaged_sessions": 9
       },
       {
         "state": "North Carolina",
-        "sessions": 16,
+        "sessions": 19,
         "engaged_sessions": 9
       },
       {
@@ -1173,16 +1173,21 @@
       },
       {
         "state": "Iowa",
-        "sessions": 4,
+        "sessions": 5,
         "engaged_sessions": 0
       },
       {
-        "state": "Nebraska",
-        "sessions": 2,
+        "state": "New York",
+        "sessions": 4,
+        "engaged_sessions": 4
+      },
+      {
+        "state": "Tennessee",
+        "sessions": 3,
         "engaged_sessions": 2
       },
       {
-        "state": "New York",
+        "state": "Nebraska",
         "sessions": 2,
         "engaged_sessions": 2
       },
@@ -1192,7 +1197,7 @@
         "engaged_sessions": 1
       },
       {
-        "state": "Tennessee",
+        "state": "Massachusetts",
         "sessions": 2,
         "engaged_sessions": 1
       },
@@ -1213,11 +1218,6 @@
       },
       {
         "state": "Florida",
-        "sessions": 1,
-        "engaged_sessions": 1
-      },
-      {
-        "state": "Louisiana",
         "sessions": 1,
         "engaged_sessions": 1
       }
