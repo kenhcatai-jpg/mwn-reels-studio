@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T22:11:18+07:00",
+  "updated_at": "2026-12-11T23:18:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 163,
+    "ttfb_ms": 167,
     "seo_score": 100,
-    "published_articles": 323,
-    "sitemap_urls": 383,
+    "published_articles": 329,
+    "sitemap_urls": 389,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 163
+        "ms": 167
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 177,
-        "detail": "383 URL"
+        "ms": 159,
+        "detail": "389 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 176
+        "ms": 140
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 149,
+        "ms": 113,
         "detail": "20 mục"
       },
       {
@@ -112,10 +112,10 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 163,
+      "ttfb_ms": 167,
       "seo_score": 100,
-      "published_articles": 323,
-      "sitemap_urls": 383
+      "published_articles": 329,
+      "sitemap_urls": 389
     }
   ],
   "traffic": {
@@ -573,8 +573,8 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 52,
-        "pageviews": 52
+        "visits": 55,
+        "pageviews": 55
       },
       {
         "date": "2026-12-12",
@@ -635,7 +635,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 27
+        "visits": 28
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -643,7 +643,7 @@
       },
       {
         "name": "Direct",
-        "visits": 46
+        "visits": 47
       },
       {
         "name": "Referral",
@@ -659,12 +659,12 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 46
+        "visits": 47
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 26
+        "visits": 27
       },
       {
         "source": "fb_agw",
@@ -715,11 +715,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 39
+        "visits": 41
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 175
+        "visits": 176
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -730,7 +730,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 114
+        "visits": 117
       },
       {
         "code": "VN",
@@ -798,7 +798,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 17,
+        "views": 18,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -810,7 +810,7 @@
       {
         "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
         "title": "Lawsuit Challenges Extra Testing Time for Disabled Students in Law School — MWN",
-        "views": 3,
+        "views": 4,
         "url": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html"
       },
       {
@@ -867,7 +867,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T22:11:40+07:00",
+    "updated_at": "2026-12-11T23:18:41+07:00",
     "summary": {
       "total_views": 172,
       "total_sessions": 159,

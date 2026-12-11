@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T15:17:20+07:00",
+  "updated_at": "2026-12-11T23:17:22+07:00",
   "pages": [
     {
       "channel": "mwn",
@@ -9,8 +9,8 @@
       "reach": 999,
       "views": 999,
       "engagement": 18,
-      "followers": 7,
-      "posts_recent": 24
+      "followers": 8,
+      "posts_recent": 25
     },
     {
       "channel": "usfd",
@@ -21,7 +21,7 @@
       "views": 9332,
       "engagement": 256,
       "followers": 38,
-      "posts_recent": 24
+      "posts_recent": 25
     },
     {
       "channel": "agw",
@@ -32,7 +32,7 @@
       "views": 713,
       "engagement": 6,
       "followers": 0,
-      "posts_recent": 21
+      "posts_recent": 22
     },
     {
       "channel": "atw",
@@ -43,7 +43,7 @@
       "views": 744,
       "engagement": 14,
       "followers": 3,
-      "posts_recent": 20
+      "posts_recent": 21
     },
     {
       "channel": "mwnd",
@@ -54,18 +54,18 @@
       "views": 511,
       "engagement": 3,
       "followers": 2,
-      "posts_recent": 11
+      "posts_recent": 12
     },
     {
       "channel": "sd",
       "name": "Stateside Dispatch",
       "page_id": "1494306517102766",
-      "url": "https://www.facebook.com/profile.php?id=61597294921875",
-      "reach": 11,
-      "views": 72,
+      "url": "https://www.facebook.com/1494306517102766",
+      "reach": 12,
+      "views": 90,
       "engagement": 0,
       "followers": 0,
-      "posts_recent": 8
+      "posts_recent": 9
     }
   ],
   "daily": [
@@ -302,13 +302,13 @@
       "reach": 12910,
       "views": 13162,
       "engagement": 297,
-      "followers": 50,
+      "followers": 51,
       "by_page": {
         "1531460410046280": {
           "reach": 999,
           "views": 999,
           "engagement": 18,
-          "followers": 7
+          "followers": 8
         },
         "1484406524758332": {
           "reach": 9332,
@@ -335,8 +335,8 @@
           "followers": 2
         },
         "1494306517102766": {
-          "reach": 11,
-          "views": 72,
+          "reach": 12,
+          "views": 90,
           "engagement": 0,
           "followers": 0
         }
