@@ -111,5 +111,36 @@
     "warmup_max_daily_posts": 2,
     "warmup_no_link_until": "2026-12-09",
     "warmup_link_comment_prob": 0.5
+  },
+  "sd": {
+    "name": "Stateside Dispatch",
+    "badge": "SD · READINESS",
+    "page_id": "1494306517102766",
+    "kokoro_voice": "am_adam",
+    "kokoro_speed": 1.02,
+    "preferred_categories": [
+      "Readiness",
+      "Earth",
+      "US & Canada"
+    ],
+    "writing_style": "Calm, practical American family preparedness and emergency-readiness editor: breaks down U.S. extreme weather, power outages, emergency alerts, and actionable household survival steps in plain, grounded language.",
+    "cta_line": "Save this briefing · Follow Stateside Dispatch for live U.S. alerts",
+    "theme": {
+      "mode": "readiness_olive",
+      "bg": "#0C1410",
+      "card_bg": "#15211B",
+      "card_text": "#F1F5F9",
+      "accent": "#10B981",
+      "highlight": "#F59E0B",
+      "sub_bg": "#080E0B",
+      "sub_accent": "#34D399"
+    },
+    "niche_rule": "ONLY U.S. or North America extreme weather (storms, hurricanes, tornadoes, blizzards, floods, heatwaves, wildfires), power outages and grid failures, emergency alerts (FEMA, NWS, NOAA, evacuations), family safety, water/food/heating disruptions, or practical household survival and readiness. STRICTLY REJECT foreign local disasters without U.S. impact, partisan politics, elections, sports, celebrity gossip, or graphic crime/war casualties.",
+    "warmup_until": "2026-12-22",
+    "warmup_max_daily_posts": 1,
+    "warmup_no_link_until": "",
+    "warmup_link_comment_prob": 0.70,
+    "comment_delay_min_sec": 180,
+    "comment_delay_max_sec": 360
   }
 }

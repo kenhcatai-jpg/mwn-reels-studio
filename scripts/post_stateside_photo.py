@@ -17,8 +17,15 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+    HAS_PIL = True
+except ImportError:
+    HAS_PIL = False
 
 try:
     from zoneinfo import ZoneInfo
@@ -172,6 +179,150 @@ def get_day_plan(vn_date_str: str) -> dict:
     if day_num == 6:
         return {"day_num": day_num, "max_posts": 3, "max_links": 1, "auto_reply": True, "link_slots": (1,)}
     return {"day_num": day_num, "max_posts": 3, "max_links": 2, "auto_reply": True, "link_slots": (1, 3)}
+
+
+CHECKLIST_TEMPLATES = [
+    {
+        "id": "blackout_72h",
+        "kicker": "POWER OUTAGE READINESS",
+        "title": "72-HOUR BLACKOUT CHECKLIST",
+        "subtitle": "Essential steps for U.S. households before the grid goes down.",
+        "items": [
+            ("Power & Lighting", "Headlamps, lanterns, and charged power banks (no candles)."),
+            ("Water Reserve", "1 gallon per person per day for at least 3 days."),
+            ("Shelf-Stable Food", "3-day supply of no-cook meals + manual can opener."),
+            ("Fridge Seal Rule", "Keep fridge closed (4h safe) & full freezer (48h safe)."),
+            ("Backup Heat & Cool", "Thermal blankets, layers, or battery-operated fans."),
+            ("Cash & Contacts", "Small bills ($100-$200) and printed emergency numbers."),
+        ],
+    },
+    {
+        "id": "winter_car_kit",
+        "kicker": "WINTER TRAVEL SAFETY",
+        "title": "WINTER CAR EMERGENCY KIT",
+        "subtitle": "Keep these 6 items in your trunk before freezing weather hits.",
+        "items": [
+            ("Warmth & Blankets", "Wool blankets, extra gloves, hats, and hand warmers."),
+            ("Traction & Digging", "Folding snow shovel, ice scraper, and sand or kitty litter."),
+            ("Battery & Jump", "Portable jump starter, jumper cables, and USB car charger."),
+            ("Hydration & Snacks", "Bottled water and high-calorie energy bars or nuts."),
+            ("Visibility Gear", "Bright flashlight, extra batteries, and reflective triangles."),
+            ("Fuel Rule", "Never let your gas tank drop below half in winter."),
+        ],
+    },
+    {
+        "id": "storm_tornado_prep",
+        "kicker": "SEVERE WEATHER ALERT",
+        "title": "STORM & TORNADO PREP",
+        "subtitle": "Prepare your family in 10 minutes before severe weather arrives.",
+        "items": [
+            ("NOAA Weather Radio", "Battery-backed NOAA radio + Wireless Emergency Alerts ON."),
+            ("Safe Room Plan", "Basement or lowest interior room away from windows."),
+            ("Shoes & Helmets", "Keep sturdy shoes and bike helmets in your shelter spot."),
+            ("Document Pouch", "IDs, insurance, and deeds sealed in a waterproof bag."),
+            ("Full Charge", "Charge all phones, medical devices, and battery packs early."),
+            ("Pet Grab-Bag", "Leash, carrier, 3-day pet food, and vaccination records."),
+        ],
+    },
+    {
+        "id": "extreme_heat_grid",
+        "kicker": "HEATWAVE & GRID STRESS",
+        "title": "EXTREME HEAT & GRID SURVIVAL",
+        "subtitle": "Stay safe when triple-digit heat strains local power grids.",
+        "items": [
+            ("Pre-Cool Early", "Cool home before 2 PM peak demand; close blinds & curtains."),
+            ("Electrolytes & Water", "Drink water steadily before feeling thirsty; add electrolytes."),
+            ("Wet-Towel Cooling", "Use damp cloths on neck/wrists and stay on lowest floor."),
+            ("Check Neighbors", "Check elderly relatives, infants, and outdoor pets often."),
+            ("Generator Safety", "Never run portable generators indoors or in garages."),
+            ("Ice-Pack Cooler", "Keep frozen water jugs ready to extend fridge cooling."),
+        ],
+    },
+    {
+        "id": "water_outage_guide",
+        "kicker": "UTILITY DISRUPTION",
+        "title": "EMERGENCY WATER STORAGE GUIDE",
+        "subtitle": "How to secure safe drinking and sanitation water at home.",
+        "items": [
+            ("3-Day Baseline", "Store 1 gallon per person per day (drinking + hygiene)."),
+            ("Bathtub Fill", "Fill clean bathtubs before storms for toilet flushing."),
+            ("Purification Backup", "Keep unscented household bleach or a gravity water filter."),
+            ("Main Shutoff Valve", "Know where your home's main water shutoff valve is located."),
+            ("Save Wash Water", "Stock paper plates and wipes to conserve clean water."),
+            ("6-Month Rotation", "Label storage jugs with dates and rotate every 6 months."),
+        ],
+    },
+    {
+        "id": "flash_flood_gobag",
+        "kicker": "FLOOD EVACUATION",
+        "title": "FLASH FLOOD GO-BAG CHECKLIST",
+        "subtitle": "Fast-pack essentials when local officials issue flood warnings.",
+        "items": [
+            ("Turn Around Rule", "Never drive or walk through flooded roads (6 in. sweeps cars)."),
+            ("72h Meds & IDs", "3-day prescription meds, glasses, and copies of key IDs."),
+            ("Waterproof Pouch", "Seal phones, chargers, and emergency cash in zip bags."),
+            ("High-Ground Plan", "Agree on a high-ground family meetup point in advance."),
+            ("Move Vehicles Early", "Relocate cars to higher ground before flood watches peak."),
+            ("Unplug Low Outlets", "Unplug ground-level electronics if water threatens."),
+        ],
+    },
+    {
+        "id": "wildfire_smoke_prep",
+        "kicker": "AIR QUALITY & FIRE",
+        "title": "WILDFIRE SMOKE & HOME PREP",
+        "subtitle": "Protect indoor air and prep for rapid evacuation orders.",
+        "items": [
+            ("MERV-13 Filtration", "Run HVAC on recirculate with a MERV-13 filter or box-fan filter."),
+            ("Seal Drafts", "Close windows, fireplace dampers, and fresh-air intake vents."),
+            ("N95 Masks Ready", "Keep fitted N95/KN95 masks for any unavoidable outdoor trips."),
+            ("Car Recirculate", "Set vehicle A/C to recirculate cabin air while driving."),
+            ("5-Foot Ember Zone", "Clear dry leaves, mulch, and firewood 5+ ft from siding."),
+            ("Go-Bag by Door", "Keep shoes, N95s, water, and keys packed by the exit."),
+        ],
+    },
+    {
+        "id": "generator_co_safety",
+        "kicker": "CARBON MONOXIDE ALERT",
+        "title": "GENERATOR & CO SAFETY RULES",
+        "subtitle": "Prevent silent carbon monoxide hazards during power outages.",
+        "items": [
+            ("20-Foot Rule", "Run generators 20+ feet away from doors, windows, and vents."),
+            ("Never in Garages", "Never operate inside a garage, even with the door open."),
+            ("Battery CO Alarms", "Install battery-backed CO detectors on every floor of your home."),
+            ("Cool Before Refuel", "Turn off and cool the generator before adding gasoline."),
+            ("Outdoor Cords Only", "Use heavy-duty, outdoor-rated extension cords (no daisy chains)."),
+            ("Safe Fuel Storage", "Store fuel in approved safety cans away from living spaces."),
+        ],
+    },
+    {
+        "id": "first_aid_meds_kit",
+        "kicker": "MEDICAL READINESS",
+        "title": "FAMILY FIRST-AID & MEDS BACKUP",
+        "subtitle": "Build a reliable home medical kit before pharmacies close.",
+        "items": [
+            ("7-Day Prescriptions", "Keep a 7-day backup of daily prescriptions when possible."),
+            ("Insulated Cooler", "Keep ice packs & an insulated bag for insulin or cold meds."),
+            ("Trauma Basics", "Stock gauze pads, trauma shears, antiseptic wipes, and tape."),
+            ("OTC Essentials", "Pain relievers, antihistamines, thermometer, and oral rehydration."),
+            ("Medical Info Card", "Printed list of allergies, dosages, and doctor contacts."),
+            ("Semi-Annual Check", "Check kit expiration dates every spring and fall."),
+        ],
+    },
+    {
+        "id": "family_comms_plan",
+        "kicker": "COMMUNICATIONS PREP",
+        "title": "FAMILY EMERGENCY COMMS PLAN",
+        "subtitle": "Stay connected when cell towers overload or power fails.",
+        "items": [
+            ("Out-of-State Contact", "Pick one out-of-state relative as a central check-in point."),
+            ("Text Over Call", "Send SMS texts first — they use less bandwidth than voice calls."),
+            ("Paper Phone List", "Carry a laminated card with key family & utility numbers."),
+            ("Two Meetup Spots", "Choose one spot near home and one outside your neighborhood."),
+            ("Offline Maps", "Download offline state & local maps on every family phone."),
+            ("Whistle & Power", "Pack a loud whistle and charged power bank in every go-bag."),
+        ],
+    },
+]
 
 
 def should_attach_link(plan: dict, posts_today_count: int, links_today_count: int) -> bool:
@@ -609,6 +760,17 @@ def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str
 
     hook_style, preferred_topic = pick_hook_style(state, day_num)
     posts = state.get("posts") or []
+    reels_sd_posts = []
+    try:
+        reels_raw = json.loads(Path("data/posted_reels.json").read_text(encoding="utf-8"))
+        if isinstance(reels_raw, list):
+            reels_sd_posts = [
+                {"source_url": r.get("story_url", ""), "title": r.get("title", ""), "posted_ts": time.time()}
+                for r in reels_raw
+                if isinstance(r, dict) and r.get("channel") == "sd"
+            ]
+    except Exception:
+        pass
     try:
         from fetch_ga4_metrics import load_dual_web_signals, compute_dual_web_bonus
         _wh, _ga4 = load_dual_web_signals()
@@ -635,6 +797,8 @@ def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str
         if len(paras) < 2:
             continue
         if is_duplicate_story(art, posts, hours=72):
+            continue
+        if is_duplicate_story(art, reels_sd_posts, hours=24):
             continue
         ok, _ = passes_editorial_filter(art, rep)
         if not ok:
@@ -753,6 +917,192 @@ def publish_photo_post(page_token: str, image_url: str, caption: str) -> tuple[s
         },
         timeout=35,
     )
+    photo_id = str(res.get("id") or "")
+    composite_id = str(res.get("post_id") or "")
+    if not composite_id:
+        try:
+            q = urllib.parse.urlencode({"fields": "id,created_time", "limit": "3", "access_token": page_token})
+            posts_res = http_json(f"{GRAPH_BASE}/{PAGE_ID}/posts?{q}", timeout=20)
+            for item in posts_res.get("data", []):
+                gid = str(item.get("id") or "")
+                if gid.startswith(f"{PAGE_ID}_"):
+                    composite_id = gid
+                    break
+        except Exception:
+            pass
+    return photo_id, composite_id
+
+
+def _load_card_font(size: int, bold: bool = True):
+    candidates = (
+        [
+            "/usr/share/fonts/truetype/inter/Inter-Bold.ttf",
+            "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "C:/Windows/Fonts/arialbd.ttf",
+        ]
+        if bold
+        else [
+            "/usr/share/fonts/truetype/inter/Inter-Regular.ttf",
+            "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "C:/Windows/Fonts/arial.ttf",
+        ]
+    )
+    for c in candidates:
+        if os.path.exists(c):
+            return ImageFont.truetype(c, size)
+    return ImageFont.load_default()
+
+
+def _wrap_card_lines(draw, text: str, font, max_w: int, max_lines: int = 2) -> list[str]:
+    words = (text or "").split()
+    lines: list[str] = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if draw.textlength(cand, font=font) <= max_w:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        while len(lines[-1]) > 3 and draw.textlength(lines[-1] + "…", font=font) > max_w:
+            lines[-1] = lines[-1][:-1].rstrip()
+        lines[-1] += "…"
+    return lines
+
+
+def pick_checklist_template(state: dict) -> dict:
+    cutoff = time.time() - 14 * 86400
+    recent_ids = {
+        p.get("checklist_id")
+        for p in (state.get("posts") or [])
+        if p.get("checklist_id") and float(p.get("posted_ts") or 0) >= cutoff
+    }
+    avail = [t for t in CHECKLIST_TEMPLATES if t["id"] not in recent_ids]
+    return random.choice(avail or CHECKLIST_TEMPLATES)
+
+
+def render_checklist_card(tpl: dict, out_path: Path) -> Path:
+    if not HAS_PIL:
+        raise RuntimeError("Pillow is not installed")
+    w, h = 1080, 1350
+    bg = (12, 20, 16)
+    card_bg = (21, 33, 27)
+    emerald = (16, 185, 129)
+    amber = (245, 158, 11)
+    white = (248, 250, 252)
+    muted = (148, 163, 184)
+
+    img = Image.new("RGB", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Top accent bar & subtle corner brackets
+    draw.rectangle([0, 0, w, 10], fill=emerald)
+    draw.rectangle([54, 48, 54 + 280, 92], fill=amber, outline=amber)
+    f_kicker = _load_card_font(22, True)
+    draw.text((70, 57), tpl["kicker"][:26], font=f_kicker, fill=(12, 20, 16))
+
+    draw.text((w - 290, 56), "STATESIDE DISPATCH", font=_load_card_font(20, True), fill=emerald)
+
+    f_title = _load_card_font(48, True)
+    title_lines = _wrap_card_lines(draw, tpl["title"], f_title, w - 108, max_lines=2)
+    y = 118
+    for ln in title_lines:
+        draw.text((54, y), ln, font=f_title, fill=white)
+        y += 56
+
+    f_sub = _load_card_font(25, False)
+    sub_lines = _wrap_card_lines(draw, tpl["subtitle"], f_sub, w - 108, max_lines=2)
+    y += 6
+    for ln in sub_lines:
+        draw.text((54, y), ln, font=f_sub, fill=muted)
+        y += 34
+
+    y = max(y + 24, 285)
+    f_item_title = _load_card_font(27, True)
+    f_item_desc = _load_card_font(22, False)
+    f_num = _load_card_font(24, True)
+
+    for idx, (label, desc) in enumerate(tpl["items"][:6], start=1):
+        box_h = 148
+        draw.rounded_rectangle([54, y, w - 54, y + box_h], radius=18, fill=card_bg, outline=(34, 54, 44), width=2)
+        cx, cy = 98, y + 48
+        draw.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=emerald)
+        draw.text((cx - 8, cy - 14), str(idx), font=f_num, fill=(12, 20, 16))
+        draw.text((140, y + 20), label, font=f_item_title, fill=white)
+        d_lines = _wrap_card_lines(draw, desc, f_item_desc, w - 220, max_lines=2)
+        dy = y + 60
+        for dln in d_lines:
+            draw.text((140, dy), dln, font=f_item_desc, fill=(203, 213, 225))
+            dy += 30
+        y += box_h + 16
+
+    draw.line([(54, h - 78), (w - 54, h - 78)], fill=(34, 54, 44), width=2)
+    draw.text((54, h - 56), "SAVE & SHARE THIS CHECKLIST  ·  U.S. FAMILY READINESS", font=_load_card_font(21, True), fill=amber)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, "JPEG", quality=92)
+    return out_path
+
+
+def generate_checklist_caption(tpl: dict) -> str:
+    sys_prompt = (
+        "You are a senior editor at Stateside Dispatch, an independent American readiness wire.\n"
+        "Write a crisp 3-line Facebook caption for a practical survival/readiness checklist infographic.\n"
+        "STRICT RULES:\n"
+        "- Exactly 3 short lines.\n"
+        "- Encourage readers to save or share the checklist with family.\n"
+        "- NEVER mention 'MWN', 'Meridian World News', or 'mwnwire.live'.\n"
+        "- NEVER include any URL or link.\n"
+        "- End line 3 with 1 short open-ended question.\n"
+        "- Return plain text only."
+    )
+    user_prompt = f"Checklist: {tpl['title']}\nSummary: {tpl['subtitle']}"
+    ai_txt = call_gemini(sys_prompt, user_prompt, max_tokens=220)
+    if ai_txt:
+        return sanitize_caption(ai_txt)
+    return sanitize_caption(
+        f"{tpl['title']}: {tpl['subtitle']}\n"
+        "Save this card to your phone or share it with family before the next storm.\n"
+        "Which item is missing from most home kits?"
+    )
+
+
+def publish_photo_file(page_token: str, image_path: Path, caption: str) -> tuple[str, str]:
+    boundary = f"----SDPhotoBoundary{uuid.uuid4().hex}"
+    fields = {
+        "caption": caption,
+        "published": "true",
+        "access_token": page_token,
+    }
+    chunks: list[bytes] = []
+    for k, v in fields.items():
+        chunks.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8"))
+    img_bytes = image_path.read_bytes()
+    chunks.append(
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"source\"; filename=\"{image_path.name}\"\r\n"
+        f"Content-Type: image/jpeg\r\n\r\n".encode("utf-8") + img_bytes + b"\r\n"
+    )
+    chunks.append(f"--{boundary}--\r\n".encode("utf-8"))
+    body = b"".join(chunks)
+
+    req = urllib.request.Request(
+        f"{GRAPH_BASE}/{PAGE_ID}/photos",
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+            "User-Agent": UA,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=45) as r:
+        res = json.loads(r.read().decode("utf-8"))
     photo_id = str(res.get("id") or "")
     composite_id = str(res.get("post_id") or "")
     if not composite_id:
@@ -968,6 +1318,7 @@ def main() -> int:
     parser.add_argument("--comment-delay-max-sec", type=int, default=1200)
     parser.add_argument("--mode", choices=("full", "post", "metrics", "auto_reply"), default="full")
     parser.add_argument("--date-override", default="", help="Override VN date (YYYY-MM-DD) for testing")
+    parser.add_argument("--force-checklist", action="store_true", help="Force Infographic/Checklist card for this post")
     args = parser.parse_args()
 
     comp_key = os.getenv("COMPOSIO_API_KEY", "").strip()
@@ -1002,6 +1353,47 @@ def main() -> int:
         links_today = sum(1 for p in posts_today if p.get("has_link"))
         if len(posts_today) >= plan["max_posts"]:
             print(f"[SD] Daily quota reached ({len(posts_today)}/{plan['max_posts']}). Skipping post.")
+        elif HAS_PIL and (args.force_checklist or (len(posts_today) == 1 and plan["max_posts"] >= 3)):
+            tpl = pick_checklist_template(state)
+            card_path = Path("tmp") / f"sd_checklist_{tpl['id']}.jpg"
+            render_checklist_card(tpl, card_path)
+            caption = generate_checklist_caption(tpl)
+            print(f"[SD] Selected Infographic/Checklist: {tpl['title']} ({tpl['id']}) | attach_link=False (link-free warmup slot)")
+            print(f"[SD] Card path: {card_path}")
+            print(f"[SD] Caption preview:\n{caption}")
+
+            if not args.dry_run:
+                if not args.immediate and args.jitter_max_sec > 0:
+                    j = random.randint(max(0, args.jitter_min_sec), max(args.jitter_min_sec, args.jitter_max_sec))
+                    print(f"[SD] Pre-post jitter: sleeping {j}s...")
+                    time.sleep(j)
+
+                photo_id, composite_id = publish_photo_file(page_token, card_path, caption)
+                print(f"[SD] Published checklist card: photo_id={photo_id} composite_id={composite_id}")
+                state.setdefault("posts", []).append({
+                    "vn_date": vn_date,
+                    "day_num": day_num,
+                    "posted_at": now_utc_iso(),
+                    "posted_ts": int(time.time()),
+                    "post_id": photo_id,
+                    "composite_id": composite_id,
+                    "post_format": "checklist_infographic",
+                    "checklist_id": tpl["id"],
+                    "source_url": "",
+                    "article_url": "",
+                    "title": tpl["title"],
+                    "category": "Readiness",
+                    "topic": "infrastructure",
+                    "hook_style": "stat",
+                    "has_link": False,
+                    "comment_posted": False,
+                    "metrics": {"reactions": 0, "comments": 0, "shares": 0, "engagement": 0, "checks": 0, "checked_at": None},
+                })
+                state["posts"] = state["posts"][-600:]
+                try:
+                    card_path.unlink(missing_ok=True)
+                except Exception:
+                    pass
         else:
             picked = select_article(state, day_num)
             if not picked:
@@ -1042,6 +1434,7 @@ def main() -> int:
                         "posted_ts": int(time.time()),
                         "post_id": photo_id,
                         "composite_id": composite_id,
+                        "post_format": "news_photo",
                         "source_url": art.get("url"),
                         "article_url": article_url,
                         "title": art.get("title"),

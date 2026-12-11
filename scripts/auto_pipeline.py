@@ -289,6 +289,17 @@ AGW_WILDLIFE_RE = re.compile(
     re.IGNORECASE,
 )
 
+SD_TOPIC_RE = re.compile(
+    r"\b("
+    r"extreme weather|severe weather|storms?|hurricanes?|tornado(?:es)?|floods?|flooding|"
+    r"blizzards?|heatwave|heat wave|deep freeze|ice storm|wildfires?|power outages?|outages?|"
+    r"blackouts?|power grid|grid|utility|emergency alerts?|fema|nws|noaa|evacuat\w*|"
+    r"family safety|survival|preparedness|readiness|backup power|generators?|"
+    r"carbon monoxide|shelters?|winter storm|water outage|heating outage|first aid"
+    r")\b",
+    re.IGNORECASE,
+)
+
 
 def is_readiness_story(story: dict) -> bool:
     cat = (story.get("category") or "").strip()
@@ -307,7 +318,7 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
     title_summary = f"{story.get('title', '')} {story.get('summary', '')}".strip()
     full_blob = " ".join([title_summary, " ".join((report or {}).get("paragraphs", [])[:2])])
 
-    if ck in ("agw", "atw", "mwnd", "usfd"):
+    if ck in ("agw", "atw", "mwnd", "usfd", "sd"):
         if cat in {"Sport", "Sports", "Culture", "Entertainment", "Lifestyle"}:
             return False, "excluded_category"
         if NON_CORE_URL_RE.search(url) or NON_CORE_RE.search(title_summary):
@@ -335,6 +346,20 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
         if not has_us_geo and cat != "Readiness":
             return False, "usfd_missing_us_geo"
 
+    if ck == "sd":
+        if AGW_WILDLIFE_RE.search(title_summary) and not re.search(
+            r"\b(blackout|outage|power grid|hurricane|tornado|wildfire|emergency|evacuat)\b", title_summary, re.IGNORECASE
+        ):
+            return False, "sd_wildlife_non_readiness"
+        has_us_geo = bool(US_GEO_RE.search(full_blob))
+        has_title_us_geo = bool(US_GEO_RE.search(title_summary))
+        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url)) and not has_title_us_geo:
+            return False, "sd_foreign_local"
+        if not has_us_geo and cat != "Readiness":
+            return False, "sd_missing_us_geo"
+        if not SD_TOPIC_RE.search(title_summary) and cat != "Readiness":
+            return False, "sd_missing_readiness_topic"
+
     return True, "ok"
 
 
@@ -352,24 +377,39 @@ def extract_topic_keywords(title: str) -> set[str]:
     return {t for t in tokens if t not in _TOPIC_STOPWORDS}
 
 
-def is_duplicate_topic_24h(ck: str, title: str, posted: list[dict], now_utc: datetime | None = None) -> tuple[bool, str]:
+def is_duplicate_topic_24h(
+    ck: str,
+    title: str,
+    posted: list[dict],
+    now_utc: datetime | None = None,
+    cross_channel: bool = False,
+    extra_posts: list[dict] | None = None,
+) -> tuple[bool, str]:
     now_utc = now_utc or datetime.now(timezone.utc)
     cand_kw = extract_topic_keywords(title)
     if len(cand_kw) < 2:
         return False, ""
-    for item in posted:
-        if item.get("channel") != ck:
+    pool = list(posted)
+    if extra_posts:
+        pool.extend(extra_posts)
+    for item in pool:
+        if not cross_channel and item.get("channel") != ck:
             continue
         ts_raw = item.get("posted_at") or item.get("timestamp") or ""
-        if not ts_raw:
-            continue
-        try:
-            ts = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
-            if ts.tzinfo is None:
-                ts = ts.replace(tzinfo=timezone.utc)
-            if not (0 <= (now_utc - ts).total_seconds() < 86400):
-                continue
-        except Exception:
+        ts: datetime | None = None
+        if ts_raw:
+            try:
+                ts = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=timezone.utc)
+            except Exception:
+                ts = None
+        elif item.get("posted_ts"):
+            try:
+                ts = datetime.fromtimestamp(float(item["posted_ts"]), tz=timezone.utc)
+            except Exception:
+                ts = None
+        if not ts or not (0 <= (now_utc - ts).total_seconds() < 86400):
             continue
         prev_title = item.get("title") or ""
         prev_kw = extract_topic_keywords(prev_title)
@@ -379,7 +419,9 @@ def is_duplicate_topic_24h(ck: str, title: str, posted: list[dict], now_utc: dat
         overlap_coeff = len(common) / max(1, min(len(cand_kw), len(prev_kw)))
         jaccard = len(common) / max(1, len(cand_kw | prev_kw))
         if len(common) >= 2 and (overlap_coeff >= 0.45 or jaccard >= 0.30):
-            return True, f"24h_topic_dup ({', '.join(sorted(common)[:4])})"
+            src_ch = item.get("channel", "sd")
+            prefix = f"24h_cross_page_topic_dup ({src_ch}:" if cross_channel else "24h_topic_dup ("
+            return True, f"{prefix} {', '.join(sorted(common)[:4])})"
     return False, ""
 
 
@@ -452,9 +494,13 @@ def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: st
     return f"{final_body}\n\n{' '.join(clean_tags[:3])}"
 
 
-def resolve_comment_delay_sec() -> int:
+def resolve_comment_delay_sec(ch: dict | None = None) -> int:
     raw = os.environ.get("COMMENT1_DELAY_SEC", "").strip()
     if not raw:
+        if ch and ch.get("comment_delay_min_sec") is not None and ch.get("comment_delay_max_sec") is not None:
+            lo = int(ch["comment_delay_min_sec"])
+            hi = int(ch["comment_delay_max_sec"])
+            return random.randint(min(lo, hi), max(lo, hi))
         return random.randint(45, 180)
     m = re.match(r"^(\d+)\s*[-,]\s*(\d+)$", raw)
     if m:
@@ -468,6 +514,8 @@ def resolve_comment_delay_sec() -> int:
 
 def should_use_linkless_trust_comment(story: dict, channel_key: str, outro_key: str = "") -> bool:
     ck = (channel_key or "").strip().lower()
+    if ck == "sd":
+        return False
     cat = (story.get("category") or "").strip().lower()
     title = (story.get("title") or "").strip()
     ctx = f"{title} {story.get('summary', '')}".lower()
@@ -556,6 +604,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         "- ALL links (article_url, and elesurvivor.com ONLY when explicitly allowed by First-Comment Gear Rule) go ONLY in first_comment.\n"
         f"First-Comment Style ({com_label}): {com_rule} Keep it 1-2 short natural lines that spotlight ONE missing detail or direct impact on U.S. households to drive clicks—NEVER repeat the Reel's hook_narration or headline verbatim, and NEVER use stiff robotic phrases like 'Read the full report & join the reader debate here'.\n"
         + ("USFD FIRST-COMMENT CTR RULE: Lead with the specific unanswered detail or direct impact on U.S. households, communities, or national security (never repeating the Reel's opening line), followed by the exact article URL.\n" if channel_key == "usfd" else "")
+        + ("STATESIDE DISPATCH RULE: NEVER mention 'MWN', 'Meridian World News', 'mwnwire.live', or 'elesurvivor.com' in caption or narration; focus on practical U.S. family safety and emergency survival takeaways.\n" if channel_key == "sd" else "")
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
         + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
         + (f"Recent Top-Performing First Comments on this channel (learn the conversational tone & hook rhythm, NEVER copy verbatim): {top_first_comments[:3]}\n" if top_first_comments else "")
@@ -668,6 +717,9 @@ def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
     elif channel_key == "mwnd":
         kicker, heading, callout = "60S ECONOMY BRIEF", "3 WALLET TAKEAWAYS", "What It Means For You"
         outro = "Read the full market breakdown at mwnwire.live."
+    elif channel_key == "sd":
+        kicker, heading, callout = "SURVIVAL & READINESS", "FAMILY ACTION PLAN", "Practical Readiness Steps"
+        outro = "Save this checklist and follow Stateside Dispatch for live U.S. alerts."
     else:
         kicker, heading, callout = "USFD DISPATCH ALERT", "3 THINGS TO WATCH NOW", "Readiness & Security Impact"
         outro = "Full briefing on MWN and backup gear at EleSurvivor."
@@ -971,7 +1023,7 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     }
 
 
-NICHE_PRIORITY_CHANNELS = ("agw", "atw", "mwnd")
+NICHE_PRIORITY_CHANNELS = ("agw", "atw", "mwnd", "sd")
 GENERAL_CHANNELS = ("mwn", "usfd")
 
 
@@ -1030,6 +1082,7 @@ def main():
     strategy = _load_json_safe(Path("data/winning_strategy.json"), {})
     queue_path = Path("data/ai_queue.json")
     ai_queue = _load_json_safe(queue_path, {})
+    sd_photo_posts = (_load_json_safe(Path("data/sd_posted.json"), {}) or {}).get("posts") or []
 
     news = fetch_json(f"{SITE_BASE}/data/news.json")
     reports = fetch_json(f"{SITE_BASE}/data/articles.json")
@@ -1101,7 +1154,9 @@ def main():
                     if args.dry_run:
                         break
                     continue
-                dup_ok, dup_reason = is_duplicate_topic_24h(ck, c_title, posted)
+                dup_ok, dup_reason = is_duplicate_topic_24h(
+                    ck, c_title, posted, cross_channel=(ck == "sd"), extra_posts=(sd_photo_posts if ck == "sd" else None)
+                )
                 if dup_ok:
                     print(f"[{ck.upper()}] [SKIP AI_QUEUE] {c_title[:60]} ({dup_reason})")
                     if args.dry_run:
@@ -1137,7 +1192,15 @@ def main():
                 used_variants_this_run.add(variant)
                 print(f"[{ck.upper()}] FROM AI QUEUE: {story['title'][:70]} | Variant: {variant}")
             else:
-                blocked_urls = global_posted_urls | used_urls_this_run
+                sd_24h_urls = set()
+                if ck == "sd" and sd_photo_posts:
+                    now_ts = time.time()
+                    sd_24h_urls = {
+                        (p.get("source_url") or "").strip()
+                        for p in sd_photo_posts
+                        if p.get("source_url") and (now_ts - float(p.get("posted_ts") or 0)) < 86400
+                    }
+                blocked_urls = global_posted_urls | used_urls_this_run | sd_24h_urls
                 blocked_titles = global_posted_titles | used_titles_this_run
                 base_pool = [
                     a for a in safe_eligible
@@ -1149,7 +1212,9 @@ def main():
                 filtered_pool = [
                     a for a in base_pool
                     if passes_channel_hard_filter(ck, a, reports.get(a["url"]))[0]
-                    and not is_duplicate_topic_24h(ck, a.get("title", ""), posted)[0]
+                    and not is_duplicate_topic_24h(
+                        ck, a.get("title", ""), posted, cross_channel=(ck == "sd"), extra_posts=(sd_photo_posts if ck == "sd" else None)
+                    )[0]
                 ]
                 if not filtered_pool:
                     print(f"[{ck.upper()}] [SKIP] No story passed 2-layer hard filter — skipping channel")
@@ -1294,21 +1359,25 @@ def main():
                 if post_id:
                     clean_comment = ""
                     linkless_trust = False
+                    link_skipped_warmup = False
+                    has_link = False
                     link_prob = warmup["link_comment_prob"]
                     if should_use_linkless_trust_comment(story, ck, outro_key):
                         clean_comment = build_linkless_discussion_comment(first_comment, story)
-                        delay_s = resolve_comment_delay_sec()
+                        delay_s = resolve_comment_delay_sec(ch)
                         target_ts = time.time() + delay_s
                         pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
                         linkless_trust = True
                         print(f"  [PAGE TRUST] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m)")
                     elif link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
                         clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
-                        delay_s = resolve_comment_delay_sec()
+                        delay_s = resolve_comment_delay_sec(ch)
                         target_ts = time.time() + delay_s
                         pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                        has_link = True
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
+                        link_skipped_warmup = True
                         print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
                     _sc0 = (script.get("scenes") or [{}])[0]
                     _hook_txt = (
@@ -1333,6 +1402,8 @@ def main():
                         "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
                         "first_comment_text": clean_comment,
                         "linkless_trust_comment": linkless_trust,
+                        "has_link": has_link,
+                        "link_skipped_warmup": link_skipped_warmup,
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
                     posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)

@@ -335,7 +335,12 @@ def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc
     until = str(ch.get("warmup_no_link_until") or "").strip()
     if until and now_utc.strftime("%Y-%m-%d") <= until:
         return True
-    if ck == "sd" and post.get("has_link") is False and int(post.get("day_num") or 99) <= 5:
+    if ck == "sd" and (
+        post.get("has_link") is False
+        or post.get("link_skipped_warmup") is True
+        or post.get("linkless_trust_comment") is True
+        or int(post.get("day_num") or 99) <= 5
+    ):
         return True
     return False
 

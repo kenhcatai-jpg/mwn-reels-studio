@@ -349,6 +349,15 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
         while scroll_x < W:
             draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(226, 232, 240))
             scroll_x += msg_w
+    elif mode == "readiness_olive":
+        draw.rectangle([0, 0, W, 8], fill=acc)
+        b = 44
+        for (cx, cy, dx, dy) in [(24, 34, 1, 1), (W - 24, 34, -1, 1), (24, H - 34, 1, -1), (W - 24, H - 34, -1, -1)]:
+            draw.line([(cx, cy), (cx + dx * b, cy)], fill=hi, width=5)
+            draw.line([(cx, cy), (cx, cy + dy * b)], fill=hi, width=5)
+        for ry in range(280, 1400, 140):
+            draw.line([(10, ry), (20, ry)], fill=acc, width=3)
+            draw.line([(W - 20, ry), (W - 10, ry)], fill=acc, width=3)
     elif mode == "tech_cyber":
         # Futuristic AI & Silicon HUD Frame: glowing cyan top rail + sleek L-brackets + circuit node dots
         draw.rectangle([0, 0, W, 8], fill=acc)
@@ -551,7 +560,7 @@ def pick_outro_cta(ch: dict, scene: dict, outro_style: str = "", title: str = ""
             ctx,
         )
     )
-    if style == "alerts_tool" or ck == "agw" or is_alert_ctx:
+    if style == "alerts_tool" or ck in ("agw", "sd") or is_alert_ctx:
         return ("LIVE STATE ALERTS IN COMMENTS ↓", "Check your state's 72-hour readiness tool below")
     if style in ("debate_cliffhanger", "short_punchy_stop"):
         return ("WHAT'S YOUR TAKE? ↓", "Drop your opinion below — full report in comments")
@@ -1177,7 +1186,7 @@ _MOOD_BED_PROFILES = {
 def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
     txt = (seed_text or "").lower()
     ck = (channel_key or "").strip().lower()
-    if ck == "agw" or re.search(
+    if ck in ("agw", "sd") or re.search(
         r"\b(storm|hurricane|tornado|wildfire|blackout|outage|power grid|ercot|fema|earthquake|flood|blizzard|heatwave|emergency|evacuat|warning|alert|disaster|crisis|grid)\b",
         txt,
     ):
@@ -1327,7 +1336,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "mwnd"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "mwnd", "sd"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)
