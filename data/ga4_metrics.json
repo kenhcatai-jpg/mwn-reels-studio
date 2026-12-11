@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-12T02:11:47+07:00",
+  "updated_at": "2026-12-12T04:11:47+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 191,
-    "total_sessions": 177,
-    "total_engaged_sessions": 83,
-    "avg_session_duration_sec": 39.04,
-    "scroll_events": 55,
+    "total_views": 202,
+    "total_sessions": 188,
+    "total_engaged_sessions": 88,
+    "avg_session_duration_sec": 37.64,
+    "scroll_events": 60,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 25,
+    "deep_read_pages": 23,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 36,
-      "sessions": 32,
+      "screen_page_views": 38,
+      "sessions": 34,
       "engaged_sessions": 7,
-      "average_session_duration": 36.13,
+      "average_session_duration": 34.12,
       "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -74,10 +74,10 @@
     },
     {
       "page_path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
-      "screen_page_views": 5,
-      "sessions": 5,
+      "screen_page_views": 6,
+      "sessions": 6,
       "engaged_sessions": 2,
-      "average_session_duration": 23.97,
+      "average_session_duration": 20.19,
       "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -92,6 +92,19 @@
       "engaged_sessions": 2,
       "average_session_duration": 29.62,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+      "screen_page_views": 4,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "average_session_duration": 26.61,
+      "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -130,6 +143,32 @@
       "sessions": 2,
       "engaged_sessions": 2,
       "average_session_duration": 31.12,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 29.65,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 26.42,
       "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -294,6 +333,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "average_session_duration": 11.08,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/senator-hawley-introduces-a-data-center-moratorium-bill-the-firs-b2b842.html",
       "screen_page_views": 3,
       "sessions": 3,
@@ -441,7 +493,7 @@
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 1,
-      "average_session_duration": 15.4,
+      "average_session_duration": 17.47,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -456,19 +508,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 161.29,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 30.35,
-      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -507,19 +546,6 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 37.49,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 64.26,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -723,19 +749,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/republicans-opposed-to-nvidias-jensen-huang-mark-a-new-divide-wi-dbf999.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -841,6 +854,19 @@
     },
     {
       "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/new-permitting-law-will-lead-to-more-power-lines-and-pipelines-716cde.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -992,10 +1018,10 @@
       "alerts_state_changes": 0
     },
     "fb_usfd": {
-      "sessions": 12,
+      "sessions": 13,
       "engaged_sessions": 6,
-      "avg_duration_sec": 22.68,
-      "event_count": 52,
+      "avg_duration_sec": 20.93,
+      "event_count": 55,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1004,10 +1030,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 11,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 15.7,
-      "event_count": 48,
+      "sessions": 12,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 16.71,
+      "event_count": 53,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -1027,7 +1053,7 @@
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
-    "fb_mwnd": {
+    "fb_msp": {
       "sessions": 0,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
@@ -1104,46 +1130,46 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 28,
-      "engaged_sessions": 20,
-      "avg_duration_sec": 22.83,
-      "event_count": 126,
+      "sessions": 30,
+      "engaged_sessions": 22,
+      "avg_duration_sec": 23.11,
+      "event_count": 137,
       "conversions": 0
     },
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 20,
-      "engaged_sessions": 17,
-      "avg_duration_sec": 93.7,
-      "event_count": 131,
+      "sessions": 22,
+      "engaged_sessions": 19,
+      "avg_duration_sec": 88.61,
+      "event_count": 143,
       "conversions": 0
     },
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 40,
+      "sessions": 43,
       "engaged_sessions": 9,
-      "avg_duration_sec": 86.03,
-      "event_count": 188,
-      "conversions": 0
-    },
-    {
-      "source": "fb_usfd",
-      "medium": "reel_comment",
-      "sessions": 12,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 22.68,
-      "event_count": 52,
+      "avg_duration_sec": 80.16,
+      "event_count": 199,
       "conversions": 0
     },
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 11,
+      "sessions": 12,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 16.71,
+      "event_count": 53,
+      "conversions": 0
+    },
+    {
+      "source": "fb_usfd",
+      "medium": "reel_comment",
+      "sessions": 13,
       "engaged_sessions": 6,
-      "avg_duration_sec": 15.7,
-      "event_count": 48,
+      "avg_duration_sec": 20.93,
+      "event_count": 55,
       "conversions": 0
     },
     {
@@ -1194,36 +1220,36 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 21,
+      "sessions": 23,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.76,
-      "event_count": 65,
+      "avg_duration_sec": 0.69,
+      "event_count": 71,
       "conversions": 0
     },
     {
       "source": "(not set)",
       "medium": "(not set)",
-      "sessions": 2,
+      "sessions": 3,
       "engaged_sessions": 0,
-      "avg_duration_sec": 12.11,
-      "event_count": 4,
+      "avg_duration_sec": 9.45,
+      "event_count": 6,
       "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 33,
-      "engaged_sessions": 9
+      "sessions": 36,
+      "engaged_sessions": 10
     },
     {
       "state": "North Carolina",
-      "sessions": 19,
-      "engaged_sessions": 9
+      "sessions": 20,
+      "engaged_sessions": 10
     },
     {
       "state": "Virginia",
-      "sessions": 10,
+      "sessions": 11,
       "engaged_sessions": 0
     },
     {
@@ -1237,29 +1263,29 @@
       "engaged_sessions": 0
     },
     {
+      "state": "New York",
+      "sessions": 5,
+      "engaged_sessions": 4
+    },
+    {
       "state": "Iowa",
       "sessions": 5,
       "engaged_sessions": 0
     },
     {
-      "state": "New York",
-      "sessions": 4,
-      "engaged_sessions": 4
-    },
-    {
-      "state": "Tennessee",
+      "state": "California",
       "sessions": 3,
       "engaged_sessions": 2
     },
     {
       "state": "Nebraska",
-      "sessions": 2,
+      "sessions": 3,
       "engaged_sessions": 2
     },
     {
-      "state": "California",
-      "sessions": 2,
-      "engaged_sessions": 1
+      "state": "Tennessee",
+      "sessions": 3,
+      "engaged_sessions": 2
     },
     {
       "state": "Massachusetts",
