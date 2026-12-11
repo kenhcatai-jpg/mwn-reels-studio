@@ -28,7 +28,7 @@ def _load_youtube_oauth_creds(use_local_creds: bool) -> tuple[str, str, str] | N
     if cid and csec and rtok:
         return cid, csec, rtok
     if use_local_creds:
-        env_path = Path(r"c:\Users\Admin\Desktop\Báo mỹ\.env")
+        env_path = Path(os.environ.get("MWN_LOCAL_ENV_PATH", ".env"))
         if env_path.exists():
             parsed: dict[str, str] = {}
             for line in env_path.read_text(encoding="utf-8").splitlines():
@@ -96,7 +96,7 @@ def _load_comp_key(use_local_creds: bool) -> str:
     if key:
         return key
     if use_local_creds:
-        creds_path = Path(r"c:\Users\Admin\Desktop\Báo mỹ\CREDENTIALS_LOCAL.md")
+        creds_path = Path(os.environ.get("MWN_LOCAL_CREDS_PATH", "CREDENTIALS_LOCAL.md"))
         if creds_path.exists():
             txt = creds_path.read_text(encoding="utf-8")
             m = re.search(r"Consumer API Key[^\n]*?:\s*`([^`]+)`", txt)

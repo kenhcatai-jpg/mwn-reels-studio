@@ -28,6 +28,9 @@
     "page_id": "1484406524758332",
     "kokoro_voice": "am_michael",
     "kokoro_speed": 1.02,
+    "link_comment_prob": 0.70,
+    "comment_delay_min_sec": 180,
+    "comment_delay_max_sec": 480,
     "writing_style": "Clear, grounded American explainer creator: breaks down U.S. infrastructure, storms, grid risks, and practical household readiness in plain language.",
     "cta_line": "Follow US Frontline Dispatch for daily U.S. explainers",
     "theme": {

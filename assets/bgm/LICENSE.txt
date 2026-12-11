@@ -18,7 +18,7 @@ Each channel has its own strictly disjoint pool of 4 tracks (normalized to -16 L
 - usfd_alert_04.mp3     : Mixkit #706
 
 [agw] Tension / Severe Weather / Grid Alert
-- tension_weather.mp3   : "Epical Drums 01" (Mixkit #676)
+- tension_weather.mp3   : Mixkit #112
 - agw_storm_02.mp3      : Mixkit #871
 - agw_grid_03.mp3       : Mixkit #671
 - agw_watch_04.mp3      : Mixkit #188
@@ -30,7 +30,7 @@ Each channel has its own strictly disjoint pool of 4 tracks (normalized to -16 L
 - atw_world_04.mp3      : Mixkit #148
 
 [msp] Investigative / Documentary / Economy Briefing
-- investigative.mp3     : "Epical Drums 05" (Mixkit #680)
+- investigative.mp3     : Mixkit #522
 - mwnd_brief_02.mp3     : Mixkit #682
 - mwnd_market_03.mp3    : Mixkit #175
 - mwnd_deep_04.mp3      : Mixkit #580

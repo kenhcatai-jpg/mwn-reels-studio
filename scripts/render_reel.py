@@ -774,7 +774,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         odraw.rectangle([54, py0 + 18, 66, py1 - 18], fill=(*hex_rgb(th["accent"]), 255))
         canvas = Image.alpha_composite(canvas.convert("RGBA"), overlay).convert("RGB")
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         f_k = load_font(28, True)
         k_txt = (scene.get("heading") or scene.get("callout") or "KEY TAKEAWAY").upper()
         draw.text((92, py0 + 26), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
@@ -949,7 +949,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         sec_im = photo2 or photo
         paste_rounded_photo(canvas, sec_im, (64, 246, W - 64, 504), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=0.03)
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         f_t = load_font(50, True)
         title_txt = scene.get("heading", "HOW IT UNFOLDED")
         tw = int(draw.textlength(title_txt, font=f_t))
@@ -979,7 +979,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         else:
             paste_rounded_photo(canvas, photo, (64, 246, W - 64, 516), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=0.02)
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         f_t = load_font(48, True)
         title_txt = scene.get("heading", "TWO SIDES OF THE CLASH")
         tw = int(draw.textlength(title_txt, font=f_t))
@@ -1013,7 +1013,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         p = smooth_ken_burns(photo, W, top_h, t_norm, zoom_end=1.10, pan_x=-0.03)
         canvas.paste(p, (0, 0))
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         slide = int((1.0 - min(1.0, t_norm * 4.5)) ** 2 * 36)
         cy = 810 + slide
         draw.rounded_rectangle([54, cy, W - 54, cy + 450], radius=20, fill=hex_rgb(th["card_bg"]))
@@ -1160,7 +1160,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
     if stype == "context":
         paste_rounded_photo(canvas, photo, (64, 170, W - 64, 580), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=-0.035)
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         cy0, cy1 = 610, 1210
         card_bg_rgb = hex_rgb(th["card_bg"])
         is_light_card = _is_light_color(card_bg_rgb)
@@ -1186,7 +1186,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
     if stype == "angle":
         # Open-frame B-roll showcase with sleek lower-mid editorial angle card
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         cy0, cy1 = 760, 1220
         card_bg_rgb = hex_rgb(th["card_bg"])
         is_light_card = _is_light_color(card_bg_rgb)

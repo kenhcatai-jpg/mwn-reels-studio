@@ -214,6 +214,8 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
         deep_scroll_by_path: dict[str, int] = {}
         custom_ele_by_path: dict[str, int] = {}
         domain_ele_by_path: dict[str, int] = {}
+        gen_lead_by_path: dict[str, int] = {}
+        nl_signup_by_path: dict[str, int] = {}
 
         req_events = RunReportRequest(
             property=prop_name,
@@ -251,8 +253,10 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 entry["outbound_clicks"] += ev_count
             elif ev_name == "elesurvivor_click":
                 custom_ele_by_path[path] = custom_ele_by_path.get(path, 0) + ev_count
-            elif ev_name in ("generate_lead", "newsletter_signup"):
-                entry["lead_events"] += ev_count
+            elif ev_name == "generate_lead":
+                gen_lead_by_path[path] = gen_lead_by_path.get(path, 0) + ev_count
+            elif ev_name == "newsletter_signup":
+                nl_signup_by_path[path] = nl_signup_by_path.get(path, 0) + ev_count
             elif ev_name == "pwa_install_click":
                 entry["pwa_install_clicks"] += ev_count
             elif ev_name == "pwa_app_installed":
@@ -285,6 +289,10 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             entry["elesurvivor_clicks"] = max(
                 custom_ele_by_path.get(path, 0),
                 domain_ele_by_path.get(path, 0),
+            )
+            entry["lead_events"] = max(
+                gen_lead_by_path.get(path, 0),
+                nl_signup_by_path.get(path, 0),
             )
 
         # 1D. Optional pageTitle breakdown for PWA install events
@@ -400,6 +408,8 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 limit=500,
             )
             resp_src_ev = client.run_report(req_src_ev)
+            gen_lead_by_ch: dict[str, int] = {}
+            nl_signup_by_ch: dict[str, int] = {}
             for row in resp_src_ev.rows:
                 src = row.dimension_values[0].value or ""
                 med = row.dimension_values[1].value or ""
@@ -411,13 +421,19 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 c = utm_channels[matched]
                 if ev_name == "elesurvivor_click":
                     c["elesurvivor_clicks"] += cnt
-                elif ev_name in ("newsletter_signup", "generate_lead"):
-                    c["newsletter_signups"] += cnt
+                elif ev_name == "generate_lead":
+                    gen_lead_by_ch[matched] = gen_lead_by_ch.get(matched, 0) + cnt
+                elif ev_name == "newsletter_signup":
+                    nl_signup_by_ch[matched] = nl_signup_by_ch.get(matched, 0) + cnt
                 elif ev_name in ("pwa_install_click", "pwa_app_installed"):
                     c["pwa_install_clicks"] += cnt
                 elif ev_name == "alerts_state_change":
                     c["alerts_state_changes"] += cnt
-            for c in utm_channels.values():
+            for ch_key, c in utm_channels.items():
+                c["newsletter_signups"] = max(
+                    gen_lead_by_ch.get(ch_key, 0),
+                    nl_signup_by_ch.get(ch_key, 0),
+                )
                 c["custom_conversions"] = (
                     c["elesurvivor_clicks"] + c["newsletter_signups"] + c["pwa_install_clicks"]
                 )

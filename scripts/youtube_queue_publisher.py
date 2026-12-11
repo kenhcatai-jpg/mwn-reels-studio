@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automated Google Drive (MWN_YouTube_Queue on kenhcat.ai) -> Composio YouTube
+Automated Google Drive (MWN_YouTube_Queue) -> Composio YouTube
 Publisher (@mwnwire / Meridian World News).
 
 Features:
@@ -165,7 +165,7 @@ def get_gdrive_access_token(session: requests.Session) -> str:
     if not (refresh_token and client_id and client_secret):
         raise RuntimeError(
             "Missing Google Drive OAuth2 credentials. Configure GDRIVE_TOKEN_JSON "
-            "(OAuth2 token JSON of kenhcat.ai containing refresh_token, client_id, client_secret) "
+            "(OAuth2 token JSON containing refresh_token, client_id, client_secret) "
             "or GDRIVE_CLIENT_ID / GDRIVE_CLIENT_SECRET / GDRIVE_REFRESH_TOKEN."
         )
 

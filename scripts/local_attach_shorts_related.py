@@ -21,10 +21,10 @@ from typing import Any
 
 from playwright.sync_api import BrowserContext, Page, TimeoutError as PlaywrightTimeoutError, sync_playwright
 
-DEFAULT_PROFILE_DIR = Path(r"C:\Users\Admin\.mwn_yt_studio_profile")
-DEFAULT_STATE_FILE = Path(r"C:\Users\Admin\.mwn_yt_studio_state.json")
-DEFAULT_LOG_DIR = Path(r"C:\Users\Admin\.mwn_yt_studio_logs")
-DEFAULT_LOCK_FILE = Path(r"C:\Users\Admin\.mwn_yt_studio_run.lock")
+DEFAULT_PROFILE_DIR = Path.home() / ".mwn_yt_studio_profile"
+DEFAULT_STATE_FILE = Path.home() / ".mwn_yt_studio_state.json"
+DEFAULT_LOG_DIR = Path.home() / ".mwn_yt_studio_logs"
+DEFAULT_LOCK_FILE = Path.home() / ".mwn_yt_studio_run.lock"
 DEFAULT_REPO_DIR = Path(__file__).resolve().parent.parent
 STUDIO_HOME_URL = "https://studio.youtube.com"
 LOCK_STALE_SECONDS = 15 * 60
@@ -229,7 +229,7 @@ def launch_persistent_browser(playwright: Any, profile_dir: Path, headless: bool
 def run_login(profile_dir: Path, logger: Logger) -> int:
     profile_dir.mkdir(parents=True, exist_ok=True)
     logger.log(f"[LOGIN] Opening Chrome with persistent profile: {profile_dir}")
-    logger.log("[LOGIN] Please sign into @mwnwire (kenhcat.ai@gmail.com) in YouTube Studio.")
+    logger.log("[LOGIN] Please sign into @mwnwire in YouTube Studio.")
     logger.log("[LOGIN] Once YouTube Studio loads, close the Chrome window to save your session.")
 
     chrome_exe = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
