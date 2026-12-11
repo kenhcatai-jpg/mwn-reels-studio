@@ -47,7 +47,7 @@ jobs:
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
-          GDRIVE_BGM_FOLDER_ID: ${{ vars.GDRIVE_BGM_FOLDER_ID || secrets.GDRIVE_BGM_FOLDER_ID || '1nlN91rlnTJJuknSHVqQ-asZS8w8m5eYz' }}
+          GDRIVE_BGM_FOLDER_ID: ${{ vars.GDRIVE_BGM_FOLDER_ID || secrets.GDRIVE_BGM_FOLDER_ID }}
         run: |
           CHS="${{ inputs.channels }}"
           if [ -z "$CHS" ]; then CHS="mwn,usfd,agw,atw,msp,sd"; fi
