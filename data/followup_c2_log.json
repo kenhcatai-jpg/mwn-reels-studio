@@ -44,6 +44,17 @@
       "variant_id": "emg_8",
       "message": "Preparedness tip: save our free 72-hour water, power & storm alert tool to your phone so it still works if cell service drops: https://mwnwire.live/alerts.html?state=TX&utm_source=fb_agw&utm_medium=social&utm_campaign=alerts_c2",
       "posted_c2_at": "2026-12-10T20:15:49.033982+00:00"
+    },
+    {
+      "channel": "agw",
+      "page_id": "1375529128986682",
+      "post_id": "2204306920480808",
+      "composite_id": "1375529128986682_122109147045564861",
+      "title": "NOAA advances the future of fire detection",
+      "reason": "emergency_topic",
+      "variant_id": "emg_7",
+      "message": "Stay ahead of severe weather & grid disruptions — check live NWS alerts for your state and save the offline checklist: https://mwnwire.live/alerts.html?utm_source=fb_agw&utm_medium=social&utm_campaign=alerts_c2",
+      "posted_c2_at": "2026-12-11T00:15:53.065318+00:00"
     }
   ]
 }
