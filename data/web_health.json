@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-11T07:18:20+07:00",
+  "updated_at": "2026-12-11T08:11:30+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 234,
+    "ttfb_ms": 47,
     "seo_score": 100,
     "published_articles": 289,
     "sitemap_urls": 349,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 234
+        "ms": 47
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 339,
+        "ms": 60,
         "detail": "349 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 90
+        "ms": 44
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 319,
+        "ms": 40,
         "detail": "20 mục"
       },
       {
@@ -112,7 +112,7 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 234,
+      "ttfb_ms": 47,
       "seo_score": 100,
       "published_articles": 289,
       "sitemap_urls": 349
@@ -573,8 +573,8 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 36,
-        "pageviews": 36
+        "visits": 40,
+        "pageviews": 40
       },
       {
         "date": "2026-12-12",
@@ -635,7 +635,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 15
+        "visits": 19
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -664,7 +664,7 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 14
+        "visits": 18
       },
       {
         "source": "fb_agw",
@@ -715,7 +715,7 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 28
+        "visits": 30
       },
       {
         "name": "Máy tính (Desktop)",
@@ -723,14 +723,14 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 16
+        "visits": 18
       }
     ],
     "countries": [
       {
         "code": "US",
         "name": "United States",
-        "visits": 83
+        "visits": 85
       },
       {
         "code": "VN",
@@ -750,7 +750,7 @@
       {
         "code": "CA",
         "name": "Canada",
-        "visits": 4
+        "visits": 6
       },
       {
         "code": "IN",
@@ -798,13 +798,13 @@
       {
         "path": "event/newsletter-signup",
         "title": "Newsletter Signup",
-        "views": 12,
+        "views": 14,
         "url": "https://mwnwire.live"
       },
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 10,
+        "views": 12,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -867,20 +867,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T07:18:36+07:00",
+    "updated_at": "2026-12-11T08:11:44+07:00",
     "summary": {
-      "total_views": 143,
-      "total_sessions": 130,
-      "total_engaged_sessions": 53,
-      "avg_session_duration_sec": 35.09,
-      "scroll_events": 30,
+      "total_views": 146,
+      "total_sessions": 133,
+      "total_engaged_sessions": 55,
+      "avg_session_duration_sec": 34.91,
+      "scroll_events": 31,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
-      "lead_events": 0,
+      "lead_events": 3,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 15,
+      "deep_read_pages": 17,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
@@ -1017,14 +1017,14 @@
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 11,
-        "engaged_sessions": 4,
-        "avg_duration_sec": 9.63,
-        "event_count": 40,
+        "sessions": 12,
+        "engaged_sessions": 5,
+        "avg_duration_sec": 11.37,
+        "event_count": 45,
         "conversions": 0,
-        "custom_conversions": 0,
+        "custom_conversions": 1,
         "elesurvivor_clicks": 0,
-        "newsletter_signups": 0,
+        "newsletter_signups": 1,
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
       },
@@ -1140,7 +1140,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 26,
+        "sessions": 27,
         "engaged_sessions": 5
       },
       {

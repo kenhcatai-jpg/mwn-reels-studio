@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-11T07:18:36+07:00",
+  "updated_at": "2026-12-11T08:11:44+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 143,
-    "total_sessions": 130,
-    "total_engaged_sessions": 53,
-    "avg_session_duration_sec": 35.09,
-    "scroll_events": 30,
+    "total_views": 146,
+    "total_sessions": 133,
+    "total_engaged_sessions": 55,
+    "avg_session_duration_sec": 34.91,
+    "scroll_events": 31,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
-    "lead_events": 0,
+    "lead_events": 3,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 15,
+    "deep_read_pages": 17,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -320,6 +320,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 30.56,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 1,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/dusty-baker-bruce-bochy-elected-to-baseball-s-hall-of-fame-5005a4.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -329,6 +342,19 @@
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 42.37,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 1,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -606,6 +632,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion-136128.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 8.35,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 1,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -759,14 +798,14 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 11,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 9.63,
-      "event_count": 40,
+      "sessions": 12,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 11.37,
+      "event_count": 45,
       "conversions": 0,
-      "custom_conversions": 0,
+      "custom_conversions": 1,
       "elesurvivor_clicks": 0,
-      "newsletter_signups": 0,
+      "newsletter_signups": 1,
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
@@ -901,10 +940,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 8,
-      "engaged_sessions": 7,
-      "avg_duration_sec": 36.06,
-      "event_count": 47,
+      "sessions": 9,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 36.76,
+      "event_count": 54,
       "conversions": 0
     },
     {
@@ -946,10 +985,10 @@
     {
       "source": "fb_mwnd",
       "medium": "reel_comment",
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 9.72,
-      "event_count": 10,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 14.93,
+      "event_count": 15,
       "conversions": 0
     },
     {
@@ -964,10 +1003,10 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 17,
+      "sessions": 18,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 51,
+      "avg_duration_sec": 0.46,
+      "event_count": 55,
       "conversions": 0
     },
     {
@@ -992,7 +1031,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 26,
+      "sessions": 27,
       "engaged_sessions": 5
     },
     {
