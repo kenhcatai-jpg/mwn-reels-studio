@@ -61,9 +61,9 @@
     },
     "niche_rule": "ONLY U.S. household B2C stakes: severe weather (tornadoes, hurricanes, floods, blizzards, wildfires, deep freezes), live power outages, electric/utility bill spikes, or practical home/pipe protection tips — strongly preferring stories naming a specific U.S. state or region. STRICTLY REJECT dry B2B/regulatory/corporate utility policy stories (utility data transparency mandates, grid planning bottlenecks, permitting/pipeline bills, carbon sink studies, retail battery pilot partnerships, corporate M&A, data center financing), foreign local disasters, partisan politics, sports, or celebrity.",
     "warmup_until": "2026-12-31",
-    "warmup_max_daily_posts": 2,
-    "warmup_no_link_until": "2026-12-17",
-    "warmup_link_comment_prob": 0.35,
+    "warmup_max_daily_posts": 4,
+    "warmup_no_link_until": "",
+    "warmup_link_comment_prob": 0.30,
     "comment_delay_min_sec": 300,
     "comment_delay_max_sec": 600
   },
