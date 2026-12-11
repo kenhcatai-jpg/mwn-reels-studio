@@ -643,6 +643,7 @@ def should_use_linkless_trust_comment(story: dict, channel_key: str, outro_key: 
 def build_linkless_discussion_comment(first_comment: str, story: dict) -> str:
     txt = re.sub(r"https?://\S+", "", first_comment or "")
     txt = re.sub(r"\b(?:mwnwire\.live|elesurvivor\.com)\S*", "", txt, flags=re.I)
+    txt = _strip_mwn_text(txt, "")
     txt = re.sub(r"(?i)\b(read\s+(?:the\s+)?full\s+(?:story|report|breakdown)|full\s+details|source\s+links?|backup\s+readiness\s+gear)\s*:?\s*", "", txt)
     txt = re.sub(r"\s+\n", "\n", txt)
     txt = re.sub(r"\n{2,}", "\n", txt).strip(" \n-:—|")
@@ -677,6 +678,19 @@ def sanitize_first_comment(comment: str, article_url: str, allow_gear: bool) -> 
         )
         lines = [ln.strip() for ln in cleaned.splitlines() if "elesurvivor" not in ln.lower()]
         cleaned = "\n".join(ln for ln in lines if ln).strip()
+        seen_article = False
+
+        def _keep_only_article(match: re.Match) -> str:
+            nonlocal seen_article
+            u = match.group(0).rstrip(".,!?;:")
+            if article_url and u == article_url and not seen_article:
+                seen_article = True
+                return u
+            return ""
+
+        cleaned = re.sub(r"https?://\S+", _keep_only_article, cleaned)
+        cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+        cleaned = "\n".join(ln.strip() for ln in cleaned.splitlines() if ln.strip()).strip()
     if article_url and article_url not in cleaned:
         cleaned = f"{article_url}\n\n{cleaned}".strip() if cleaned else article_url
     return cleaned
@@ -1194,7 +1208,7 @@ def _load_json_safe(path: Path, default):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channels", default="mwn,usfd,agw,atw")
+    ap.add_argument("--channels", default="mwn,usfd,agw,atw,sd")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     ap.add_argument("--page-stagger-min-sec", type=int, default=900)
@@ -1519,14 +1533,14 @@ def main():
                     has_link = False
                     link_prob = warmup["link_comment_prob"]
                     if link_prob <= 0.0:
-                        if ck == "agw":
+                        if ck in ("agw", "sd"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             delay_s = resolve_comment_delay_sec(ch)
                             target_ts = time.time() + delay_s
                             pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
                             linkless_trust = True
                             link_skipped_warmup = True
-                            print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for AGW")
+                            print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
                         else:
                             link_skipped_warmup = True
                             print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
@@ -1545,14 +1559,14 @@ def main():
                         has_link = True
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
-                        if ck == "agw":
+                        if ck in ("agw", "sd"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             delay_s = resolve_comment_delay_sec(ch)
                             target_ts = time.time() + delay_s
                             pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
                             linkless_trust = True
                             link_skipped_warmup = True
-                            print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for AGW")
+                            print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
                         else:
                             link_skipped_warmup = True
                             print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")

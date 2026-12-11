@@ -153,11 +153,11 @@
       "sub_accent": "#34D399"
     },
     "niche_rule": "ONLY U.S. or North America extreme weather (storms, hurricanes, tornadoes, blizzards, floods, heatwaves, wildfires), power outages and grid failures, emergency alerts (FEMA, NWS, NOAA, evacuations), family safety, water/food/heating disruptions, or practical household survival and readiness. STRICTLY REJECT foreign local disasters without U.S. impact, partisan politics, elections, sports, celebrity gossip, or graphic crime/war casualties.",
-    "warmup_until": "2026-12-22",
-    "warmup_max_daily_posts": 1,
+    "warmup_until": "2026-12-31",
+    "warmup_max_daily_posts": 3,
     "warmup_no_link_until": "",
-    "warmup_link_comment_prob": 0.70,
-    "comment_delay_min_sec": 180,
-    "comment_delay_max_sec": 360
+    "warmup_link_comment_prob": 0.30,
+    "comment_delay_min_sec": 300,
+    "comment_delay_max_sec": 600
   }
 }

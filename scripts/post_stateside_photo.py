@@ -165,20 +165,26 @@ def now_utc_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def load_sd_channel_config() -> dict:
+    try:
+        cfg_path = Path("channels.json")
+        if cfg_path.exists():
+            data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("sd"), dict):
+                return data["sd"]
+    except Exception:
+        pass
+    return {}
+
+
 def get_day_plan(vn_date_str: str) -> dict:
     """Return warmup schedule limits for a given VN date (YYYY-MM-DD)."""
     d_cur = date.fromisoformat(vn_date_str)
     d_launch = date.fromisoformat(LAUNCH_DATE)
     day_num = (d_cur - d_launch).days + 1
-    if day_num <= 1:
+    if day_num <= 5:
         return {"day_num": day_num, "max_posts": 1, "max_links": 0, "auto_reply": False, "link_slots": ()}
-    if day_num == 2:
-        return {"day_num": day_num, "max_posts": 2, "max_links": 0, "auto_reply": False, "link_slots": ()}
-    if 3 <= day_num <= 5:
-        return {"day_num": day_num, "max_posts": 3, "max_links": 0, "auto_reply": False, "link_slots": ()}
-    if day_num == 6:
-        return {"day_num": day_num, "max_posts": 3, "max_links": 1, "auto_reply": True, "link_slots": (1,)}
-    return {"day_num": day_num, "max_posts": 3, "max_links": 2, "auto_reply": True, "link_slots": (1, 3)}
+    return {"day_num": day_num, "max_posts": 1, "max_links": 1, "auto_reply": True, "link_slots": (1,)}
 
 
 CHECKLIST_TEMPLATES = [
@@ -325,10 +331,26 @@ CHECKLIST_TEMPLATES = [
 ]
 
 
-def should_attach_link(plan: dict, posts_today_count: int, links_today_count: int) -> bool:
+def should_attach_link(plan: dict, posts_today_count: int, links_today_count: int, link_prob: float = 0.30) -> bool:
     """Decide whether the next post today should receive a First Comment link."""
     next_slot = posts_today_count + 1
-    return next_slot in plan["link_slots"] and links_today_count < plan["max_links"]
+    if next_slot not in plan["link_slots"] or links_today_count >= plan["max_links"]:
+        return False
+    return random.random() < max(0.0, min(1.0, float(link_prob)))
+
+
+def build_sd_linkless_comment(title: str, topic: str = "") -> str:
+    """Build a clean, 0%-URL discussion Comment #1 for Stateside Dispatch."""
+    clean_title = re.sub(r"https?://\S+", "", title or "")
+    clean_title = re.sub(r"\b(MWN|Meridian World News|mwnwire\.live|elesurvivor\.com)\b", "", clean_title, flags=re.IGNORECASE)
+    clean_title = re.sub(r"(?i)\b(BREAKING(?:\s+NEWS)?|ALERT\s+DESK)\b\s*[:\-—]*\s*", "", clean_title)
+    clean_title = re.sub(r"\s+", " ", clean_title).strip(" .,:;-—")[:95]
+    templates = [
+        f"How prepared is your household for something like {clean_title or 'this'}? Drop your thoughts below.",
+        f"Are you seeing similar conditions or prep steps in your state around {clean_title or 'this update'}?",
+        f"What's the biggest gap most families overlook when {clean_title or 'an outage or storm hits'}?",
+    ]
+    return random.choice(templates)
 
 
 def load_state(path: Path) -> dict:
@@ -829,7 +851,8 @@ def select_article(state: dict, day_num: int) -> tuple[dict, dict, str, str, str
 
 def sanitize_caption(text: str) -> str:
     clean = re.sub(r"https?://\S+", "", text or "")
-    clean = re.sub(r"\b(MWN|Meridian World News|mwnwire\.live)\b", "our desk", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"\b(MWN|Meridian World News|mwnwire\.live|elesurvivor\.com)\b", "our desk", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"(?i)^(?:⚠️\s*)?(?:BREAKING(?:\s+NEWS)?|ALERT)\s*[:\-—]\s*", "", clean.strip())
     lines = [ln.strip() for ln in clean.splitlines() if ln.strip()]
     if len(lines) > 4:
         lines = lines[:4]
@@ -1309,13 +1332,18 @@ def run_sd_auto_reply(state: dict, page_token: str, day_num: int, dry_run: bool)
 
 
 def main() -> int:
+    sd_cfg = load_sd_channel_config()
+    default_delay_min = int(sd_cfg.get("comment_delay_min_sec") or 300)
+    default_delay_max = int(sd_cfg.get("comment_delay_max_sec") or 600)
+    sd_link_prob = float(sd_cfg.get("warmup_link_comment_prob", 0.30))
+
     parser = argparse.ArgumentParser(description="Stateside Dispatch isolated photo pipeline")
     parser.add_argument("--dry-run", action="store_true", help="Verify connection, day plan, and article selection without posting")
     parser.add_argument("--immediate", action="store_true", help="Skip pre-post random jitter")
     parser.add_argument("--jitter-min-sec", type=int, default=300)
     parser.add_argument("--jitter-max-sec", type=int, default=900)
-    parser.add_argument("--comment-delay-min-sec", type=int, default=900)
-    parser.add_argument("--comment-delay-max-sec", type=int, default=1200)
+    parser.add_argument("--comment-delay-min-sec", type=int, default=default_delay_min)
+    parser.add_argument("--comment-delay-max-sec", type=int, default=default_delay_max)
     parser.add_argument("--mode", choices=("full", "post", "metrics", "auto_reply"), default="full")
     parser.add_argument("--date-override", default="", help="Override VN date (YYYY-MM-DD) for testing")
     parser.add_argument("--force-checklist", action="store_true", help="Force Infographic/Checklist card for this post")
@@ -1370,6 +1398,11 @@ def main() -> int:
 
                 photo_id, composite_id = publish_photo_file(page_token, card_path, caption)
                 print(f"[SD] Published checklist card: photo_id={photo_id} composite_id={composite_id}")
+                comment_msg = build_sd_linkless_comment(tpl["title"], topic="infrastructure")
+                delay_s = random.randint(max(0, args.comment_delay_min_sec), max(args.comment_delay_min_sec, args.comment_delay_max_sec))
+                print(f"[SD] Waiting {delay_s}s before clean linkless First Comment...")
+                time.sleep(delay_s)
+                comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
                 state.setdefault("posts", []).append({
                     "vn_date": vn_date,
                     "day_num": day_num,
@@ -1386,7 +1419,9 @@ def main() -> int:
                     "topic": "infrastructure",
                     "hook_style": "stat",
                     "has_link": False,
-                    "comment_posted": False,
+                    "linkless_trust_comment": True,
+                    "comment_posted": comment_posted,
+                    "first_comment_text": comment_msg,
                     "metrics": {"reactions": 0, "comments": 0, "shares": 0, "engagement": 0, "checks": 0, "checked_at": None},
                 })
                 state["posts"] = state["posts"][-600:]
@@ -1400,9 +1435,12 @@ def main() -> int:
                 print("[SD] No eligible US-life article found right now.")
             else:
                 art, rep, article_url, topic, hook_style = picked
-                attach_link = should_attach_link(plan, len(posts_today), links_today)
+                attach_link = should_attach_link(plan, len(posts_today), links_today, link_prob=sd_link_prob)
                 caption = generate_caption(art, rep, topic, hook_style)
                 comment_url = build_utm_url(article_url, topic=topic, hook_style=hook_style) if attach_link else None
+                if comment_url and (not comment_url.startswith(SITE_BASE) or "elesurvivor.com" in comment_url.lower()):
+                    comment_url = None
+                    attach_link = False
 
                 print(f"[SD] Selected: {art.get('title')} ({art.get('category')}) | topic={topic} | hook={hook_style} | attach_link={attach_link}")
                 print(f"[SD] Image: {art.get('image')}")
@@ -1420,11 +1458,17 @@ def main() -> int:
                     print(f"[SD] Published photo post: photo_id={photo_id} composite_id={composite_id}")
 
                     comment_posted = False
+                    comment_msg = ""
+                    delay_s = random.randint(max(0, args.comment_delay_min_sec), max(args.comment_delay_min_sec, args.comment_delay_max_sec))
                     if attach_link and comment_url:
-                        delay_s = random.randint(max(0, args.comment_delay_min_sec), max(args.comment_delay_min_sec, args.comment_delay_max_sec))
-                        print(f"[SD] Waiting {delay_s}s before First Comment...")
+                        print(f"[SD] Waiting {delay_s}s before First Comment (with mwnwire.live link)...")
                         time.sleep(delay_s)
                         comment_msg = f"Full report: {comment_url}"
+                        comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
+                    else:
+                        print(f"[SD] Waiting {delay_s}s before clean linkless First Comment...")
+                        time.sleep(delay_s)
+                        comment_msg = build_sd_linkless_comment(art.get("title", ""), topic=topic)
                         comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
 
                     state.setdefault("posts", []).append({
@@ -1442,7 +1486,9 @@ def main() -> int:
                         "topic": topic,
                         "hook_style": hook_style,
                         "has_link": bool(attach_link),
+                        "linkless_trust_comment": (not attach_link),
                         "comment_posted": comment_posted,
+                        "first_comment_text": comment_msg,
                         "metrics": {"reactions": 0, "comments": 0, "shares": 0, "engagement": 0, "checks": 0, "checked_at": None},
                     })
                     state["posts"] = state["posts"][-600:]

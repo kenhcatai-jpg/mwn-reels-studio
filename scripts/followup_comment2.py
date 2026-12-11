@@ -381,7 +381,7 @@ def pick_copy_variant(
     state_code: str | None = None,
 ) -> tuple[str, str]:
     last_id = str(last_variant_by_channel.get(channel) or "")
-    if not last_id.startswith("tg_") and random.random() < TELEGRAM_ROTATION_PROB:
+    if channel == "mwn" and not last_id.startswith("tg_") and random.random() < TELEGRAM_ROTATION_PROB:
         vid, tpl = random.choice(TELEGRAM_COPY_VARIANTS)
         return vid, tpl.format(url=TELEGRAM_CHANNEL_URL)
     pool = EMERGENCY_COPY_VARIANTS if is_emg else GENERAL_TOP_COPY_VARIANTS

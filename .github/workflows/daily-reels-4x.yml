@@ -11,7 +11,7 @@ on:
       channels:
         description: "Comma-separated channels (default: active channels)"
         required: false
-        default: "mwn,usfd,agw,atw"
+        default: "mwn,usfd,agw,atw,sd"
         type: string
 
 concurrency:
@@ -44,7 +44,7 @@ jobs:
           DVIDS_API_KEY: ${{ secrets.DVIDS_API_KEY }}
         run: |
           CHS="${{ inputs.channels }}"
-          if [ -z "$CHS" ]; then CHS="mwn,usfd,agw,atw"; fi
+          if [ -z "$CHS" ]; then CHS="mwn,usfd,agw,atw,sd"; fi
           if [ "${{ inputs.immediate }}" = "true" ]; then
             python3 scripts/auto_pipeline.py --channels "$CHS" --jitter-max-sec 0 --page-stagger-min-sec 180 --page-stagger-max-sec 300 --min-gap-hours 0
           else
