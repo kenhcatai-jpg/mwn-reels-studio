@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T04:50:13+07:00",
+  "updated_at": "2026-12-11T07:17:18+07:00",
   "pages": [
     {
       "channel": "mwn",
@@ -10,7 +10,7 @@
       "views": 999,
       "engagement": 15,
       "followers": 7,
-      "posts_recent": 22
+      "posts_recent": 23
     },
     {
       "channel": "usfd",
@@ -21,7 +21,7 @@
       "views": 9332,
       "engagement": 256,
       "followers": 38,
-      "posts_recent": 22
+      "posts_recent": 23
     },
     {
       "channel": "agw",
@@ -32,7 +32,7 @@
       "views": 713,
       "engagement": 7,
       "followers": 0,
-      "posts_recent": 19
+      "posts_recent": 20
     },
     {
       "channel": "atw",
@@ -43,18 +43,18 @@
       "views": 391,
       "engagement": 7,
       "followers": 1,
-      "posts_recent": 18
+      "posts_recent": 19
     },
     {
       "channel": "mwnd",
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 1444,
-      "views": 1628,
+      "reach": 1464,
+      "views": 1655,
       "engagement": 1,
       "followers": 1,
-      "posts_recent": 10
+      "posts_recent": 11
     },
     {
       "channel": "sd",
@@ -62,10 +62,10 @@
       "page_id": "1494306517102766",
       "url": "https://www.facebook.com/profile.php?id=61597294921875",
       "reach": 11,
-      "views": 69,
+      "views": 72,
       "engagement": 0,
       "followers": 0,
-      "posts_recent": 7
+      "posts_recent": 8
     }
   ],
   "daily": [
@@ -299,8 +299,8 @@
     },
     {
       "date": "2026-12-11",
-      "reach": 12890,
-      "views": 13132,
+      "reach": 12910,
+      "views": 13162,
       "engagement": 286,
       "followers": 47,
       "by_page": {
@@ -329,14 +329,14 @@
           "followers": 1
         },
         "1382397188299767": {
-          "reach": 1444,
-          "views": 1628,
+          "reach": 1464,
+          "views": 1655,
           "engagement": 1,
           "followers": 1
         },
         "1494306517102766": {
           "reach": 11,
-          "views": 69,
+          "views": 72,
           "engagement": 0,
           "followers": 0
         }

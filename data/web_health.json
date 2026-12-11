@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T06:11:19+07:00",
+  "updated_at": "2026-12-11T07:18:20+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 366,
+    "ttfb_ms": 234,
     "seo_score": 100,
-    "published_articles": 287,
-    "sitemap_urls": 347,
+    "published_articles": 289,
+    "sitemap_urls": 349,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 366
+        "ms": 234
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 171,
-        "detail": "347 URL"
+        "ms": 339,
+        "detail": "349 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 162
+        "ms": 90
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 307,
+        "ms": 319,
         "detail": "20 mục"
       },
       {
@@ -112,20 +112,15 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 366,
+      "ttfb_ms": 234,
       "seo_score": 100,
-      "published_articles": 287,
-      "sitemap_urls": 347
+      "published_articles": 289,
+      "sitemap_urls": 349
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-11",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-12",
         "visits": 0,
@@ -578,8 +573,13 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 14,
-        "pageviews": 14
+        "visits": 36,
+        "pageviews": 36
+      },
+      {
+        "date": "2026-12-12",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -625,21 +625,25 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 14
+        "visits": 32
+      },
+      {
+        "date": "2026-12-11",
+        "visits": 0
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 13
+        "visits": 15
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 87
+        "visits": 105
       },
       {
         "name": "Direct",
-        "visits": 38
+        "visits": 40
       },
       {
         "name": "Referral",
@@ -650,17 +654,22 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 41
+        "visits": 55
       },
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 38
+        "visits": 40
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 12
+        "visits": 14
+      },
+      {
+        "source": "fb_agw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 9
       },
       {
         "source": "fb_atw",
@@ -673,19 +682,14 @@
         "visits": 8
       },
       {
-        "source": "fb_agw",
+        "source": "fb_mwn",
         "channel": "Social (Facebook/MXH)",
         "visits": 8
       },
       {
-        "source": "fb_mwn",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 7
-      },
-      {
         "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 6
+        "visits": 7
       },
       {
         "source": "Facebook",
@@ -693,13 +697,13 @@
         "visits": 3
       },
       {
-        "source": "PWA",
-        "channel": "Referral",
-        "visits": 2
-      },
-      {
         "source": "fb_mwnd",
         "channel": "Social (Facebook/MXH)",
+        "visits": 3
+      },
+      {
+        "source": "PWA",
+        "channel": "Referral",
         "visits": 2
       },
       {
@@ -711,11 +715,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 26
+        "visits": 28
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 130
+        "visits": 150
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -726,7 +730,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 74
+        "visits": 83
       },
       {
         "code": "VN",
@@ -736,12 +740,12 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 18
+        "visits": 26
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 16
+        "visits": 19
       },
       {
         "code": "CA",
@@ -757,6 +761,11 @@
         "code": "PH",
         "name": "Philippines",
         "visits": 3
+      },
+      {
+        "code": "DE",
+        "name": "Germany",
+        "visits": 2
       },
       {
         "code": "FR",
@@ -777,11 +786,6 @@
         "code": "DK",
         "name": "Denmark",
         "visits": 1
-      },
-      {
-        "code": "GB",
-        "name": "United Kingdom",
-        "visits": 1
       }
     ],
     "top_pages": [
@@ -792,16 +796,22 @@
         "url": "https://mwnwire.live/"
       },
       {
-        "path": "/alerts.html",
-        "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 10,
-        "url": "https://mwnwire.live/alerts.html"
+        "path": "event/newsletter-signup",
+        "title": "Newsletter Signup",
+        "views": 12,
+        "url": "https://mwnwire.live"
       },
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 9,
+        "views": 10,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
+      },
+      {
+        "path": "/alerts.html",
+        "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
+        "views": 10,
+        "url": "https://mwnwire.live/alerts.html"
       },
       {
         "path": "pwa_install_click/alerts-tool",
@@ -840,22 +850,16 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
-        "path": "/articles/gatwick-airport-announces-7bn-investment-acb67b.html",
-        "title": "Gatwick Airport announces £7bn investment — MWN",
+        "path": "/articles/special-agent-trump-at-f-b-i-a-president-eager-for-titles-gains-711f2d.html",
+        "title": "Special Agent Trump: At F.B.I., a President Eager for Titles Gains Another — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/gatwick-airport-announces-7bn-investment-acb67b.html"
+        "url": "https://mwnwire.live/articles/special-agent-trump-at-f-b-i-a-president-eager-for-titles-gains-711f2d.html"
       },
       {
-        "path": "/articles/nvidia-cuts-jensen-huang-s-salary-to-1-and-warns-of-potential-fi-1cb55e.html",
-        "title": "Nvidia cuts Jensen Huang's pay to $1 and warns of potential fines after alleged China spy scandal — MWN",
+        "path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
+        "title": "Don McLean, \"American Pie\" singer, dies at 81 — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/nvidia-cuts-jensen-huang-s-salary-to-1-and-warns-of-potential-fi-1cb55e.html"
-      },
-      {
-        "path": "/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html",
-        "title": "NOAA advances the future of fire detection — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html"
+        "url": "https://mwnwire.live/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html"
       }
     ]
   },
@@ -863,13 +867,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T06:11:26+07:00",
+    "updated_at": "2026-12-11T07:18:36+07:00",
     "summary": {
-      "total_views": 141,
-      "total_sessions": 128,
-      "total_engaged_sessions": 52,
-      "avg_session_duration_sec": 35.4,
-      "scroll_events": 29,
+      "total_views": 143,
+      "total_sessions": 130,
+      "total_engaged_sessions": 53,
+      "avg_session_duration_sec": 35.09,
+      "scroll_events": 30,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 0,
@@ -908,10 +912,10 @@
       },
       {
         "page_path": "/alerts.html",
-        "screen_page_views": 11,
-        "sessions": 6,
+        "screen_page_views": 12,
+        "sessions": 7,
         "engaged_sessions": 4,
-        "average_session_duration": 225.14,
+        "average_session_duration": 192.97,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1025,10 +1029,10 @@
         "alerts_state_changes": 0
       },
       "fb_usfd": {
-        "sessions": 9,
-        "engaged_sessions": 4,
-        "avg_duration_sec": 22.75,
-        "event_count": 37,
+        "sessions": 10,
+        "engaged_sessions": 5,
+        "avg_duration_sec": 23.53,
+        "event_count": 42,
         "conversions": 0,
         "custom_conversions": 2,
         "elesurvivor_clicks": 0,
@@ -1049,10 +1053,10 @@
         "alerts_state_changes": 0
       },
       "fb_agw": {
-        "sessions": 11,
+        "sessions": 12,
         "engaged_sessions": 2,
-        "avg_duration_sec": 5.68,
-        "event_count": 36,
+        "avg_duration_sec": 5.21,
+        "event_count": 39,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,

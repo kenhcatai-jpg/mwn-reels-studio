@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11T06:11:26+07:00",
+  "updated_at": "2026-12-11T07:18:36+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 141,
-    "total_sessions": 128,
-    "total_engaged_sessions": 52,
-    "avg_session_duration_sec": 35.4,
-    "scroll_events": 29,
+    "total_views": 143,
+    "total_sessions": 130,
+    "total_engaged_sessions": 53,
+    "avg_session_duration_sec": 35.09,
+    "scroll_events": 30,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 0,
@@ -48,10 +48,10 @@
     },
     {
       "page_path": "/alerts.html",
-      "screen_page_views": 11,
-      "sessions": 6,
+      "screen_page_views": 12,
+      "sessions": 7,
       "engaged_sessions": 4,
-      "average_session_duration": 225.14,
+      "average_session_duration": 192.97,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -260,6 +260,19 @@
       "sessions": 2,
       "engaged_sessions": 1,
       "average_session_duration": 15.39,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/gatwick-airport-announces-7bn-investment-acb67b.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 15.26,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -593,19 +606,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/gatwick-airport-announces-7bn-investment-acb67b.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -771,10 +771,10 @@
       "alerts_state_changes": 0
     },
     "fb_usfd": {
-      "sessions": 9,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 22.75,
-      "event_count": 37,
+      "sessions": 10,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 23.53,
+      "event_count": 42,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -795,10 +795,10 @@
       "alerts_state_changes": 0
     },
     "fb_agw": {
-      "sessions": 11,
+      "sessions": 12,
       "engaged_sessions": 2,
-      "avg_duration_sec": 5.68,
-      "event_count": 36,
+      "avg_duration_sec": 5.21,
+      "event_count": 39,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -910,10 +910,10 @@
     {
       "source": "fb_usfd",
       "medium": "reel_comment",
-      "sessions": 9,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 22.75,
-      "event_count": 37,
+      "sessions": 10,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 23.53,
+      "event_count": 42,
       "conversions": 0
     },
     {
@@ -973,10 +973,10 @@
     {
       "source": "fb_agw",
       "medium": "social",
-      "sessions": 2,
+      "sessions": 3,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 6,
+      "event_count": 9,
       "conversions": 0
     },
     {
