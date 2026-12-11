@@ -172,12 +172,12 @@ PACING_OPTIONS = {
 }
 
 OUTRO_OPTIONS = {
-    "debate_cliffhanger": "Debate Cliffhanger: end with a sharp 2-sided question inviting viewers to weigh in and read the full breakdown on mwnwire.live.",
-    "missing_detail": "Missing-Detail Tease: tell viewers the biggest twist or full timeline is waiting in the full report at mwnwire.live.",
+    "debate_cliffhanger": "Debate Cliffhanger: end with a sharp 2-sided question inviting viewers to weigh in and share their take.",
+    "missing_detail": "Missing-Detail Tease: tell viewers the biggest twist or full timeline is waiting in the full breakdown.",
     "first_comment_pointer": "First-Comment Pointer: point viewers naturally to the link in the first comment to read the full story.",
-    "household_impact": "Household-Impact Hook: tease what this means next for everyday Americans and direct them to mwnwire.live.",
+    "household_impact": "Household-Impact Hook: tease what this means next for everyday Americans and ask how it hits their household.",
     "short_punchy_stop": "Short Punchy Stop: end with ONE blunt 7-10 word question that sparks debate (do NOT say 'Read the full report').",
-    "insider_follow_up": "Insider Follow-Up: say the key documents/numbers we couldn't fit in this clip are up now on mwnwire.live.",
+    "insider_follow_up": "Insider Follow-Up: say the key documents and numbers we couldn't fit in this clip are waiting in the full breakdown.",
 }
 
 COMMENT_STYLE_OPTIONS = {

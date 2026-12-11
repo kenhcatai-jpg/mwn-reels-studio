@@ -1299,9 +1299,9 @@ CHANNEL_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     ),
     "msp": (
         ("investigative.mp3", ("investigative",)),
-        ("mwnd_brief_02.mp3", ("general_briefing", "breaking_news")),
-        ("mwnd_market_03.mp3", ("tech_economy", "general_briefing")),
-        ("mwnd_deep_04.mp3", ("investigative", "tension_weather")),
+        ("msp_brief_02.mp3", ("general_briefing", "breaking_news")),
+        ("msp_market_03.mp3", ("tech_economy", "general_briefing")),
+        ("msp_deep_04.mp3", ("investigative", "tension_weather")),
     ),
     "sd": (
         ("general_briefing.mp3", ("general_briefing",)),

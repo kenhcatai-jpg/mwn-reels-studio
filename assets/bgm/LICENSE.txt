@@ -31,9 +31,9 @@ Each channel has its own strictly disjoint pool of 4 tracks (normalized to -16 L
 
 [msp] Investigative / Documentary / Economy Briefing
 - investigative.mp3     : Mixkit #522
-- mwnd_brief_02.mp3     : Mixkit #682
-- mwnd_market_03.mp3    : Mixkit #175
-- mwnd_deep_04.mp3      : Mixkit #580
+- msp_brief_02.mp3      : Mixkit #682
+- msp_market_03.mp3     : Mixkit #175
+- msp_deep_04.mp3       : Mixkit #580
 
 [sd] Cinematic / Ambient / Light Briefing
 - general_briefing.mp3  : "Delayed Flight" (Mixkit #1024)
