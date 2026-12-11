@@ -10,7 +10,7 @@
     "day7_profile_last_alert_vn_date": null,
     "day7_reminder_sent": false,
     "day7_reminder_at": null,
-    "last_metrics_sync_at": "2026-12-11T13:30:43Z",
+    "last_metrics_sync_at": "2026-12-11T18:30:36Z",
     "last_auto_reply_at": null
   },
   "learning": {
@@ -30,7 +30,7 @@
       "stat": 0.0
     },
     "pwa_boost_reasons": [],
-    "updated_at": "2026-12-11T13:30:43Z"
+    "updated_at": "2026-12-11T18:30:36Z"
   },
   "replied_comment_ids": [],
   "posts": [
@@ -150,8 +150,8 @@
         "comments": 0,
         "shares": 0,
         "engagement": 0,
-        "checks": 1,
-        "checked_at": "2026-12-11T13:30:43Z"
+        "checks": 2,
+        "checked_at": "2026-12-11T18:30:36Z"
       }
     },
     {
@@ -174,8 +174,8 @@
         "comments": 0,
         "shares": 0,
         "engagement": 0,
-        "checks": 0,
-        "checked_at": null
+        "checks": 1,
+        "checked_at": "2026-12-11T18:30:36Z"
       }
     },
     {
@@ -240,6 +240,31 @@
       "category": "Business",
       "topic": "economy",
       "hook_style": "question",
+      "has_link": false,
+      "comment_posted": false,
+      "metrics": {
+        "reactions": 0,
+        "comments": 0,
+        "shares": 0,
+        "engagement": 0,
+        "checks": 0,
+        "checked_at": null
+      }
+    },
+    {
+      "vn_date": "2026-12-12",
+      "day_num": 5,
+      "posted_at": "2026-12-11T18:36:01Z",
+      "posted_ts": 1797014161,
+      "post_id": "122102154975576497",
+      "composite_id": "1494306517102766_122102154999576497",
+      "post_format": "news_photo",
+      "source_url": "https://www.utilitydive.com/news/the-most-detailed-utility-data-ever-made-public-could-change-everything/876834/",
+      "article_url": "https://mwnwire.live/articles/the-most-detailed-utility-data-ever-made-public-could-change-eve-20b203.html",
+      "title": "‘The most detailed utility data ever made public’ could level playing field, experts say",
+      "category": "Earth",
+      "topic": "infrastructure",
+      "hook_style": "stat",
       "has_link": false,
       "comment_posted": false,
       "metrics": {
