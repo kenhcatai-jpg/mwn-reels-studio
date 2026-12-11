@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12T04:11:47+07:00",
+  "updated_at": "2026-12-12T06:11:26+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 202,
-    "total_sessions": 188,
-    "total_engaged_sessions": 88,
-    "avg_session_duration_sec": 37.64,
-    "scroll_events": 60,
+    "total_views": 212,
+    "total_sessions": 198,
+    "total_engaged_sessions": 91,
+    "avg_session_duration_sec": 36.56,
+    "scroll_events": 62,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -22,11 +22,11 @@
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 18,
-      "sessions": 17,
-      "engaged_sessions": 13,
-      "average_session_duration": 76.66,
-      "scroll_events": 15,
+      "screen_page_views": 20,
+      "sessions": 19,
+      "engaged_sessions": 15,
+      "average_session_duration": 75.97,
+      "scroll_events": 17,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 4,
@@ -60,6 +60,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
+      "screen_page_views": 7,
+      "sessions": 7,
+      "engaged_sessions": 3,
+      "average_session_duration": 20.39,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
       "screen_page_views": 4,
       "sessions": 4,
@@ -70,19 +83,6 @@
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 2,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
-      "screen_page_views": 6,
-      "sessions": 6,
-      "engaged_sessions": 2,
-      "average_session_duration": 20.19,
-      "scroll_events": 2,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
     {
@@ -749,6 +749,32 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/new-permitting-law-will-lead-to-more-power-lines-and-pipelines-716cde.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/oil-price-falls-to-lowest-since-august-on-us-iran-war-peace-hope-cb065d.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/republicans-opposed-to-nvidias-jensen-huang-mark-a-new-divide-wi-dbf999.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -762,7 +788,33 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/senate-democrats-ask-how-tiktok-settlement-was-diverted-to-fund-c65e18.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/solar-savings-may-vanish-for-many-californians-amid-new-tax-hit-29576b.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/thomas-markle-sr-pleads-not-guilty-in-child-sex-abuse-material-c-d076ea.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
@@ -854,19 +906,6 @@
     },
     {
       "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/new-permitting-law-will-lead-to-more-power-lines-and-pipelines-716cde.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -1006,10 +1045,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 17,
+      "sessions": 19,
       "engaged_sessions": 9,
-      "avg_duration_sec": 15.28,
-      "event_count": 74,
+      "avg_duration_sec": 13.67,
+      "event_count": 80,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1018,10 +1057,10 @@
       "alerts_state_changes": 0
     },
     "fb_usfd": {
-      "sessions": 13,
+      "sessions": 14,
       "engaged_sessions": 6,
-      "avg_duration_sec": 20.93,
-      "event_count": 55,
+      "avg_duration_sec": 19.44,
+      "event_count": 58,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1042,10 +1081,10 @@
       "alerts_state_changes": 0
     },
     "fb_agw": {
-      "sessions": 16,
+      "sessions": 17,
       "engaged_sessions": 4,
-      "avg_duration_sec": 7.76,
-      "event_count": 54,
+      "avg_duration_sec": 7.3,
+      "event_count": 57,
       "conversions": 0,
       "custom_conversions": 1,
       "elesurvivor_clicks": 0,
@@ -1139,10 +1178,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 22,
-      "engaged_sessions": 19,
-      "avg_duration_sec": 88.61,
-      "event_count": 143,
+      "sessions": 24,
+      "engaged_sessions": 21,
+      "avg_duration_sec": 87.06,
+      "event_count": 155,
       "conversions": 0
     },
     {
@@ -1166,37 +1205,37 @@
     {
       "source": "fb_usfd",
       "medium": "reel_comment",
-      "sessions": 13,
+      "sessions": 14,
       "engaged_sessions": 6,
-      "avg_duration_sec": 20.93,
-      "event_count": 55,
+      "avg_duration_sec": 19.44,
+      "event_count": 58,
       "conversions": 0
     },
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 11,
+      "sessions": 12,
       "engaged_sessions": 6,
-      "avg_duration_sec": 15.4,
-      "event_count": 49,
+      "avg_duration_sec": 14.12,
+      "event_count": 52,
       "conversions": 0
     },
     {
       "source": "fb_agw",
       "medium": "reel_comment",
-      "sessions": 12,
+      "sessions": 13,
       "engaged_sessions": 3,
-      "avg_duration_sec": 7.76,
-      "event_count": 41,
+      "avg_duration_sec": 7.16,
+      "event_count": 44,
       "conversions": 0
     },
     {
       "source": "fb_mwnd",
       "medium": "reel_comment",
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 3,
-      "avg_duration_sec": 15.05,
-      "event_count": 25,
+      "avg_duration_sec": 12.9,
+      "event_count": 28,
       "conversions": 0
     },
     {
@@ -1206,6 +1245,15 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 7.76,
       "event_count": 13,
+      "conversions": 0
+    },
+    {
+      "source": "(direct)",
+      "medium": "(none)",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 21.54,
+      "event_count": 4,
       "conversions": 0
     },
     {
@@ -1220,10 +1268,10 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 23,
+      "sessions": 26,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.69,
-      "event_count": 71,
+      "avg_duration_sec": 0.61,
+      "event_count": 80,
       "conversions": 0
     },
     {
@@ -1239,7 +1287,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 36,
+      "sessions": 40,
       "engaged_sessions": 10
     },
     {
@@ -1254,7 +1302,7 @@
     },
     {
       "state": "Texas",
-      "sessions": 8,
+      "sessions": 9,
       "engaged_sessions": 1
     },
     {
@@ -1263,14 +1311,14 @@
       "engaged_sessions": 0
     },
     {
+      "state": "Iowa",
+      "sessions": 6,
+      "engaged_sessions": 0
+    },
+    {
       "state": "New York",
       "sessions": 5,
       "engaged_sessions": 4
-    },
-    {
-      "state": "Iowa",
-      "sessions": 5,
-      "engaged_sessions": 0
     },
     {
       "state": "California",
@@ -1285,6 +1333,11 @@
     {
       "state": "Tennessee",
       "sessions": 3,
+      "engaged_sessions": 2
+    },
+    {
+      "state": "Maryland",
+      "sessions": 2,
       "engaged_sessions": 2
     },
     {
@@ -1304,11 +1357,6 @@
     },
     {
       "state": "District of Columbia",
-      "sessions": 1,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "Florida",
       "sessions": 1,
       "engaged_sessions": 1
     }
