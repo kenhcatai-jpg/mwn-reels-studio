@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-09T03:31:34.454749+00:00",
+  "updated_at": "2026-12-11T03:33:00.877208+00:00",
   "learning_status": "active",
-  "followers_count": 25,
-  "posts_count": 33,
+  "followers_count": 34,
+  "posts_count": 57,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -18,18 +18,33 @@
       "at": "2026-12-09T03:31:34.432397+00:00",
       "followers": 25,
       "posts": 33
+    },
+    {
+      "at": "2026-12-11T03:33:00.876173+00:00",
+      "followers": 34,
+      "posts": 57
     }
   ],
   "top_style": "wire_sharp",
   "top_categories": [
+    "US & Canada",
     "World"
   ],
   "top_hooks": [
+    "The Justice Department is using the newly enacted BAAJA law to block judicial oversight of President Trump’s D.C. golf course redesign. The ",
     "Alexandria Ocasio-Cortez will run for the U.S. Senate in 2028, seeking the seat held by retiring Minority Leader Chuck Schumer. Her bid forc",
-    "Chuck Schumer will not seek re-election in 2028, ending a half-century career that reshaped the Democratic party’s legislative strategy. His",
-    "Phillip Davies, a 22-year-old surfer, died following a shark attack off Australia’s eastern coast, a tragedy that hits home for any American"
+    "Mitch McConnell returned to the Senate floor Wednesday for his first public remarks since a fall and hospitalization sidelined the GOP leade"
   ],
   "top3": [
+    {
+      "title": "The new BAAJA law gets its first test — in the fight over Trump's D.C. golf course",
+      "style": "wire_sharp",
+      "category": "US & Canada",
+      "score": 26,
+      "likes": 3,
+      "reposts": 3,
+      "replies": 1
+    },
     {
       "title": "Alexandria Ocasio-Cortez to run for Senate in 2028",
       "style": "wire_sharp",
@@ -40,20 +55,11 @@
       "replies": 1
     },
     {
-      "title": "Democratic Senate leader Chuck Schumer will not seek re-election in 2028",
+      "title": "McConnell speaks on Senate floor for first time since hospitalization",
       "style": "wire_sharp",
-      "category": "World",
-      "score": 5,
-      "likes": 0,
-      "reposts": 0,
-      "replies": 1
-    },
-    {
-      "title": "Surfer dies in shark attack in eastern Australia",
-      "style": "household_impact",
-      "category": "World",
-      "score": 5,
-      "likes": 0,
+      "category": "US & Canada",
+      "score": 6,
+      "likes": 1,
       "reposts": 0,
       "replies": 1
     }
