@@ -1154,31 +1154,31 @@ _MOOD_BED_PROFILES = {
         "roots": (82.41, 87.31, 98.00),
         "harm": ((1.0, 0.19), (1.189, 0.11), (1.498, 0.11), (2.0, 0.06)),
         "pulses": (1.87, 2.13),  # 112-128 BPM
-        "filters": ((2400, 85), (2800, 90)),
+        "filters": ((5500, 120), (5500, 120)),
     },
     "politics_dramatic": {
         "roots": (92.50, 110.00, 123.47),
         "harm": ((1.0, 0.18), (1.498, 0.13), (2.0, 0.09), (2.378, 0.05)),
         "pulses": (1.60, 1.80),  # 96-108 BPM
-        "filters": ((2500, 85), (2900, 90)),
+        "filters": ((5500, 120), (5500, 120)),
     },
     "tech_innovation": {
         "roots": (110.00, 130.81, 146.83),
         "harm": ((1.0, 0.17), (1.335, 0.12), (1.498, 0.10), (2.670, 0.06)),
         "pulses": (1.73, 1.97),  # 104-118 BPM
-        "filters": ((2800, 95), (3200, 100)),
+        "filters": ((5500, 120), (5500, 120)),
     },
     "business_wire": {
         "roots": (98.00, 110.00, 130.81),
         "harm": ((1.0, 0.18), (1.498, 0.12), (2.0, 0.10), (2.997, 0.05)),
         "pulses": (1.53, 1.73),  # 92-104 BPM
-        "filters": ((2600, 90), (3000, 95)),
+        "filters": ((5500, 120), (5500, 120)),
     },
     "human_culture": {
         "roots": (116.54, 130.81, 146.83),
         "harm": ((1.0, 0.18), (1.260, 0.12), (1.498, 0.10), (1.888, 0.05)),
         "pulses": (1.27, 1.47),  # 76-88 BPM
-        "filters": ((2400, 80), (2700, 85)),
+        "filters": ((5500, 120), (5500, 120)),
     },
 }
 
@@ -1218,25 +1218,34 @@ def build_parametric_audio_bed(seed_text: str, channel_key: str = "") -> tuple[s
     pulse = prof["pulses"][(v // 3) % 2]
     lp_hz, hp_hz = prof["filters"][(v // 6) % 2]
     detune = 0.20 + (v % 4) * 0.06
-    bed_lufs = -26.0
+    bed_lufs = -18.5
+    f_pluck = max(1100.0, min(1750.0, f0 * 12.0))
+    f_tick1 = max(2100.0, min(2850.0, f0 * 22.0))
+    f_tick2 = max(2750.0, min(3450.0, f0 * 28.0))
 
     l_terms = [
-        f"{harm[0][1]}*sin(2*PI*{f0 * harm[0][0]:.2f}*t)",
-        f"{harm[1][1]}*sin(2*PI*{f0 * harm[1][0]:.2f}*t)",
-        f"{harm[2][1]}*sin(2*PI*{f0 * harm[2][0]:.2f}*t)",
-        f"{harm[3][1]}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*sin(2*PI*{pulse:.2f}*t))",
+        f"{harm[0][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[0][0]:.2f}*t)",
+        f"{harm[1][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[1][0]:.2f}*t)",
+        f"{harm[2][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[2][0]:.2f}*t)",
+        f"{harm[3][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*sin(2*PI*{pulse:.2f}*t))",
         f"0.11*sin(2*PI*{f0 * 3.0:.2f}*t)*exp(-7*mod(t*{pulse:.2f},1))",
         f"0.08*sin(2*PI*{f0 * 4.0:.2f}*t)*exp(-9*mod(t*{pulse:.2f}+0.5,1))",
         f"0.04*sin(2*PI*{f0 * 6.0:.2f}*t)*exp(-11*mod(t*{pulse:.2f},1))",
+        f"0.14*sin(2*PI*{f_pluck:.2f}*t)*exp(-18*mod(t*{pulse * 2.0:.2f},1))",
+        f"0.11*sin(2*PI*{f_tick1:.2f}*t)*exp(-32*mod(t*{pulse * 2.0:.2f},1))",
+        f"0.08*sin(2*PI*{f_tick2:.2f}*t)*exp(-38*mod(t*{pulse * 4.0:.2f}+0.5,1))",
     ]
     r_terms = [
-        f"{harm[0][1]}*sin(2*PI*{f0 * harm[0][0] + detune:.2f}*t)",
-        f"{harm[1][1]}*sin(2*PI*{f0 * harm[1][0] + detune:.2f}*t)",
-        f"{harm[2][1]}*sin(2*PI*{f0 * harm[2][0] + detune * 1.2:.2f}*t)",
-        f"{harm[3][1]}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*cos(2*PI*{pulse:.2f}*t))",
+        f"{harm[0][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[0][0] + detune:.2f}*t)",
+        f"{harm[1][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[1][0] + detune:.2f}*t)",
+        f"{harm[2][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[2][0] + detune * 1.2:.2f}*t)",
+        f"{harm[3][1] * 0.72:.3f}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*cos(2*PI*{pulse:.2f}*t))",
         f"0.11*sin(2*PI*{f0 * 3.0 + detune:.2f}*t)*exp(-7*mod(t*{pulse:.2f},1))",
         f"0.08*sin(2*PI*{f0 * 4.0 + detune * 1.3:.2f}*t)*exp(-9*mod(t*{pulse:.2f}+0.5,1))",
         f"0.04*sin(2*PI*{f0 * 6.0 + detune * 1.5:.2f}*t)*exp(-11*mod(t*{pulse:.2f}+0.25,1))",
+        f"0.14*sin(2*PI*{f_pluck + detune * 2.5:.2f}*t)*exp(-18*mod(t*{pulse * 2.0:.2f}+0.5,1))",
+        f"0.11*sin(2*PI*{f_tick1 + detune * 3.0:.2f}*t)*exp(-32*mod(t*{pulse * 2.0:.2f},1))",
+        f"0.08*sin(2*PI*{f_tick2 + detune * 3.5:.2f}*t)*exp(-38*mod(t*{pulse * 4.0:.2f}+0.5,1))",
     ]
     return "+".join(l_terms) + "|" + "+".join(r_terms), lp_hz, hp_hz, bed_lufs
 
@@ -1265,9 +1274,9 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
     if audio_wav and audio_wav.exists():
         fc = (
-            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11,asplit=2[v_sc][v_mix];"
+            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-14.5:TP=-1.5:LRA=11,asplit=2[v_sc][v_mix];"
             f"[2:a]lowpass=f={lp_hz},highpass=f={hp_hz},loudnorm=I={bed_lufs:.1f}:TP=-3:LRA=9,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[bed];"
-            f"[bed][v_sc]sidechaincompress=threshold=0.04:ratio=3:attack=25:release=250[bed_duck];"
+            f"[bed][v_sc]sidechaincompress=threshold=0.04:ratio=2.2:attack=25:release=350:mix=0.55[bed_duck];"
             f"[v_mix][bed_duck]amix=inputs=2:duration=first:dropout_transition=0.3:normalize=0,alimiter=limit=0.95[aout]"
         )
         cmd += [
