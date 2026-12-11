@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T07:17:18+07:00",
+  "updated_at": "2026-12-11T15:17:20+07:00",
   "pages": [
     {
       "channel": "mwn",
@@ -8,9 +8,9 @@
       "url": "https://www.facebook.com/1531460410046280",
       "reach": 999,
       "views": 999,
-      "engagement": 15,
+      "engagement": 18,
       "followers": 7,
-      "posts_recent": 23
+      "posts_recent": 24
     },
     {
       "channel": "usfd",
@@ -21,7 +21,7 @@
       "views": 9332,
       "engagement": 256,
       "followers": 38,
-      "posts_recent": 23
+      "posts_recent": 24
     },
     {
       "channel": "agw",
@@ -30,30 +30,30 @@
       "url": "https://www.facebook.com/1375529128986682",
       "reach": 713,
       "views": 713,
-      "engagement": 7,
+      "engagement": 6,
       "followers": 0,
-      "posts_recent": 20
+      "posts_recent": 21
     },
     {
       "channel": "atw",
       "name": "American Tech Wire",
       "page_id": "1489084377623417",
       "url": "https://www.facebook.com/1489084377623417",
-      "reach": 391,
-      "views": 391,
-      "engagement": 7,
-      "followers": 1,
-      "posts_recent": 19
+      "reach": 744,
+      "views": 744,
+      "engagement": 14,
+      "followers": 3,
+      "posts_recent": 20
     },
     {
       "channel": "mwnd",
       "name": "MWN Daily",
       "page_id": "1382397188299767",
       "url": "https://www.facebook.com/1382397188299767",
-      "reach": 1464,
-      "views": 1655,
-      "engagement": 1,
-      "followers": 1,
+      "reach": 511,
+      "views": 511,
+      "engagement": 3,
+      "followers": 2,
       "posts_recent": 11
     },
     {
@@ -301,13 +301,13 @@
       "date": "2026-12-11",
       "reach": 12910,
       "views": 13162,
-      "engagement": 286,
-      "followers": 47,
+      "engagement": 297,
+      "followers": 50,
       "by_page": {
         "1531460410046280": {
           "reach": 999,
           "views": 999,
-          "engagement": 15,
+          "engagement": 18,
           "followers": 7
         },
         "1484406524758332": {
@@ -319,20 +319,20 @@
         "1375529128986682": {
           "reach": 713,
           "views": 713,
-          "engagement": 7,
+          "engagement": 6,
           "followers": 0
         },
         "1489084377623417": {
-          "reach": 391,
-          "views": 391,
-          "engagement": 7,
-          "followers": 1
+          "reach": 744,
+          "views": 744,
+          "engagement": 14,
+          "followers": 3
         },
         "1382397188299767": {
-          "reach": 1464,
-          "views": 1655,
-          "engagement": 1,
-          "followers": 1
+          "reach": 511,
+          "views": 511,
+          "engagement": 3,
+          "followers": 2
         },
         "1494306517102766": {
           "reach": 11,

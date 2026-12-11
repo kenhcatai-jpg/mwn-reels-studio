@@ -1,57 +1,66 @@
 {
-  "updated_at": "2026-12-11T07:18:37+07:00",
+  "updated_at": "2026-12-11T15:18:29+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.26,
-    "Earth": 1.06,
-    "Business": 1.4,
+    "Readiness": 1.12,
+    "Earth": 1.05,
+    "Business": 1.47,
     "US & Canada": 1.6,
-    "Innovation": 1.35,
-    "World": 1.07,
-    "Culture": 1.0,
+    "Innovation": 1.24,
+    "World": 0.96,
+    "Culture": 0.93,
     "Sport": 0.9
   },
   "category_breakdown": [
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "sessions": 29,
-      "engaged_sessions": 12,
-      "avg_duration_sec": 17.1,
-      "conversions": 3,
-      "score": 59.44
+      "sessions": 38,
+      "engaged_sessions": 19,
+      "avg_duration_sec": 19.4,
+      "conversions": 12,
+      "score": 177.81
     },
     {
       "category": "Business",
-      "weight": 1.4,
-      "sessions": 17,
-      "engaged_sessions": 12,
-      "avg_duration_sec": 24.5,
-      "conversions": 0,
-      "score": 42.67
+      "weight": 1.47,
+      "sessions": 25,
+      "engaged_sessions": 19,
+      "avg_duration_sec": 27.2,
+      "conversions": 8,
+      "score": 145.27
     },
     {
       "category": "Innovation",
-      "weight": 1.35,
-      "sessions": 17,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 7.5,
-      "conversions": 2,
-      "score": 38.46
+      "weight": 1.24,
+      "sessions": 21,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 9.7,
+      "conversions": 6,
+      "score": 86.11
     },
     {
       "category": "Readiness",
-      "weight": 1.26,
-      "sessions": 15,
-      "engaged_sessions": 8,
-      "avg_duration_sec": 107.0,
-      "conversions": 1,
-      "score": 30.68
+      "weight": 1.12,
+      "sessions": 18,
+      "engaged_sessions": 10,
+      "avg_duration_sec": 94.0,
+      "conversions": 3,
+      "score": 54.8
+    },
+    {
+      "category": "Earth",
+      "weight": 1.05,
+      "sessions": 12,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 13.5,
+      "conversions": 2,
+      "score": 37.91
     },
     {
       "category": "World",
-      "weight": 1.07,
+      "weight": 0.96,
       "sessions": 12,
       "engaged_sessions": 3,
       "avg_duration_sec": 8.8,
@@ -59,17 +68,8 @@
       "score": 14.42
     },
     {
-      "category": "Earth",
-      "weight": 1.06,
-      "sessions": 10,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 10.0,
-      "conversions": 0,
-      "score": 13.39
-    },
-    {
       "category": "Culture",
-      "weight": 1.0,
+      "weight": 0.93,
       "sessions": 2,
       "engaged_sessions": 2,
       "avg_duration_sec": 286.6,
@@ -92,12 +92,66 @@
     "Innovation"
   ],
   "channel_signals": {
-    "facebook": 94,
+    "facebook": 113,
     "bluesky": 0,
     "youtube": 8,
-    "search": 15
+    "search": 21
   },
   "top_pages": [
+    {
+      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+      "category": "Business",
+      "sessions": 12,
+      "engaged_sessions": 9,
+      "avg_duration_sec": 34.1,
+      "conversions": 4,
+      "score": 73.57
+    },
+    {
+      "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
+      "category": "US & Canada",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 31.2,
+      "conversions": 2,
+      "score": 27.52
+    },
+    {
+      "page_path": "/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html",
+      "category": "Innovation",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 31.0,
+      "conversions": 2,
+      "score": 27.52
+    },
+    {
+      "page_path": "/articles/special-agent-trump-at-f-b-i-a-president-eager-for-titles-gains-711f2d.html",
+      "category": "US & Canada",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 30.7,
+      "conversions": 2,
+      "score": 27.51
+    },
+    {
+      "page_path": "/articles/state-unemployment-benefits-systems-are-hit-in-cyberattack-122c02.html",
+      "category": "Business",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 30.7,
+      "conversions": 2,
+      "score": 27.51
+    },
+    {
+      "page_path": "/articles/two-emerging-timelines-in-the-nvidia-scandal-5d7c6f.html",
+      "category": "US & Canada",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 30.7,
+      "conversions": 2,
+      "score": 27.51
+    },
     {
       "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
       "category": "US & Canada",
@@ -108,67 +162,13 @@
       "score": 27.23
     },
     {
-      "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
-      "category": "Innovation",
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 8.0,
-      "conversions": 2,
-      "score": 23.63
-    },
-    {
-      "page_path": "/alerts.html",
-      "category": "Readiness",
-      "sessions": 7,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 193.0,
-      "conversions": 1,
-      "score": 19.22
-    },
-    {
-      "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
-      "category": "US & Canada",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 33.1,
-      "conversions": 1,
-      "score": 10.55
-    },
-    {
-      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "category": "Business",
-      "sessions": 8,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 34.3,
-      "conversions": 0,
-      "score": 23.07
-    },
-    {
-      "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
-      "category": "Culture",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 286.6,
-      "conversions": 0,
-      "score": 8.78
-    },
-    {
-      "page_path": "/about.html",
-      "category": "World",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 31.8,
-      "conversions": 0,
-      "score": 7.53
-    },
-    {
-      "page_path": "/articles/aerial-footage-shows-tornado-destruction-in-arkansas-as-severe-w-01b65e.html",
+      "page_path": "/articles/the-most-detailed-utility-data-ever-made-public-could-change-eve-20b203.html",
       "category": "Earth",
       "sessions": 2,
       "engaged_sessions": 2,
-      "avg_duration_sec": 31.1,
-      "conversions": 0,
-      "score": 7.52
+      "avg_duration_sec": 30.9,
+      "conversions": 2,
+      "score": 24.52
     }
   ],
   "evergreen_rotation": [

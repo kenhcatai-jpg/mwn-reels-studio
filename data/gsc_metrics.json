@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T07:18:40+07:00",
+  "updated_at": "2026-12-11T15:18:32+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,11 +10,32 @@
       "days": 7,
       "start_date": "2026-12-04",
       "end_date": "2026-12-11",
-      "clicks": 1,
-      "impressions": 265,
-      "ctr": 0.38,
-      "position": 6.8,
+      "clicks": 2,
+      "impressions": 353,
+      "ctr": 0.57,
+      "position": 8.9,
       "top_queries": [
+        {
+          "query": "72 hour blackout",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 41.0
+        },
+        {
+          "query": "ai race",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 133.0
+        },
+        {
+          "query": "australian surfer shark attack",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 46.0
+        },
         {
           "query": "charles ridley",
           "clicks": 0,
@@ -28,69 +49,48 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 23.0
-        },
-        {
-          "query": "mwn",
-          "clicks": 0,
-          "impressions": 17,
-          "ctr": 0.0,
-          "position": 17.4
-        },
-        {
-          "query": "mwn.",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 4.0
-        },
-        {
-          "query": "phil davies shark attack",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 25.0
         }
       ],
       "top_pages": [
         {
+          "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
+          "path": "/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
+          "clicks": 1,
+          "impressions": 2,
+          "ctr": 50.0,
+          "position": 21.0
+        },
+        {
           "page": "https://mwnwire.live/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
           "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
           "clicks": 1,
-          "impressions": 10,
-          "ctr": 10.0,
-          "position": 8.5
+          "impressions": 11,
+          "ctr": 9.09,
+          "position": 8.6
         },
         {
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 14,
+          "impressions": 15,
           "ctr": 0.0,
-          "position": 20.6
+          "position": 19.7
         },
         {
           "page": "https://mwnwire.live/about.html",
           "path": "/about.html",
           "clicks": 0,
-          "impressions": 14,
+          "impressions": 23,
           "ctr": 0.0,
-          "position": 5.1
+          "position": 24.1
         },
         {
           "page": "https://mwnwire.live/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "path": "/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "clicks": 0,
-          "impressions": 44,
+          "impressions": 50,
           "ctr": 0.0,
-          "position": 4.8
-        },
-        {
-          "page": "https://mwnwire.live/articles/aerials-show-tornado-destruction-in-arkansas-as-severe-weather-h-01b65e.html",
-          "path": "/articles/aerials-show-tornado-destruction-in-arkansas-as-severe-weather-h-01b65e.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 6.0
+          "position": 4.6
         }
       ]
     },
@@ -98,11 +98,32 @@
       "days": 28,
       "start_date": "2026-11-13",
       "end_date": "2026-12-11",
-      "clicks": 1,
-      "impressions": 265,
-      "ctr": 0.38,
-      "position": 6.8,
+      "clicks": 2,
+      "impressions": 353,
+      "ctr": 0.57,
+      "position": 8.9,
       "top_queries": [
+        {
+          "query": "72 hour blackout",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 41.0
+        },
+        {
+          "query": "ai race",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 133.0
+        },
+        {
+          "query": "australian surfer shark attack",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 46.0
+        },
         {
           "query": "charles ridley",
           "clicks": 0,
@@ -116,69 +137,48 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 23.0
-        },
-        {
-          "query": "mwn",
-          "clicks": 0,
-          "impressions": 17,
-          "ctr": 0.0,
-          "position": 17.4
-        },
-        {
-          "query": "mwn.",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 4.0
-        },
-        {
-          "query": "phil davies shark attack",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 25.0
         }
       ],
       "top_pages": [
         {
+          "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
+          "path": "/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
+          "clicks": 1,
+          "impressions": 2,
+          "ctr": 50.0,
+          "position": 21.0
+        },
+        {
           "page": "https://mwnwire.live/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
           "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
           "clicks": 1,
-          "impressions": 10,
-          "ctr": 10.0,
-          "position": 8.5
+          "impressions": 11,
+          "ctr": 9.09,
+          "position": 8.6
         },
         {
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 14,
+          "impressions": 15,
           "ctr": 0.0,
-          "position": 20.6
+          "position": 19.7
         },
         {
           "page": "https://mwnwire.live/about.html",
           "path": "/about.html",
           "clicks": 0,
-          "impressions": 14,
+          "impressions": 23,
           "ctr": 0.0,
-          "position": 5.1
+          "position": 24.1
         },
         {
           "page": "https://mwnwire.live/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "path": "/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "clicks": 0,
-          "impressions": 44,
+          "impressions": 50,
           "ctr": 0.0,
-          "position": 4.8
-        },
-        {
-          "page": "https://mwnwire.live/articles/aerials-show-tornado-destruction-in-arkansas-as-severe-weather-h-01b65e.html",
-          "path": "/articles/aerials-show-tornado-destruction-in-arkansas-as-severe-weather-h-01b65e.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 6.0
+          "position": 4.6
         }
       ]
     }
