@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-11T08:11:44+07:00",
+  "updated_at": "2026-12-11T10:11:36+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 146,
-    "total_sessions": 133,
-    "total_engaged_sessions": 55,
-    "avg_session_duration_sec": 34.91,
-    "scroll_events": 31,
+    "total_views": 155,
+    "total_sessions": 142,
+    "total_engaged_sessions": 62,
+    "avg_session_duration_sec": 34.31,
+    "scroll_events": 35,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
-    "lead_events": 3,
+    "lead_events": 12,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 17,
+    "deep_read_pages": 20,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -35,14 +35,14 @@
     },
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 8,
-      "sessions": 8,
+      "screen_page_views": 9,
+      "sessions": 9,
       "engaged_sessions": 6,
-      "average_session_duration": 34.34,
+      "average_session_duration": 31.12,
       "scroll_events": 7,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
-      "lead_events": 0,
+      "lead_events": 1,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -125,6 +125,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 30.47,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 2,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -138,6 +151,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 31.25,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 2,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/nvidia-cuts-jensen-huang-s-salary-to-1-and-warns-of-potential-fi-1cb55e.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -147,6 +173,19 @@
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/special-agent-trump-at-f-b-i-a-president-eager-for-titles-gains-711f2d.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 30.66,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 2,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -173,6 +212,19 @@
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/the-most-detailed-utility-data-ever-made-public-could-change-eve-20b203.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 30.95,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 2,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -316,19 +368,6 @@
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 30.56,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 1,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -515,6 +554,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion-136128.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 7.86,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 2,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/house-votes-to-ban-sales-of-chinese-cars-in-the-u-s-93b57e.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -628,19 +680,6 @@
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion-136128.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 8.35,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 1,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -798,10 +837,34 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 12,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 11.37,
-      "event_count": 45,
+      "sessions": 13,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 12.92,
+      "event_count": 51,
+      "conversions": 0,
+      "custom_conversions": 2,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 2,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "fb_usfd": {
+      "sessions": 11,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 24.2,
+      "event_count": 48,
+      "conversions": 0,
+      "custom_conversions": 3,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 1,
+      "pwa_install_clicks": 2,
+      "alerts_state_changes": 0
+    },
+    "fb_atw": {
+      "sessions": 9,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 12.29,
+      "event_count": 35,
       "conversions": 0,
       "custom_conversions": 1,
       "elesurvivor_clicks": 0,
@@ -809,39 +872,15 @@
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
-    "fb_usfd": {
-      "sessions": 10,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 23.53,
-      "event_count": 42,
-      "conversions": 0,
-      "custom_conversions": 2,
-      "elesurvivor_clicks": 0,
-      "newsletter_signups": 0,
-      "pwa_install_clicks": 2,
-      "alerts_state_changes": 0
-    },
-    "fb_atw": {
-      "sessions": 8,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 12.9,
-      "event_count": 31,
-      "conversions": 0,
-      "custom_conversions": 0,
-      "elesurvivor_clicks": 0,
-      "newsletter_signups": 0,
-      "pwa_install_clicks": 0,
-      "alerts_state_changes": 0
-    },
     "fb_agw": {
-      "sessions": 12,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 5.21,
-      "event_count": 39,
+      "sessions": 13,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 7.16,
+      "event_count": 44,
       "conversions": 0,
-      "custom_conversions": 0,
+      "custom_conversions": 1,
       "elesurvivor_clicks": 0,
-      "newsletter_signups": 0,
+      "newsletter_signups": 1,
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
@@ -922,19 +961,19 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 19,
-      "engaged_sessions": 11,
-      "avg_duration_sec": 19.06,
-      "event_count": 72,
+      "sessions": 23,
+      "engaged_sessions": 15,
+      "avg_duration_sec": 21.1,
+      "event_count": 94,
       "conversions": 0
     },
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 33,
+      "sessions": 34,
       "engaged_sessions": 8,
-      "avg_duration_sec": 100.53,
-      "event_count": 160,
+      "avg_duration_sec": 97.73,
+      "event_count": 164,
       "conversions": 0
     },
     {
@@ -949,37 +988,37 @@
     {
       "source": "fb_usfd",
       "medium": "reel_comment",
-      "sessions": 10,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 23.53,
-      "event_count": 42,
+      "sessions": 11,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 24.2,
+      "event_count": 48,
       "conversions": 0
     },
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 8,
+      "sessions": 9,
       "engaged_sessions": 4,
-      "avg_duration_sec": 12.9,
-      "event_count": 31,
+      "avg_duration_sec": 12.29,
+      "event_count": 35,
       "conversions": 0
     },
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 8,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 9.59,
-      "event_count": 30,
+      "sessions": 9,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 12.03,
+      "event_count": 36,
       "conversions": 0
     },
     {
       "source": "fb_agw",
       "medium": "reel_comment",
-      "sessions": 9,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 6.94,
-      "event_count": 30,
+      "sessions": 10,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 9.31,
+      "event_count": 35,
       "conversions": 0
     },
     {
@@ -1031,13 +1070,13 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 27,
-      "engaged_sessions": 5
+      "sessions": 28,
+      "engaged_sessions": 6
     },
     {
       "state": "North Carolina",
-      "sessions": 11,
-      "engaged_sessions": 4
+      "sessions": 12,
+      "engaged_sessions": 5
     },
     {
       "state": "Virginia",
@@ -1046,7 +1085,7 @@
     },
     {
       "state": "Texas",
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 1
     },
     {
@@ -1058,6 +1097,11 @@
       "state": "Iowa",
       "sessions": 4,
       "engaged_sessions": 0
+    },
+    {
+      "state": "Nebraska",
+      "sessions": 2,
+      "engaged_sessions": 2
     },
     {
       "state": "California",
@@ -1076,11 +1120,6 @@
     },
     {
       "state": "District of Columbia",
-      "sessions": 1,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "Nebraska",
       "sessions": 1,
       "engaged_sessions": 1
     },

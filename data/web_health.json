@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-11T08:11:30+07:00",
+  "updated_at": "2026-12-11T10:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 47,
+    "ttfb_ms": 179,
     "seo_score": 100,
-    "published_articles": 289,
-    "sitemap_urls": 349,
+    "published_articles": 290,
+    "sitemap_urls": 350,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 47
+        "ms": 179
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 60,
-        "detail": "349 URL"
+        "ms": 72,
+        "detail": "350 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 44
+        "ms": 53
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 40,
+        "ms": 160,
         "detail": "20 mục"
       },
       {
@@ -112,10 +112,10 @@
     {
       "date": "2026-12-11",
       "status_code": 200,
-      "ttfb_ms": 47,
+      "ttfb_ms": 179,
       "seo_score": 100,
-      "published_articles": 289,
-      "sitemap_urls": 349
+      "published_articles": 290,
+      "sitemap_urls": 350
     }
   ],
   "traffic": {
@@ -573,8 +573,8 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 40,
-        "pageviews": 40
+        "visits": 60,
+        "pageviews": 60
       },
       {
         "date": "2026-12-12",
@@ -629,17 +629,17 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 0
+        "visits": 18
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 19
+        "visits": 21
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 105
+        "visits": 123
       },
       {
         "name": "Direct",
@@ -654,7 +654,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 55
+        "visits": 69
       },
       {
         "source": "Direct",
@@ -664,15 +664,20 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 18
+        "visits": 20
       },
       {
         "source": "fb_agw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 9
+        "visits": 10
       },
       {
         "source": "fb_atw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 10
+      },
+      {
+        "source": "fb_mwn",
         "channel": "Social (Facebook/MXH)",
         "visits": 9
       },
@@ -682,22 +687,17 @@
         "visits": 8
       },
       {
-        "source": "fb_mwn",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 8
-      },
-      {
         "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
         "visits": 7
       },
       {
-        "source": "Facebook",
+        "source": "fb_mwnd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 3
+        "visits": 4
       },
       {
-        "source": "fb_mwnd",
+        "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
         "visits": 3
       },
@@ -715,11 +715,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 30
+        "visits": 32
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 150
+        "visits": 168
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -730,7 +730,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 85
+        "visits": 98
       },
       {
         "code": "VN",
@@ -740,12 +740,12 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 26
+        "visits": 27
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 19
+        "visits": 25
       },
       {
         "code": "CA",
@@ -798,13 +798,13 @@
       {
         "path": "event/newsletter-signup",
         "title": "Newsletter Signup",
-        "views": 14,
+        "views": 25,
         "url": "https://mwnwire.live"
       },
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 12,
+        "views": 13,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -850,16 +850,16 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
-        "path": "/articles/special-agent-trump-at-f-b-i-a-president-eager-for-titles-gains-711f2d.html",
-        "title": "Special Agent Trump: At F.B.I., a President Eager for Titles Gains Another — MWN",
+        "path": "/articles/two-emerging-timelines-in-the-nvidia-scandal-5d7c6f.html",
+        "title": "Two Emerging Timelines in the Nvidia Scandal — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/special-agent-trump-at-f-b-i-a-president-eager-for-titles-gains-711f2d.html"
+        "url": "https://mwnwire.live/articles/two-emerging-timelines-in-the-nvidia-scandal-5d7c6f.html"
       },
       {
-        "path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
-        "title": "Don McLean, \"American Pie\" singer, dies at 81 — MWN",
+        "path": "/articles/state-unemployment-benefits-systems-are-hit-in-cyberattack-122c02.html",
+        "title": "State Unemployment Benefits Systems Are Hit in Cyberattack — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html"
+        "url": "https://mwnwire.live/articles/state-unemployment-benefits-systems-are-hit-in-cyberattack-122c02.html"
       }
     ]
   },
@@ -867,20 +867,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-11T08:11:44+07:00",
+    "updated_at": "2026-12-11T10:11:36+07:00",
     "summary": {
-      "total_views": 146,
-      "total_sessions": 133,
-      "total_engaged_sessions": 55,
-      "avg_session_duration_sec": 34.91,
-      "scroll_events": 31,
+      "total_views": 155,
+      "total_sessions": 142,
+      "total_engaged_sessions": 62,
+      "avg_session_duration_sec": 34.31,
+      "scroll_events": 35,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
-      "lead_events": 3,
+      "lead_events": 12,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 17,
+      "deep_read_pages": 20,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
@@ -899,14 +899,14 @@
       },
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 8,
-        "sessions": 8,
+        "screen_page_views": 9,
+        "sessions": 9,
         "engaged_sessions": 6,
-        "average_session_duration": 34.34,
+        "average_session_duration": 31.12,
         "scroll_events": 7,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
-        "lead_events": 0,
+        "lead_events": 1,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
       },
@@ -989,6 +989,19 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 2,
+        "average_session_duration": 30.47,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 2,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/articles/disgruntled-claude-user-gins-up-benchmark-to-nab-nerfing-ais-c3b99c.html",
         "screen_page_views": 2,
         "sessions": 2,
@@ -1000,27 +1013,38 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/nvidia-cuts-jensen-huang-s-salary-to-1-and-warns-of-potential-fi-1cb55e.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 2,
-        "average_session_duration": 30.75,
-        "scroll_events": 2,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 12,
-        "engaged_sessions": 5,
-        "avg_duration_sec": 11.37,
-        "event_count": 45,
+        "sessions": 13,
+        "engaged_sessions": 6,
+        "avg_duration_sec": 12.92,
+        "event_count": 51,
+        "conversions": 0,
+        "custom_conversions": 2,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 2,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_usfd": {
+        "sessions": 11,
+        "engaged_sessions": 6,
+        "avg_duration_sec": 24.2,
+        "event_count": 48,
+        "conversions": 0,
+        "custom_conversions": 3,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 1,
+        "pwa_install_clicks": 2,
+        "alerts_state_changes": 0
+      },
+      "fb_atw": {
+        "sessions": 9,
+        "engaged_sessions": 4,
+        "avg_duration_sec": 12.29,
+        "event_count": 35,
         "conversions": 0,
         "custom_conversions": 1,
         "elesurvivor_clicks": 0,
@@ -1028,39 +1052,15 @@
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
       },
-      "fb_usfd": {
-        "sessions": 10,
-        "engaged_sessions": 5,
-        "avg_duration_sec": 23.53,
-        "event_count": 42,
-        "conversions": 0,
-        "custom_conversions": 2,
-        "elesurvivor_clicks": 0,
-        "newsletter_signups": 0,
-        "pwa_install_clicks": 2,
-        "alerts_state_changes": 0
-      },
-      "fb_atw": {
-        "sessions": 8,
-        "engaged_sessions": 4,
-        "avg_duration_sec": 12.9,
-        "event_count": 31,
-        "conversions": 0,
-        "custom_conversions": 0,
-        "elesurvivor_clicks": 0,
-        "newsletter_signups": 0,
-        "pwa_install_clicks": 0,
-        "alerts_state_changes": 0
-      },
       "fb_agw": {
-        "sessions": 12,
-        "engaged_sessions": 2,
-        "avg_duration_sec": 5.21,
-        "event_count": 39,
+        "sessions": 13,
+        "engaged_sessions": 3,
+        "avg_duration_sec": 7.16,
+        "event_count": 44,
         "conversions": 0,
-        "custom_conversions": 0,
+        "custom_conversions": 1,
         "elesurvivor_clicks": 0,
-        "newsletter_signups": 0,
+        "newsletter_signups": 1,
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
       },
@@ -1140,13 +1140,13 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 27,
-        "engaged_sessions": 5
+        "sessions": 28,
+        "engaged_sessions": 6
       },
       {
         "state": "North Carolina",
-        "sessions": 11,
-        "engaged_sessions": 4
+        "sessions": 12,
+        "engaged_sessions": 5
       },
       {
         "state": "Virginia",
@@ -1155,7 +1155,7 @@
       },
       {
         "state": "Texas",
-        "sessions": 6,
+        "sessions": 7,
         "engaged_sessions": 1
       },
       {
@@ -1167,6 +1167,11 @@
         "state": "Iowa",
         "sessions": 4,
         "engaged_sessions": 0
+      },
+      {
+        "state": "Nebraska",
+        "sessions": 2,
+        "engaged_sessions": 2
       },
       {
         "state": "California",
@@ -1185,11 +1190,6 @@
       },
       {
         "state": "District of Columbia",
-        "sessions": 1,
-        "engaged_sessions": 1
-      },
-      {
-        "state": "Nebraska",
         "sessions": 1,
         "engaged_sessions": 1
       },
