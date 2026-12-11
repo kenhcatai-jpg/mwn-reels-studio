@@ -315,18 +315,8 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
     acc = hex_rgb(ch["theme"]["accent"])
     hi = hex_rgb(ch["theme"]["highlight"])
     if mode == "grid_amber":
-        # Industrial Power-Grid / Storm Telemetry Frame: top amber hazard stripe + corner brackets
-        for x in range(-40, W + 40, 48):
-            draw.polygon([(x, 0), (x + 22, 0), (x + 8, 16), (x - 14, 16)], fill=acc)
-        # Sharp corner telemetry brackets
-        b = 44
-        for (cx, cy, dx, dy) in [(26, 36, 1, 1), (W - 26, 36, -1, 1), (26, H - 36, 1, -1), (W - 26, H - 36, -1, -1)]:
-            draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=5)
-            draw.line([(cx, cy), (cx, cy + dy * b)], fill=acc, width=5)
-        # Subtle side grid ruler ticks
-        for ry in range(280, 1400, 140):
-            draw.line([(10, ry), (22, ry)], fill=hi, width=3)
-            draw.line([(W - 22, ry), (W - 10, ry)], fill=hi, width=3)
+        # Clean full-bleed broadcast rail (no repeating hazard stripes or heavy corner brackets)
+        draw.rectangle([0, 0, W, 4], fill=acc)
     elif mode == "daily_crimson":
         # MWN Daily 60-Second Economy Broadcast Frame: electric crimson rail + emerald pulse + side hairlines + scrolling ticker
         draw.rectangle([0, 0, W, 6], fill=acc)
@@ -560,7 +550,9 @@ def pick_outro_cta(ch: dict, scene: dict, outro_style: str = "", title: str = ""
             ctx,
         )
     )
-    if style == "alerts_tool" or ck in ("agw", "sd") or is_alert_ctx:
+    if ck == "agw":
+        return ("SAVE & SHARE THIS ALERT", "Drop your state in the comments & follow AGW")
+    if style == "alerts_tool" or ck == "sd" or is_alert_ctx:
         return ("LIVE STATE ALERTS IN COMMENTS ↓", "Check your state's 72-hour readiness tool below")
     if style in ("debate_cliffhanger", "short_punchy_stop"):
         return ("WHAT'S YOUR TAKE? ↓", "Drop your opinion below — full report in comments")
@@ -628,13 +620,18 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
     th = ch["theme"]
     mode = th["mode"]
     stype = scene["type"]
-    if stype in ("evidence", "points", "outro"):
+    if mode == "grid_amber":
+        base_im = video_frame if video_frame is not None else photo
+        canvas = smooth_ken_burns(base_im, W, H, t_norm, zoom_end=1.08, pan_x=0.025)
+        grad = _get_vertical_gradient(W, H, 520 if stype in ("hook", "outro") else 380, 10 if stype in ("hook", "outro") else 35, 220)
+        canvas = Image.alpha_composite(canvas.convert("RGBA"), grad).convert("RGB")
+    elif stype in ("evidence", "points", "outro"):
         canvas = build_cinematic_bg(ch, t_sec, blurred_photo, video_frame, t_norm=t_norm)
     else:
         canvas = build_background(ch, t_sec, blurred_photo, video_frame)
 
     if stype == "hook":
-        hstyle = pick_hook_style(scene, title=title)
+        hstyle = "cinematic_full" if mode == "grid_amber" else pick_hook_style(scene, title=title)
         if hstyle == "cinematic_full":
             base_im = video_frame if video_frame is not None else photo
             canvas = smooth_ken_burns(base_im, W, H, t_norm, zoom_end=1.08, pan_x=0.025)
@@ -702,6 +699,39 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         for i, ln in enumerate(textwrap.wrap(scene["headline"], width=23)[:4]):
             draw.text((92, cy + 98 + i * 72 + slide), ln, font=f_head, fill=hex_rgb(th["card_text"]))
         draw_badge(draw, ch, t_sec)
+        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_credit(draw, source, mode=mode)
+        draw_progress_bar(draw, ch, global_prog)
+        return canvas
+
+    if mode == "grid_amber" and stype in ("context", "evidence", "points", "angle"):
+        # Full-bleed Video-first translucent overlay (no 65% opaque black box)
+        overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        odraw = ImageDraw.Draw(overlay)
+        py0, py1 = 930, 1310
+        odraw.rounded_rectangle([54, py0, W - 54, py1], radius=20, fill=(10, 14, 20, 152), outline=(*hex_rgb(th["accent"]), 210), width=2)
+        odraw.rectangle([54, py0 + 18, 66, py1 - 18], fill=(*hex_rgb(th["accent"]), 255))
+        canvas = Image.alpha_composite(canvas.convert("RGBA"), overlay).convert("RGB")
+        draw = ImageDraw.Draw(canvas)
+        draw_badge(draw, ch, t_sec)
+        f_k = load_font(28, True)
+        k_txt = (scene.get("heading") or scene.get("callout") or "KEY TAKEAWAY").upper()
+        draw.text((92, py0 + 26), k_txt, font=f_k, fill=hex_rgb(th["highlight"]))
+        if stype == "points":
+            pts = [str(pt).strip() for pt in (scene.get("points") or []) if str(pt).strip()][:3]
+            f_pt = load_font(34, True)
+            cur_y = py0 + 78
+            for idx_p, pt in enumerate(pts, 1):
+                _, pt_lines = fit_text_lines(draw, f"{idx_p}. {pt}", max_width=W - 190, start_size=34, min_size=26, max_lines=2, bold=True)
+                for ln in pt_lines:
+                    draw.text((92, cur_y), ln, font=f_pt, fill=(248, 250, 252))
+                    cur_y += 42
+                cur_y += 8
+        else:
+            body_txt = (scene.get("fact") or scene.get("quote") or scene.get("angle_text") or scene.get("narration") or "").strip()
+            f_body, b_lines = fit_text_lines(draw, body_txt, max_width=W - 190, start_size=42, min_size=30, max_lines=4, bold=True)
+            for i, ln in enumerate(b_lines):
+                draw.text((92, py0 + 84 + i * int(f_body.size * 1.25)), ln, font=f_body, fill=(248, 250, 252))
         draw_subtitle(draw, ch, scene["narration"], t_norm)
         draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
@@ -1117,8 +1147,17 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
     card_bg_rgb = hex_rgb(th["card_bg"])
     is_light_card = _is_light_color(card_bg_rgb)
     bx0, by0, bx1, by1 = 64, 1120, W - 64, 1380
-    draw.rounded_rectangle([bx0, by0, bx1, by1], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=3)
-    draw.rectangle([bx0, by0, bx0 + 20, by1], fill=hex_rgb(th["accent"]))
+    if mode == "grid_amber":
+        overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        odraw = ImageDraw.Draw(overlay)
+        odraw.rounded_rectangle([bx0, by0, bx1, by1], radius=18, fill=(10, 14, 20, 175), outline=(*hex_rgb(th["accent"]), 230), width=3)
+        odraw.rectangle([bx0, by0, bx0 + 20, by1], fill=(*hex_rgb(th["accent"]), 255))
+        canvas = Image.alpha_composite(canvas.convert("RGBA"), overlay).convert("RGB")
+        draw = ImageDraw.Draw(canvas)
+        is_light_card = False
+    else:
+        draw.rounded_rectangle([bx0, by0, bx1, by1], radius=18, fill=card_bg_rgb, outline=hex_rgb(th["accent"]), width=3)
+        draw.rectangle([bx0, by0, bx0 + 20, by1], fill=hex_rgb(th["accent"]))
 
     text_x = bx0 + 52  # 20px bar + 32px padding
     max_cta_w = (bx1 - 32) - text_x  # 868px

@@ -168,6 +168,7 @@ PACING_OPTIONS = {
     "fast_flash": ("FAST FLASH (24-28s, 5 scenes)", "Hook 8-12 words; Context/Evidence/Points 11-14 words each; Outro 10-13 words.", [3.5, 5.2, 5.2, 5.8, 4.5]),
     "standard_news": ("STANDARD NEWS (28-32s, 6 scenes)", "Hook 8-12 words; Context/Evidence/Points/Angle 12-15 words each; Outro 10-14 words.", [3.8, 5.2, 5.2, 5.8, 4.8, 4.5]),
     "deep_teaser": ("DEEP TEASER (31-35s, 6 scenes)", "Hook 9-13 words; Context/Evidence/Points/Angle 13-17 words each; Outro 11-15 words.", [4.0, 5.5, 5.5, 6.0, 5.2, 4.8]),
+    "agw_rapid_20s": ("AGW RAPID B2C (18-24s, 4 scenes)", "Hook 6-9 words; Context/Stakes 9-12 words; Actionable Home Impact/Tips 10-13 words; Outro Save/Share/State CTA 7-10 words. TOTAL spoken words across all 4 scenes MUST be 34-46 words so total audio is 18-24 seconds.", [3.2, 5.5, 6.5, 4.2]),
 }
 
 OUTRO_OPTIONS = {
@@ -289,6 +290,34 @@ AGW_WILDLIFE_RE = re.compile(
     re.IGNORECASE,
 )
 
+AGW_B2B_REJECT_RE = re.compile(
+    r"\b(data transparency|planning bottleneck|accelerate planning|pipeline construction|permitting reform|"
+    r"carbon sinks?|retail choice|partners with|commercialize|moratorium|venture fund|data center|"
+    r"rate case filing|regulatory filing|ferc order|pilot plan|pilot program|wholesale market|interconnection queue)\b",
+    re.IGNORECASE,
+)
+
+AGW_URGENT_B2C_OVERRIDE_RE = re.compile(
+    r"\b(tornado(?:es)?|hurricane|flash flood|blizzard|ice storm|wildfire|blackout|power outage|outages?|"
+    r"pipes?\s+freez|deep freeze|evacuat\w*|severe weather|weather warning|weather watch|"
+    r"bill spike|power bill|electricity bill|utility bill|rate hike|72-hour)\b",
+    re.IGNORECASE,
+)
+
+US_STATE_SPECIFIC_RE = re.compile(
+    r"\b("
+    r"alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|"
+    r"hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|"
+    r"michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|"
+    r"new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|"
+    r"rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|"
+    r"washington|west virginia|wisconsin|wyoming|ercot|pg&e|midwest|gulf coast|northeast|"
+    r"southeast|pacific northwest|new england|appalachia|houston|dallas|miami|chicago|atlanta|"
+    r"phoenix|seattle|denver|los angeles|boston|detroit|philadelphia"
+    r")\b",
+    re.IGNORECASE,
+)
+
 SD_TOPIC_RE = re.compile(
     r"\b("
     r"extreme weather|severe weather|storms?|hurricanes?|tornado(?:es)?|floods?|flooding|"
@@ -329,12 +358,16 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
             r"\b(blackout|outage|power grid|hurricane|tornado|wildfire)\b", title_summary, re.IGNORECASE
         ):
             return False, "agw_wildlife_non_grid"
+        if AGW_B2B_REJECT_RE.search(title_summary) and not AGW_URGENT_B2C_OVERRIDE_RE.search(title_summary):
+            return False, "agw_dry_b2b_policy"
         has_us_geo = bool(US_GEO_RE.search(full_blob))
         has_title_us_geo = bool(US_GEO_RE.search(title_summary))
         if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url)) and not has_title_us_geo:
             return False, "agw_foreign_local"
         if not has_us_geo and cat != "Readiness":
             return False, "agw_missing_us_geo"
+        if not US_STATE_SPECIFIC_RE.search(full_blob) and cat != "Readiness":
+            return False, "agw_missing_us_state_b2c"
         if not AGW_TOPIC_RE.search(title_summary) and cat != "Readiness":
             return False, "agw_missing_grid_weather_topic"
 
@@ -516,12 +549,9 @@ def should_use_linkless_trust_comment(story: dict, channel_key: str, outro_key: 
     ck = (channel_key or "").strip().lower()
     if ck == "sd":
         return False
-    cat = (story.get("category") or "").strip().lower()
     title = (story.get("title") or "").strip()
     ctx = f"{title} {story.get('summary', '')}".lower()
-    if ck == "agw" or cat == "readiness":
-        return False
-    if re.search(r"\b(alert|storm|hurricane|tornado|wildfire|blackout|outage|emergency|warning|evacuat|flood|grid)\b", ctx):
+    if ck != "agw" and re.search(r"\b(alert|storm|hurricane|tornado|wildfire|blackout|outage|emergency|warning|evacuat|flood|grid)\b", ctx):
         return False
     h = zlib.crc32(f"{ck}:{title}".encode("utf-8")) % 100
     is_debate = (
@@ -579,14 +609,18 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
     if not GEMINI_KEYS or all(KEY_IDX.get(m, 0) >= len(GEMINI_KEYS) for m in GEMINI_MODELS):
         return None
 
-    if top_pacing in PACING_OPTIONS and random.random() < 0.70:
-        pacing_key = top_pacing
+    if channel_key == "agw":
+        pacing_key = "agw_rapid_20s"
+        outro_key = "short_punchy_stop"
     else:
-        pacing_key = random.choice(list(PACING_OPTIONS.keys()))
-    if top_outro in OUTRO_OPTIONS and random.random() < 0.70:
-        outro_key = top_outro
-    else:
-        outro_key = random.choice(list(OUTRO_OPTIONS.keys()))
+        if top_pacing in PACING_OPTIONS and random.random() < 0.70:
+            pacing_key = top_pacing
+        else:
+            pacing_key = random.choice(list(PACING_OPTIONS.keys()))
+        if top_outro in OUTRO_OPTIONS and random.random() < 0.70:
+            outro_key = top_outro
+        else:
+            outro_key = random.choice(list(OUTRO_OPTIONS.keys()))
     pacing_name, pacing_rule, scene_durs = PACING_OPTIONS[pacing_key]
     outro_style = OUTRO_OPTIONS[outro_key]
 
@@ -605,6 +639,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         f"First-Comment Style ({com_label}): {com_rule} Keep it 1-2 short natural lines that spotlight ONE missing detail or direct impact on U.S. households to drive clicks—NEVER repeat the Reel's hook_narration or headline verbatim, and NEVER use stiff robotic phrases like 'Read the full report & join the reader debate here'.\n"
         + ("USFD FIRST-COMMENT CTR RULE: Lead with the specific unanswered detail or direct impact on U.S. households, communities, or national security (never repeating the Reel's opening line), followed by the exact article URL.\n" if channel_key == "usfd" else "")
         + ("STATESIDE DISPATCH RULE: NEVER mention 'MWN', 'Meridian World News', 'mwnwire.live', or 'elesurvivor.com' in caption or narration; focus on practical U.S. family safety and emergency survival takeaways.\n" if channel_key == "sd" else "")
+        + ("AGW B2C REELS RULE: Total spoken narration across all 4 scenes MUST stay 34-46 words (18-24 seconds total). Open in the first 1.5 seconds with immediate U.S. household stakes (state name, storm/blackout danger, electric bill hit, or home/pipe protection). NEVER mention 'mwnwire.live', 'elesurvivor.com', or 'read the full report' in narration, cta_prompt, or caption. outro_narration and cta_prompt MUST ask viewers to Save, Share, or Comment their U.S. state (e.g. 'Save this before the freeze — drop your state below!').\n" if channel_key == "agw" else "")
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
         + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
         + (f"Recent Top-Performing First Comments on this channel (learn the conversational tone & hook rhythm, NEVER copy verbatim): {top_first_comments[:3]}\n" if top_first_comments else "")
@@ -652,24 +687,32 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                 with urllib.request.urlopen(req, timeout=30) as r:
                     data = json.loads(r.read().decode("utf-8"))
                 parsed = json.loads(extract_gemini_text(data))
-                scenes_list = [
-                    {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
-                    {"type": "context", "duration": scene_durs[1], "heading": parsed.get("context_heading", "THE CONTEXT"), "fact": (parsed.get("context_fact") or parsed.get("quote", ""))[:130], "narration": parsed.get("context_narration") or parsed["evidence_narration"]},
-                    {"type": "evidence", "duration": scene_durs[2], "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
-                    {"type": "points", "duration": scene_durs[3], "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
-                ]
-                if len(scene_durs) >= 6:
+                if len(scene_durs) == 4:
+                    scenes_list = [
+                        {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:72], "narration": parsed["hook_narration"]},
+                        {"type": "context", "duration": scene_durs[1], "heading": parsed.get("context_heading", "THE STAKES"), "fact": (parsed.get("context_fact") or parsed.get("quote", ""))[:110], "narration": parsed.get("context_narration") or parsed["evidence_narration"]},
+                        {"type": "points", "duration": scene_durs[2], "heading": parsed["points_heading"], "points": [pt[:48] for pt in parsed["points"][:3]], "narration": parsed["points_narration"]},
+                        {"type": "outro", "duration": scene_durs[3], "cta_prompt": (parsed.get("cta_prompt") or "Save this alert — drop your state below")[:56], "narration": parsed["outro_narration"]},
+                    ]
+                else:
+                    scenes_list = [
+                        {"type": "hook", "duration": scene_durs[0], "kicker": parsed["kicker"], "headline": parsed["headline"][:84], "narration": parsed["hook_narration"]},
+                        {"type": "context", "duration": scene_durs[1], "heading": parsed.get("context_heading", "THE CONTEXT"), "fact": (parsed.get("context_fact") or parsed.get("quote", ""))[:130], "narration": parsed.get("context_narration") or parsed["evidence_narration"]},
+                        {"type": "evidence", "duration": scene_durs[2], "quote": parsed["quote"][:165], "callout": parsed["callout"], "narration": parsed["evidence_narration"]},
+                        {"type": "points", "duration": scene_durs[3], "heading": parsed["points_heading"], "points": parsed["points"][:3], "narration": parsed["points_narration"]},
+                    ]
+                    if len(scene_durs) >= 6:
+                        scenes_list.append({
+                            "type": "angle", "duration": scene_durs[4],
+                            "heading": parsed.get("angle_heading", "WHAT HAPPENS NEXT"),
+                            "angle_text": (parsed.get("angle_text") or parsed.get("callout") or "")[:120],
+                            "narration": parsed.get("angle_narration") or parsed["outro_narration"],
+                        })
                     scenes_list.append({
-                        "type": "angle", "duration": scene_durs[4],
-                        "heading": parsed.get("angle_heading", "WHAT HAPPENS NEXT"),
-                        "angle_text": (parsed.get("angle_text") or parsed.get("callout") or "")[:120],
-                        "narration": parsed.get("angle_narration") or parsed["outro_narration"],
+                        "type": "outro", "duration": scene_durs[-1],
+                        "cta_prompt": (parsed.get("cta_prompt") or f"Follow {ch['name']} for live updates")[:64],
+                        "narration": parsed["outro_narration"],
                     })
-                scenes_list.append({
-                    "type": "outro", "duration": scene_durs[-1],
-                    "cta_prompt": (parsed.get("cta_prompt") or f"Follow {ch['name']} for live updates")[:64],
-                    "narration": parsed["outro_narration"],
-                })
                 script = {
                     "channel": channel_key,
                     "source": story["source"],
@@ -760,6 +803,8 @@ def pick_video_variant(story: dict, last_variant: str = "") -> str:
 
 def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dict) -> dict:
     """Transforms the 4-6 scene structure into one of 4 distinct visual formats so consecutive Reels never look identical."""
+    if script.get("channel") == "agw" and len(script.get("scenes", [])) <= 4:
+        return {**script, "variant": variant}
     scenes = script.get("scenes", [])
     by_type = {sc.get("type"): sc for sc in scenes}
     s0 = by_type.get("hook") or scenes[0]
@@ -1267,7 +1312,7 @@ def main():
                 com_name, com_tpl = pick_comment_style(ch_strat)
                 article_url = with_utm(article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
                 is_readiness = is_readiness_story(story)
-                allow_gear = (ck in ("usfd", "agw") and is_readiness and random.random() < 0.35)
+                allow_gear = (ck == "usfd" and is_readiness and random.random() < 0.35)
                 ai_pkg = ai_write_reel_package(
                     ch, ck, story, report, article_url, cap_name, com_name,
                     ch_strat.get("top_hook_narrations") or ch_strat.get("top_hooks"),
@@ -1362,7 +1407,19 @@ def main():
                     link_skipped_warmup = False
                     has_link = False
                     link_prob = warmup["link_comment_prob"]
-                    if should_use_linkless_trust_comment(story, ck, outro_key):
+                    if link_prob <= 0.0:
+                        if ck == "agw":
+                            clean_comment = build_linkless_discussion_comment(first_comment, story)
+                            delay_s = resolve_comment_delay_sec(ch)
+                            target_ts = time.time() + delay_s
+                            pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                            linkless_trust = True
+                            link_skipped_warmup = True
+                            print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for AGW")
+                        else:
+                            link_skipped_warmup = True
+                            print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
+                    elif should_use_linkless_trust_comment(story, ck, outro_key):
                         clean_comment = build_linkless_discussion_comment(first_comment, story)
                         delay_s = resolve_comment_delay_sec(ch)
                         target_ts = time.time() + delay_s
@@ -1377,8 +1434,17 @@ def main():
                         has_link = True
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
-                        link_skipped_warmup = True
-                        print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
+                        if ck == "agw":
+                            clean_comment = build_linkless_discussion_comment(first_comment, story)
+                            delay_s = resolve_comment_delay_sec(ch)
+                            target_ts = time.time() + delay_s
+                            pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                            linkless_trust = True
+                            link_skipped_warmup = True
+                            print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for AGW")
+                        else:
+                            link_skipped_warmup = True
+                            print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
                     _sc0 = (script.get("scenes") or [{}])[0]
                     _hook_txt = (
                         _sc0.get("headline")

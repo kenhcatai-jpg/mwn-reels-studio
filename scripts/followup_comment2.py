@@ -27,6 +27,8 @@ COMP_URL = "https://connect.composio.dev/mcp"
 ALERTS_BASE_URL = "https://mwnwire.live/alerts.html"
 MAX_C2_PER_PAGE_PER_DAY = 2
 MIN_TOP_ENGAGEMENT_SCORE = 100
+MIN_C2_VIEWS = 500
+MIN_C2_REAL_ENGAGEMENT = 1
 
 EMERGENCY_CATEGORIES = {"earth", "readiness"}
 EMERGENCY_RE = re.compile(
@@ -244,18 +246,27 @@ def _unwrap_proxy_data(res: dict):
     return d
 
 
-def fetch_post_engagement_score(comp_key: str, post: dict) -> int:
-    """Computes reach/engagement score: views + likes*5 + comments*15 + shares*10."""
+def fetch_post_engagement_stats(comp_key: str, post: dict) -> dict:
+    """Fetches views, reactions/likes, comments, shares, and computes composite score."""
     stored = post.get("metrics") or {}
     if isinstance(stored, dict) and any(stored.get(k) for k in ("views", "likes", "reactions", "comments", "shares", "engagement")):
         views = int(stored.get("views") or 0)
         likes = int(stored.get("likes") or stored.get("reactions") or 0)
         comments = int(stored.get("comments") or 0)
         shares = int(stored.get("shares") or 0)
-        return views + likes * 5 + comments * 15 + shares * 10
+        real_engagement = max(likes + comments + shares, int(stored.get("engagement") or 0))
+        score = views + likes * 5 + comments * 15 + shares * 10
+        return {
+            "views": views,
+            "likes": likes,
+            "comments": comments,
+            "shares": shares,
+            "real_engagement": real_engagement,
+            "score": score,
+        }
 
     if not comp_key:
-        return 0
+        return {"views": 0, "likes": 0, "comments": 0, "shares": 0, "real_engagement": 0, "score": 0}
 
     views = likes = comments = shares = 0
     comp_id = str(post.get("composite_id") or "")
@@ -293,7 +304,21 @@ def fetch_post_engagement_score(comp_key: str, post: dict) -> int:
         except Exception:
             pass
 
-    return views + likes * 5 + comments * 15 + shares * 10
+    real_engagement = likes + comments + shares
+    score = views + likes * 5 + comments * 15 + shares * 10
+    return {
+        "views": views,
+        "likes": likes,
+        "comments": comments,
+        "shares": shares,
+        "real_engagement": real_engagement,
+        "score": score,
+    }
+
+
+def fetch_post_engagement_score(comp_key: str, post: dict) -> int:
+    """Computes reach/engagement score: views + likes*5 + comments*15 + shares*10."""
+    return fetch_post_engagement_stats(comp_key, post)["score"]
 
 
 def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
@@ -332,8 +357,12 @@ def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
 
 def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc: datetime) -> bool:
     ch = channels_cfg.get(ck) or {}
-    until = str(ch.get("warmup_no_link_until") or "").strip()
-    if until and now_utc.strftime("%Y-%m-%d") <= until:
+    today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
+    no_link_until = str(ch.get("warmup_no_link_until") or "").strip()
+    if no_link_until and today_vn < no_link_until:
+        return True
+    warmup_until = str(ch.get("warmup_until") or "").strip()
+    if warmup_until and today_vn < warmup_until:
         return True
     if ck == "sd" and (
         post.get("has_link") is False
@@ -393,6 +422,8 @@ def run_followup_c2(
     max_per_page_day: int = 2,
     top_k: int = 2,
     min_top_score: int = MIN_TOP_ENGAGEMENT_SCORE,
+    min_views: int = MIN_C2_VIEWS,
+    min_real_engagement: int = MIN_C2_REAL_ENGAGEMENT,
     selected_channels: set[str] | None = None,
     now_utc: datetime | None = None,
 ) -> dict:
@@ -445,9 +476,12 @@ def run_followup_c2(
 
         # Rank last-24h posts on this page for condition (b)
         scored: list[tuple[int, str]] = []
+        stats_by_pid: dict[str, dict] = {}
         for p in ch_posts:
-            sc = fetch_post_engagement_score("" if dry_run else comp_key, p)
-            scored.append((sc, str(p.get("post_id"))))
+            pid_s = str(p.get("post_id"))
+            st = fetch_post_engagement_stats("" if dry_run else comp_key, p)
+            stats_by_pid[pid_s] = st
+            scored.append((st["score"], pid_s))
         scored.sort(key=lambda x: x[0], reverse=True)
         top_ids = {pid for sc, pid in scored[:top_k] if sc >= min_top_score}
 
@@ -473,6 +507,11 @@ def run_followup_c2(
                 break
             if is_channel_in_nolink_warmup(ck, p, channels_cfg, now_utc):
                 summary["skipped"]["warmup_no_link"] = summary["skipped"].get("warmup_no_link", 0) + 1
+                continue
+
+            st = stats_by_pid.get(pid, {"views": 0, "real_engagement": 0})
+            if st["views"] < min_views or st["real_engagement"] < min_real_engagement:
+                summary["skipped"]["below_engagement_floor"] = summary["skipped"].get("below_engagement_floor", 0) + 1
                 continue
 
             emg = is_emergency_post(p)
@@ -542,6 +581,8 @@ def main():
     ap.add_argument("--max-per-page-day", type=int, default=2, help="Hard-clamped to 1..2")
     ap.add_argument("--top-k", type=int, default=2, help="Top N engagement posts of the day per page")
     ap.add_argument("--min-top-score", type=int, default=MIN_TOP_ENGAGEMENT_SCORE, help="Minimum engagement score for non-emergency top-K posts")
+    ap.add_argument("--min-views", type=int, default=MIN_C2_VIEWS, help="Minimum views required for any C2 post (including emergency)")
+    ap.add_argument("--min-real-engagement", type=int, default=MIN_C2_REAL_ENGAGEMENT, help="Minimum real likes+comments+shares required for any C2 post")
     ap.add_argument("--channels", default="all", help="Comma-separated channel keys or 'all'")
     ap.add_argument("--now-iso", default="", help="Override current UTC ISO timestamp for testing")
     args = ap.parse_args()
@@ -561,6 +602,8 @@ def main():
         max_per_page_day=args.max_per_page_day,
         top_k=args.top_k,
         min_top_score=args.min_top_score,
+        min_views=args.min_views,
+        min_real_engagement=args.min_real_engagement,
         selected_channels=selected,
         now_utc=now_utc,
     )

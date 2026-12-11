@@ -47,8 +47,8 @@
       "Readiness",
       "Earth"
     ],
-    "writing_style": "Urgent, practical U.S. weather, power-grid & infrastructure analyst: clear stakes for American homes, backup power, storm readiness, and utility outages.",
-    "cta_line": "Full readiness briefing at mwnwire.live · Gear: elesurvivor.com",
+    "writing_style": "Punchy 18-24s B2C U.S. household weather, power-outage & electric-bill analyst: open with immediate stakes for families in a named U.S. state (storms, blackouts, utility bill spikes, pipe/home protection) — never dry corporate or regulatory jargon.",
+    "cta_line": "Save this alert · Drop your state below · Follow American Grid Watch",
     "theme": {
       "mode": "grid_amber",
       "bg": "#0F1216",
@@ -59,7 +59,13 @@
       "sub_bg": "#090B0E",
       "sub_accent": "#FBBF24"
     },
-    "niche_rule": "ONLY U.S. or North America severe weather, power grids, electricity outages, storms, floods, wildfires, utility bills, infrastructure disruptions, or practical U.S. household preparedness (or major global climate events with direct U.S. impact). STRICTLY REJECT unrelated foreign local disasters (e.g. Nepal/Asia/Europe local floods), partisan politics, elections, sports, celebrity, or criminal trials."
+    "niche_rule": "ONLY U.S. household B2C stakes: severe weather (tornadoes, hurricanes, floods, blizzards, wildfires, deep freezes), live power outages, electric/utility bill spikes, or practical home/pipe protection tips — strongly preferring stories naming a specific U.S. state or region. STRICTLY REJECT dry B2B/regulatory/corporate utility policy stories (utility data transparency mandates, grid planning bottlenecks, permitting/pipeline bills, carbon sink studies, retail battery pilot partnerships, corporate M&A, data center financing), foreign local disasters, partisan politics, sports, or celebrity.",
+    "warmup_until": "2026-12-31",
+    "warmup_max_daily_posts": 2,
+    "warmup_no_link_until": "2026-12-17",
+    "warmup_link_comment_prob": 0.35,
+    "comment_delay_min_sec": 300,
+    "comment_delay_max_sec": 600
   },
   "atw": {
     "name": "American Tech Wire",
