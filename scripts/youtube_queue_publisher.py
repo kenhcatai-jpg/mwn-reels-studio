@@ -37,6 +37,7 @@ import requests
 GDRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
 GDRIVE_ABOUT_URL = "https://www.googleapis.com/drive/v3/about"
 OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+YOUTUBE_OAUTH_TOKEN_URL = "https://www.googleapis.com/oauth2/v4/token"
 COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
 
 IGNORED_QUEUE_NAMES = {"secrets.json", "briefing_state.json"}
@@ -991,10 +992,75 @@ def composio_mcp_call(session: requests.Session, comp_key: str, tool_name: str, 
     return parsed
 
 
-def resolve_youtube_account(session: requests.Session, comp_key: str) -> dict[str, str]:
+def get_youtube_access_token(session: requests.Session) -> str:
+    client_id = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+    refresh_token = os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
+    if not (client_id and client_secret and refresh_token):
+        raise RuntimeError(
+            "Missing YouTube OAuth2 credentials (YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN)."
+        )
+    resp = session.post(
+        YOUTUBE_OAUTH_TOKEN_URL,
+        data={
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+        },
+        timeout=30,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"YouTube OAuth2 token refresh failed ({resp.status_code}): {resp.text[:500]}")
+    tok = str(resp.json().get("access_token") or "").strip()
+    if not tok:
+        raise RuntimeError(f"YouTube OAuth2 response missing access_token: {resp.text[:500]}")
+    return tok
+
+
+def get_youtube_client(session: requests.Session, comp_key: str) -> dict[str, str]:
+    if (
+        os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+        and os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+        and os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
+    ):
+        print("[YOUTUBE][AUTH] Using direct Google OAuth2")
+        return {"mode": "oauth", "token": get_youtube_access_token(session)}
+    if comp_key:
+        print("[YOUTUBE][AUTH] Falling back to Composio proxy")
+        return {"mode": "composio", "comp_key": comp_key}
+    raise RuntimeError(
+        "Missing YouTube credentials. Provide YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / "
+        "YOUTUBE_REFRESH_TOKEN, or COMPOSIO_API_KEY (with active youtube connection)."
+    )
+
+
+def resolve_youtube_account(session: requests.Session, yt_auth: dict[str, str]) -> dict[str, str]:
+    if yt_auth["mode"] == "oauth":
+        resp = session.get(
+            "https://www.googleapis.com/youtube/v3/channels",
+            params={"part": "snippet", "mine": "true"},
+            headers={"Authorization": f"Bearer {yt_auth['token']}", "Accept": "application/json"},
+            timeout=30,
+        )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"YouTube channels.list failed ({resp.status_code}): {resp.text[:500]}")
+        items = resp.json().get("items") or []
+        if not items:
+            raise RuntimeError("No YouTube channel found for direct OAuth2 credentials.")
+        ch = items[0]
+        snippet = ch.get("snippet") or {}
+        return {
+            "id": "google_oauth",
+            "is_default": "True",
+            "channel_id": str(ch.get("id") or ""),
+            "channel_title": str(snippet.get("title") or ""),
+            "custom_url": str(snippet.get("customUrl") or ""),
+        }
+
     resp = composio_mcp_call(
         session,
-        comp_key,
+        yt_auth["comp_key"],
         "COMPOSIO_MANAGE_CONNECTIONS",
         {"toolkits": [{"name": "youtube", "action": "list"}]},
     )
@@ -1059,7 +1125,7 @@ def _get_header_ci(headers: dict[str, Any], name: str) -> str:
 
 def upload_youtube_video_resumable(
     session: requests.Session,
-    comp_key: str,
+    yt_auth: dict[str, str],
     mp4_path: Path,
     meta: dict[str, Any],
     privacy_status: str = "public",
@@ -1088,40 +1154,61 @@ def upload_youtube_video_resumable(
         f"containsSyntheticMedia={contains_synthetic_media}"
     )
 
-    init_resp = composio_mcp_call(
-        session,
-        comp_key,
-        "COMPOSIO_PROXY_EXECUTE",
-        {
-            "toolkit_slug": "youtube",
-            "method": "POST",
-            "endpoint": "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
-            "parameters": [
-                {"name": "X-Upload-Content-Length", "type": "header", "value": str(file_size)},
-                {"name": "X-Upload-Content-Type", "type": "header", "value": "video/mp4"},
-                {"name": "Content-Type", "type": "header", "value": "application/json; charset=UTF-8"},
-            ],
-            "body": {
-                "snippet": {
-                    "title": meta["title"],
-                    "description": meta["description"],
-                    "tags": meta["tags"],
-                    "categoryId": category_id,
-                    "defaultLanguage": default_lang,
-                    "defaultAudioLanguage": default_audio_lang,
-                },
-                "status": status_body,
-            },
+    video_body = {
+        "snippet": {
+            "title": meta["title"],
+            "description": meta["description"],
+            "tags": meta["tags"],
+            "categoryId": category_id,
+            "defaultLanguage": default_lang,
+            "defaultAudioLanguage": default_audio_lang,
         },
-    )
-    proxy_data = init_resp.get("data") or {}
-    status_code = proxy_data.get("status")
-    upload_url = _get_header_ci(proxy_data.get("headers") or {}, "location")
-    if status_code not in (200, 201) or not upload_url:
-        raise RuntimeError(
-            f"YouTube resumable video init failed (status={status_code}): "
-            f"{json.dumps(init_resp, ensure_ascii=False)[:1000]}"
+        "status": status_body,
+    }
+    init_endpoint = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
+    if yt_auth["mode"] == "oauth":
+        init_http = session.post(
+            init_endpoint,
+            headers={
+                "Authorization": f"Bearer {yt_auth['token']}",
+                "X-Upload-Content-Length": str(file_size),
+                "X-Upload-Content-Type": "video/mp4",
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+            json=video_body,
+            timeout=60,
         )
+        status_code = init_http.status_code
+        upload_url = _get_header_ci(dict(init_http.headers), "location")
+        if status_code not in (200, 201) or not upload_url:
+            raise RuntimeError(
+                f"YouTube resumable video init failed (status={status_code}): {init_http.text[:1000]}"
+            )
+    else:
+        init_resp = composio_mcp_call(
+            session,
+            yt_auth["comp_key"],
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "youtube",
+                "method": "POST",
+                "endpoint": init_endpoint,
+                "parameters": [
+                    {"name": "X-Upload-Content-Length", "type": "header", "value": str(file_size)},
+                    {"name": "X-Upload-Content-Type", "type": "header", "value": "video/mp4"},
+                    {"name": "Content-Type", "type": "header", "value": "application/json; charset=UTF-8"},
+                ],
+                "body": video_body,
+            },
+        )
+        proxy_data = init_resp.get("data") or {}
+        status_code = proxy_data.get("status")
+        upload_url = _get_header_ci(proxy_data.get("headers") or {}, "location")
+        if status_code not in (200, 201) or not upload_url:
+            raise RuntimeError(
+                f"YouTube resumable video init failed (status={status_code}): "
+                f"{json.dumps(init_resp, ensure_ascii=False)[:1000]}"
+            )
 
     print(f"[YOUTUBE] Resumable upload session started ({file_size} bytes). Uploading chunks...")
     offset = 0
@@ -1159,34 +1246,52 @@ def upload_youtube_video_resumable(
 
 def upload_youtube_thumbnail_resumable(
     session: requests.Session,
-    comp_key: str,
+    yt_auth: dict[str, str],
     video_id: str,
     thumb_path: Path,
     thumb_mime: str,
 ) -> None:
     thumb_bytes = thumb_path.read_bytes()
-    init_resp = composio_mcp_call(
-        session,
-        comp_key,
-        "COMPOSIO_PROXY_EXECUTE",
-        {
-            "toolkit_slug": "youtube",
-            "method": "POST",
-            "endpoint": f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=resumable",
-            "parameters": [
-                {"name": "X-Upload-Content-Length", "type": "header", "value": str(len(thumb_bytes))},
-                {"name": "X-Upload-Content-Type", "type": "header", "value": thumb_mime},
-            ],
-        },
-    )
-    proxy_data = init_resp.get("data") or {}
-    status_code = proxy_data.get("status")
-    upload_url = _get_header_ci(proxy_data.get("headers") or {}, "location")
-    if status_code not in (200, 201) or not upload_url:
-        raise RuntimeError(
-            f"YouTube thumbnail resumable init failed (status={status_code}): "
-            f"{json.dumps(init_resp, ensure_ascii=False)[:1000]}"
+    thumb_endpoint = f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=resumable"
+    if yt_auth["mode"] == "oauth":
+        init_http = session.post(
+            thumb_endpoint,
+            headers={
+                "Authorization": f"Bearer {yt_auth['token']}",
+                "X-Upload-Content-Length": str(len(thumb_bytes)),
+                "X-Upload-Content-Type": thumb_mime,
+            },
+            timeout=60,
         )
+        status_code = init_http.status_code
+        upload_url = _get_header_ci(dict(init_http.headers), "location")
+        if status_code not in (200, 201) or not upload_url:
+            raise RuntimeError(
+                f"YouTube thumbnail resumable init failed (status={status_code}): {init_http.text[:1000]}"
+            )
+    else:
+        init_resp = composio_mcp_call(
+            session,
+            yt_auth["comp_key"],
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "youtube",
+                "method": "POST",
+                "endpoint": thumb_endpoint,
+                "parameters": [
+                    {"name": "X-Upload-Content-Length", "type": "header", "value": str(len(thumb_bytes))},
+                    {"name": "X-Upload-Content-Type", "type": "header", "value": thumb_mime},
+                ],
+            },
+        )
+        proxy_data = init_resp.get("data") or {}
+        status_code = proxy_data.get("status")
+        upload_url = _get_header_ci(proxy_data.get("headers") or {}, "location")
+        if status_code not in (200, 201) or not upload_url:
+            raise RuntimeError(
+                f"YouTube thumbnail resumable init failed (status={status_code}): "
+                f"{json.dumps(init_resp, ensure_ascii=False)[:1000]}"
+            )
 
     put_resp = session.put(
         upload_url,
@@ -1203,42 +1308,60 @@ def upload_youtube_thumbnail_resumable(
 
 def post_youtube_first_comment(
     session: requests.Session,
-    comp_key: str,
+    yt_auth: dict[str, str],
     video_id: str,
     comment_text: str,
 ) -> str:
     """Post a top-level first comment on a published video via YouTube Data API v3 commentThreads.insert."""
-    resp = composio_mcp_call(
-        session,
-        comp_key,
-        "COMPOSIO_PROXY_EXECUTE",
-        {
-            "toolkit_slug": "youtube",
-            "method": "POST",
-            "endpoint": "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
-            "parameters": [
-                {"name": "Content-Type", "type": "header", "value": "application/json; charset=UTF-8"},
-            ],
-            "body": {
+    comment_body = {
+        "snippet": {
+            "videoId": video_id,
+            "topLevelComment": {
                 "snippet": {
-                    "videoId": video_id,
-                    "topLevelComment": {
-                        "snippet": {
-                            "textOriginal": comment_text,
-                        }
-                    },
+                    "textOriginal": comment_text,
                 }
             },
-        },
-    )
-    proxy_data = resp.get("data") or {}
-    status_code = proxy_data.get("status")
-    body = proxy_data.get("data") or {}
-    if status_code not in (200, 201):
-        raise RuntimeError(
-            f"YouTube commentThreads.insert failed (status={status_code}): "
-            f"{json.dumps(resp, ensure_ascii=False)[:800]}"
+        }
+    }
+    comment_endpoint = "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet"
+    if yt_auth["mode"] == "oauth":
+        http_resp = session.post(
+            comment_endpoint,
+            headers={
+                "Authorization": f"Bearer {yt_auth['token']}",
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+            json=comment_body,
+            timeout=30,
         )
+        if http_resp.status_code not in (200, 201):
+            raise RuntimeError(
+                f"YouTube commentThreads.insert failed (status={http_resp.status_code}): {http_resp.text[:800]}"
+            )
+        body = http_resp.json()
+    else:
+        resp = composio_mcp_call(
+            session,
+            yt_auth["comp_key"],
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "youtube",
+                "method": "POST",
+                "endpoint": comment_endpoint,
+                "parameters": [
+                    {"name": "Content-Type", "type": "header", "value": "application/json; charset=UTF-8"},
+                ],
+                "body": comment_body,
+            },
+        )
+        proxy_data = resp.get("data") or {}
+        status_code = proxy_data.get("status")
+        body = proxy_data.get("data") or {}
+        if status_code not in (200, 201):
+            raise RuntimeError(
+                f"YouTube commentThreads.insert failed (status={status_code}): "
+                f"{json.dumps(resp, ensure_ascii=False)[:800]}"
+            )
     comment_id = str(body.get("id") or "").strip()
     return comment_id or "posted"
 
@@ -1321,12 +1444,12 @@ def main() -> int:
             )
             return 0
 
+        yt_auth: dict[str, str] | None = None
         yt_account: dict[str, str] | None = None
         if not args.dry_run:
             current_step = "resolve_youtube_account"
-            if not comp_key:
-                raise RuntimeError("Missing COMPOSIO_API_KEY (or YOUTUBE_COMPOSIO_API_KEY).")
-            yt_account = resolve_youtube_account(session, comp_key)
+            yt_auth = get_youtube_client(session, comp_key)
+            yt_account = resolve_youtube_account(session, yt_auth)
             print(
                 f"[YOUTUBE] Selected account: {yt_account['id']} "
                 f"({yt_account['channel_title']} / {yt_account['custom_url']})"
@@ -1395,11 +1518,12 @@ def main() -> int:
                     })
                     continue
 
+                assert yt_auth is not None
                 assert yt_account is not None
                 current_step = "upload_youtube_video"
                 privacy_status = args.privacy_status
                 video_id = upload_youtube_video_resumable(
-                    session, comp_key, prepared["mp4_path"], prepared["meta"], privacy_status=privacy_status
+                    session, yt_auth, prepared["mp4_path"], prepared["meta"], privacy_status=privacy_status
                 )
                 eff_privacy = prepared["meta"].get("_effective_privacy_status") or privacy_status
                 eff_publish_at = prepared["meta"].get("_effective_publish_at")
@@ -1429,7 +1553,7 @@ def main() -> int:
                     current_step = "upload_youtube_thumbnail"
                     try:
                         upload_youtube_thumbnail_resumable(
-                            session, comp_key, video_id, prepared["thumb_path"], prepared["thumb_mime"]
+                            session, yt_auth, video_id, prepared["thumb_path"], prepared["thumb_mime"]
                         )
                         print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
                     except Exception as thumb_exc:
@@ -1444,7 +1568,7 @@ def main() -> int:
                     else:
                         current_step = "post_first_comment"
                         try:
-                            comment_id = post_youtube_first_comment(session, comp_key, video_id, first_comment_text)
+                            comment_id = post_youtube_first_comment(session, yt_auth, video_id, first_comment_text)
                             print(f"[YOUTUBE] First comment posted for video_id={video_id}: comment_id={comment_id}")
                             record_published_episode(
                                 video_id,

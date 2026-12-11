@@ -17,7 +17,74 @@ from typing import Any
 import requests
 
 COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
+YOUTUBE_OAUTH_TOKEN_URL = "https://www.googleapis.com/oauth2/v4/token"
 DEFAULT_VIDEO_IDS = "wEgjy0H1Cng,yymJrjJFjxg"
+
+
+def _load_youtube_oauth_creds(use_local_creds: bool) -> tuple[str, str, str] | None:
+    cid = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+    csec = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+    rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
+    if cid and csec and rtok:
+        return cid, csec, rtok
+    if use_local_creds:
+        env_path = Path(r"c:\Users\Admin\Desktop\Báo mỹ\.env")
+        if env_path.exists():
+            parsed: dict[str, str] = {}
+            for line in env_path.read_text(encoding="utf-8").splitlines():
+                if "=" in line and not line.strip().startswith("#"):
+                    k, v = line.split("=", 1)
+                    parsed[k.strip()] = v.strip().strip("\"'")
+            cid = cid or parsed.get("YOUTUBE_CLIENT_ID", "").strip()
+            csec = csec or parsed.get("YOUTUBE_CLIENT_SECRET", "").strip()
+            rtok = rtok or parsed.get("YOUTUBE_REFRESH_TOKEN", "").strip()
+            if cid and csec and rtok:
+                return cid, csec, rtok
+    return None
+
+
+def get_youtube_access_token(
+    session: requests.Session, client_id: str, client_secret: str, refresh_token: str
+) -> str:
+    resp = session.post(
+        YOUTUBE_OAUTH_TOKEN_URL,
+        data={
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+        },
+        timeout=30,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"YouTube OAuth2 token refresh failed ({resp.status_code}): {resp.text[:500]}")
+    tok = str(resp.json().get("access_token") or "").strip()
+    if not tok:
+        raise RuntimeError("YouTube OAuth2 response missing access_token")
+    return tok
+
+
+def youtube_api_request(
+    session: requests.Session,
+    auth: dict[str, str],
+    method: str,
+    endpoint: str,
+    body: dict[str, Any] | None = None,
+) -> tuple[int, dict[str, Any]]:
+    if auth["mode"] == "oauth":
+        headers = {
+            "Authorization": f"Bearer {auth['token']}",
+            "Accept": "application/json",
+        }
+        if body is not None:
+            headers["Content-Type"] = "application/json; charset=UTF-8"
+        resp = session.request(method, endpoint, headers=headers, json=body, timeout=45)
+        try:
+            data = resp.json() if resp.text.strip() else {}
+        except Exception:
+            data = {"raw": resp.text}
+        return resp.status_code, data if isinstance(data, dict) else {"raw": data}
+    return composio_proxy(session, auth["comp_key"], method, endpoint, body=body)
 
 
 def _load_comp_key(use_local_creds: bool) -> str:
@@ -145,14 +212,23 @@ def main() -> int:
     args = ap.parse_args()
 
     target_synth = args.contains_synthetic_media == "true"
-    comp_key = _load_comp_key(args.use_local_creds)
     session = requests.Session()
+    oauth_creds = _load_youtube_oauth_creds(args.use_local_creds)
+    if oauth_creds:
+        print("[AUTH] Using direct Google OAuth2")
+        auth: dict[str, str] = {
+            "mode": "oauth",
+            "token": get_youtube_access_token(session, *oauth_creds),
+        }
+    else:
+        print("[AUTH] Falling back to Composio proxy")
+        auth = {"mode": "composio", "comp_key": _load_comp_key(args.use_local_creds)}
 
     list_ep = (
         f"https://www.googleapis.com/youtube/v3/videos"
         f"?part=snippet,status&id={args.video_ids}"
     )
-    st, body = composio_proxy(session, comp_key, "GET", list_ep)
+    st, body = youtube_api_request(session, auth, "GET", list_ep)
     if _is_quota_exceeded(st, body):
         print(
             "[QUOTA] YouTube Data API v3 returned 403 quotaExceeded. "
@@ -207,9 +283,9 @@ def main() -> int:
             if opt_key in st_obj:
                 new_status[opt_key] = st_obj[opt_key]
 
-        upd_st, upd_body = composio_proxy(
+        upd_st, upd_body = youtube_api_request(
             session,
-            comp_key,
+            auth,
             "PUT",
             "https://www.googleapis.com/youtube/v3/videos?part=snippet,status",
             body={
@@ -232,7 +308,7 @@ def main() -> int:
         print(f"[UPDATED] {vid} successfully updated.")
 
     if updated_any and not args.dry_run:
-        st2, body2 = composio_proxy(session, comp_key, "GET", list_ep)
+        st2, body2 = youtube_api_request(session, auth, "GET", list_ep)
         if st2 == 200:
             for v in body2.get("items") or []:
                 print(f"[AFTER] {json.dumps(_summarize_video(v), ensure_ascii=False)}")
