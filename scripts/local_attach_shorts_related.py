@@ -24,8 +24,48 @@ from playwright.sync_api import BrowserContext, Page, TimeoutError as Playwright
 DEFAULT_PROFILE_DIR = Path(r"C:\Users\Admin\.mwn_yt_studio_profile")
 DEFAULT_STATE_FILE = Path(r"C:\Users\Admin\.mwn_yt_studio_state.json")
 DEFAULT_LOG_DIR = Path(r"C:\Users\Admin\.mwn_yt_studio_logs")
+DEFAULT_LOCK_FILE = Path(r"C:\Users\Admin\.mwn_yt_studio_run.lock")
 DEFAULT_REPO_DIR = Path(__file__).resolve().parent.parent
 STUDIO_HOME_URL = "https://studio.youtube.com"
+LOCK_STALE_SECONDS = 15 * 60
+
+
+def _norm(text: str) -> str:
+    return " ".join((text or "").lower().split())
+
+
+def acquire_run_lock(lock_file: Path, stale_seconds: int = LOCK_STALE_SECONDS) -> bool:
+    """Create a single-instance lock file; return False if another active run holds it."""
+    lock_file.parent.mkdir(parents=True, exist_ok=True)
+    if lock_file.exists():
+        try:
+            age = time.time() - lock_file.stat().st_mtime
+            if age < stale_seconds:
+                return False
+            lock_file.unlink(missing_ok=True)
+        except Exception:
+            return False
+    try:
+        fd = os.open(str(lock_file), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(f"pid={os.getpid()} started={utc_now_iso()}\n")
+        return True
+    except FileExistsError:
+        return False
+
+
+def release_run_lock(lock_file: Path) -> None:
+    try:
+        lock_file.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
+def append_scheduler_line(log_dir: Path, msg: str) -> None:
+    log_dir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with (log_dir / "scheduler.log").open("a", encoding="utf-8") as f:
+        f.write(f"[{ts}] {msg}\n")
 
 
 class Logger:
@@ -253,11 +293,12 @@ def attach_related_video_for_short(
     item: dict[str, str],
     log_dir: Path,
     logger: Logger,
-) -> str:
-    """Open Studio edit page for a Short and attach its Related video. Returns status string."""
+) -> tuple[str, str]:
+    """Open Studio edit page for a Short and attach its Related video. Returns (status, screenshot_path)."""
     short_id = item["short_id"]
     related_id = item["related_video_id"]
     related_title = item["related_title"]
+    norm_target_title = _norm(related_title)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     edit_url = f"{STUDIO_HOME_URL}/video/{short_id}/edit"
 
@@ -277,103 +318,69 @@ def attach_related_video_for_short(
         if skip_btn.count() > 0 and skip_btn.is_visible():
             logger.log("[STUDIO] Clicking 'SKIP TO YOUTUBE STUDIO' interstitial...")
             skip_btn.click(timeout=5000)
-            page.wait_for_timeout(2000)
+            page.wait_for_timeout(2500)
     except Exception:
         pass
 
-    # Wait for Studio editor sidepanel or Save button
-    page.locator("#save, ytcp-video-metadata-editor-sidepanel").first.wait_for(state="visible", timeout=30000)
-    page.wait_for_timeout(1500)
+    # Locate exact Related video widget trigger
+    trigger = page.locator("#linked-video-editor-link").first
+    trigger.wait_for(state="visible", timeout=30000)
+    trigger.evaluate("el => el.scrollIntoView({block: 'center'})")
+    page.wait_for_timeout(600)
 
-    sidepanel = page.locator("ytcp-video-metadata-editor-sidepanel").first
-    if sidepanel.count() > 0:
-        sidepanel.evaluate("el => el.scrollTop = el.scrollHeight")
-        page.wait_for_timeout(500)
-
-    # Locate the Related video section
-    related_section = page.locator("ytcp-shorts-related-video, [id*='related-video'], ytcp-video-metadata-editor-sidepanel").locator(
-        "xpath=//*[contains(normalize-space(.), 'Related video')]/ancestor::*[self::ytcp-shorts-related-video or self::div][1]"
-    ).first
-
-    if related_section.count() == 0:
-        related_section = page.get_by_text("Related video", exact=False).first
-
-    related_section.scroll_into_view_if_needed()
-    page.wait_for_timeout(500)
-
-    # Check if a related video is already attached
-    section_text = ""
-    try:
-        section_text = page.locator("ytcp-shorts-related-video").first.inner_text(timeout=3000)
-    except Exception:
-        try:
-            section_text = related_section.inner_text(timeout=3000)
-        except Exception:
-            section_text = ""
-
-    title_snippet = related_title[:25].lower() if related_title else ""
+    # Strict already_attached check against #linked-video-editor-link only
+    trigger_text = _norm(trigger.inner_text(timeout=5000))
     already_has_target = (
-        (title_snippet and title_snippet in section_text.lower())
-        or (related_id.lower() in section_text.lower())
-        or ("none" not in section_text.lower() and "select" not in section_text.lower() and len(section_text.strip()) > 25 and page.locator("ytcp-shorts-related-video img").count() > 0)
+        (bool(norm_target_title) and norm_target_title[:35] in trigger_text)
+        or (not norm_target_title and related_id.lower() in trigger_text)
     )
     if already_has_target:
+        trigger.evaluate("el => el.scrollIntoView({block: 'center'})")
+        page.wait_for_timeout(300)
         shot = log_dir / f"{short_id}_already_attached_{ts}.png"
         page.screenshot(path=str(shot), full_page=False)
         logger.log(f"[SHORT {short_id}] Related video already attached. Screenshot: {shot}")
-        return "already_attached"
+        return "already_attached", str(shot)
 
-    # Click the Related video picker / edit button
-    clicked_picker = False
-    for loc in [
-        page.locator("ytcp-shorts-related-video button, ytcp-shorts-related-video [role='button']").first,
-        page.locator("ytcp-shorts-related-video").first,
-        page.get_by_text("Related video", exact=False).first,
-    ]:
-        try:
-            if loc.count() > 0 and loc.is_visible():
-                loc.click(timeout=5000)
-                clicked_picker = True
-                break
-        except Exception:
-            continue
-
-    if not clicked_picker:
-        raise RuntimeError("Could not click Related video picker in YouTube Studio.")
-
-    # Wait for video picker dialog
-    dialog = page.locator("ytcp-video-pick-dialog, tp-yt-paper-dialog[aria-modal='true'], [role='dialog']").last
+    # Open Related video picker dialog
+    trigger.click(timeout=5000)
+    dialog = page.locator("tp-yt-paper-dialog#dialog, ytcp-dialog#inner-dialog").filter(
+        has=page.locator("input#search-yours")
+    ).last
     dialog.wait_for(state="visible", timeout=15000)
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(1200)
 
-    # Search for the target longform video
-    search_input = dialog.locator("input").first
-    queries = [related_id]
-    if related_title:
-        queries.append(related_title[:45])
+    search_input = dialog.locator("input#search-yours").first
+    queries: list[str] = []
+    for q in [related_id, related_title[:50]]:
+        q_clean = (q or "").strip()
+        if q_clean and q_clean not in queries:
+            queries.append(q_clean)
 
     selected_row = False
     for q in queries:
         if search_input.count() > 0:
             search_input.click()
             search_input.fill(q)
-            page.wait_for_timeout(2500)
+            page.wait_for_timeout(2000)
 
-        # Try matching a video row in the dialog
-        row_candidates = [
-            dialog.locator(f"xpath=.//*[contains(., '{related_id}')]/ancestor::*[self::ytcp-entity-card or self::div[@role='option'] or self::tp-yt-paper-item or self::ytcp-video-row][1]").first,
-        ]
-        if related_title:
-            safe_part = related_title[:30].replace("'", "")
-            row_candidates.append(
-                dialog.locator(f"xpath=.//*[contains(normalize-space(.), '{safe_part}')]/ancestor::*[self::ytcp-entity-card or self::div[@role='option'] or self::tp-yt-paper-item or self::ytcp-video-row][1]").first
-            )
-            row_candidates.append(dialog.get_by_text(related_title[:30], exact=False).first)
-
-        for row in row_candidates:
+        cards = dialog.locator("ytcp-entity-card[role='option']")
+        card_count = cards.count()
+        for idx in range(card_count):
+            card = cards.nth(idx)
             try:
-                if row.count() > 0 and row.is_visible():
-                    row.click(timeout=5000)
+                if not card.is_visible():
+                    continue
+                title_el = card.locator(".title").first
+                card_title = title_el.inner_text(timeout=2000) if title_el.count() > 0 else card.inner_text(timeout=2000)
+                norm_card = _norm(card_title)
+                matched = False
+                if norm_target_title and norm_target_title[:30] in norm_card:
+                    matched = True
+                elif q == related_id and card_count == 1 and (not norm_target_title or norm_target_title[:20] in norm_card):
+                    matched = True
+                if matched:
+                    card.click(timeout=5000)
                     selected_row = True
                     break
             except Exception:
@@ -387,13 +394,21 @@ def attach_related_video_for_short(
         raise RuntimeError(f"Could not find target video {related_id} in picker dialog. Screenshot: {shot}")
 
     page.wait_for_timeout(1200)
+    trigger.evaluate("el => el.scrollIntoView({block: 'center'})")
+    page.wait_for_timeout(400)
+
+    # Verify the selected video actually populated #linked-video-editor-link before saving
+    new_trigger_text = _norm(trigger.inner_text(timeout=5000))
+    if norm_target_title and norm_target_title[:30] not in new_trigger_text:
+        shot = log_dir / f"{short_id}_verify_mismatch_{ts}.png"
+        page.screenshot(path=str(shot), full_page=False)
+        raise RuntimeError(f"Selected video did not appear in Related video field ({new_trigger_text!r}); aborting Save. Screenshot: {shot}")
 
     # Click Save
     save_btn = page.locator("#save").first
     save_btn.wait_for(state="visible", timeout=10000)
-    if not save_btn.is_disabled():
+    if not save_btn.is_disabled() and save_btn.get_attribute("aria-disabled") != "true":
         save_btn.click(timeout=5000)
-        # Wait for "Changes saved" toast or Save button returning to disabled
         try:
             page.get_by_text("Changes saved", exact=False).first.wait_for(state="visible", timeout=20000)
         except PlaywrightTimeoutError:
@@ -401,62 +416,78 @@ def attach_related_video_for_short(
     else:
         logger.log(f"[SHORT {short_id}] #save button remained disabled after selection.")
 
+    trigger.evaluate("el => el.scrollIntoView({block: 'center'})")
+    page.wait_for_timeout(300)
     shot = log_dir / f"{short_id}_attached_{ts}.png"
     page.screenshot(path=str(shot), full_page=False)
     logger.log(f"[SHORT {short_id}] Attached related_video_id={related_id}. Screenshot: {shot}")
-    return "attached"
+    return "attached", str(shot)
 
 
-def run_attach(args: argparse.Namespace, logger: Logger) -> int:
-    data = load_episodes_data(args.repo_dir, no_fetch=args.no_fetch, logger=logger)
-    state = load_state(args.state_file)
-    pending = find_pending_shorts(
-        data,
-        state,
-        force=args.force,
-        video_id_filter=args.video_id.strip(),
-    )
-
-    if not pending:
-        logger.log("[DONE] No pending Shorts need Related video attachment.")
+def run_attach(args: argparse.Namespace) -> int:
+    if not acquire_run_lock(DEFAULT_LOCK_FILE):
+        append_scheduler_line(args.log_dir, "[SKIP] Another run is already in progress.")
         return 0
 
-    logger.log(f"[QUEUE] Found {len(pending)} pending Short(s): {[p['short_id'] for p in pending]}")
+    try:
+        silent_logger = Logger(None)
+        data = load_episodes_data(args.repo_dir, no_fetch=args.no_fetch, logger=silent_logger)
+        state = load_state(args.state_file)
+        pending = find_pending_shorts(
+            data,
+            state,
+            force=args.force,
+            video_id_filter=args.video_id.strip(),
+        )
 
-    with sync_playwright() as p:
-        ctx = launch_persistent_browser(p, args.profile_dir, headless=not args.headed)
-        try:
-            page = ctx.pages[0] if ctx.pages else ctx.new_page()
-            for item in pending:
-                short_id = item["short_id"]
-                try:
-                    status = attach_related_video_for_short(page, item, args.log_dir, logger)
-                    state["attached"][short_id] = {
-                        "episode": item["episode"],
-                        "related_video_id": item["related_video_id"],
-                        "status": status,
-                        "updated_at": utc_now_iso(),
-                    }
-                    save_state(args.state_file, state)
-                except PermissionError as auth_exc:
-                    logger.log(f"[STOP] {auth_exc}")
-                    return 2
-                except Exception as exc:
-                    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-                    err_shot = args.log_dir / f"{short_id}_error_{ts}.png"
-                    try:
-                        page.screenshot(path=str(err_shot), full_page=False)
-                    except Exception:
-                        pass
-                    logger.log(f"[ERROR] Failed on {short_id}: {exc} (screenshot: {err_shot})")
-                    return 1
-        finally:
+        if not pending:
+            append_scheduler_line(args.log_dir, "[IDLE] No pending Shorts.")
+            return 0
+
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        logger = Logger(args.log_dir / f"run_{ts}.log")
+        logger.log(f"[QUEUE] Found {len(pending)} pending Short(s): {[p['short_id'] for p in pending]}")
+
+        with sync_playwright() as p:
+            ctx = launch_persistent_browser(p, args.profile_dir, headless=not args.headed)
             try:
-                ctx.close()
-            except Exception:
-                pass
+                page = ctx.pages[0] if ctx.pages else ctx.new_page()
+                for item in pending:
+                    short_id = item["short_id"]
+                    try:
+                        status, shot_path = attach_related_video_for_short(page, item, args.log_dir, logger)
+                        state["attached"][short_id] = {
+                            "episode": item["episode"],
+                            "related_video_id": item["related_video_id"],
+                            "status": status,
+                            "screenshot": shot_path,
+                            "updated_at": utc_now_iso(),
+                        }
+                        save_state(args.state_file, state)
+                        append_scheduler_line(args.log_dir, f"[{status.upper()}] {short_id} -> {item['related_video_id']}")
+                    except PermissionError as auth_exc:
+                        logger.log(f"[STOP] {auth_exc}")
+                        append_scheduler_line(args.log_dir, f"[AUTH_EXPIRED] {auth_exc}")
+                        return 2
+                    except Exception as exc:
+                        err_ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+                        err_shot = args.log_dir / f"{short_id}_error_{err_ts}.png"
+                        try:
+                            page.screenshot(path=str(err_shot), full_page=False)
+                        except Exception:
+                            pass
+                        logger.log(f"[ERROR] Failed on {short_id}: {exc} (screenshot: {err_shot})")
+                        append_scheduler_line(args.log_dir, f"[ERROR] {short_id}: {exc}")
+                        return 1
+            finally:
+                try:
+                    ctx.close()
+                except Exception:
+                    pass
 
-    return 0
+        return 0
+    finally:
+        release_run_lock(DEFAULT_LOCK_FILE)
 
 
 def main() -> int:
@@ -474,13 +505,11 @@ def main() -> int:
     ap.add_argument("--repo-dir", type=Path, default=DEFAULT_REPO_DIR)
     args = ap.parse_args()
 
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    log_file = args.log_dir / f"{'login' if args.login else 'run'}_{ts}.log"
-    logger = Logger(log_file)
-
     if args.login:
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        logger = Logger(args.log_dir / f"login_{ts}.log")
         return run_login(args.profile_dir, logger)
-    return run_attach(args, logger)
+    return run_attach(args)
 
 
 if __name__ == "__main__":
