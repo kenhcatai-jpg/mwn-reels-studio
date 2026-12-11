@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T20:25:21+07:00",
+  "updated_at": "2026-12-11T08:25:22+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -13,8 +13,8 @@
       "status": "ok"
     },
     "youtube_data_api": {
-      "connected": true,
-      "status": "ok"
+      "connected": false,
+      "status": "http_403"
     },
     "ga4": {
       "connected": true,
@@ -25,13 +25,13 @@
   "impressions_note": "YouTube Analytics API v2 không cấp Impressions/CTR công khai; hiển thị từ data/youtube_studio_overrides.json nếu có.",
   "overview": {
     "subscribers_total": 1,
-    "subscribers_gained_28d": 0,
+    "subscribers_gained_28d": 1,
     "subscribers_lost_28d": 0,
-    "views_28d": 0,
-    "watch_hours_28d": 0.0,
-    "watch_minutes_28d": 0,
-    "avg_view_duration_sec_28d": 0,
-    "avg_view_percentage_28d": 0.0,
+    "views_28d": 1,
+    "watch_hours_28d": 0.03,
+    "watch_minutes_28d": 2,
+    "avg_view_duration_sec_28d": 149,
+    "avg_view_percentage_28d": 99.09,
     "likes_28d": 0,
     "comments_28d": 0,
     "web_visits_28d": 0,
@@ -42,12 +42,6 @@
     "alerts_pageviews_28d": 0
   },
   "daily_28d": [
-    {
-      "date": "2026-11-12",
-      "views": 0,
-      "watch_hours": 0.0,
-      "subscribers_gained": 0
-    },
     {
       "date": "2026-11-13",
       "views": 0,
@@ -197,6 +191,12 @@
       "views": 0,
       "watch_hours": 0.0,
       "subscribers_gained": 0
+    },
+    {
+      "date": "2026-12-08",
+      "views": 1,
+      "watch_hours": 0.03,
+      "subscribers_gained": 1
     }
   ],
   "videos": [
