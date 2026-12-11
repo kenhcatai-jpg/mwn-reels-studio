@@ -1421,14 +1421,14 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     bgm_offset, rate_factor = compute_bgm_variation(seed_basis, track_dur, total_dur)
     slice_dur = (total_dur + 2.5) * 1.05
     shifted_sr = int(round(48000 * rate_factor))
-    print(f"[AUDIO BGM] channel={channel_key} mood={mood} file={bgm_path.name} offset={bgm_offset:.2f}s rate={rate_factor:.5f}x voice=-14.0LUFS bed_solo=-16.0LUFS bed_duck=-18.5LUFS")
+    print(f"[AUDIO BGM] channel={channel_key} mood={mood} file={bgm_path.name} offset={bgm_offset:.2f}s rate={rate_factor:.5f}x voice=-14.0LUFS bed_solo=-20.0LUFS bed_duck=-27.5LUFS")
 
     bgm_chain = (
         f"atrim=start={bgm_offset:.2f}:duration={slice_dur:.2f},asetpts=PTS-STARTPTS,"
         f"aresample=48000,aformat=channel_layouts=stereo,"
         f"asetrate={shifted_sr},aresample=48000,"
         f"atrim=0:{total_dur + 0.5:.2f},asetpts=PTS-STARTPTS,"
-        f"highpass=f=90,lowpass=f=10000,loudnorm=I=-16.0:TP=-1.5:LRA=9,"
+        f"highpass=f=90,lowpass=f=10000,loudnorm=I=-20.0:TP=-2.0:LRA=9,"
         f"afade=t=in:st=0:d=0.15,afade=t=out:st={fade_out_st:.2f}:d=0.35"
     )
 
@@ -1439,7 +1439,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
         fc = (
             f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-14.0:TP=-1.5:LRA=11,asplit=2[v_sc][v_mix];"
             f"[2:a]{bgm_chain}[bed];"
-            f"[bed][v_sc]sidechaincompress=threshold=0.05:ratio=2.0:attack=20:release=180:knee=2.828427:mix=0.45[bed_duck];"
+            f"[bed][v_sc]sidechaincompress=threshold=0.03:ratio=5.5:attack=20:release=180:knee=2.828427:mix=0.75[bed_duck];"
             f"[v_mix][bed_duck]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]"
         )
         cmd += [
