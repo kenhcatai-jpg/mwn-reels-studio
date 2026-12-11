@@ -1,12 +1,42 @@
 Mixkit Stock Music Free License
 https://mixkit.co/license/#sfxFree
 
-All MP3 tracks in assets/bgm/ are licensed under the Mixkit Stock Music Free License
-for commercial and non-commercial use on social media, YouTube, and web video without attribution:
+All 24 MP3 tracks in assets/bgm/ are licensed under the Mixkit Stock Music Free License
+for commercial and non-commercial use on social media, YouTube, and web video without attribution.
+Each channel has its own strictly disjoint pool of 4 tracks (normalized to -16 LUFS, 48 kHz stereo, 128 kbps):
 
-- breaking_news.mp3     : "New Bass 01" (Mixkit #720) — Breaking News / Urgent
-- breaking_news_alt.mp3 : "Welcome to The Games" (Mixkit #54) — Breaking News / Broadcast
-- tension_weather.mp3   : "Epical Drums 01" (Mixkit #676) — Severe Weather / Grid / Tension
-- tech_economy.mp3      : "Close Up" (Mixkit #1167) — Tech / AI / Economy / Markets
-- investigative.mp3     : "Epical Drums 05" (Mixkit #680) — Investigative / Policy / Court
-- general_briefing.mp3  : "Delayed Flight" (Mixkit #1024) — General News Briefing
+[mwn] Breaking News / Broadcast Urgency
+- breaking_news.mp3     : "New Bass 01" (Mixkit #720)
+- mwn_urgent_02.mp3     : Mixkit #702
+- mwn_brief_03.mp3      : Mixkit #623
+- mwn_pulse_04.mp3      : Mixkit #51
+
+[usfd] Breaking News / Broadcast Urgency
+- breaking_news_alt.mp3 : "Welcome to The Games" (Mixkit #54)
+- usfd_flash_02.mp3     : Mixkit #677
+- usfd_dispatch_03.mp3  : Mixkit #371
+- usfd_alert_04.mp3     : Mixkit #706
+
+[agw] Tension / Severe Weather / Grid Alert
+- tension_weather.mp3   : "Epical Drums 01" (Mixkit #676)
+- agw_storm_02.mp3      : Mixkit #871
+- agw_grid_03.mp3       : Mixkit #671
+- agw_watch_04.mp3      : Mixkit #188
+
+[atw] Investigative / Documentary / Tech Briefing
+- tech_economy.mp3      : "Close Up" (Mixkit #1167)
+- atw_doc_02.mp3        : Mixkit #587
+- atw_signal_03.mp3     : Mixkit #132
+- atw_world_04.mp3      : Mixkit #148
+
+[mwnd] Investigative / Documentary / Economy Briefing
+- investigative.mp3     : "Epical Drums 05" (Mixkit #680)
+- mwnd_brief_02.mp3     : Mixkit #682
+- mwnd_market_03.mp3    : Mixkit #175
+- mwnd_deep_04.mp3      : Mixkit #580
+
+[sd] Cinematic / Ambient / Light Briefing
+- general_briefing.mp3  : "Delayed Flight" (Mixkit #1024)
+- sd_ambient_02.mp3     : Mixkit #127
+- sd_cinema_03.mp3      : Mixkit #614
+- sd_calm_04.mp3        : Mixkit #184

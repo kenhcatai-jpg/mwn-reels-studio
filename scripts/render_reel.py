@@ -1190,13 +1190,56 @@ def open_broll_decoder(ffmpeg_bin: str, broll_mp4: Path | None, start_sec: float
 
 BGM_DIR = Path(__file__).resolve().parent.parent / "assets" / "bgm"
 
-MOOD_BGM_FILES = {
-    "breaking_news": ("breaking_news.mp3", "breaking_news_alt.mp3"),
-    "tension_weather": ("tension_weather.mp3",),
-    "tech_economy": ("tech_economy.mp3",),
-    "investigative": ("investigative.mp3",),
-    "general_briefing": ("general_briefing.mp3",),
+CHANNEL_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
+    "mwn": (
+        ("breaking_news.mp3", ("breaking_news",)),
+        ("mwn_urgent_02.mp3", ("breaking_news", "tension_weather")),
+        ("mwn_brief_03.mp3", ("general_briefing", "tech_economy")),
+        ("mwn_pulse_04.mp3", ("investigative", "breaking_news")),
+    ),
+    "usfd": (
+        ("breaking_news_alt.mp3", ("breaking_news",)),
+        ("usfd_flash_02.mp3", ("breaking_news", "tech_economy")),
+        ("usfd_dispatch_03.mp3", ("general_briefing", "investigative")),
+        ("usfd_alert_04.mp3", ("tension_weather", "breaking_news")),
+    ),
+    "agw": (
+        ("tension_weather.mp3", ("tension_weather",)),
+        ("agw_storm_02.mp3", ("tension_weather", "breaking_news")),
+        ("agw_grid_03.mp3", ("breaking_news", "tech_economy")),
+        ("agw_watch_04.mp3", ("general_briefing", "investigative")),
+    ),
+    "atw": (
+        ("tech_economy.mp3", ("tech_economy",)),
+        ("atw_doc_02.mp3", ("investigative", "general_briefing")),
+        ("atw_signal_03.mp3", ("tech_economy", "breaking_news")),
+        ("atw_world_04.mp3", ("general_briefing", "tension_weather")),
+    ),
+    "mwnd": (
+        ("investigative.mp3", ("investigative",)),
+        ("mwnd_brief_02.mp3", ("general_briefing", "breaking_news")),
+        ("mwnd_market_03.mp3", ("tech_economy", "general_briefing")),
+        ("mwnd_deep_04.mp3", ("investigative", "tension_weather")),
+    ),
+    "sd": (
+        ("general_briefing.mp3", ("general_briefing",)),
+        ("sd_ambient_02.mp3", ("general_briefing", "tech_economy")),
+        ("sd_cinema_03.mp3", ("tension_weather", "breaking_news")),
+        ("sd_calm_04.mp3", ("investigative", "general_briefing")),
+    ),
 }
+
+
+def _validate_disjoint_bgm_pools() -> None:
+    seen: dict[str, str] = {}
+    for ch_key, entries in CHANNEL_BGM_POOLS.items():
+        for fname, _ in entries:
+            if fname in seen:
+                raise ValueError(f"Duplicate BGM '{fname}' shared between '{seen[fname]}' and '{ch_key}'")
+            seen[fname] = ch_key
+
+
+_validate_disjoint_bgm_pools()
 
 
 def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
@@ -1225,14 +1268,54 @@ def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
     return "general_briefing"
 
 
-def select_bgm_track(seed_text: str, channel_key: str = "") -> tuple[str, Path]:
-    mood = classify_audio_mood(seed_text, channel_key)
-    candidates = MOOD_BGM_FILES[mood]
-    idx = zlib.crc32(f"{channel_key}:{seed_text}".encode("utf-8")) % len(candidates)
+def select_bgm_track(seed_text: str, channel_key: str = "", variation_seed: str = "") -> tuple[str, Path]:
+    ck = (channel_key or "").strip().lower()
+    if ck not in CHANNEL_BGM_POOLS:
+        raise ValueError(f"Unknown channel_key for BGM pool: '{channel_key}'")
+    mood = classify_audio_mood(seed_text, ck)
+    pool = CHANNEL_BGM_POOLS[ck]
+    matched = [fname for fname, moods in pool if mood in moods]
+    candidates = matched if matched else [fname for fname, _ in pool]
+    seed_str = variation_seed or f"{ck}:{seed_text}"
+    idx = zlib.crc32(seed_str.encode("utf-8")) % len(candidates)
     bgm_path = BGM_DIR / candidates[idx]
     if not bgm_path.exists() or bgm_path.stat().st_size < 50_000:
-        raise FileNotFoundError(f"Missing or invalid BGM MP3 for mood '{mood}': {bgm_path}")
+        raise FileNotFoundError(f"Missing or invalid BGM MP3 for channel '{ck}' mood '{mood}': {bgm_path}")
     return mood, bgm_path
+
+
+def get_audio_duration(audio_path: Path, ffmpeg_bin: str) -> float:
+    ffprobe_bin = shutil.which("ffprobe") or str(Path(ffmpeg_bin).with_name("ffprobe.exe" if os.name == "nt" else "ffprobe"))
+    if Path(ffprobe_bin).exists() or shutil.which("ffprobe"):
+        p = subprocess.run(
+            [ffprobe_bin, "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)],
+            capture_output=True, text=True,
+        )
+        try:
+            val = float((p.stdout or "").strip())
+            if val > 0:
+                return val
+        except ValueError:
+            pass
+    p = subprocess.run([ffmpeg_bin, "-nostdin", "-i", str(audio_path)], capture_output=True, text=True)
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", p.stderr or "")
+    if m:
+        return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    return 90.0
+
+
+def compute_bgm_variation(seed_basis: str, track_dur: float, total_dur: float) -> tuple[float, float]:
+    max_offset = max(0.0, track_dur - total_dur - 5.0)
+    if track_dur >= 75.0:
+        max_offset = max(max_offset, min(50.0, track_dur - 15.0))
+    h_off = zlib.crc32(f"bgm_offset:{seed_basis}".encode("utf-8")) & 0xFFFFFFFF
+    bgm_offset = round((h_off / 0xFFFFFFFF) * max_offset, 2) if max_offset > 0.5 else 0.0
+
+    h_rate = zlib.crc32(f"bgm_rate:{seed_basis}".encode("utf-8")) & 0xFFFFFFFF
+    sign = -1.0 if (h_rate & 1) else 1.0
+    mag = 0.015 + ((h_rate >> 1) / 0x7FFFFFFF) * 0.010
+    rate_factor = round(1.0 + sign * mag, 5)
+    return bgm_offset, rate_factor
 
 
 def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png: Path | None = None, audio_wav: Path | None = None, broll_mp4: Path | None = None, broll_list: list[Path] | None = None):
@@ -1253,8 +1336,23 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     total_dur = total_frames / FPS
     fade_out_st = max(0.5, total_dur - 0.35)
 
-    mood, bgm_path = select_bgm_track(full_hl or script_path.stem, channel_key)
-    print(f"[AUDIO BGM] mood={mood} file={bgm_path.name} voice=-14.0LUFS bed_solo=-16.0LUFS bed_duck=-18.5LUFS")
+    article_id = str(script.get("slug") or script.get("article_id") or script.get("id") or script.get("url") or "").strip()
+    seed_basis = f"{channel_key}:{article_id or full_hl or script_path.stem}"
+    mood, bgm_path = select_bgm_track(full_hl or script_path.stem, channel_key, variation_seed=seed_basis)
+    track_dur = get_audio_duration(bgm_path, ffmpeg_bin)
+    bgm_offset, rate_factor = compute_bgm_variation(seed_basis, track_dur, total_dur)
+    slice_dur = (total_dur + 2.5) * 1.05
+    shifted_sr = int(round(48000 * rate_factor))
+    print(f"[AUDIO BGM] channel={channel_key} mood={mood} file={bgm_path.name} offset={bgm_offset:.2f}s rate={rate_factor:.5f}x voice=-14.0LUFS bed_solo=-16.0LUFS bed_duck=-18.5LUFS")
+
+    bgm_chain = (
+        f"atrim=start={bgm_offset:.2f}:duration={slice_dur:.2f},asetpts=PTS-STARTPTS,"
+        f"aresample=48000,aformat=channel_layouts=stereo,"
+        f"asetrate={shifted_sr},aresample=48000,"
+        f"atrim=0:{total_dur + 0.5:.2f},asetpts=PTS-STARTPTS,"
+        f"highpass=f=90,lowpass=f=10000,loudnorm=I=-16.0:TP=-1.5:LRA=9,"
+        f"afade=t=in:st=0:d=0.15,afade=t=out:st={fade_out_st:.2f}:d=0.35"
+    )
 
     cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
     if audio_wav is not None:
@@ -1262,9 +1360,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
             raise FileNotFoundError(f"Missing narration audio WAV: {audio_wav}")
         fc = (
             f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-14.0:TP=-1.5:LRA=11,asplit=2[v_sc][v_mix];"
-            f"[2:a]atrim=0:{total_dur + 0.5:.2f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
-            f"highpass=f=90,lowpass=f=10000,loudnorm=I=-16.0:TP=-1.5:LRA=9,"
-            f"afade=t=in:st=0:d=0.08,afade=t=out:st={fade_out_st:.2f}:d=0.35[bed];"
+            f"[2:a]{bgm_chain}[bed];"
             f"[bed][v_sc]sidechaincompress=threshold=0.05:ratio=2.0:attack=20:release=180:knee=2.828427:mix=0.45[bed_duck];"
             f"[v_mix][bed_duck]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]"
         )
@@ -1276,11 +1372,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
         ]
     else:
-        fc = (
-            f"[1:a]atrim=0:{total_dur + 0.5:.2f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
-            f"highpass=f=90,lowpass=f=10000,loudnorm=I=-16.0:TP=-1.5:LRA=9,"
-            f"afade=t=in:st=0:d=0.08,afade=t=out:st={fade_out_st:.2f}:d=0.35[aout]"
-        )
+        fc = f"[1:a]{bgm_chain}[aout]"
         cmd += [
             "-stream_loop", "-1", "-i", str(bgm_path),
             "-filter_complex", fc,
