@@ -260,6 +260,37 @@ def paste_rounded_photo(canvas: Image.Image, im: Image.Image, box: tuple[int, in
         ImageDraw.Draw(canvas).rounded_rectangle([x0, y0, x1, y1], radius=radius, outline=border_col, width=4)
 
 
+_GRADIENT_CACHE: dict[tuple[int, int, int, int, int], Image.Image] = {}
+
+
+def _get_vertical_gradient(w: int, h: int, y_start: int, a_top: int, a_bot: int) -> Image.Image:
+    key = (w, h, y_start, a_top, a_bot)
+    cached = _GRADIENT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    strip = Image.new("RGBA", (1, h), (0, 0, 0, 0))
+    span = max(1, h - y_start)
+    for y in range(h):
+        if y < y_start:
+            a = a_top
+        else:
+            p = (y - y_start) / span
+            a = int(a_top + (a_bot - a_top) * p)
+        strip.putpixel((0, y), (6, 10, 20, max(0, min(255, a))))
+    grad = strip.resize((w, h), Image.Resampling.NEAREST)
+    _GRADIENT_CACHE[key] = grad
+    return grad
+
+
+def build_cinematic_bg(ch: dict, t_sec: float, blurred_photo: Image.Image, video_frame: Image.Image | None, t_norm: float = 0.0) -> Image.Image:
+    if video_frame is not None:
+        base = video_frame.resize((W // 4, H // 4), Image.Resampling.BILINEAR).filter(ImageFilter.GaussianBlur(radius=4)).resize((W, H), Image.Resampling.BILINEAR)
+    else:
+        base = smooth_ken_burns(blurred_photo, W, H, t_norm, zoom_end=1.08, pan_x=0.02)
+    grad = _get_vertical_gradient(W, H, 0, 140, 185)
+    return Image.alpha_composite(base.convert("RGBA"), grad).convert("RGB")
+
+
 def build_background(ch: dict, t_sec: float, blurred_photo: Image.Image, video_frame: Image.Image | None) -> Image.Image:
     th = ch["theme"]
     mode = th["mode"]
@@ -539,13 +570,105 @@ def pick_outro_cta(ch: dict, scene: dict, outro_style: str = "", title: str = ""
     return ("FULL BREAKDOWN IN COMMENTS ↓", "Read the complete MWN report & source links below")
 
 
+HOOK_STYLES = ("editorial_card", "cinematic_full", "split_50_50")
+
+
+def pick_hook_style(scene: dict, title: str = "") -> str:
+    explicit = (scene.get("hook_style") or "").strip().lower()
+    if explicit in HOOK_STYLES:
+        return explicit
+    seed = (title or scene.get("headline") or "mwn").encode("utf-8")
+    return HOOK_STYLES[zlib.crc32(seed) % len(HOOK_STYLES)]
+
+
+_HOOK_STOPWORDS = {
+    "THE", "AND", "FOR", "WITH", "THAT", "THIS", "FROM", "INTO", "OVER", "WHAT",
+    "WILL", "HAVE", "BEEN", "THEY", "THEIR", "ABOUT", "AFTER", "COULD", "WOULD",
+    "WHICH", "WHERE", "WHEN", "YOUR", "MORE", "THAN", "JUST", "SAYS", "SAID",
+}
+
+
+def _draw_highlighted_headline(draw: ImageDraw.ImageDraw, lines: list[str], font, x0: int, y0: int, line_h: int, highlight_col: tuple[int, int, int]):
+    all_words = [w for ln in lines for w in ln.split()]
+    power_indices: set[int] = set()
+    scored = []
+    for idx, w in enumerate(all_words):
+        clean = re.sub(r"[^A-Za-z0-9$%]", "", w).upper()
+        if any(ch.isdigit() for ch in clean) or "$" in clean or "%" in clean:
+            scored.append((3, idx))
+        elif len(clean) >= 5 and clean not in _HOOK_STOPWORDS:
+            scored.append((2, idx))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    for _, idx in scored[:2]:
+        power_indices.add(idx)
+
+    sp_w = draw.textlength(" ", font=font)
+    w_idx = 0
+    for li, ln in enumerate(lines):
+        cx = float(x0)
+        cy = y0 + li * line_h
+        for w in ln.split():
+            col = highlight_col if w_idx in power_indices else (255, 255, 255)
+            draw.text((int(cx) + 3, cy + 4), w, font=font, fill=(0, 0, 0))
+            draw.text((int(cx), cy), w, font=font, fill=col)
+            cx += draw.textlength(w, font=font) + sp_w
+            w_idx += 1
+
+
 def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo: Image.Image, video_frame: Image.Image | None, source: str, t_norm: float, t_sec: float, global_prog: float, photo2: Image.Image | None = None, variant: str = "", title: str = "", outro_style: str = "", channel_key: str = "") -> Image.Image:
     th = ch["theme"]
     mode = th["mode"]
     stype = scene["type"]
-    canvas = build_background(ch, t_sec, blurred_photo, video_frame)
+    if stype in ("evidence", "points", "outro"):
+        canvas = build_cinematic_bg(ch, t_sec, blurred_photo, video_frame, t_norm=t_norm)
+    else:
+        canvas = build_background(ch, t_sec, blurred_photo, video_frame)
 
     if stype == "hook":
+        hstyle = pick_hook_style(scene, title=title)
+        if hstyle == "cinematic_full":
+            base_im = video_frame if video_frame is not None else photo
+            canvas = smooth_ken_burns(base_im, W, H, t_norm, zoom_end=1.08, pan_x=0.025)
+            grad = _get_vertical_gradient(W, H, 480, 0, 238)
+            canvas = Image.alpha_composite(canvas.convert("RGBA"), grad).convert("RGB")
+            draw = ImageDraw.Draw(canvas)
+            f_k = load_font(28, True)
+            k_txt = scene.get("kicker", "BREAKING BRIEFING").upper()
+            kw = int(draw.textlength(k_txt, font=f_k))
+            draw.rounded_rectangle([64, 835, min(W - 64, 100 + kw), 883], radius=8, fill=hex_rgb(th["accent"]))
+            draw.text((82, 843), k_txt, font=f_k, fill=(255, 255, 255))
+            f_head, h_lines = fit_text_lines(draw, scene["headline"].upper(), max_width=W - 128, start_size=78, min_size=50, max_lines=4, bold=True)
+            _draw_highlighted_headline(draw, h_lines, f_head, 64, 912, int(f_head.size * 1.18), hex_rgb(th["highlight"]))
+            draw_badge(draw, ch, t_sec)
+            draw_subtitle(draw, ch, scene["narration"], t_norm)
+            draw_credit(draw, source, mode=mode)
+            draw_progress_bar(draw, ch, global_prog)
+            return canvas
+
+        if hstyle == "split_50_50":
+            top_im = smooth_ken_burns(photo, W, 940, t_norm, zoom_end=1.08, pan_x=0.03)
+            canvas.paste(top_im, (0, 0))
+            bot_src = video_frame if video_frame is not None else (photo2 or photo)
+            bot_im = smooth_ken_burns(bot_src, W, H - 940, t_norm, zoom_end=1.07, pan_x=-0.025)
+            bot_im = Image.blend(bot_im, Image.new("RGB", (W, H - 940), (8, 12, 22)), 0.38)
+            canvas.paste(bot_im, (0, 940))
+            draw = ImageDraw.Draw(canvas)
+            draw.rectangle([0, 810, W, 1130], fill=(10, 15, 28))
+            draw.rectangle([0, 810, W, 816], fill=hex_rgb(th["accent"]))
+            draw.rectangle([0, 1124, W, 1130], fill=hex_rgb(th["accent"]))
+            f_k = load_font(26, True)
+            k_txt = scene.get("kicker", "BREAKING BRIEFING").upper()
+            kw = int(draw.textlength(k_txt, font=f_k))
+            draw.rounded_rectangle([64, 834, min(W - 64, 100 + kw), 878], radius=8, fill=hex_rgb(th["accent"]))
+            draw.text((82, 842), k_txt, font=f_k, fill=(255, 255, 255))
+            f_head, h_lines = fit_text_lines(draw, scene["headline"], max_width=W - 128, start_size=56, min_size=34, max_lines=3, bold=True)
+            _draw_highlighted_headline(draw, h_lines, f_head, 64, 896, int(f_head.size * 1.22), hex_rgb(th["highlight"]))
+            draw_badge(draw, ch, t_sec)
+            draw_subtitle(draw, ch, scene["narration"], t_norm)
+            draw_credit(draw, source, mode=mode)
+            draw_progress_bar(draw, ch, global_prog)
+            return canvas
+
         top_h = 880 if mode != "light_paper" else 820
         p = smooth_ken_burns(photo, W, top_h, t_norm, zoom_end=1.10, pan_x=0.04)
         canvas.paste(p, (0, 0))
@@ -796,7 +919,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         f_title = load_font(50, True)
         title_txt = scene.get("heading", "3 THINGS TO WATCH")
         tw = int(draw.textlength(title_txt, font=f_title))
-        draw.text(((W - tw) // 2, 170), title_txt, font=f_title, fill=(255, 255, 255) if mode != "light_paper" else (15, 23, 42))
+        draw.text(((W - tw) // 2, 170), title_txt, font=f_title, fill=(255, 255, 255))
 
         pts = (scene.get("points") or ["Key development", "Immediate impact", "What happens next"])[:3]
         while len(pts) < 3:
@@ -969,7 +1092,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
     narr = (scene.get("narration") or "").strip()
     draw = ImageDraw.Draw(canvas)
     draw_badge(draw, ch, t_sec)
-    text_col = (255, 255, 255) if mode != "light_paper" else (15, 23, 42)
+    text_col = (255, 255, 255)
 
     # Top-center debate prompt over live B-roll
     f_q = load_font(60, True)
@@ -1017,6 +1140,42 @@ def open_broll_decoder(ffmpeg_bin: str, broll_mp4: Path | None, start_sec: float
     return subprocess.Popen(cmd, stdout=subprocess.PIPE)
 
 
+_BED_BASE_FREQS = (82.41, 87.31, 92.50, 98.00, 103.83, 110.00, 116.54, 123.47, 130.81, 138.59, 146.83, 155.56)
+_BED_HARMONICS = (
+    ((1.0, 0.18), (1.498, 0.12), (2.0, 0.09), (2.997, 0.05)),   # newsroom
+    ((1.0, 0.18), (1.189, 0.11), (1.498, 0.10), (2.378, 0.05)),  # tension
+    ((1.0, 0.17), (1.335, 0.12), (2.0, 0.10), (2.670, 0.06)),    # tech
+    ((1.0, 0.18), (1.260, 0.11), (1.498, 0.10), (1.888, 0.05)),  # analysis
+)
+_BED_PULSES = (1.25, 1.75, 2.25, 2.75)
+_BED_FILTERS = ((680, 65), (780, 65), (900, 70), (1050, 75))
+
+
+def build_parametric_audio_bed(seed_text: str, channel_key: str = "") -> tuple[str, int, int, float]:
+    h1 = zlib.crc32(f"{channel_key}:{seed_text}".encode("utf-8"))
+    h2 = zlib.crc32(f"bed:{seed_text}:{channel_key}".encode("utf-8"))
+    f0 = _BED_BASE_FREQS[h1 % len(_BED_BASE_FREQS)]
+    harm = _BED_HARMONICS[(h1 >> 4) % len(_BED_HARMONICS)]
+    pulse = _BED_PULSES[(h1 >> 8) % len(_BED_PULSES)]
+    lp_hz, hp_hz = _BED_FILTERS[(h2 >> 5) % len(_BED_FILTERS)]
+    detune = 0.22 + ((h2 >> 3) % 4) * 0.07
+    vol_db = -24.0 - float(h2 % 3)
+
+    l_terms = [
+        f"{harm[0][1]}*sin(2*PI*{f0 * harm[0][0]:.2f}*t)",
+        f"{harm[1][1]}*sin(2*PI*{f0 * harm[1][0]:.2f}*t)",
+        f"{harm[2][1]}*sin(2*PI*{f0 * harm[2][0]:.2f}*t)",
+        f"{harm[3][1]}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*sin(2*PI*{pulse:.2f}*t))",
+    ]
+    r_terms = [
+        f"{harm[0][1]}*sin(2*PI*{f0 * harm[0][0] + detune:.2f}*t)",
+        f"{harm[1][1]}*sin(2*PI*{f0 * harm[1][0] + detune:.2f}*t)",
+        f"{harm[2][1]}*sin(2*PI*{f0 * harm[2][0] + detune * 1.2:.2f}*t)",
+        f"{harm[3][1]}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*cos(2*PI*{pulse:.2f}*t))",
+    ]
+    return "+".join(l_terms) + "|" + "+".join(r_terms), lp_hz, hp_hz, vol_db
+
+
 def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png: Path | None = None, audio_wav: Path | None = None, broll_mp4: Path | None = None, broll_list: list[Path] | None = None):
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     ch = channels[channel_key]
@@ -1035,15 +1194,13 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     total_dur = total_frames / FPS
     fade_out_st = max(0.4, total_dur - 0.4)
 
+    bed_expr, lp_hz, hp_hz, bed_vol_db = build_parametric_audio_bed(full_hl or script_path.stem, channel_key)
+
     cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
     if audio_wav and audio_wav.exists():
-        bed_expr = (
-            "0.18*sin(2*PI*110*t)+0.12*sin(2*PI*164.81*t)+0.10*sin(2*PI*220*t)+0.06*sin(2*PI*329.63*t)*(0.5+0.5*sin(2*PI*2*t))"
-            "|0.18*sin(2*PI*110.3*t)+0.12*sin(2*PI*165.1*t)+0.10*sin(2*PI*220.4*t)+0.06*sin(2*PI*329.63*t)*(0.5+0.5*cos(2*PI*2*t))"
-        )
         fc = (
             f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11[voice];"
-            f"[2:a]lowpass=f=850,highpass=f=65,volume=-25dB,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[bed];"
+            f"[2:a]lowpass=f={lp_hz},highpass=f={hp_hz},volume={bed_vol_db:.1f}dB,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[bed];"
             f"[voice][bed]amix=inputs=2:duration=first:dropout_transition=0.3:normalize=0,alimiter=limit=0.95[aout]"
         )
         cmd += [
@@ -1054,7 +1211,13 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
         ]
     else:
-        cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest"]
+        fc = f"[1:a]lowpass=f={lp_hz},highpass=f={hp_hz},volume={bed_vol_db:.1f}dB,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[aout]"
+        cmd += [
+            "-f", "lavfi", "-i", f"aevalsrc=exprs='{bed_expr}':s=48000:c=stereo",
+            "-filter_complex", fc,
+            "-map", "0:v:0", "-map", "[aout]",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
+        ]
     cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", "60", "-preset", "veryfast", "-crf", "19", "-movflags", "+faststart", str(out_mp4)]
 
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)

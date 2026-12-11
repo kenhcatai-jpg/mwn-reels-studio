@@ -4,7 +4,7 @@ End-to-End 3-Channel US News Reels Auto-Publisher (AI-Written + Kokoro 3 Voices 
 Supports multi-key Gemini rotation via GEMINI_API_KEYS (comma-separated) or GEMINI_API_KEY
 to write completely distinct scripts, captions & first comments per channel.
 """
-import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.parse, urllib.request
+import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.parse, urllib.request, zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -450,6 +450,64 @@ def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: st
         final_body = f"{fb}. What's your take?" if fb else "What's your take on this?"
 
     return f"{final_body}\n\n{' '.join(clean_tags[:3])}"
+
+
+def resolve_comment_delay_sec() -> int:
+    raw = os.environ.get("COMMENT1_DELAY_SEC", "").strip()
+    if not raw:
+        return random.randint(45, 180)
+    m = re.match(r"^(\d+)\s*[-,]\s*(\d+)$", raw)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        return random.randint(min(a, b), max(a, b))
+    try:
+        return max(0, int(raw))
+    except Exception:
+        return random.randint(45, 180)
+
+
+def should_use_linkless_trust_comment(story: dict, channel_key: str, outro_key: str = "") -> bool:
+    ck = (channel_key or "").strip().lower()
+    cat = (story.get("category") or "").strip().lower()
+    title = (story.get("title") or "").strip()
+    ctx = f"{title} {story.get('summary', '')}".lower()
+    if ck == "agw" or cat == "readiness":
+        return False
+    if re.search(r"\b(alert|storm|hurricane|tornado|wildfire|blackout|outage|emergency|warning|evacuat|flood|grid)\b", ctx):
+        return False
+    h = zlib.crc32(f"{ck}:{title}".encode("utf-8")) % 100
+    is_debate = (
+        outro_key in ("debate_cliffhanger", "short_punchy_stop")
+        or "?" in title
+        or bool(re.search(r"\b(trump|biden|congress|senate|court|tariff|fed|ban|lawsuit|policy|voters|debate)\b", ctx))
+    )
+    return h < (15 if is_debate else 10)
+
+
+def build_linkless_discussion_comment(first_comment: str, story: dict) -> str:
+    txt = re.sub(r"https?://\S+", "", first_comment or "")
+    txt = re.sub(r"\b(?:mwnwire\.live|elesurvivor\.com)\S*", "", txt, flags=re.I)
+    txt = re.sub(r"(?i)\b(read\s+(?:the\s+)?full\s+(?:story|report|breakdown)|full\s+details|source\s+links?|backup\s+readiness\s+gear)\s*:?\s*", "", txt)
+    txt = re.sub(r"\s+\n", "\n", txt)
+    txt = re.sub(r"\n{2,}", "\n", txt).strip(" \n-:—|")
+    if len(txt) >= 25 and "?" in txt:
+        return txt[:280]
+    title = re.sub(r"\s+", " ", (story.get("title") or "this update").strip())
+    short_t = title[:95].rstrip(" .,:;-")
+    return f"Where do you stand on {short_t}? Drop your take below."
+
+
+def compute_tts_speed(base_speed: float, story: dict, variant: str = "") -> float:
+    title = (story.get("title") or "").strip()
+    ctx = f"{title} {story.get('category', '')}".lower()
+    h = zlib.crc32(title.encode("utf-8"))
+    if re.search(r"\b(breaking|alert|urgent|storm|warning|emergency|strike|crash|surge|flash)\b", ctx) or variant in ("stat_flash", "daily_60s_brief", "versus_conflict"):
+        mult = (1.01, 1.02, 1.03, 1.04)[h % 4]
+    elif re.search(r"\b(analysis|explainer|why|how|report|timeline|investigation|deep|history)\b", ctx) or variant in ("timeline_chronicle", "document_reveal"):
+        mult = (0.97, 0.98, 0.99, 1.00)[h % 4]
+    else:
+        mult = (0.97, 0.985, 1.00, 1.015, 1.03, 1.04)[h % 6]
+    return round(max(0.92, min(1.15, float(base_speed) * mult)), 3)
 
 
 def sanitize_first_comment(comment: str, article_url: str, allow_gear: bool) -> str:
@@ -1192,8 +1250,10 @@ def main():
             if args.dry_run:
                 continue
 
+            eff_tts_speed = compute_tts_speed(float(ch["kokoro_speed"]), story, variant=script.get("variant", ""))
+            print(f"  [TTS SPEED] base={ch['kokoro_speed']} -> effective={eff_tts_speed}")
             subprocess.run(["python3", "scripts/tts_kokoro.py", "--download-models", "--script", str(script_path),
-                            "--voice", ch["kokoro_voice"], "--speed", str(ch["kokoro_speed"]), "--out-dir", "out"], check=True)
+                            "--voice", ch["kokoro_voice"], "--speed", str(eff_tts_speed), "--fixed-speed", "--out-dir", "out"], check=True)
             wav_path = out_dir / f"{ck}_narration.wav"
             timings = json.loads((out_dir / f"{ck}_timings.json").read_text(encoding="utf-8"))
             for sc, tm in zip(script["scenes"], timings["scenes"]):
@@ -1233,10 +1293,18 @@ def main():
                 print(f"  [PUBLISHED REEL] post_id={post_id}")
                 if post_id:
                     clean_comment = ""
+                    linkless_trust = False
                     link_prob = warmup["link_comment_prob"]
-                    if link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
+                    if should_use_linkless_trust_comment(story, ck, outro_key):
+                        clean_comment = build_linkless_discussion_comment(first_comment, story)
+                        delay_s = resolve_comment_delay_sec()
+                        target_ts = time.time() + delay_s
+                        pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                        linkless_trust = True
+                        print(f"  [PAGE TRUST] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m)")
+                    elif link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
                         clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
-                        delay_s = random.randint(10, 1800)  # Random 10 seconds to 30 minutes
+                        delay_s = resolve_comment_delay_sec()
                         target_ts = time.time() + delay_s
                         pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
@@ -1264,6 +1332,7 @@ def main():
                         "outro_style": outro_key,
                         "caption_style": cap_name, "comment_style": com_name, "video_variant": variant,
                         "first_comment_text": clean_comment,
+                        "linkless_trust_comment": linkless_trust,
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
                     posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
