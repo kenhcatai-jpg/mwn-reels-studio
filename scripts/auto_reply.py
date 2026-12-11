@@ -338,8 +338,9 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
     except Exception as e:
         print(f"[AUTO-REPLY WARN] Failed to list managed pages: {str(e)[:140]}")
 
-    matched_channels = sum(1 for v in channels.values() if str(v.get("page_id", "")) in page_tokens)
-    print(f"[AUTO-REPLY] Matched page tokens: {matched_channels}/{len(channels)}")
+    active_channels = {k: v for k, v in channels.items() if v.get("enabled", True) is not False}
+    matched_channels = sum(1 for v in active_channels.values() if str(v.get("page_id", "")) in page_tokens)
+    print(f"[AUTO-REPLY] Matched page tokens: {matched_channels}/{len(active_channels)}")
 
     scanned_reels = 0
     candidates = []
@@ -348,7 +349,7 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
         comp_id = str(item.get("composite_id") or item.get("object_id") or "").strip()
         read_ids = list(dict.fromkeys(x for x in (comp_id, pid) if x))
         ck = item.get("channel", "mwn")
-        if ck not in channels:
+        if ck not in channels or channels[ck].get("enabled", True) is False:
             continue
         page_id = str(item.get("page_id") or channels.get(ck, {}).get("page_id", ""))
         brand = channels.get(ck, {}).get("name", "Meridian World News")

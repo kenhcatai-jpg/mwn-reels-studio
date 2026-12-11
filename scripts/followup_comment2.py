@@ -456,8 +456,12 @@ def run_followup_c2(
 
     all_posts = load_all_posts(data_dir, channels_cfg)
     posts_by_channel_24h: dict[str, list[dict]] = {}
+    summary = {"checked": 0, "qualified": 0, "posted": 0, "skipped": {}, "actions": []}
     for p in all_posts:
         ck = str(p.get("channel") or "")
+        if (channels_cfg.get(ck) or {}).get("enabled", True) is False:
+            summary["skipped"][f"{ck}:disabled"] = summary["skipped"].get(f"{ck}:disabled", 0) + 1
+            continue
         if selected_channels and ck not in selected_channels:
             continue
         dt = parse_iso_dt(p.get("posted_at"))
@@ -466,8 +470,6 @@ def run_followup_c2(
         age_h = (now_utc - dt).total_seconds() / 3600.0
         if 0.0 <= age_h <= 24.0:
             posts_by_channel_24h.setdefault(ck, []).append(p)
-
-    summary = {"checked": 0, "qualified": 0, "posted": 0, "skipped": {}, "actions": []}
 
     for ck, ch_posts in sorted(posts_by_channel_24h.items()):
         if daily_counts.get(ck, 0) >= cap:

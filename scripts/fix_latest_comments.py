@@ -40,11 +40,15 @@ def main():
         raise SystemExit("COMPOSIO_API_KEY required")
 
     posted = json.loads(Path("data/posted_reels.json").read_text(encoding="utf-8"))
-    # Latest 1 Reel per channel from the most recent batch
+    # Latest 1 Reel per active channel from the most recent batch
     latest_by_ch = {}
-    target_channels = len(json.loads(Path("channels.json").read_text(encoding="utf-8"))) if Path("channels.json").exists() else 5
+    channels_cfg = json.loads(Path("channels.json").read_text(encoding="utf-8")) if Path("channels.json").exists() else {}
+    active_channels = {k for k, v in channels_cfg.items() if v.get("enabled", True) is not False}
+    target_channels = len(active_channels) if active_channels else 4
     for p in reversed(posted):
         ck = p.get("channel")
+        if active_channels and ck not in active_channels:
+            continue
         if ck and ck not in latest_by_ch and p.get("post_id"):
             latest_by_ch[ck] = p
         if len(latest_by_ch) >= target_channels:

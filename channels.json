@@ -1,7 +1,9 @@
 {
   "mwn": {
+    "enabled": true,
     "name": "Meridian World News",
     "badge": "M | W | N",
+    "default_kicker": "WORLD BRIEFING",
     "page_id": "1531460410046280",
     "kokoro_voice": "bm_george",
     "kokoro_speed": 1.0,
@@ -19,27 +21,31 @@
     }
   },
   "usfd": {
+    "enabled": true,
     "name": "US Frontline Dispatch",
-    "badge": "USFD · ALERT DESK",
+    "badge": "U.S. EXPLAINED",
+    "default_kicker": "U.S. EXPLAINED",
     "page_id": "1484406524758332",
     "kokoro_voice": "am_michael",
     "kokoro_speed": 1.02,
-    "writing_style": "Commanding frontline dispatch: urgent breakdown of U.S. security, storms, grid risks, and practical household readiness.",
-    "cta_line": "Full briefing at mwnwire.live · Gear: elesurvivor.com",
+    "writing_style": "Clear, grounded American explainer creator: breaks down U.S. infrastructure, storms, grid risks, and practical household readiness in plain language.",
+    "cta_line": "Follow US Frontline Dispatch for daily U.S. explainers",
     "theme": {
       "mode": "tactical_dark",
       "bg": "#111417",
       "card_bg": "#1B2420",
       "card_text": "#F1F5F9",
-      "accent": "#E63946",
-      "highlight": "#F97316",
+      "accent": "#2563EB",
+      "highlight": "#F59E0B",
       "sub_bg": "#0B0D0F",
-      "sub_accent": "#FB923C"
+      "sub_accent": "#60A5FA"
     }
   },
   "agw": {
+    "enabled": true,
     "name": "American Grid Watch",
-    "badge": "AGW · GRID ALERT",
+    "badge": "GRID WATCH",
+    "default_kicker": "STORM PREP",
     "page_id": "1375529128986682",
     "kokoro_voice": "bm_lewis",
     "kokoro_speed": 1.02,
@@ -48,7 +54,7 @@
       "Earth"
     ],
     "writing_style": "Punchy 18-24s B2C U.S. household weather, power-outage & electric-bill analyst: open with immediate stakes for families in a named U.S. state (storms, blackouts, utility bill spikes, pipe/home protection) — never dry corporate or regulatory jargon.",
-    "cta_line": "Save this alert · Drop your state below · Follow American Grid Watch",
+    "cta_line": "Save this guide · Drop your state below · Follow American Grid Watch",
     "theme": {
       "mode": "grid_amber",
       "bg": "#0F1216",
@@ -68,8 +74,10 @@
     "comment_delay_max_sec": 600
   },
   "atw": {
+    "enabled": true,
     "name": "American Tech Wire",
-    "badge": "ATW · AI & TECH",
+    "badge": "GLOBAL BRIEF",
+    "default_kicker": "GLOBAL BRIEF",
     "page_id": "1489084377623417",
     "kokoro_voice": "af_bella",
     "kokoro_speed": 1.05,
@@ -77,7 +85,7 @@
       "Innovation"
     ],
     "writing_style": "Sharp Silicon Valley & U.S. consumer tech correspondent: unpacks AI breakthroughs, chips, Big Tech clashes, and how tech shifts hit American jobs and bills.",
-    "cta_line": "Full tech breakdown at mwnwire.live",
+    "cta_line": "Follow American Tech Wire for daily AI & tech explainers",
     "theme": {
       "mode": "tech_cyber",
       "bg": "#060D1F",
@@ -91,6 +99,7 @@
     "niche_rule": "ONLY AI, semiconductors/chips, Big Tech (Nvidia, OpenAI, Anthropic, Apple, Google, Meta, Microsoft, Tesla), data centers, cybersecurity, robotics, or how major tech shifts impact U.S. jobs and consumer costs. STRICTLY REJECT sports, celebrity gossip, or non-tech politics."
   },
   "mwnd": {
+    "enabled": false,
     "name": "MWN Daily",
     "badge": "MWN DAILY · 60S",
     "page_id": "1382397188299767",
@@ -119,8 +128,10 @@
     "warmup_link_comment_prob": 0.5
   },
   "sd": {
+    "enabled": true,
     "name": "Stateside Dispatch",
-    "badge": "SD · READINESS",
+    "badge": "DAILY STORY",
+    "default_kicker": "DAILY STORY",
     "page_id": "1494306517102766",
     "kokoro_voice": "am_adam",
     "kokoro_speed": 1.02,
@@ -130,7 +141,7 @@
       "US & Canada"
     ],
     "writing_style": "Calm, practical American family preparedness and emergency-readiness editor: breaks down U.S. extreme weather, power outages, emergency alerts, and actionable household survival steps in plain, grounded language.",
-    "cta_line": "Save this briefing · Follow Stateside Dispatch for live U.S. alerts",
+    "cta_line": "Save this guide · Follow Stateside Dispatch for daily stories",
     "theme": {
       "mode": "readiness_olive",
       "bg": "#0C1410",

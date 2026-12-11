@@ -458,8 +458,66 @@ def is_duplicate_topic_24h(
     return False, ""
 
 
-def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: str = "USNews") -> str:
+_EMERGENCY_BREAKING_RE = re.compile(
+    r"\b(tornado|hurricane|flash flood|tsunami|earthquake|wildfire|evacuat\w*|"
+    r"state of emergency|mass outage|grid failure|blackout|missile strike|airstrike|"
+    r"explosion|plane crash|fema|nws warning|severe weather warning|blizzard warning|ice storm warning)\b",
+    re.I,
+)
+
+_SATELLITE_DEFAULT_TAGS = {
+    "agw": ("#GridWatch", "#StormPrep"),
+    "usfd": ("#USExplained", "#DailyBrief"),
+    "atw": ("#GlobalBrief", "#TechExplained"),
+    "sd": ("#DailyStory", "#USReadiness"),
+}
+
+
+def is_true_emergency_story(story: dict) -> bool:
+    blob = f"{story.get('title', '')} {story.get('summary', '')} {story.get('category', '')}"
+    return bool(_EMERGENCY_BREAKING_RE.search(blob))
+
+
+def _strip_mwn_text(text: str, ch_name: str = "") -> str:
+    if not text:
+        return ""
+    out = re.sub(r"\bMeridian World News\b", ch_name, text, flags=re.I)
+    out = re.sub(r"\bmwnwire\.live\S*", "", out, flags=re.I)
+    out = re.sub(r"\bmwnwire\b", ch_name, out, flags=re.I)
+    out = re.sub(r"M\s*\|\s*W\s*\|\s*N", "", out, flags=re.I)
+    out = re.sub(r"\bMWN\b", "", out, flags=re.I)
+    return re.sub(r"\s{2,}", " ", out).strip(" ·|-—")
+
+
+def sanitize_script_branding(script: dict, ch: dict, channel_key: str, is_emergency: bool = False) -> dict:
+    ck = (channel_key or "").strip().lower()
+    ch_name = (ch or {}).get("name") or ""
+    default_kicker = ((ch or {}).get("default_kicker") or (ch or {}).get("badge") or "DAILY BRIEF").upper()
+    for sc in script.get("scenes") or []:
+        if not isinstance(sc, dict):
+            continue
+        for k, v in list(sc.items()):
+            if isinstance(v, str) and ck != "mwn":
+                sc[k] = _strip_mwn_text(v, ch_name)
+            elif isinstance(v, list) and ck != "mwn":
+                sc[k] = [_strip_mwn_text(x, ch_name) if isinstance(x, str) else x for x in v]
+        if "kicker" in sc:
+            kv = str(sc.get("kicker") or "").strip().upper()
+            if ck != "mwn":
+                if not kv or re.search(r"\b(BREAKING|ALERT\s+DESK|NEWS\s+FLASH|LIVE\s+ALERT|URGENT\s+ALERT)\b", kv, re.I):
+                    sc["kicker"] = default_kicker
+            elif "BREAKING" in kv and not is_emergency:
+                sc["kicker"] = default_kicker
+        if "stat" in sc:
+            sv = str(sc.get("stat") or "").strip().upper()
+            if "BREAKING" in sv and not (ck == "mwn" and is_emergency):
+                sc["stat"] = default_kicker if ck != "mwn" else "KEY STAT"
+    return script
+
+
+def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: str = "USNews", channel_key: str = "mwn", is_emergency: bool = False) -> str:
     """Enforces 1-2 debate sentences + max 2-3 clean hashtags, with zero URLs or domain names."""
+    ck = (channel_key or "mwn").strip().lower()
     raw = caption or ""
     raw_tags = re.findall(r"#[A-Za-z0-9_]+", raw)
     clean_tags: list[str] = []
@@ -468,13 +526,28 @@ def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: st
         low = tag.lower()
         if "mwnwire" in low or "elesurvivor" in low or low in seen_tags:
             continue
+        if ck != "mwn" and ("mwn" in low or "meridian" in low or "breaking" in low):
+            continue
+        if ck == "mwn" and "breaking" in low and not is_emergency:
+            tag = "#WorldNews"
+            low = tag.lower()
+            if low in seen_tags:
+                continue
         seen_tags.add(low)
         clean_tags.append(tag)
         if len(clean_tags) >= 3:
             break
 
     clean_cat = re.sub(r"[^A-Za-z0-9_]", "", cat_tag or "") or "USNews"
-    for default_tag in (f"#{clean_cat}", "#USNews", "#BreakingNews"):
+    if ck in _SATELLITE_DEFAULT_TAGS:
+        t1, t2 = _SATELLITE_DEFAULT_TAGS[ck]
+        default_pool = (f"#{clean_cat}", t1, t2)
+    elif ck == "mwn" and is_emergency:
+        default_pool = (f"#{clean_cat}", "#USNews", "#BreakingNews")
+    else:
+        default_pool = (f"#{clean_cat}", "#WorldNews", "#USNews")
+
+    for default_tag in default_pool:
         if len(clean_tags) >= 3:
             break
         if len(clean_tags) >= 2 and default_tag.lower() != f"#{clean_cat}".lower():
@@ -499,6 +572,11 @@ def sanitize_reel_caption(caption: str, fallback_headline: str = "", cat_tag: st
         body,
     )
     body = re.sub(r"(?i)\b(?:mwnwire|elesurvivor)\b", " ", body)
+    if ck != "mwn":
+        body = _strip_mwn_text(body, "")
+        body = re.sub(r"(?i)^(?:⚠️\s*)?(?:BREAKING(?:\s+NEWS)?|ALERT)\s*[:\-—]\s*", "", body.strip())
+    elif not is_emergency:
+        body = re.sub(r"(?i)^(?:⚠️\s*)?BREAKING(?:\s+NEWS)?\s*[:\-—]\s*", "", body.strip())
     body = re.sub(r"[·•|]+", " ", body)
     body = re.sub(r"[ \t]+", " ", body)
     body = re.sub(r"\n{2,}", "\n", body).strip()
@@ -625,13 +703,30 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
     outro_style = OUTRO_OPTIONS[outro_key]
 
     com_label, com_rule, _ = COMMENT_STYLE_OPTIONS.get(com_style, COMMENT_STYLE_OPTIONS["binary_debate"])
+    is_emg = is_true_emergency_story(story)
+    default_kicker = (ch.get("default_kicker") or ch.get("badge") or "DAILY BRIEF").upper()
+    curiosity_rule = (
+        "CURIOSITY GAP RULE (CRITICAL): Do NOT spoil or summarize the entire article! Give the sharpest hook and 1-2 concrete stakes, then intentionally leave an open loop / unanswered consequence so viewers feel compelled to click mwnwire.live to read the full details.\n"
+        if channel_key == "mwn"
+        else "CURIOSITY GAP RULE (CRITICAL): Do NOT spoil or summarize the entire article! Give the sharpest hook and 1-2 concrete stakes, then intentionally leave an open loop / unanswered consequence so viewers check the full breakdown in the first comment.\n"
+    )
+    satellite_creator_rule = (
+        f"INDEPENDENT CREATOR BRANDING RULE (CRITICAL): You are writing for '{ch['name']}', an independent creator/explainer channel. NEVER mention 'MWN', 'Meridian World News', 'mwnwire.live', or 'M | W | N' anywhere in kicker, headline, narration, outro, or caption. NEVER use 'BREAKING', 'ALERT DESK', or TV-news alert labels — set kicker to '{default_kicker}' or a calm topic label.\n"
+        if channel_key != "mwn"
+        else (
+            "BREAKING LABEL RULE: This story IS a genuine emergency — you may use 'BREAKING' in kicker if appropriate.\n"
+            if is_emg
+            else "BREAKING LABEL RULE: This story is NOT an emergency — DO NOT use 'BREAKING' in kicker or caption; use 'WORLD BRIEFING' or a calm topic label instead.\n"
+        )
+    )
     sys_prompt = (
         "You are a viral U.S. short-form news producer creating a 9:16 vertical Reel script in English.\n"
         f"Channel: {ch['name']} | Style: {ch['writing_style']}\n"
         f"Pacing & Length Target: {pacing_name} — {pacing_rule}\n"
         f"Ending / Outro Style (MUST follow this exact angle so no two Reels end the same way): {outro_style}\n"
-        "CURIOSITY GAP RULE (CRITICAL): Do NOT spoil or summarize the entire article! Give the sharpest hook and 1-2 concrete stakes, then intentionally leave an open loop / unanswered consequence so viewers feel compelled to click mwnwire.live to read the full details.\n"
-        f"Winning Caption Formula to follow: {cap_style}\n"
+        + curiosity_rule
+        + satellite_creator_rule
+        + f"Winning Caption Formula to follow: {cap_style}\n"
         "FACEBOOK REEL CAPTION RULE (CRITICAL):\n"
         "- Caption MUST be ONLY 1-2 short debate-sparking sentences + 2-3 clean hashtags (max 3).\n"
         "- STRICTLY FORBIDDEN in caption: any URL (http://, https://, www.), any domain name (.com, .live, .net, .org, mwnwire.live, elesurvivor.com). Facebook throttles reach when captions contain URLs or domains.\n"
@@ -724,7 +819,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
                     "scenes": scenes_list,
                 }
                 cat_tag = re.sub(r"[^A-Za-z0-9]", "", story.get("category", "")) or "USNews"
-                clean_cap = sanitize_reel_caption(parsed["caption"], fallback_headline=story.get("title", ""), cat_tag=cat_tag)
+                clean_cap = sanitize_reel_caption(parsed["caption"], fallback_headline=story.get("title", ""), cat_tag=cat_tag, channel_key=channel_key, is_emergency=is_emg)
                 clean_com = sanitize_first_comment(parsed["first_comment"], article_url, allow_gear_promo)
                 return {"script": script, "caption": clean_cap, "first_comment": clean_com, "pacing": pacing_key, "outro_style": outro_key}
             except urllib.error.HTTPError as e:
@@ -740,32 +835,33 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
     return None
 
 
-def build_channel_script(channel_key: str, story: dict, report: dict) -> dict:
+def build_channel_script(channel_key: str, story: dict, report: dict, is_emergency: bool = False) -> dict:
     paras = report.get("paragraphs", [])
     p0 = paras[0] if paras else (story.get("summary") or story["title"])
     p1 = paras[1] if len(paras) > 1 else story.get("summary") or p0
     pts = [p[:92].rsplit(" ", 1)[0] + "." for p in (paras[1:4] if len(paras) >= 4 else [p0, p1, story["title"]])]
     while len(pts) < 3:
-        pts.append("Follow live updates and reader debate on MWN.")
+        pts.append("Follow live updates and reader debate on MWN." if channel_key == "mwn" else "Follow for daily explainers and practical takeaways.")
 
     if channel_key == "mwn":
-        kicker, heading, callout = "GLOBAL BRIEFING", "3 KEY TAKEAWAYS", "Why It Matters Globally"
+        kicker = "BREAKING BRIEFING" if is_emergency else "WORLD BRIEFING"
+        heading, callout = "3 KEY TAKEAWAYS", "Why It Matters Globally"
         outro = "Read the full report at Meridian World News."
     elif channel_key == "agw":
-        kicker, heading, callout = "GRID & STORM ALERT", "HOW TO PREPARE NOW", "Power & Weather Impact"
-        outro = "Full readiness guide at mwnwire.live."
+        kicker, heading, callout = "STORM PREP", "HOW TO PREPARE NOW", "Power & Weather Impact"
+        outro = "Save this guide and follow American Grid Watch for practical updates."
     elif channel_key == "atw":
-        kicker, heading, callout = "AI & TECH FLASH", "WHAT CHANGES NEXT", "Impact on Jobs & Tech"
-        outro = "Full tech breakdown at mwnwire.live."
+        kicker, heading, callout = "GLOBAL BRIEF", "WHAT CHANGES NEXT", "Impact on Jobs & Tech"
+        outro = "Follow American Tech Wire for daily AI and tech explainers."
     elif channel_key == "mwnd":
         kicker, heading, callout = "60S ECONOMY BRIEF", "3 WALLET TAKEAWAYS", "What It Means For You"
-        outro = "Read the full market breakdown at mwnwire.live."
+        outro = "Read the full market breakdown."
     elif channel_key == "sd":
-        kicker, heading, callout = "SURVIVAL & READINESS", "FAMILY ACTION PLAN", "Practical Readiness Steps"
-        outro = "Save this checklist and follow Stateside Dispatch for live U.S. alerts."
+        kicker, heading, callout = "DAILY STORY", "FAMILY ACTION PLAN", "Practical Readiness Steps"
+        outro = "Save this guide and follow Stateside Dispatch for daily stories."
     else:
-        kicker, heading, callout = "USFD DISPATCH ALERT", "3 THINGS TO WATCH NOW", "Readiness & Security Impact"
-        outro = "Full briefing on MWN and backup gear at EleSurvivor."
+        kicker, heading, callout = "U.S. EXPLAINED", "3 THINGS TO WATCH NOW", "Readiness & Infrastructure Impact"
+        outro = "Follow US Frontline Dispatch for daily U.S. explainers."
 
     return {
         "channel": channel_key,
@@ -830,7 +926,7 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
         return {**script, "variant": variant, "scenes": new_scenes}
     if variant == "stat_flash":
         m = re.search(r"(\$[\d,.]+[MBK]?|[\d,]+\s*(?:JOBS|HOURS|DAYS|%))", story["title"] + " " + story.get("summary", ""), re.I)
-        big_stat = m.group(1).upper() if m else "BREAKING"
+        big_stat = m.group(1).upper() if m else ("BREAKING" if (script.get("channel") == "mwn" and is_true_emergency_story(story)) else "KEY STAT")
         new_scenes = [
             {"type": "stat_hero", "duration": s0["duration"], "kicker": s0.get("kicker", "BY THE NUMBERS"), "stat": big_stat, "headline": s0["headline"], "narration": s0["narration"]},
         ]
@@ -1068,7 +1164,7 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     }
 
 
-NICHE_PRIORITY_CHANNELS = ("agw", "atw", "mwnd", "sd")
+NICHE_PRIORITY_CHANNELS = ("agw", "atw", "sd")
 GENERAL_CHANNELS = ("mwn", "usfd")
 
 
@@ -1098,7 +1194,7 @@ def _load_json_safe(path: Path, default):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channels", default="mwn,usfd,agw,atw,mwnd")
+    ap.add_argument("--channels", default="mwn,usfd,agw,atw")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     ap.add_argument("--page-stagger-min-sec", type=int, default=900)
@@ -1155,7 +1251,16 @@ def main():
     used_titles_this_run = set()
     used_variants_this_run = set()
     ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
-    ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
+    raw_ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
+    ch_list = []
+    for ck in raw_ch_list:
+        if ck not in channels:
+            print(f"[{ck.upper()}] [SKIP] Unknown channel in channels.json")
+            continue
+        if channels[ck].get("enabled", True) is False:
+            print(f"[{ck.upper()}] [DISABLED] Skipping {ck.upper()} (enabled=false in channels.json)")
+            continue
+        ch_list.append(ck)
     ch_list = order_channels_niche_first(ch_list)
     print(f"Channel allocation order (niche-first): {', '.join(c.upper() for c in ch_list)}")
     for ci, ck in enumerate(ch_list):
@@ -1329,7 +1434,7 @@ def main():
                     outro_key = ai_pkg.get("outro_style", "")
                     print(f"[{ck.upper()}] AI-WROTE: {script['scenes'][0]['headline']} (pacing={pacing_key}, outro={outro_key}, comment_style={com_name})")
                 else:
-                    script = build_channel_script(ck, story, report)
+                    script = build_channel_script(ck, story, report, is_emergency=is_true_emergency_story(story))
                     pacing_key, outro_key = "standard_news", ""
                     cat_tag = re.sub(r"[^A-Za-z0-9]", "", story["category"]) or "News"
                     caption = cap_tpl.format(headline=story["title"], summary=story.get("summary", ""), cat_tag=cat_tag)
@@ -1352,7 +1457,9 @@ def main():
                 script = adapt_script_to_variant(variant, script, story, report)
                 print(f"  Variant: {variant}")
             cat_tag = re.sub(r"[^A-Za-z0-9]", "", story.get("category", "")) or "USNews"
-            caption = sanitize_reel_caption(caption, fallback_headline=story.get("title", ""), cat_tag=cat_tag)
+            is_emg = is_true_emergency_story(story)
+            script = sanitize_script_branding(script, ch, ck, is_emergency=is_emg)
+            caption = sanitize_reel_caption(caption, fallback_headline=story.get("title", ""), cat_tag=cat_tag, channel_key=ck, is_emergency=is_emg)
             first_comment = sanitize_first_comment(first_comment, article_url, allow_gear)
             script_path = out_dir / f"{ck}_auto_script.json"
             script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -87,6 +87,59 @@ def hex_rgb(h: str):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+EMERGENCY_BREAKING_RE = re.compile(
+    r"\b(tornado|hurricane|flash flood|tsunami|earthquake|wildfire|evacuat\w*|"
+    r"state of emergency|mass outage|grid failure|blackout|missile strike|airstrike|"
+    r"explosion|plane crash|fema|nws warning|severe weather warning|blizzard warning|ice storm warning)\b",
+    re.I,
+)
+_TV_BREAKING_LABEL_RE = re.compile(r"\b(BREAKING(?:\s+NEWS|\s+BRIEFING)?|ALERT\s+DESK|NEWS\s+FLASH|LIVE\s+ALERT|URGENT\s+ALERT)\b", re.I)
+
+
+def is_true_emergency_text(text: str) -> bool:
+    return bool(EMERGENCY_BREAKING_RE.search(text or ""))
+
+
+def strip_mwn_branding(text: str, ch: dict, channel_key: str) -> str:
+    if not text or (channel_key or "").strip().lower() == "mwn":
+        return text or ""
+    ch_name = (ch or {}).get("name") or ""
+    out = re.sub(r"\bMeridian World News\b", ch_name, text, flags=re.I)
+    out = re.sub(r"\bmwnwire\.live\S*", "", out, flags=re.I)
+    out = re.sub(r"\bmwnwire\b", ch_name, out, flags=re.I)
+    out = re.sub(r"M\s*\|\s*W\s*\|\s*N", "", out, flags=re.I)
+    out = re.sub(r"\bMWN\b", "", out, flags=re.I)
+    out = re.sub(r"\s{2,}", " ", out).strip(" ·|-—")
+    return out
+
+
+def resolve_scene_kicker(ch: dict, scene: dict, channel_key: str, title: str = "", default_fallback: str = "") -> str:
+    ck = (channel_key or "").strip().lower()
+    fallback = (default_fallback or ch.get("default_kicker") or ch.get("badge") or "DAILY BRIEF").upper()
+    raw = strip_mwn_branding(str(scene.get("kicker") or ""), ch, ck).strip().upper()
+    is_emg = is_true_emergency_text(f"{title} {scene.get('headline', '')} {scene.get('narration', '')}")
+    if ck != "mwn":
+        if not raw or _TV_BREAKING_LABEL_RE.search(raw):
+            return fallback
+        return raw
+    if not raw:
+        return "BREAKING BRIEFING" if is_emg else fallback
+    if "BREAKING" in raw and not is_emg:
+        return fallback
+    return raw
+
+
+def resolve_stat_label(ch: dict, scene: dict, channel_key: str, title: str = "") -> str:
+    ck = (channel_key or "").strip().lower()
+    raw = strip_mwn_branding(str(scene.get("stat") or ""), ch, ck).strip().upper()
+    is_emg = is_true_emergency_text(f"{title} {scene.get('headline', '')} {scene.get('narration', '')}")
+    if not raw or "BREAKING" in raw:
+        if ck == "mwn" and is_emg:
+            return "BREAKING"
+        return (ch.get("default_kicker") or "KEY STAT").upper() if ck != "mwn" else "KEY STAT"
+    return raw
+
+
 def get_ffmpeg_bin() -> str:
     fb = shutil.which("ffmpeg")
     if fb:
@@ -358,10 +411,11 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
             draw.ellipse([cx + dx * b - 5, cy - 5, cx + dx * b + 5, cy + 5], fill=hi)
 
 
-def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
+def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: str = ""):
     draw_channel_frame(draw, ch, t_sec)
     th = ch["theme"]
     mode = th.get("mode", "")
+    ck = (channel_key or "").strip().lower()
     f_badge = load_font(34, True)
     text = ch["badge"]
     bx, by = 56, 72
@@ -389,7 +443,7 @@ def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
     tw = int(draw.textlength(text, font=f_badge))
     draw.rounded_rectangle([bx, by, bx + tw + 44, by + 64], radius=8, fill=hex_rgb(th["accent"]))
     draw.text((bx + 22, by + 13), text, font=f_badge, fill=(255, 255, 255))
-    if int(t_sec * 2) % 2 == 0:
+    if ck == "mwn" and int(t_sec * 2) % 2 == 0:
         draw.ellipse([W - 96, 88, W - 72, 112], fill=hex_rgb(th["accent"]))
 
 
@@ -551,7 +605,7 @@ def pick_outro_cta(ch: dict, scene: dict, outro_style: str = "", title: str = ""
         )
     )
     if ck == "agw":
-        return ("SAVE & SHARE THIS ALERT", "Drop your state in the comments & follow AGW")
+        return ("SAVE & SHARE THIS GUIDE", "Drop your state in the comments & follow American Grid Watch")
     if style == "alerts_tool" or ck == "sd" or is_alert_ctx:
         return ("LIVE STATE ALERTS IN COMMENTS ↓", "Check your state's 72-hour readiness tool below")
     if style in ("debate_cliffhanger", "short_punchy_stop"):
@@ -559,7 +613,9 @@ def pick_outro_cta(ch: dict, scene: dict, outro_style: str = "", title: str = ""
     if style == "follow_daily":
         return ("STAY AHEAD OF U.S. NEWS", f"Save this clip & follow {ch['name']} for daily briefings")
     if style in ("read_full", "missing_detail", "first_comment_pointer", "insider_follow_up"):
-        return ("FULL BREAKDOWN IN COMMENTS ↓", "Read the complete MWN report & source links below")
+        if ck == "mwn":
+            return ("FULL BREAKDOWN IN COMMENTS ↓", "Read the complete MWN report & source links below")
+        return ("FULL BREAKDOWN IN COMMENTS ↓", f"Read the full {ch['name']} breakdown & sources below")
 
     rot_key = ("read_full", "debate_cliffhanger", "follow_daily")[
         zlib.crc32((title or scene.get("narration") or ch["name"]).encode("utf-8")) % 3
@@ -568,7 +624,9 @@ def pick_outro_cta(ch: dict, scene: dict, outro_style: str = "", title: str = ""
         return ("WHAT'S YOUR TAKE? ↓", "Drop your opinion below — full report in comments")
     if rot_key == "follow_daily":
         return ("STAY AHEAD OF U.S. NEWS", f"Save this clip & follow {ch['name']} for daily briefings")
-    return ("FULL BREAKDOWN IN COMMENTS ↓", "Read the complete MWN report & source links below")
+    if ck == "mwn":
+        return ("FULL BREAKDOWN IN COMMENTS ↓", "Read the complete MWN report & source links below")
+    return ("FULL BREAKDOWN IN COMMENTS ↓", f"Read the full {ch['name']} breakdown & sources below")
 
 
 HOOK_STYLES = ("editorial_card", "cinematic_full", "split_50_50")
@@ -639,14 +697,15 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
             canvas = Image.alpha_composite(canvas.convert("RGBA"), grad).convert("RGB")
             draw = ImageDraw.Draw(canvas)
             f_k = load_font(28, True)
-            k_txt = scene.get("kicker", "BREAKING BRIEFING").upper()
+            k_txt = resolve_scene_kicker(ch, scene, channel_key, title=title)
             kw = int(draw.textlength(k_txt, font=f_k))
             draw.rounded_rectangle([64, 835, min(W - 64, 100 + kw), 883], radius=8, fill=hex_rgb(th["accent"]))
             draw.text((82, 843), k_txt, font=f_k, fill=(255, 255, 255))
-            f_head, h_lines = fit_text_lines(draw, scene["headline"].upper(), max_width=W - 128, start_size=78, min_size=50, max_lines=4, bold=True)
+            headline_txt = strip_mwn_branding(scene["headline"], ch, channel_key).upper()
+            f_head, h_lines = fit_text_lines(draw, headline_txt, max_width=W - 128, start_size=78, min_size=50, max_lines=4, bold=True)
             _draw_highlighted_headline(draw, h_lines, f_head, 64, 912, int(f_head.size * 1.18), hex_rgb(th["highlight"]))
-            draw_badge(draw, ch, t_sec)
-            draw_subtitle(draw, ch, scene["narration"], t_norm)
+            draw_badge(draw, ch, t_sec, channel_key=channel_key)
+            draw_subtitle(draw, ch, strip_mwn_branding(scene["narration"], ch, channel_key), t_norm)
             draw_credit(draw, source, mode=mode)
             draw_progress_bar(draw, ch, global_prog)
             return canvas
@@ -663,14 +722,15 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
             draw.rectangle([0, 810, W, 816], fill=hex_rgb(th["accent"]))
             draw.rectangle([0, 1124, W, 1130], fill=hex_rgb(th["accent"]))
             f_k = load_font(26, True)
-            k_txt = scene.get("kicker", "BREAKING BRIEFING").upper()
+            k_txt = resolve_scene_kicker(ch, scene, channel_key, title=title)
             kw = int(draw.textlength(k_txt, font=f_k))
             draw.rounded_rectangle([64, 834, min(W - 64, 100 + kw), 878], radius=8, fill=hex_rgb(th["accent"]))
             draw.text((82, 842), k_txt, font=f_k, fill=(255, 255, 255))
-            f_head, h_lines = fit_text_lines(draw, scene["headline"], max_width=W - 128, start_size=56, min_size=34, max_lines=3, bold=True)
+            headline_txt = strip_mwn_branding(scene["headline"], ch, channel_key)
+            f_head, h_lines = fit_text_lines(draw, headline_txt, max_width=W - 128, start_size=56, min_size=34, max_lines=3, bold=True)
             _draw_highlighted_headline(draw, h_lines, f_head, 64, 896, int(f_head.size * 1.22), hex_rgb(th["highlight"]))
-            draw_badge(draw, ch, t_sec)
-            draw_subtitle(draw, ch, scene["narration"], t_norm)
+            draw_badge(draw, ch, t_sec, channel_key=channel_key)
+            draw_subtitle(draw, ch, strip_mwn_branding(scene["narration"], ch, channel_key), t_norm)
             draw_credit(draw, source, mode=mode)
             draw_progress_bar(draw, ch, global_prog)
             return canvas
@@ -694,12 +754,13 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         else:
             draw.rectangle([54, cy + slide, W - 54, cy + 14 + slide], fill=hex_rgb(th["accent"]))
             f_kicker = load_font(30, True)
-            draw.text((92, cy + 42 + slide), scene.get("kicker", "BREAKING BRIEFING").upper(), font=f_kicker, fill=hex_rgb(th["accent"]))
+            draw.text((92, cy + 42 + slide), resolve_scene_kicker(ch, scene, channel_key, title=title), font=f_kicker, fill=hex_rgb(th["accent"]))
         f_head = load_font(56, True)
-        for i, ln in enumerate(textwrap.wrap(scene["headline"], width=23)[:4]):
+        headline_txt = strip_mwn_branding(scene["headline"], ch, channel_key)
+        for i, ln in enumerate(textwrap.wrap(headline_txt, width=23)[:4]):
             draw.text((92, cy + 98 + i * 72 + slide), ln, font=f_head, fill=hex_rgb(th["card_text"]))
-        draw_badge(draw, ch, t_sec)
-        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
+        draw_subtitle(draw, ch, strip_mwn_branding(scene["narration"], ch, channel_key), t_norm)
         draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
@@ -777,26 +838,42 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         sec_im = photo2 or photo
         paste_rounded_photo(canvas, sec_im, (64, 170, W - 64, 520), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=-0.03)
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         cx0, cy0, cx1, cy1 = 64, 552, W - 64, 1170
         draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=20, fill=(255, 255, 255), outline=(226, 232, 240), width=2)
 
-        # MWN Branded Newspaper Masthead
-        draw.rounded_rectangle([cx0 + 36, cy0 + 24, cx0 + 150, cy0 + 68], radius=6, fill=(200, 16, 46))
-        f_box = load_font(22, True)
-        bw = int(draw.textlength("M | W | N", font=f_box))
-        draw.text((cx0 + 36 + (114 - bw) // 2, cy0 + 34), "M | W | N", font=f_box, fill=(255, 255, 255))
-        f_brand = load_font(25, True)
-        draw.text((cx0 + 166, cy0 + 33), "MERIDIAN WORLD NEWS", font=f_brand, fill=(15, 23, 42))
-        f_dom = load_font(24, True)
-        dom_txt = "mwnwire.live"
-        dom_w = int(draw.textlength(dom_txt, font=f_dom))
-        draw.text((cx1 - 36 - dom_w, cy0 + 35), dom_txt, font=f_dom, fill=(200, 16, 46))
-        draw.line([(cx0 + 36, cy0 + 82), (cx1 - 36, cy0 + 82)], fill=(203, 213, 225), width=2)
-        draw.rectangle([cx0 + 36, cy0 + 81, cx0 + 166, cy0 + 85], fill=(200, 16, 46))
+        ck_norm = (channel_key or "").strip().lower()
+        if ck_norm == "mwn":
+            # MWN Branded Newspaper Masthead
+            draw.rounded_rectangle([cx0 + 36, cy0 + 24, cx0 + 150, cy0 + 68], radius=6, fill=(200, 16, 46))
+            f_box = load_font(22, True)
+            bw = int(draw.textlength("M | W | N", font=f_box))
+            draw.text((cx0 + 36 + (114 - bw) // 2, cy0 + 34), "M | W | N", font=f_box, fill=(255, 255, 255))
+            f_brand = load_font(25, True)
+            draw.text((cx0 + 166, cy0 + 33), "MERIDIAN WORLD NEWS", font=f_brand, fill=(15, 23, 42))
+            f_dom = load_font(24, True)
+            dom_txt = "mwnwire.live"
+            dom_w = int(draw.textlength(dom_txt, font=f_dom))
+            draw.text((cx1 - 36 - dom_w, cy0 + 35), dom_txt, font=f_dom, fill=(200, 16, 46))
+            draw.line([(cx0 + 36, cy0 + 82), (cx1 - 36, cy0 + 82)], fill=(203, 213, 225), width=2)
+            draw.rectangle([cx0 + 36, cy0 + 81, cx0 + 166, cy0 + 85], fill=(200, 16, 46))
+        else:
+            # Independent Creator Card Header (no MWN / mwnwire.live branding)
+            acc_rgb = hex_rgb(th["accent"])
+            f_box = load_font(20, True)
+            pill_lbl = ch.get("badge", ch["name"]).upper()
+            bw = int(draw.textlength(pill_lbl, font=f_box))
+            pill_w = min(320, bw + 32)
+            draw.rounded_rectangle([cx0 + 36, cy0 + 24, cx0 + 36 + pill_w, cy0 + 68], radius=6, fill=acc_rgb)
+            draw.text((cx0 + 52, cy0 + 35), pill_lbl, font=f_box, fill=(255, 255, 255))
+            f_brand = load_font(24, True)
+            draw.text((cx0 + 52 + pill_w, cy0 + 34), ch["name"].upper(), font=f_brand, fill=(15, 23, 42))
+            draw.line([(cx0 + 36, cy0 + 82), (cx1 - 36, cy0 + 82)], fill=(203, 213, 225), width=2)
+            draw.rectangle([cx0 + 36, cy0 + 81, cx0 + 36 + pill_w, cy0 + 85], fill=acc_rgb)
 
         # Body quote with animated highlighter sweep
-        f_body, quote_lines = fit_text_lines(draw, scene.get("quote", ""), max_width=(cx1 - cx0 - 84), start_size=40, min_size=28, max_lines=6, bold=False)
+        quote_txt = strip_mwn_branding(scene.get("quote", ""), ch, channel_key)
+        f_body, quote_lines = fit_text_lines(draw, quote_txt, max_width=(cx1 - cx0 - 84), start_size=40, min_size=28, max_lines=6, bold=False)
         hl_idx = min(1, len(quote_lines) - 1)
         sweep = min(1.0, t_norm * 2.0)
         sweep = sweep * sweep * (3.0 - 2.0 * sweep)
@@ -810,16 +887,17 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
 
         # Subtle source attribution in bottom-left footer
         f_foot = load_font(22, False)
-        draw.text((cx0 + 42, cy1 - 46), f"Source: {source} · MWN Report", font=f_foot, fill=(100, 116, 139))
+        foot_lbl = f"Source: {source} · MWN Report" if ck_norm == "mwn" else f"Source: {source} · {ch['name']}"
+        draw.text((cx0 + 42, cy1 - 46), foot_lbl, font=f_foot, fill=(100, 116, 139))
 
         # Callout pill cleanly below card
-        pill_txt = scene.get("callout", "Key Takeaway")
+        pill_txt = strip_mwn_branding(scene.get("callout", "Key Takeaway"), ch, channel_key)
         f_pill, pill_lines = fit_text_lines(draw, pill_txt, max_width=W - 180, start_size=34, min_size=24, max_lines=1, bold=True)
         pw = int(draw.textlength(pill_lines[0], font=f_pill))
         px0 = (W - pw) // 2
         draw.rounded_rectangle([px0 - 32, cy1 + 26, px0 + pw + 32, cy1 + 92], radius=14, fill=hex_rgb(th["accent"]))
         draw.text((px0, cy1 + 40), pill_lines[0], font=f_pill, fill=(255, 255, 255))
-        draw_subtitle(draw, ch, scene["narration"], t_norm)
+        draw_subtitle(draw, ch, strip_mwn_branding(scene["narration"], ch, channel_key), t_norm)
         draw_credit(draw, source, mode=mode)
         draw_progress_bar(draw, ch, global_prog)
         return canvas
@@ -831,10 +909,10 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         p = smooth_ken_burns(photo, W, top_h, t_norm, zoom_end=1.10, pan_x=0.03)
         canvas.paste(p, (0, 0))
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         slide = int((1.0 - min(1.0, t_norm * 4.5)) ** 2 * 36)
         # Bold accent stat/breaking pill straddling the photo bottom border
-        stat_txt = scene.get("stat", "BREAKING")
+        stat_txt = resolve_stat_label(ch, scene, channel_key, title=title)
         f_stat = load_font(72 if len(stat_txt) <= 10 else 56, True)
         sw = int(draw.textlength(stat_txt, font=f_stat))
         pill_w = min(W - 120, max(360, sw + 96))
@@ -848,7 +926,7 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         is_light_card = _is_light_color(card_bg_rgb)
         draw.rounded_rectangle([54, cy, W - 54, cy + 410], radius=20, fill=card_bg_rgb)
         f_k = load_font(26, True)
-        k_txt = scene.get("kicker", "BY THE NUMBERS").upper()
+        k_txt = resolve_scene_kicker(ch, scene, channel_key, title=title, default_fallback="BY THE NUMBERS")
         if is_light_card:
             kw = int(draw.textlength(k_txt, font=f_k))
             draw.rounded_rectangle([88, cy + 24, min(W - 88, 124 + kw), cy + 68], radius=8, fill=hex_rgb(th["accent"]))
@@ -954,15 +1032,15 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         sec_im = photo2 or photo
         paste_rounded_photo(canvas, sec_im, (64, 246, W - 64, 514), t_norm, radius=20, border_col=hex_rgb(th["accent"]), pan_x=-0.03)
         draw = ImageDraw.Draw(canvas)
-        draw_badge(draw, ch, t_sec)
+        draw_badge(draw, ch, t_sec, channel_key=channel_key)
         f_title = load_font(50, True)
-        title_txt = scene.get("heading", "3 THINGS TO WATCH")
+        title_txt = strip_mwn_branding(scene.get("heading", "3 THINGS TO WATCH"), ch, channel_key)
         tw = int(draw.textlength(title_txt, font=f_title))
         draw.text(((W - tw) // 2, 170), title_txt, font=f_title, fill=(255, 255, 255))
 
-        pts = (scene.get("points") or ["Key development", "Immediate impact", "What happens next"])[:3]
+        pts = [strip_mwn_branding(p, ch, channel_key) for p in (scene.get("points") or ["Key development", "Immediate impact", "What happens next"])[:3]]
         while len(pts) < 3:
-            pts.append("Follow live updates on mwnwire.live")
+            pts.append("Follow live updates on mwnwire.live" if (channel_key or "").strip().lower() == "mwn" else f"Follow {ch['name']} for more explainers")
         layout = pick_points_layout(scene, variant=variant, title=title)
         card_bg_rgb = hex_rgb(th["card_bg"])
         is_light_card = _is_light_color(card_bg_rgb)
@@ -1128,9 +1206,9 @@ def render_scene_frame(ch: dict, scene: dict, photo: Image.Image, blurred_photo:
         return canvas
 
     # Unified high-contrast TV-news Outro (ALWAYS shows CTA box + synced subtitles, never blank!)
-    narr = (scene.get("narration") or "").strip()
+    narr = strip_mwn_branding((scene.get("narration") or "").strip(), ch, channel_key)
     draw = ImageDraw.Draw(canvas)
-    draw_badge(draw, ch, t_sec)
+    draw_badge(draw, ch, t_sec, channel_key=channel_key)
     text_col = (255, 255, 255)
 
     # Top-center debate prompt over live B-roll
