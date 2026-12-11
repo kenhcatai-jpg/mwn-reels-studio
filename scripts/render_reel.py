@@ -1145,31 +1145,31 @@ _MOOD_BED_PROFILES = {
         "roots": (82.41, 87.31, 98.00),
         "harm": ((1.0, 0.19), (1.189, 0.11), (1.498, 0.11), (2.0, 0.06)),
         "pulses": (1.87, 2.13),  # 112-128 BPM
-        "filters": ((720, 65), (840, 65)),
+        "filters": ((2400, 85), (2800, 90)),
     },
     "politics_dramatic": {
         "roots": (92.50, 110.00, 123.47),
         "harm": ((1.0, 0.18), (1.498, 0.13), (2.0, 0.09), (2.378, 0.05)),
         "pulses": (1.60, 1.80),  # 96-108 BPM
-        "filters": ((760, 65), (880, 70)),
+        "filters": ((2500, 85), (2900, 90)),
     },
     "tech_innovation": {
         "roots": (110.00, 130.81, 146.83),
         "harm": ((1.0, 0.17), (1.335, 0.12), (1.498, 0.10), (2.670, 0.06)),
         "pulses": (1.73, 1.97),  # 104-118 BPM
-        "filters": ((920, 75), (1080, 80)),
+        "filters": ((2800, 95), (3200, 100)),
     },
     "business_wire": {
         "roots": (98.00, 110.00, 130.81),
         "harm": ((1.0, 0.18), (1.498, 0.12), (2.0, 0.10), (2.997, 0.05)),
         "pulses": (1.53, 1.73),  # 92-104 BPM
-        "filters": ((800, 70), (940, 70)),
+        "filters": ((2600, 90), (3000, 95)),
     },
     "human_culture": {
         "roots": (116.54, 130.81, 146.83),
         "harm": ((1.0, 0.18), (1.260, 0.12), (1.498, 0.10), (1.888, 0.05)),
         "pulses": (1.27, 1.47),  # 76-88 BPM
-        "filters": ((660, 65), (760, 65)),
+        "filters": ((2400, 80), (2700, 85)),
     },
 }
 
@@ -1209,21 +1209,27 @@ def build_parametric_audio_bed(seed_text: str, channel_key: str = "") -> tuple[s
     pulse = prof["pulses"][(v // 3) % 2]
     lp_hz, hp_hz = prof["filters"][(v // 6) % 2]
     detune = 0.20 + (v % 4) * 0.06
-    vol_db = -24.0 - float(v % 3)
+    bed_lufs = -26.0
 
     l_terms = [
         f"{harm[0][1]}*sin(2*PI*{f0 * harm[0][0]:.2f}*t)",
         f"{harm[1][1]}*sin(2*PI*{f0 * harm[1][0]:.2f}*t)",
         f"{harm[2][1]}*sin(2*PI*{f0 * harm[2][0]:.2f}*t)",
         f"{harm[3][1]}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*sin(2*PI*{pulse:.2f}*t))",
+        f"0.11*sin(2*PI*{f0 * 3.0:.2f}*t)*exp(-7*mod(t*{pulse:.2f},1))",
+        f"0.08*sin(2*PI*{f0 * 4.0:.2f}*t)*exp(-9*mod(t*{pulse:.2f}+0.5,1))",
+        f"0.04*sin(2*PI*{f0 * 6.0:.2f}*t)*exp(-11*mod(t*{pulse:.2f},1))",
     ]
     r_terms = [
         f"{harm[0][1]}*sin(2*PI*{f0 * harm[0][0] + detune:.2f}*t)",
         f"{harm[1][1]}*sin(2*PI*{f0 * harm[1][0] + detune:.2f}*t)",
         f"{harm[2][1]}*sin(2*PI*{f0 * harm[2][0] + detune * 1.2:.2f}*t)",
         f"{harm[3][1]}*sin(2*PI*{f0 * harm[3][0]:.2f}*t)*(0.5+0.5*cos(2*PI*{pulse:.2f}*t))",
+        f"0.11*sin(2*PI*{f0 * 3.0 + detune:.2f}*t)*exp(-7*mod(t*{pulse:.2f},1))",
+        f"0.08*sin(2*PI*{f0 * 4.0 + detune * 1.3:.2f}*t)*exp(-9*mod(t*{pulse:.2f}+0.5,1))",
+        f"0.04*sin(2*PI*{f0 * 6.0 + detune * 1.5:.2f}*t)*exp(-11*mod(t*{pulse:.2f}+0.25,1))",
     ]
-    return "+".join(l_terms) + "|" + "+".join(r_terms), lp_hz, hp_hz, vol_db
+    return "+".join(l_terms) + "|" + "+".join(r_terms), lp_hz, hp_hz, bed_lufs
 
 
 def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png: Path | None = None, audio_wav: Path | None = None, broll_mp4: Path | None = None, broll_list: list[Path] | None = None):
@@ -1244,27 +1250,28 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     total_dur = total_frames / FPS
     fade_out_st = max(0.4, total_dur - 0.4)
 
-    bed_expr, lp_hz, hp_hz, bed_vol_db = build_parametric_audio_bed(full_hl or script_path.stem, channel_key)
-    print(f"[AUDIO BED] mood={classify_audio_mood(full_hl or script_path.stem, channel_key)} lp={lp_hz}Hz hp={hp_hz}Hz vol={bed_vol_db:.1f}dB")
+    bed_expr, lp_hz, hp_hz, bed_lufs = build_parametric_audio_bed(full_hl or script_path.stem, channel_key)
+    print(f"[AUDIO BED] mood={classify_audio_mood(full_hl or script_path.stem, channel_key)} lp={lp_hz}Hz hp={hp_hz}Hz target={bed_lufs:.1f}LUFS")
 
     cmd = [ffmpeg_bin, "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-"]
     if audio_wav and audio_wav.exists():
         fc = (
-            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11[voice];"
-            f"[2:a]lowpass=f={lp_hz},highpass=f={hp_hz},volume={bed_vol_db:.1f}dB,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[bed];"
-            f"[voice][bed]amix=inputs=2:duration=first:dropout_transition=0.3:normalize=0,alimiter=limit=0.95[aout]"
+            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11,asplit=2[v_sc][v_mix];"
+            f"[2:a]lowpass=f={lp_hz},highpass=f={hp_hz},loudnorm=I={bed_lufs:.1f}:TP=-3:LRA=9,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[bed];"
+            f"[bed][v_sc]sidechaincompress=threshold=0.04:ratio=3:attack=25:release=250[bed_duck];"
+            f"[v_mix][bed_duck]amix=inputs=2:duration=first:dropout_transition=0.3:normalize=0,alimiter=limit=0.95[aout]"
         )
         cmd += [
             "-i", str(audio_wav),
-            "-f", "lavfi", "-i", f"aevalsrc=exprs='{bed_expr}':s=48000:c=stereo",
+            "-f", "lavfi", "-i", f"aevalsrc=exprs='{bed_expr}':s=48000:c=stereo:d={total_dur + 1.0:.2f}",
             "-filter_complex", fc,
             "-map", "0:v:0", "-map", "[aout]",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
         ]
     else:
-        fc = f"[1:a]lowpass=f={lp_hz},highpass=f={hp_hz},volume={bed_vol_db:.1f}dB,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[aout]"
+        fc = f"[1:a]lowpass=f={lp_hz},highpass=f={hp_hz},loudnorm=I={bed_lufs:.1f}:TP=-3:LRA=9,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=0.4[aout]"
         cmd += [
-            "-f", "lavfi", "-i", f"aevalsrc=exprs='{bed_expr}':s=48000:c=stereo",
+            "-f", "lavfi", "-i", f"aevalsrc=exprs='{bed_expr}':s=48000:c=stereo:d={total_dur + 1.0:.2f}",
             "-filter_complex", fc,
             "-map", "0:v:0", "-map", "[aout]",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest",
