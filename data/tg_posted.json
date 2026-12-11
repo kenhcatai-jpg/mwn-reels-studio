@@ -58,5 +58,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-11T03:34:23.234476+00:00"
+  },
+  {
+    "message_id": 10,
+    "telegram_url": "https://t.me/mwnwire/10",
+    "story_url": "https://www.nytimes.com/2026/12/11/world/americas/us-cuba-blockade.html",
+    "article_url": "https://mwnwire.live/articles/what-to-know-about-the-u-s-blockade-of-cuba-b85993.html",
+    "title": "What to Know About the U.S. Blockade of Cuba",
+    "category": "Business",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-11T12:42:54.089006+00:00"
   }
 ]
