@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T09:08:32.791679+00:00",
+  "updated_at": "2026-12-11T18:04:36.013099+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -20,6 +20,26 @@
       "privacy_status": "public",
       "channel": "@mwnwire",
       "watch_url": "https://youtu.be/wEgjy0H1Cng"
+    },
+    {
+      "video_id": "yymJrjJFjxg",
+      "episode": "SH001",
+      "episode_folder_id": "1mpW_v5WCbOYn2esjfiTO7Wo044XSw30S",
+      "format": "9:16",
+      "parent_episode": null,
+      "published_at": "2026-12-11T18:04:36.013099+00:00",
+      "uploaded_at": "2026-12-11T18:04:36.013099+00:00",
+      "title": "6 Hours Into a Blackout: Why 5M Americans Need the 72-Hour Rule #Shorts",
+      "topic_arc": "US_Severe_Weather_El_Nino_Blackout_Readiness",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh001_ep002_blackout_rule",
+      "duration_seconds": 33.9,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/yymJrjJFjxg",
+      "first_comment_id": null
     }
   ]
 }
