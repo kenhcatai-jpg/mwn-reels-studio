@@ -130,6 +130,27 @@ def is_fb_referrer(name: str) -> bool:
     return ("facebook" in ref) or ref.startswith("fb_")
 
 
+def is_goatcounter_event(item: dict) -> bool:
+    """Return True if a GoatCounter /stats/hits item is a custom event rather than a real pageview."""
+    if not isinstance(item, dict):
+        return False
+    if item.get("event") is True:
+        return True
+    raw_path = (item.get("path") or "").strip()
+    if not raw_path:
+        return True
+    clean_path = raw_path.lower().lstrip("/")
+    if (
+        clean_path.startswith("event/")
+        or clean_path.startswith("pwa_install_click/")
+        or clean_path == "pwa_install_click"
+        or clean_path.startswith("elesurvivor")
+        or not raw_path.startswith("/")
+    ):
+        return True
+    return False
+
+
 def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
     """Pull real analytics from GoatCounter REST API v0."""
     site = site.strip().replace("https://", "").replace("http://", "").split(".")[0]
@@ -171,32 +192,53 @@ def fetch_goatcounter(site: str, token: str, days: int = 90) -> dict | None:
         return gc_request(url, path)
 
     tot_res = gc_get("/stats/total")
-    hits_res = gc_get("/stats/hits", "limit=50&daily=true")
+    hits_res = gc_get("/stats/hits", "limit=100&daily=true")
     refs_res = gc_get("/stats/toprefs", "limit=30")
     loc_res = gc_get("/stats/locations", "limit=20")
     size_res = gc_get("/stats/sizes", "limit=10")
 
-    # Top Pages + per-day pageviews from /stats/hits
+    # Top Pages + per-day real pageviews (excluding GoatCounter events) from /stats/hits
     top_pages = []
     pv_by_day: dict[str, int] = {}
+    ev_by_day: dict[str, int] = {}
     for h in hits_res.get("hits", []):
-        path = h.get("path", "/")
+        if is_goatcounter_event(h):
+            for st in h.get("stats", []):
+                d = (st.get("day") or "")[:10]
+                if d:
+                    ev_by_day[d] = ev_by_day.get(d, 0) + (
+                        int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or []))
+                    )
+            continue
+        path = (h.get("path") or "/").strip()
         title = h.get("title") or path
         count = int(h.get("count", 0))
-        top_pages.append({"path": path, "title": title, "views": count, "url": f"{SITE_URL}{path}" if path.startswith("/") else SITE_URL})
+        top_pages.append({
+            "path": path,
+            "title": title,
+            "views": count,
+            "url": f"{SITE_URL}{path}" if path.startswith("/") else SITE_URL,
+        })
         for st in h.get("stats", []):
             d = (st.get("day") or "")[:10]
             if d:
-                pv_by_day[d] = pv_by_day.get(d, 0) + (int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or [])))
+                pv_by_day[d] = pv_by_day.get(d, 0) + (
+                    int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or []))
+                )
 
-    # Daily unique visits from /stats/total + real pageviews from /stats/hits
+    # Daily real visits & pageviews (subtracting GoatCounter events from /stats/total)
     daily = []
     for st in tot_res.get("stats", []):
         d = (st.get("day") or "")[:10]
         if not d:
             continue
-        vis = int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or []))
-        pvs = max(vis, pv_by_day.get(d, 0))
+        raw_total = int(st.get("daily", 0)) or sum(int(x) for x in (st.get("hourly") or []))
+        ev_cnt = ev_by_day.get(d, 0)
+        real_pvs = pv_by_day.get(d, 0)
+        vis = max(0, raw_total - ev_cnt)
+        if vis == 0 and real_pvs > 0:
+            vis = real_pvs
+        pvs = max(vis, real_pvs)
         daily.append({"date": d, "visits": vis, "pageviews": pvs})
     daily.sort(key=lambda x: x["date"])
 
