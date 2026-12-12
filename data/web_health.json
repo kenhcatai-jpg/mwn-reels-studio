@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-12T23:34:02+07:00",
+  "updated_at": "2026-12-13T00:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 170,
+    "ttfb_ms": 146,
     "seo_score": 100,
     "published_articles": 348,
     "sitemap_urls": 374,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 170
+        "ms": 146
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 160,
+        "ms": 277,
         "detail": "374 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 159
+        "ms": 194
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 162,
+        "ms": 134,
         "detail": "20 mục"
       },
       {
@@ -121,6 +121,14 @@
       "date": "2026-12-12",
       "status_code": 200,
       "ttfb_ms": 170,
+      "seo_score": 100,
+      "published_articles": 348,
+      "sitemap_urls": 374
+    },
+    {
+      "date": "2026-12-13",
+      "status_code": 200,
+      "ttfb_ms": 146,
       "seo_score": 100,
       "published_articles": 348,
       "sitemap_urls": 374
@@ -581,8 +589,8 @@
       },
       {
         "date": "2026-12-12",
-        "visits": 39,
-        "pageviews": 39
+        "visits": 41,
+        "pageviews": 41
       },
       {
         "date": "2026-12-13",
@@ -641,7 +649,7 @@
       },
       {
         "date": "2026-12-12",
-        "visits": 3
+        "visits": 5
       }
     ],
     "channels": [
@@ -651,7 +659,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 139
+        "visits": 141
       },
       {
         "name": "Direct",
@@ -666,7 +674,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 74
+        "visits": 75
       },
       {
         "source": "Direct",
@@ -731,7 +739,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 204
+        "visits": 206
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -742,7 +750,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 135
+        "visits": 137
       },
       {
         "code": "VN",
@@ -862,16 +870,16 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html",
+        "title": "As El Nino menaces, NOAA debuts ocean forecast for northeast Pacific — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html"
+      },
+      {
         "path": "/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html",
         "title": "Mississippi Passes State Legislative Redistricting Plan in Bid to Help Republicans — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html"
-      },
-      {
-        "path": "/articles/democrats-question-kpmg-for-details-on-how-trump-uses-venezuelan-27384a.html",
-        "title": "Democrats Question KPMG for Details on How Trump Uses Venezuelan Oil Money — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/democrats-question-kpmg-for-details-on-how-trump-uses-venezuelan-27384a.html"
       }
     ]
   },
@@ -879,13 +887,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-12T23:34:21+07:00",
+    "updated_at": "2026-12-13T00:11:39+07:00",
     "summary": {
-      "total_views": 252,
-      "total_sessions": 227,
-      "total_engaged_sessions": 106,
-      "avg_session_duration_sec": 39.1,
-      "scroll_events": 76,
+      "total_views": 254,
+      "total_sessions": 229,
+      "total_engaged_sessions": 107,
+      "avg_session_duration_sec": 39.55,
+      "scroll_events": 77,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -898,11 +906,11 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 31,
-        "sessions": 30,
-        "engaged_sessions": 21,
-        "average_session_duration": 74.61,
-        "scroll_events": 26,
+        "screen_page_views": 32,
+        "sessions": 31,
+        "engaged_sessions": 22,
+        "average_session_duration": 78.05,
+        "scroll_events": 27,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 4,
@@ -1053,10 +1061,10 @@
         "alerts_state_changes": 0
       },
       "fb_atw": {
-        "sessions": 14,
+        "sessions": 15,
         "engaged_sessions": 7,
-        "avg_duration_sec": 14.32,
-        "event_count": 59,
+        "avg_duration_sec": 13.36,
+        "event_count": 62,
         "conversions": 0,
         "custom_conversions": 2,
         "elesurvivor_clicks": 0,
@@ -1252,13 +1260,13 @@
         "engaged_sessions": 2
       },
       {
-        "state": "Massachusetts",
+        "state": "New Jersey",
         "sessions": 2,
-        "engaged_sessions": 1
+        "engaged_sessions": 2
       },
       {
-        "state": "Arizona",
-        "sessions": 1,
+        "state": "Massachusetts",
+        "sessions": 2,
         "engaged_sessions": 1
       }
     ],

@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12T23:34:21+07:00",
+  "updated_at": "2026-12-13T00:11:39+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 252,
-    "total_sessions": 227,
-    "total_engaged_sessions": 106,
-    "avg_session_duration_sec": 39.1,
-    "scroll_events": 76,
+    "total_views": 254,
+    "total_sessions": 229,
+    "total_engaged_sessions": 107,
+    "avg_session_duration_sec": 39.55,
+    "scroll_events": 77,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -22,11 +22,11 @@
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 31,
-      "sessions": 30,
-      "engaged_sessions": 21,
-      "average_session_duration": 74.61,
-      "scroll_events": 26,
+      "screen_page_views": 32,
+      "sessions": 31,
+      "engaged_sessions": 22,
+      "average_session_duration": 78.05,
+      "scroll_events": 27,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 4,
@@ -996,6 +996,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/robloxs-ai-game-making-tool-is-rolling-out-in-the-us-1a5852.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1147,10 +1160,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 14,
+      "sessions": 15,
       "engaged_sessions": 7,
-      "avg_duration_sec": 14.32,
-      "event_count": 59,
+      "avg_duration_sec": 13.36,
+      "event_count": 62,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -1283,10 +1296,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 28,
-      "engaged_sessions": 25,
-      "avg_duration_sec": 95.58,
-      "event_count": 183,
+      "sessions": 29,
+      "engaged_sessions": 26,
+      "avg_duration_sec": 98.53,
+      "event_count": 189,
       "conversions": 0
     },
     {
@@ -1319,10 +1332,10 @@
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 14,
+      "sessions": 15,
       "engaged_sessions": 7,
-      "avg_duration_sec": 14.32,
-      "event_count": 59,
+      "avg_duration_sec": 13.36,
+      "event_count": 62,
       "conversions": 0
     },
     {
@@ -1456,13 +1469,13 @@
       "engaged_sessions": 2
     },
     {
-      "state": "Massachusetts",
+      "state": "New Jersey",
       "sessions": 2,
-      "engaged_sessions": 1
+      "engaged_sessions": 2
     },
     {
-      "state": "Arizona",
-      "sessions": 1,
+      "state": "Massachusetts",
+      "sessions": 2,
       "engaged_sessions": 1
     }
   ]
