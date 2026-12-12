@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T20:25:21+07:00",
+  "updated_at": "2026-12-12T08:25:19+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -27,11 +27,11 @@
     "subscribers_total": 1,
     "subscribers_gained_28d": 1,
     "subscribers_lost_28d": 0,
-    "views_28d": 1,
-    "watch_hours_28d": 0.03,
-    "watch_minutes_28d": 2,
-    "avg_view_duration_sec_28d": 149,
-    "avg_view_percentage_28d": 99.09,
+    "views_28d": 3,
+    "watch_hours_28d": 0.1,
+    "watch_minutes_28d": 6,
+    "avg_view_duration_sec_28d": 131,
+    "avg_view_percentage_28d": 87.0,
     "likes_28d": 0,
     "comments_28d": 0,
     "web_visits_28d": 0,
@@ -42,12 +42,6 @@
     "alerts_pageviews_28d": 0
   },
   "daily_28d": [
-    {
-      "date": "2026-11-13",
-      "views": 0,
-      "watch_hours": 0.0,
-      "subscribers_gained": 0
-    },
     {
       "date": "2026-11-14",
       "views": 0,
@@ -197,9 +191,43 @@
       "views": 1,
       "watch_hours": 0.03,
       "subscribers_gained": 1
+    },
+    {
+      "date": "2026-12-09",
+      "views": 2,
+      "watch_hours": 0.07,
+      "subscribers_gained": 0
     }
   ],
   "videos": [
+    {
+      "video_id": "yymJrjJFjxg",
+      "episode": "SH001",
+      "format": "9:16",
+      "parent_episode": "EP002",
+      "published_at": "2026-12-11T18:04:36.013099+00:00",
+      "title": "6 Hours Into a Blackout: Why 5M Americans Need the 72-Hour Rule #Shorts",
+      "watch_url": "https://youtu.be/yymJrjJFjxg",
+      "privacy_status": "public",
+      "duration_seconds": 33.9,
+      "topic_arc": "US_Severe_Weather_El_Nino_Blackout_Readiness",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh001_ep002_blackout_rule",
+      "impressions": null,
+      "ctr_pct": null,
+      "views": 0,
+      "watch_hours": 0.0,
+      "avg_view_duration_sec": 0,
+      "avg_view_percentage": 0.0,
+      "retention_30s_pct": null,
+      "likes": 0,
+      "comments": 0,
+      "subscribers_gained": 0,
+      "web_visits": 0,
+      "web_users": 0,
+      "alerts_visits": 0
+    },
     {
       "video_id": "wEgjy0H1Cng",
       "episode": "EP002",
@@ -216,10 +244,10 @@
       "utm_campaign": "ep002_weather_grid",
       "impressions": null,
       "ctr_pct": null,
-      "views": 3,
-      "watch_hours": 0.0,
-      "avg_view_duration_sec": 0,
-      "avg_view_percentage": 0.0,
+      "views": 2,
+      "watch_hours": 0.07,
+      "avg_view_duration_sec": 122,
+      "avg_view_percentage": 80.96,
       "retention_30s_pct": null,
       "likes": 0,
       "comments": 0,
