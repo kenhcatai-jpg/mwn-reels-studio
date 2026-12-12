@@ -1714,10 +1714,12 @@ def main():
                 article_url = with_utm(raw_article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
                 if raw_article_url and raw_article_url in first_comment and "utm_source=" not in first_comment:
                     first_comment = first_comment.replace(raw_article_url, article_url)
-                allow_gear = (
-                    ck in ("usfd", "agw")
-                    and is_readiness_story({"title": q_item.get("title", ""), "summary": q_item.get("caption", ""), "category": ""})
-                )
+                is_readiness = is_readiness_story({
+                    "title": q_item.get("title", ""),
+                    "summary": q_item.get("caption", ""),
+                    "category": story.get("category", ""),
+                })
+                allow_gear = ck in ("usfd", "agw") and is_readiness
                 used_urls_this_run.add(story["url"])
                 used_titles_this_run.add(normalize_title(story.get("title", "")))
                 used_variants_this_run.add(variant)
@@ -2007,9 +2009,23 @@ def main():
                         print(f"  [PAGE TRUST] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m)")
                     elif link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
                         comment_body = first_comment
-                        if ck == "sr" and random.random() < 0.38:
-                            alerts_url = "https://mwnwire.live/alerts.html?utm_source=fb_sr&utm_medium=reel_comment&utm_campaign=sr"
-                            comment_body = re.sub(r"https?://[^\s]+", alerts_url, comment_body)
+                        use_alerts_tool = (
+                            ck == "sr"
+                            or (ck in ("agw", "sd", "usfd") and (allow_gear or is_readiness))
+                        )
+                        if use_alerts_tool and random.random() < 0.50:
+                            alerts_url = f"https://mwnwire.live/alerts.html?utm_source=fb_{ck}&utm_medium=reel_comment&utm_campaign={ck}"
+                            alerts_cta = f"Check live storm & power alerts for your state: {alerts_url}"
+                            if re.search(r"https?://(?:www\.)?mwnwire\.live/[^\s]+", comment_body):
+                                comment_body = re.sub(
+                                    r"(?i)(?:(?:read|full|check|see|more|details|story|report|guide|update)[^:\n]{0,30}:\s*)?https?://(?:www\.)?mwnwire\.live/[^\s]+",
+                                    alerts_cta,
+                                    comment_body,
+                                    count=1,
+                                )
+                            else:
+                                comment_body = f"{comment_body}\n{alerts_cta}".strip()
+                            print(f"  [ALERTS CTA] Routed Comment #1 to /alerts.html for {ck.upper()}")
                         clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", comment_body).strip()
                         target_ts = time.time() + delay_s
                         pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
