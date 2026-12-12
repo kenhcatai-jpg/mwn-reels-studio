@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T04:11:18+07:00",
+  "updated_at": "2026-12-13T06:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 134,
+    "ttfb_ms": 144,
     "seo_score": 100,
-    "published_articles": 351,
-    "sitemap_urls": 347,
+    "published_articles": 353,
+    "sitemap_urls": 349,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 134
+        "ms": 144
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 136,
-        "detail": "347 URL"
+        "ms": 138,
+        "detail": "349 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 75
+        "ms": 124
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 118,
+        "ms": 116,
         "detail": "20 mục"
       },
       {
@@ -128,10 +128,10 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 134,
+      "ttfb_ms": 144,
       "seo_score": 100,
-      "published_articles": 351,
-      "sitemap_urls": 347
+      "published_articles": 353,
+      "sitemap_urls": 349
     }
   ],
   "traffic": {
@@ -887,12 +887,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T04:11:34+07:00",
+    "updated_at": "2026-12-13T06:11:27+07:00",
     "summary": {
-      "total_views": 283,
-      "total_sessions": 256,
+      "total_views": 285,
+      "total_sessions": 258,
       "total_engaged_sessions": 112,
-      "avg_session_duration_sec": 36.01,
+      "avg_session_duration_sec": 35.76,
       "scroll_events": 84,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -919,10 +919,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 67,
-        "sessions": 52,
+        "screen_page_views": 69,
+        "sessions": 54,
         "engaged_sessions": 11,
-        "average_session_duration": 35.78,
+        "average_session_duration": 34.59,
         "scroll_events": 4,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1132,6 +1132,54 @@
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
       },
+      "fb_ss": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_cc": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_hg": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_pc": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
       "bsky": {
         "sessions": 1,
         "engaged_sessions": 1,
@@ -1189,7 +1237,7 @@
       },
       {
         "state": "North Carolina",
-        "sessions": 23,
+        "sessions": 24,
         "engaged_sessions": 13
       },
       {

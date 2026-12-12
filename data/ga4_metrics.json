@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T04:11:34+07:00",
+  "updated_at": "2026-12-13T06:11:27+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 283,
-    "total_sessions": 256,
+    "total_views": 285,
+    "total_sessions": 258,
     "total_engaged_sessions": 112,
-    "avg_session_duration_sec": 36.01,
+    "avg_session_duration_sec": 35.76,
     "scroll_events": 84,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 67,
-      "sessions": 52,
+      "screen_page_views": 69,
+      "sessions": 54,
       "engaged_sessions": 11,
-      "average_session_duration": 35.78,
+      "average_session_duration": 34.59,
       "scroll_events": 4,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1309,6 +1309,54 @@
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
+    "fb_ss": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "fb_cc": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "fb_hg": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "fb_pc": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
     "bsky": {
       "sessions": 1,
       "engaged_sessions": 1,
@@ -1380,10 +1428,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 67,
+      "sessions": 69,
       "engaged_sessions": 15,
-      "avg_duration_sec": 66.16,
-      "event_count": 315,
+      "avg_duration_sec": 64.35,
+      "event_count": 322,
       "conversions": 0
     },
     {
@@ -1512,7 +1560,7 @@
     },
     {
       "state": "North Carolina",
-      "sessions": 23,
+      "sessions": 24,
       "engaged_sessions": 13
     },
     {
