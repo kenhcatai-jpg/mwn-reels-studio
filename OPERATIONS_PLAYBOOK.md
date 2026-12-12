@@ -14,7 +14,7 @@
   - **Newsletter / Retention**: Beehiiv email capture + welcome sequence.
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
 - **Distribution Channels**:
-  - **Facebook Reels & Photo Posts**: 8 active Fanpages split across 2 isolated account clusters (`acc1`: `mwn, atw, msp, sd` — **currently `paused_until: 2027-01-12`** due to Meta 30-day posting/messaging restriction, all 4 `acc1` write workflows frozen; `acc2`: `am, sr, ed, mwnd` — **100% active**), plus **Cluster 3 (`acc3`) in `standby`** (`COMPOSIO_API_KEY_ACC3`, `data/posted_reels_acc3.json`; 4 planned niches: Tech/AI, Đời sống/Tiêu dùng, Thời tiết & Lưới điện, Phân tích tổng hợp 60s — not added to `channels.json` until 4 real Pages exist).
+  - **Facebook Reels & Photo Posts**: 12 Fanpages split across 3 isolated account clusters (`acc1`: `mwn, atw, msp, sd` — **currently `paused_until: 2027-01-12`** due to Meta 30-day posting/messaging restriction, all 4 `acc1` write workflows frozen; `acc2`: `am, sr, ed, mwnd` — **100% active**; `acc3`: `ss, cc, hg, pc` — **100% active**, replacing `acc1` capacity).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts; 70% Weather/Grid/Incidents + 30% US Breaking/Policy & Tech/Economy; 50-track `BGM_Library` on Drive).
   - **Bluesky**: `@mwnwire.live` (`data/bsky_strategy.json`).
 
@@ -32,6 +32,10 @@
 | `sr` | Stormline Ready | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `am_fenrir` | `SR` | U.S. severe weather, storm tracks, grid & home readiness |
 | `ed` | Everyday Dollar | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `af_sarah` | `ED` | U.S. household cost of living, bills, taxes, mortgages, recalls |
 | `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `graphic_novel_queue` (Gemini Drive) | `MWN DISPATCH` | Graphic Novel 9:16 Reels via `MWN_Facebook_GraphicNovel_Queue` (100% first-comment article link) |
+| `ss` | Silicon Shift | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_michael` | `TECH SHIFT` | AI, semiconductors, cybersecurity & Big Tech impact |
+| `cc` | Clear Cents Daily | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `af_nicole` | `MONEY BRIEF` | U.S. prices, bills, rates, housing & household finance |
+| `hg` | Home Grid Guide | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_onyx` | `GRID GUIDE` | U.S. power grid, outages, severe weather & 72h readiness |
+| `pc` | Plain Context | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `bf_isabella` | `PLAIN CONTEXT` | 60-second explainers on economy, infrastructure, weather & tech |
 
 ### Strict Brand Hygiene Rules
 1. **Zero Flagship Leakage on Satellites (`ck != "mwn"`)**: Satellite Reels, scripts, captions, lower-thirds, and Facebook auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. Each page speaks as an independent American creator/brand.

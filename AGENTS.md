@@ -10,9 +10,9 @@ Before editing any script, workflow, template, or data schema in `kenhcatai-jpg/
 
 1. **Strict Cluster Auth Isolation (Fail-Closed)**:
 
-   * Never fall back from `COMPOSIO_API_KEY_ACC2` to `COMPOSIO_API_KEY`.
+   * Never fall back across clusters (`COMPOSIO_API_KEY_ACC3` / `COMPOSIO_API_KEY_ACC2` / `COMPOSIO_API_KEY`).
 
-   * Never inject `COMPOSIO_API_KEY` (Cluster 1) into `daily-reels-acc2.yml` (Cluster 2).
+   * Never inject `COMPOSIO_API_KEY` (Cluster 1, paused until `2027-01-12`) into `daily-reels-acc2.yml` (Cluster 2) or `daily-reels-acc3.yml` (Cluster 3, active).
 
 2. **Pre-Render `live_pid` Guard**:
 
@@ -20,7 +20,7 @@ Before editing any script, workflow, template, or data schema in `kenhcatai-jpg/
 
 3. **Separated State Logs & Zero Write-Back**:
 
-   * `acc1` writes only to `data/posted_reels.json`; `acc2` writes only to `data/posted_reels_acc2.json`.
+   * `acc1` writes only to `data/posted_reels.json` (paused until `2027-01-12`); `acc2` writes only to `data/posted_reels_acc2.json`; `acc3` writes only to `data/posted_reels_acc3.json`.
 
    * Shared scripts (`followup_comment2.py`, `auto_reply.py`) read both logs via `load_all_posted_reels()` but must **never** write back into `posted_reels*.json`.
 
@@ -32,7 +32,7 @@ Before editing any script, workflow, template, or data schema in `kenhcatai-jpg/
 
 5. **Hard Niche Filters & Brand Hygiene**:
 
-   * Every satellite channel (`sd`, `msp`, `am`, `sr`, `ed`) must enforce its hard niche filter inside `passes_channel_hard_filter()` (covering both `ai_queue.json` and `news.json`).
+   * Every satellite channel (`sd`, `msp`, `am`, `sr`, `ed`, `ss`, `cc`, `hg`, `pc`) must enforce its hard niche filter inside `passes_channel_hard_filter()` (covering both `ai_queue.json` and `news.json`).
 
    * Satellite channels (`ck != "mwn"`) must never leak `MWN`, `Meridian World News`, `mwnwire`, or `BREAKING` in scripts, lower-thirds, captions, or replies.
 

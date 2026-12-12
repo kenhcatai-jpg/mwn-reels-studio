@@ -1382,12 +1382,12 @@ _validate_disjoint_bgm_pools()
 def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
     txt = (seed_text or "").lower()
     ck = (channel_key or "").strip().lower()
-    if ck in ("sd", "sr") or re.search(
+    if ck in ("sd", "sr", "hg") or re.search(
         r"\b(storm|hurricane|tornado|wildfire|blackout|outage|power grid|ercot|fema|earthquake|flood|blizzard|heatwave|emergency|evacuat|warning|alert|disaster|crisis|grid)\b",
         txt,
     ):
         return "tension_weather"
-    if ck in ("atw", "msp", "am", "ed") or re.search(
+    if ck in ("atw", "msp", "am", "ed", "ss", "cc") or re.search(
         r"\b(ai|artificial intelligence|chip|nvidia|semiconductor|openai|anthropic|google|apple|microsoft|tech|cyber|quantum|robot|space|nasa|rocket|startup|software|data center|fed|inflation|tariff|economy|market|stock|wall street|treasury|gdp|jobs|unemployment|mortgage|rate cut|bank|oil|gas price|recession|earnings|dollar|tax|budget|debt|wallet)\b",
         txt,
     ):
@@ -1420,6 +1420,26 @@ FALLBACK_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
         ("general_briefing.mp3", ("tech_economy", "general_briefing")),
         ("tech_economy.mp3", ("tech_economy", "investigative")),
         ("sd_calm_04.mp3", ("general_briefing", "investigative")),
+    ),
+    "ss": (
+        ("atw_signal_03.mp3", ("tech_economy", "breaking_news")),
+        ("tech_economy.mp3", ("tech_economy", "general_briefing")),
+        ("atw_doc_02.mp3", ("investigative", "general_briefing")),
+    ),
+    "cc": (
+        ("msp_market_03.mp3", ("tech_economy", "general_briefing")),
+        ("msp_brief_02.mp3", ("general_briefing", "breaking_news")),
+        ("sd_calm_04.mp3", ("investigative", "general_briefing")),
+    ),
+    "hg": (
+        ("agw_grid_03.mp3", ("tension_weather", "general_briefing")),
+        ("agw_storm_02.mp3", ("tension_weather", "breaking_news")),
+        ("agw_watch_04.mp3", ("tension_weather", "investigative")),
+    ),
+    "pc": (
+        ("general_briefing.mp3", ("general_briefing", "tech_economy")),
+        ("investigative.mp3", ("investigative", "breaking_news")),
+        ("sd_ambient_02.mp3", ("general_briefing", "investigative")),
     ),
 }
 
@@ -1602,7 +1622,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed", "ss", "cc", "hg", "pc"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)

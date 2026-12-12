@@ -23,6 +23,10 @@ VERIFIED_FALLBACKS = {
     "am": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "sr": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
     "ed": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
+    "ss": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
+    "cc": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
+    "hg": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
+    "pc": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
 }
 
 
@@ -42,13 +46,13 @@ def build_queries(headline: str, channel: str) -> tuple[str, str]:
         return "stadium football racing", "earth night stadium"
     if any(k in h for k in ("dolphin", "ocean", "climate", "nepal", "scotland", "wildlife")):
         return "ocean waves nature", "ocean earth climate"
-    if channel in ("sd", "sr"):
+    if channel in ("sd", "sr", "hg"):
         return "power lines storm weather", "storm clouds lightning"
-    if channel == "atw":
+    if channel in ("atw", "ss"):
         return "data center server technology", "futuristic circuit microchip"
     if channel == "msp":
         return "wall street finance personal finance", "city lights earth night"
-    if channel == "ed":
+    if channel in ("ed", "cc"):
         if any(k in h for k in ("grocer", "food", "supermarket", "egg", "meat", "milk")):
             return "supermarket grocery shopping prices", "city lights earth night"
         if any(k in h for k in ("housing", "mortgage", "rent", "home", "house")):
@@ -501,7 +505,7 @@ def download_broll(
             if c["url"] not in {u for u, _ in ordered_urls}:
                 ordered_urls.append((c["url"], c["source"]))
     if len(saved) + len(ordered_urls) < count:
-        sec_q = "city aerial traffic night" if channel not in ("sd", "sr") else "storm clouds lightning dark"
+        sec_q = "city aerial traffic night" if channel not in ("sd", "sr", "hg") else "storm clouds lightning dark"
         sec_cands = search_pexels_candidates(sec_q) + search_pixabay_candidates(sec_q) + search_coverr_candidates(sec_q)
         random.shuffle(sec_cands)
         for c in sec_cands:
@@ -558,7 +562,7 @@ def download_broll(
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed", "ss", "cc", "hg", "pc"])
     ap.add_argument("--headline", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--count", type=int, default=1)

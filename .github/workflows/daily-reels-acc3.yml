@@ -11,9 +11,9 @@ on:
         default: false
         type: boolean
       channels:
-        description: "Comma-separated Cluster 3 channels (leave empty while standby)"
+        description: "Comma-separated Cluster 3 channels (default: ss,cc,hg,pc)"
         required: false
-        default: ""
+        default: "ss,cc,hg,pc"
         type: string
       dry_run:
         description: "Dry run without publishing to Facebook"
@@ -39,7 +39,7 @@ jobs:
           python-version: "3.11"
       - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
         run: pip install -r requirements.txt
-      - name: Run Cluster 3 Reels pipeline (acc3 standby)
+      - name: Run Cluster 3 Reels pipeline (ss, cc, hg, pc)
         env:
           COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -57,10 +57,7 @@ jobs:
           GDRIVE_BGM_FOLDER_ID: ${{ vars.GDRIVE_BGM_FOLDER_ID || secrets.GDRIVE_BGM_FOLDER_ID }}
         run: |
           CHS="${{ inputs.channels }}"
-          if [ -z "$CHS" ]; then
-            echo "[ACC3 STANDBY] No acc3 channels configured yet; exiting cleanly."
-            exit 0
-          fi
+          if [ -z "$CHS" ]; then CHS="ss,cc,hg,pc"; fi
           EXTRA_FLAGS=""
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             EXTRA_FLAGS="--dry-run"

@@ -28,11 +28,11 @@
       "channels": ["am", "sr", "ed", "mwnd"]
     },
     "acc3": {
-      "status": "standby",
+      "status": "active",
       "composio_key_env": "COMPOSIO_API_KEY_ACC3",
       "dedup_group": "cluster3",
       "posted_log_path": "data/posted_reels_acc3.json",
-      "channels": [],
+      "channels": ["ss", "cc", "hg", "pc"],
       "planned_niches": [
         "Tech/AI",
         "Đời sống/Tiêu dùng",
@@ -46,7 +46,7 @@
     "satellite_forbidden_terms": ["MWN", "Meridian World News", "mwnwire", "BREAKING", "NEWS FLASH", "LIVE ALERT"],
     "allow_urls_in_reel_caption": false,
     "allow_elesurvivor_only_on_readiness": true,
-    "readiness_allowed_channels": ["mwn", "sd", "sr"]
+    "readiness_allowed_channels": ["mwn", "sd", "sr", "hg"]
   },
   "seo_rules": {
     "internal_links_per_article": 2,

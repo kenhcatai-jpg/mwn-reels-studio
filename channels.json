@@ -324,5 +324,261 @@
     "page_id_verified": true,
     "url": "https://www.facebook.com/MWNDispatch/",
     "cta_line": "Follow MWN Dispatch for daily visual stories"
+  },
+  "ss": {
+    "enabled": true,
+    "account_group": "acc3",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+    "dedup_group": "cluster3",
+    "pipeline_mode": "reels",
+    "name": "Silicon Shift",
+    "badge": "TECH SHIFT",
+    "default_kicker": "TECH SHIFT",
+    "creator_kickers": ["TECH SHIFT", "AI BRIEF", "SILICON WATCH"],
+    "page_id": "1438934415976685",
+    "page_id_verified": true,
+    "url": "https://www.facebook.com/1438934415976685",
+    "utm_source": "fb_ss",
+    "kokoro_voice": "am_michael",
+    "kokoro_speed": 1.03,
+    "preferred_categories": ["Innovation", "Business", "Tech"],
+    "writing_style": "Sharp, grounded American AI & semiconductor creator: unpacks chip breakthroughs, Big Tech shifts, cybersecurity risks, and how tech changes hit U.S. jobs and household costs — zero mention of MWN or breaking-news jargon.",
+    "cta_line": "Save this brief · Follow Silicon Shift for daily AI & tech explainers",
+    "niche_rule": "ONLY AI, semiconductors/chips, Big Tech (Nvidia, OpenAI, Anthropic, Apple, Google, Meta, Microsoft, Tesla), data centers, cybersecurity, robotics, cloud/compute, or how major tech shifts impact U.S. jobs and consumer costs. STRICTLY REJECT sports, celebrity gossip, or non-tech politics.",
+    "theme": {
+      "mode": "silicon_indigo",
+      "bg": "#070B19",
+      "card_bg": "#111833",
+      "card_text": "#F0F9FF",
+      "accent": "#38BDF8",
+      "accent_dark": "#0284C7",
+      "highlight": "#818CF8",
+      "sub_bg": "#040711",
+      "sub_accent": "#7DD3FC"
+    },
+    "launch_date": "2026-12-13",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 2,
+        "link_comment_prob": 0.15,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 3,
+        "link_comment_prob": 0.45,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 0.80,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "stage": "full_d15_plus"
+      }
+    ]
+  },
+  "cc": {
+    "enabled": true,
+    "account_group": "acc3",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+    "dedup_group": "cluster3",
+    "pipeline_mode": "reels",
+    "name": "Clear Cents Daily",
+    "badge": "MONEY BRIEF",
+    "default_kicker": "MONEY BRIEF",
+    "creator_kickers": ["MONEY BRIEF", "WALLET CHECK", "HOUSEHOLD COST"],
+    "page_id": "1392553343951123",
+    "page_id_verified": true,
+    "url": "https://www.facebook.com/1392553343951123",
+    "utm_source": "fb_cc",
+    "kokoro_voice": "af_nicole",
+    "kokoro_speed": 1.02,
+    "preferred_categories": ["Business", "US", "US & Canada", "Economy", "Personal Finance"],
+    "writing_style": "Clear, practical American household-finance & cost-of-living creator: opens with exact dollar impact on U.S. families, groceries, rent/mortgages, utility bills, rates, or paychecks — zero mention of MWN or breaking-news jargon.",
+    "cta_line": "Save this breakdown · Follow Clear Cents Daily for daily household money briefs",
+    "niche_rule": "ONLY U.S. personal finance, cost of living, grocery inflation, housing/mortgage/rent, interest rates, taxes, household bills, paychecks/wages, retirement/Social Security/401k, and U.S. consumer product recalls. STRICTLY REJECT foreign local UK/AU stories without U.S. impact, foreign geopolitics, pure weather/grid alerts without wallet impact, or sports/celebrity news.",
+    "theme": {
+      "mode": "clearcents_amber",
+      "bg": "#140F07",
+      "card_bg": "#241A0C",
+      "card_text": "#FFFBEB",
+      "accent": "#F59E0B",
+      "accent_dark": "#B45309",
+      "highlight": "#FCD34D",
+      "sub_bg": "#0B0804",
+      "sub_accent": "#FBBF24"
+    },
+    "launch_date": "2026-12-13",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 2,
+        "link_comment_prob": 0.15,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 3,
+        "link_comment_prob": 0.45,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 0.80,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "stage": "full_d15_plus"
+      }
+    ]
+  },
+  "hg": {
+    "enabled": true,
+    "account_group": "acc3",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+    "dedup_group": "cluster3",
+    "pipeline_mode": "reels",
+    "name": "Home Grid Guide",
+    "badge": "GRID GUIDE",
+    "default_kicker": "GRID GUIDE",
+    "creator_kickers": ["GRID GUIDE", "POWER WATCH", "72H READY"],
+    "page_id": "1452019097996971",
+    "page_id_verified": true,
+    "url": "https://www.facebook.com/1452019097996971",
+    "utm_source": "fb_hg",
+    "kokoro_voice": "am_onyx",
+    "kokoro_speed": 1.02,
+    "preferred_categories": ["Readiness", "Earth", "US & Canada"],
+    "writing_style": "Calm, practical American power-grid, severe-weather & 72-hour home readiness creator: explains outage risks, storm tracks, utility-rate spikes, and concrete household backup steps in plain language — zero mention of MWN or breaking-news jargon.",
+    "cta_line": "Save this guide · Follow Home Grid Guide for grid & storm readiness updates",
+    "niche_rule": "ONLY U.S. extreme weather (storms, hurricanes, tornadoes, blizzards, floods, heatwaves, wildfires), power outages, grid reliability & alerts (ERCOT, PJM, power lines, transformers), state electric/utility bill spikes, NOAA/NWS/FEMA advisories, and practical 72-hour household emergency readiness steps. STRICTLY REJECT foreign local disasters without U.S. impact, sports, or celebrity news.",
+    "theme": {
+      "mode": "homegrid_teal",
+      "bg": "#061515",
+      "card_bg": "#0D2626",
+      "card_text": "#F0FDFA",
+      "accent": "#2DD4BF",
+      "accent_dark": "#0F766E",
+      "highlight": "#5EEAD4",
+      "sub_bg": "#030D0D",
+      "sub_accent": "#14B8A6"
+    },
+    "launch_date": "2026-12-13",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 2,
+        "link_comment_prob": 0.15,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 3,
+        "link_comment_prob": 0.45,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 0.80,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "stage": "full_d15_plus"
+      }
+    ]
+  },
+  "pc": {
+    "enabled": true,
+    "account_group": "acc3",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+    "dedup_group": "cluster3",
+    "pipeline_mode": "reels",
+    "name": "Plain Context",
+    "badge": "PLAIN CONTEXT",
+    "default_kicker": "PLAIN CONTEXT",
+    "creator_kickers": ["PLAIN CONTEXT", "60S EXPLAINER", "THE CONTEXT"],
+    "page_id": "1530560513468874",
+    "page_id_verified": true,
+    "url": "https://www.facebook.com/1530560513468874",
+    "utm_source": "fb_pc",
+    "kokoro_voice": "bf_isabella",
+    "kokoro_speed": 1.01,
+    "preferred_categories": ["Business", "Innovation", "Earth", "US & Canada", "World"],
+    "writing_style": "Calm, crystal-clear 60-second explainer creator covering U.S. economy, infrastructure, weather, and technology: distills complex shifts into plain English with zero hype, zero partisan drama, and zero mention of MWN.",
+    "cta_line": "Share this explainer · Follow Plain Context for 60-second daily breakdowns",
+    "niche_rule": "60-second plain-English explainers on economy, infrastructure, weather, and technology. STRICTLY REJECT religious/partisan culture-war drama, sports, celebrity gossip, or graphic crime.",
+    "theme": {
+      "mode": "plain_violet",
+      "bg": "#0D0B1A",
+      "card_bg": "#181430",
+      "card_text": "#F5F3FF",
+      "accent": "#A78BFA",
+      "accent_dark": "#6D28D9",
+      "highlight": "#C4B5FD",
+      "sub_bg": "#070610",
+      "sub_accent": "#8B5CF6"
+    },
+    "launch_date": "2026-12-13",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 2,
+        "link_comment_prob": 0.15,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 3,
+        "link_comment_prob": 0.45,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 0.80,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "stage": "full_d15_plus"
+      }
+    ]
   }
 }
