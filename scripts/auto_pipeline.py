@@ -339,6 +339,20 @@ SD_TOPIC_RE = re.compile(
     re.IGNORECASE,
 )
 
+MSP_TOPIC_RE = re.compile(
+    r"\b("
+    r"econom(?:y|ic|ics)|inflation|prices?|markets?|stocks?|wall street|"
+    r"fed(?:eral reserve)?|interest rates?|rate cuts?|rate hikes?|"
+    r"jobs?|wages?|paychecks?|layoffs?|unemployment|hiring|"
+    r"housing|mortgages?|rent|rents|real estate|"
+    r"tax(?:es|payers?)?|tariffs?|trade|"
+    r"grocer(?:y|ies)|utility bills?|electric(?:ity)? bills?|energy costs?|gas prices?|oil prices?|"
+    r"credit|debt|loans?|retire(?:ment)?|401k|social security|"
+    r"consumers?|banks?|banking|retail|recession|earnings|cost of living|household bills?"
+    r")\b",
+    re.IGNORECASE,
+)
+
 
 def is_readiness_story(story: dict) -> bool:
     cat = (story.get("category") or "").strip()
@@ -389,7 +403,7 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
         if not has_us_geo and cat != "Readiness":
             return False, "usfd_missing_us_geo"
 
-    if ck in ("sd", "msp"):
+    if ck == "sd":
         if AGW_WILDLIFE_RE.search(title_summary) and not re.search(
             r"\b(blackout|outage|power grid|hurricane|tornado|wildfire|emergency|evacuat)\b", title_summary, re.IGNORECASE
         ):
@@ -402,6 +416,10 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
             return False, "sd_missing_us_geo"
         if not SD_TOPIC_RE.search(title_summary) and cat != "Readiness":
             return False, "sd_missing_readiness_topic"
+
+    if ck == "msp":
+        if cat not in {"Business", "Economy", "Markets", "Personal Finance"} and not MSP_TOPIC_RE.search(title_summary):
+            return False, "msp_missing_finance_topic"
 
     return True, "ok"
 
