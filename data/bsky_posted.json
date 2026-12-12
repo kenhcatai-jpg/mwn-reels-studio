@@ -504,5 +504,16 @@
     "style": "wire_sharp",
     "text": "Bill Gates, Prince Harry, and Emmanuel Macron are among several world leaders whose passport data was exposed after a researcher breached border systems in six nations. The hack creates a massive liability for the private firms managing state biometric data.",
     "posted_at": "2026-12-12T12:31:50.246760+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4ia7wyzdc2t",
+    "cid": "bafyreib567uyag2o75hgx264jbtcs44ybhnstiu6vaa2retflq7n376uki",
+    "story_url": "https://www.bbc.co.uk/news/articles/cwgkl47djn35o?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/ryanair-reports-data-breach-affecting-half-a-million-passengers-1bbc58.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_world&utm_content=stakes_brief",
+    "title": "Ryanair and Jet2 hit by data breach on 575,000 passengers",
+    "category": "World",
+    "style": "stakes_brief",
+    "text": "Ryanair and Jet2 are reeling from a massive data breach exposing the personal information of 575,000 passengers. The security failure leaves over half a million travelers vulnerable to fraud and subjects the airlines to heavy fines under European law.",
+    "posted_at": "2026-12-12T15:34:52.630078+00:00"
   }
 ]
