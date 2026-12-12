@@ -72,6 +72,23 @@ def parse_insights_map(resp: dict, use_sum: bool = False) -> dict[str, int]:
     return out
 
 
+def parse_vn_date(ts: str) -> str:
+    s = str(ts or "").strip()
+    if not s:
+        return ""
+    try:
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        elif len(s) >= 5 and s[-5] in ("+", "-") and s[-3] != ":":
+            s = s[:-2] + ":" + s[-2:]
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(VN_TZ).strftime("%Y-%m-%d")
+    except Exception:
+        return ""
+
+
 def main():
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
     if not comp_key:
@@ -85,6 +102,53 @@ def main():
 
     now_vn = datetime.now(VN_TZ)
     today_str = now_vn.strftime("%Y-%m-%d")
+    cutoff_14d = (now_vn - timedelta(days=14)).strftime("%Y-%m-%d")
+
+    snap_path = Path("data/post_snapshots.json")
+    if snap_path.exists():
+        try:
+            snap = json.loads(snap_path.read_text(encoding="utf-8"))
+        except Exception:
+            snap = {"updated_at": "", "baseline_date": "", "pages": {}}
+    else:
+        snap = {"updated_at": "", "baseline_date": "", "pages": {}}
+
+    prev_baseline = str(snap.get("baseline_date") or "").strip()
+    is_bootstrap = not prev_baseline
+    is_rollover = bool(prev_baseline) and prev_baseline != today_str
+
+    if is_rollover:
+        for _pid, pstate in (snap.get("pages") or {}).items():
+            latest_map = pstate.get("latest_lifetime") or {}
+            pstate["prev_day_lifetime"] = {
+                oid: dict(vals) for oid, vals in latest_map.items() if isinstance(vals, dict)
+            }
+            if len(latest_map) > 60:
+                sorted_oids = sorted(
+                    latest_map.keys(),
+                    key=lambda oid: (
+                        str((latest_map[oid] or {}).get("last_seen", "")),
+                        str((latest_map[oid] or {}).get("created_date", "")),
+                    ),
+                    reverse=True,
+                )
+                keep = set(sorted_oids[:60])
+                for oid in sorted_oids[60:]:
+                    last_seen = str((latest_map[oid] or {}).get("last_seen", ""))
+                    if last_seen >= cutoff_14d:
+                        keep.add(oid)
+                pstate["latest_lifetime"] = {oid: latest_map[oid] for oid in keep if oid in latest_map}
+                pstate["prev_day_lifetime"] = {
+                    oid: pstate["prev_day_lifetime"][oid]
+                    for oid in keep
+                    if oid in pstate["prev_day_lifetime"]
+                }
+        snap["baseline_date"] = today_str
+    elif is_bootstrap:
+        snap["baseline_date"] = today_str
+
+    prev_today = next((d for d in hist.get("daily", []) if d.get("date") == today_str), None)
+    prev_today_by_page = (prev_today.get("by_page") or {}) if prev_today else {}
 
     monitored_pages = dict(channels)
     for ek, ev in EXTRA_DASHBOARD_PAGES.items():
@@ -92,10 +156,6 @@ def main():
             monitored_pages[ek] = ev
 
     pages_out = []
-    total_reach_today = 0
-    total_views_today = 0
-    total_eng_today = 0
-    total_followers = 0
 
     for ck, ch in monitored_pages.items():
         pid = ch["page_id"]
@@ -127,15 +187,16 @@ def main():
             pass
 
         # 3. Per-post/Reel real views, unique reach, reactions & comments (works even on brand-new Pages!)
-        post_ids = []
+        post_items = []
         try:
-            posts = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": pid, "limit": 15})
+            posts = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": pid, "limit": 30})
             pdata = posts["data"]["results"][0]["response"]["data"].get("data", [])
             for p in pdata:
                 if p.get("id"):
-                    post_ids.append(str(p["id"]))
+                    post_items.append((str(p["id"]), parse_vn_date(p.get("created_time", ""))))
         except Exception:
             pdata = []
+        post_items = post_items[:30]
 
         state_file = ch.get("state_file")
         if state_file and Path(state_file).exists():
@@ -147,12 +208,23 @@ def main():
         else:
             local_cnt = len([r for r in posted_reels if r.get("channel") == ck])
         post_cnt = max(len(pdata), local_cnt)
-        agg_views = 0
-        agg_reach = 0
-        agg_eng = 0
 
-        for obj_id in post_ids[:10]:
+        pstate = snap.setdefault("pages", {}).setdefault(pid, {
+            "channel": ck,
+            "name": ch["name"],
+            "prev_day_lifetime": {},
+            "latest_lifetime": {},
+        })
+        pstate["channel"] = ck
+        pstate["name"] = ch["name"]
+        prev_map = pstate.setdefault("prev_day_lifetime", {})
+        latest_map = pstate.setdefault("latest_lifetime", {})
+
+        for obj_id, created_date in post_items:
             post_reactions = 0
+            pv = 0
+            pr = 0
+            real_c_cnt = 0
             try:
                 pi = mcp_exec(comp_key, "FACEBOOK_GET_POST_INSIGHTS", {
                     "post_id": obj_id,
@@ -163,67 +235,150 @@ def main():
                 pv = pmap.get("post_media_view", 0)
                 pr = pmap.get("post_total_media_view_unique", 0)
                 post_reactions = pmap.get("post_reactions_by_type_total", 0)
-                agg_views += pv
-                agg_reach += (pr if pr > 0 else pv)
             except Exception:
                 pass
-            if post_reactions > 0:
-                agg_eng += post_reactions
-            else:
+            if post_reactions <= 0:
                 try:
                     r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": obj_id})
-                    agg_eng += len(r1["data"]["results"][0]["response"]["data"].get("data", []))
+                    post_reactions = len(r1["data"]["results"][0]["response"]["data"].get("data", []))
                 except Exception:
                     pass
             try:
                 r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
                 c_list = r2["data"]["results"][0]["response"]["data"].get("data", [])
                 real_c = [c for c in c_list if str((c.get("from") or {}).get("id", "")) != str(pid)]
-                agg_eng += len(real_c)
+                real_c_cnt = len(real_c)
             except Exception:
                 pass
 
-        views = max(views, agg_views)
-        reach = max(reach, agg_reach)
-        eng = max(eng, agg_eng)
-        if views < reach:
-            views = reach
-        if reach == 0 and views > 0:
-            reach = views
+            fetched_reach = pr if pr > 0 else pv
+            fetched_views = max(pv, fetched_reach)
+            fetched_eng = post_reactions + real_c_cnt
+
+            old_latest = latest_map.get(obj_id) or {}
+            cur_reach = max(fetched_reach, int(old_latest.get("reach", 0)))
+            cur_views = max(fetched_views, int(old_latest.get("views", 0)), cur_reach)
+            cur_eng = max(fetched_eng, int(old_latest.get("engagement", 0)))
+            cdate = created_date or str(old_latest.get("created_date", ""))
+
+            latest_map[obj_id] = {
+                "reach": cur_reach,
+                "views": cur_views,
+                "engagement": cur_eng,
+                "created_date": cdate,
+                "last_seen": today_str,
+            }
+
+            if obj_id not in prev_map:
+                if cdate == today_str:
+                    prev_map[obj_id] = {
+                        "reach": 0,
+                        "views": 0,
+                        "engagement": 0,
+                        "created_date": cdate,
+                    }
+                else:
+                    prev_map[obj_id] = {
+                        "reach": cur_reach,
+                        "views": cur_views,
+                        "engagement": cur_eng,
+                        "created_date": cdate,
+                    }
+
+        daily_reach = 0
+        daily_views = 0
+        daily_eng = 0
+        for obj_id, cur in latest_map.items():
+            prev = prev_map.get(obj_id) or {"reach": 0, "views": 0, "engagement": 0}
+            d_r = max(0, int(cur.get("reach", 0)) - int(prev.get("reach", 0)))
+            d_v = max(0, int(cur.get("views", 0)) - int(prev.get("views", 0)))
+            d_e = max(0, int(cur.get("engagement", 0)) - int(prev.get("engagement", 0)))
+            d_v = max(d_v, d_r)
+            daily_reach += d_r
+            daily_views += d_v
+            daily_eng += d_e
+
+        active_oids = [oid for oid, _ in post_items]
+        if not active_oids:
+            active_oids = sorted(
+                latest_map.keys(),
+                key=lambda oid: (
+                    str((latest_map[oid] or {}).get("last_seen", "")),
+                    str((latest_map[oid] or {}).get("created_date", "")),
+                ),
+                reverse=True,
+            )[:30]
+
+        lifetime_reach = sum(int((latest_map.get(oid) or {}).get("reach", 0)) for oid in active_oids)
+        lifetime_views = sum(int((latest_map.get(oid) or {}).get("views", 0)) for oid in active_oids)
+        lifetime_eng = sum(int((latest_map.get(oid) or {}).get("engagement", 0)) for oid in active_oids)
+        lifetime_views = max(lifetime_views, lifetime_reach)
+
+        prev_page_fol = int((prev_today_by_page.get(pid) or {}).get("followers", 0))
+        followers = max(followers, prev_page_fol)
 
         pages_out.append({
             "channel": ck,
             "name": ch["name"],
             "page_id": pid,
             "url": ch.get("url") or f"https://www.facebook.com/{pid}",
-            "reach": reach,
-            "views": views,
-            "engagement": eng,
+            "reach": daily_reach,
+            "views": daily_views,
+            "engagement": daily_eng,
+            "daily_reach": daily_reach,
+            "daily_views": daily_views,
+            "daily_engagement": daily_eng,
+            "lifetime_reach": lifetime_reach,
+            "lifetime_views": lifetime_views,
+            "lifetime_engagement": lifetime_eng,
             "followers": followers,
             "posts_recent": post_cnt,
+            "posts_tracked": len(post_items),
         })
-        total_reach_today += reach
-        total_views_today += views
-        total_eng_today += eng
-        total_followers += followers
-        print(f"[PAGE] {ch['name']} ({pid}): reach={reach} views={views} eng={eng} followers={followers} posts={post_cnt}")
+        print(
+            f"[PAGE] {ch['name']} ({pid}): daily_reach={daily_reach} daily_views={daily_views} daily_eng={daily_eng} "
+            f"| lifetime30_reach={lifetime_reach} views={lifetime_views} eng={lifetime_eng} "
+            f"| followers={followers} posts={len(post_items)}/{post_cnt}"
+        )
 
-    # Upsert today's snapshot into daily history (keep max values if multiple runs occur on the same day)
-    prev_today = next((d for d in hist.get("daily", []) if d.get("date") == today_str), None)
-    if prev_today:
-        total_reach_today = max(total_reach_today, int(prev_today.get("reach", 0)))
-        total_views_today = max(total_views_today, int(prev_today.get("views", 0)))
-        total_eng_today = max(total_eng_today, int(prev_today.get("engagement", 0)))
-        total_followers = max(total_followers, int(prev_today.get("followers", 0)))
+    # Exact day totals from sum(by_page) — no max() override at the aggregate level
+    total_daily_reach = sum(p["daily_reach"] for p in pages_out)
+    total_daily_views = sum(p["daily_views"] for p in pages_out)
+    total_daily_eng = sum(p["daily_engagement"] for p in pages_out)
+    total_lifetime_reach = sum(p["lifetime_reach"] for p in pages_out)
+    total_lifetime_views = sum(p["lifetime_views"] for p in pages_out)
+    total_lifetime_eng = sum(p["lifetime_engagement"] for p in pages_out)
+    total_followers = sum(p["followers"] for p in pages_out)
 
     daily = [d for d in hist.get("daily", []) if d.get("date") != today_str]
     daily.append({
         "date": today_str,
-        "reach": total_reach_today,
-        "views": total_views_today,
-        "engagement": total_eng_today,
+        "metric_mode": "daily_delta",
+        "reach": total_daily_reach,
+        "views": total_daily_views,
+        "engagement": total_daily_eng,
+        "daily_reach": total_daily_reach,
+        "daily_views": total_daily_views,
+        "daily_engagement": total_daily_eng,
+        "lifetime_reach": total_lifetime_reach,
+        "lifetime_views": total_lifetime_views,
+        "lifetime_engagement": total_lifetime_eng,
         "followers": total_followers,
-        "by_page": {p["page_id"]: {"reach": p["reach"], "views": p["views"], "engagement": p["engagement"], "followers": p["followers"]} for p in pages_out},
+        "by_page": {
+            p["page_id"]: {
+                "reach": p["daily_reach"],
+                "views": p["daily_views"],
+                "engagement": p["daily_engagement"],
+                "daily_reach": p["daily_reach"],
+                "daily_views": p["daily_views"],
+                "daily_engagement": p["daily_engagement"],
+                "lifetime_reach": p["lifetime_reach"],
+                "lifetime_views": p["lifetime_views"],
+                "lifetime_engagement": p["lifetime_engagement"],
+                "followers": p["followers"],
+            }
+            for p in pages_out
+        },
     })
     daily.sort(key=lambda x: x["date"])
     try:
@@ -234,12 +389,17 @@ def main():
 
     out = {
         "updated_at": now_vn.isoformat(timespec="seconds"),
+        "metric_mode": "daily_delta",
         "pages": pages_out,
         "daily": daily,
     }
     hist_path.parent.mkdir(parents=True, exist_ok=True)
     hist_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Saved live metrics to {hist_path} ({len(daily)} day(s) tracked).")
+
+    snap["updated_at"] = now_vn.isoformat(timespec="seconds")
+    snap_path.parent.mkdir(parents=True, exist_ok=True)
+    snap_path.write_text(json.dumps(snap, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Saved live metrics to {hist_path} and post snapshots to {snap_path} ({len(daily)} day(s) tracked).")
 
 
 if __name__ == "__main__":
