@@ -265,8 +265,8 @@ def _get_ffmpeg_bin() -> str:
 
 
 def _is_weather_topic(headline: str, channel: str) -> bool:
-    return channel in ("agw", "sd", "sr") or bool(re.search(
-        r"\b(storm|hurricane|tornado|wildfire|blizzard|flood|el nino|heatwave|cyclone|weather|rain|snow|power grid|blackout|outage)\b",
+    return bool(re.search(
+        r"\b(storm|hurricane|tornado|blizzard|cyclone|tropical|severe weather|winter storm|flood|heatwave)\b",
         (headline or "").lower(),
     ))
 
@@ -473,12 +473,6 @@ def download_broll(
     chosen_urls: list[str] = []
     excl = exclude_urls or set()
 
-    if _is_weather_topic(headline, channel):
-        noaa_dest = out_path if count == 1 else out_path.with_name(f"{out_path.stem}_0{out_path.suffix}")
-        noaa_p = generate_noaa_goes_clip(noaa_dest)
-        if noaa_p:
-            saved.append(noaa_p)
-
     dvids_cands = search_dvids_candidates(gen_q) if _is_military_rescue_topic(headline, channel) else []
     ia_cands = search_internet_archive_candidates(gen_q) if (_is_us_gov_topic(headline, channel) or _is_military_rescue_topic(headline, channel)) else []
 
@@ -525,15 +519,39 @@ def download_broll(
         if len(filtered) + len(saved) >= count:
             ordered_urls = filtered
 
+    use_noaa = (
+        count >= 2
+        and _is_weather_topic(headline, channel)
+        and "noaa_goes19" not in excl
+    )
+    noaa_slot = (1 if count <= 3 else 2) if use_noaa else -1
+    noaa_added = False
+
     for u, lbl in ordered_urls:
         if len(saved) >= count:
             break
+        if use_noaa and not noaa_added and len(saved) == noaa_slot:
+            noaa_dest = out_path.with_name(f"{out_path.stem}_{len(saved)}{out_path.suffix}")
+            noaa_p = generate_noaa_goes_clip(noaa_dest)
+            noaa_added = True
+            if noaa_p:
+                saved.append(noaa_p)
+                chosen_urls.append("noaa_goes19")
+                if len(saved) >= count:
+                    break
         dest = out_path if count == 1 else out_path.with_name(f"{out_path.stem}_{len(saved)}{out_path.suffix}")
         print(f"[BROLL #{len(saved)+1}:{lbl}] query='{gen_q}' -> {u}")
         p = _dl_one(u, dest, lbl)
         if p:
             saved.append(p)
             chosen_urls.append(u)
+
+    if use_noaa and not noaa_added and 1 <= len(saved) < count:
+        noaa_dest = out_path.with_name(f"{out_path.stem}_{len(saved)}{out_path.suffix}")
+        noaa_p = generate_noaa_goes_clip(noaa_dest)
+        if noaa_p:
+            saved.append(noaa_p)
+            chosen_urls.append("noaa_goes19")
     if meta_out is not None:
         meta_out.parent.mkdir(parents=True, exist_ok=True)
         meta_out.write_text(json.dumps(chosen_urls, indent=2), encoding="utf-8")
