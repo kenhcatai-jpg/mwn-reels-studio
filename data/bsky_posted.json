@@ -515,5 +515,16 @@
     "style": "stakes_brief",
     "text": "Ryanair and Jet2 are reeling from a massive data breach exposing the personal information of 575,000 passengers. The security failure leaves over half a million travelers vulnerable to fraud and subjects the airlines to heavy fines under European law.",
     "posted_at": "2026-12-12T15:34:52.630078+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4ikse47uo2q",
+    "cid": "bafyreigy6anygrq5swoipcy4nzvoht735puke5fqmy3szpawjnmga57d3a",
+    "story_url": "https://www.nytimes.com/2026/12/11/business/energy-environment/energy-demand-permits-data-centers.html",
+    "article_url": "https://mwnwire.live/articles/new-permitting-law-will-lead-to-more-power-lines-and-pipelines-716cde.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "New Permitting Law Will Lead to More Power Lines and Pipelines",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "President Trump signed a sweeping permitting law to accelerate the construction of power lines and pipelines by curbing federal oversight. The move strips away decades of regulatory hurdles, setting up a clash between energy expansion and local land rights.",
+    "posted_at": "2026-12-12T18:43:52.516319+00:00"
   }
 ]
