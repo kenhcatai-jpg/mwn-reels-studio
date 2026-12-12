@@ -12,16 +12,33 @@
   },
   "clusters": {
     "acc1": {
+      "status": "paused",
+      "paused_until": "2027-01-12",
+      "pause_reason": "Meta 30-day posting/messaging restriction",
       "composio_key_env": "COMPOSIO_API_KEY",
       "dedup_group": "cluster1",
       "posted_log_path": "data/posted_reels.json",
       "channels": ["mwn", "atw", "msp", "sd"]
     },
     "acc2": {
+      "status": "active",
       "composio_key_env": "COMPOSIO_API_KEY_ACC2",
       "dedup_group": "cluster2",
       "posted_log_path": "data/posted_reels_acc2.json",
       "channels": ["am", "sr", "ed", "mwnd"]
+    },
+    "acc3": {
+      "status": "standby",
+      "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+      "dedup_group": "cluster3",
+      "posted_log_path": "data/posted_reels_acc3.json",
+      "channels": [],
+      "planned_niches": [
+        "Tech/AI",
+        "Đời sống/Tiêu dùng",
+        "Thời tiết & Lưới điện",
+        "Phân tích tổng hợp 60s"
+      ]
     }
   },
   "brand_hygiene": {

@@ -1,0 +1,92 @@
+name: Daily Reels Auto-Pipeline (Cluster 3 - Acc3)
+
+on:
+  # schedule: standby — uncomment when 4 verified acc3 page_ids are configured in channels.json
+  #   - cron: "15 12,16,20,0 * * *"
+  workflow_dispatch:
+    inputs:
+      immediate:
+        description: "Run immediately without random jitter"
+        required: false
+        default: false
+        type: boolean
+      channels:
+        description: "Comma-separated Cluster 3 channels (leave empty while standby)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Dry run without publishing to Facebook"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: mwn-reels-pipeline-acc3
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  render-and-publish-acc3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
+        run: pip install -r requirements.txt
+      - name: Run Cluster 3 Reels pipeline (acc3 standby)
+        env:
+          COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
+          DVIDS_API_KEY: ${{ secrets.DVIDS_API_KEY }}
+          GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
+          GDRIVE_BGM_FOLDER_ID: ${{ vars.GDRIVE_BGM_FOLDER_ID || secrets.GDRIVE_BGM_FOLDER_ID }}
+        run: |
+          CHS="${{ inputs.channels }}"
+          if [ -z "$CHS" ]; then
+            echo "[ACC3 STANDBY] No acc3 channels configured yet; exiting cleanly."
+            exit 0
+          fi
+          EXTRA_FLAGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            EXTRA_FLAGS="--dry-run"
+          fi
+          if [ "${{ inputs.immediate }}" = "true" ]; then
+            python3 scripts/auto_pipeline.py --account-group acc3 --channels "$CHS" --jitter-max-sec 0 --page-stagger-min-sec 180 --page-stagger-max-sec 300 --min-gap-hours 0 $EXTRA_FLAGS
+          else
+            python3 scripts/auto_pipeline.py --account-group acc3 --channels "$CHS" --jitter-max-sec 300 --page-stagger-min-sec 600 --page-stagger-max-sec 1200 --min-gap-hours 0 $EXTRA_FLAGS
+          fi
+      - name: Commit updated Cluster 3 post log
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/posted_reels_acc3.json data/ai_queue.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(reels-acc3): log published Reels $(date -u +'%Y-%m-%d %H:%M UTC')"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" -eq 5 ]; then
+                echo "Failed to rebase/push after 5 attempts" >&2
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
+          fi

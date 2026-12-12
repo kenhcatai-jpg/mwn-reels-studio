@@ -1503,7 +1503,7 @@ def compute_evolution_topic_bonus(story: dict, winning_topics: list[str]) -> flo
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--account-group", choices=["all", "acc1", "acc2"], default="all")
+    ap.add_argument("--account-group", choices=["all", "acc1", "acc2", "acc3"], default="all")
     ap.add_argument("--channels", default="mwn,atw,msp,sd")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
@@ -1518,8 +1518,11 @@ def main():
         raw_ch_list = [c for c in raw_ch_list if channels.get(c, {}).get("account_group", "acc1") == args.account_group]
 
     effective_group = args.account_group
-    if effective_group == "all" and raw_ch_list and all(channels.get(c, {}).get("account_group", "acc1") == "acc2" for c in raw_ch_list):
-        effective_group = "acc2"
+    if effective_group == "all" and raw_ch_list:
+        if all(channels.get(c, {}).get("account_group", "acc1") == "acc3" for c in raw_ch_list):
+            effective_group = "acc3"
+        elif all(channels.get(c, {}).get("account_group", "acc1") == "acc2" for c in raw_ch_list):
+            effective_group = "acc2"
     posted_path = get_posted_log_path(effective_group)
     posted = _load_json_safe(posted_path, [])
     all_posted = load_all_posted_reels()
@@ -1559,7 +1562,12 @@ def main():
             skipped_unsafe += 1
     print(f"Eligible full stories with real photos: {len(eligible)} (safe={len(safe_eligible)}, filtered={skipped_unsafe}) | Gemini keys loaded: {len(GEMINI_KEYS)}")
 
-    comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
+    if effective_group == "acc3":
+        comp_key = os.environ.get("COMPOSIO_API_KEY_ACC3", "").strip()
+    elif effective_group == "acc2":
+        comp_key = os.environ.get("COMPOSIO_API_KEY_ACC2", "").strip()
+    else:
+        comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
     out_dir = Path("out")
     out_dir.mkdir(exist_ok=True)
     page_id_cache: dict = {}

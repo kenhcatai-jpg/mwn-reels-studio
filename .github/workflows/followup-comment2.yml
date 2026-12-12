@@ -1,8 +1,14 @@
 name: Selective 6-12h Follow-up Comment #2 (FB)
 
 on:
+  # schedule: disabled — acc1 paused until 2027-01-12 (Meta 30-day restriction)
   workflow_dispatch:
     inputs:
+      force_acc1:
+        description: "Override acc1 pause guard (paused until 2027-01-12)"
+        required: false
+        default: false
+        type: boolean
       dry_run:
         description: "Dry run (no live Facebook comments or log writes)"
         required: false
@@ -18,6 +24,7 @@ permissions:
 
 jobs:
   followup-c2:
+    if: ${{ inputs.force_acc1 == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -1,7 +1,14 @@
 name: Selective Reader Comment Auto-Reply (FB + Bluesky + Instagram)
 
 on:
+  # schedule: disabled — acc1 paused until 2027-01-12 (Meta 30-day restriction)
   workflow_dispatch:
+    inputs:
+      force_acc1:
+        description: "Override acc1 pause guard (paused until 2027-01-12)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: mwn-reply-c2
@@ -12,6 +19,7 @@ permissions:
 
 jobs:
   auto-reply:
+    if: ${{ inputs.force_acc1 == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -14,7 +14,7 @@
   - **Newsletter / Retention**: Beehiiv email capture + welcome sequence.
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
 - **Distribution Channels**:
-  - **Facebook Reels & Photo Posts**: 8 Fanpages split across 2 isolated account clusters (`acc1`: `mwn, atw, msp, sd`; `acc2`: `am, sr, ed, mwnd`).
+  - **Facebook Reels & Photo Posts**: 8 active Fanpages split across 2 isolated account clusters (`acc1`: `mwn, atw, msp, sd` — **currently `paused_until: 2027-01-12`** due to Meta 30-day posting/messaging restriction, all 4 `acc1` write workflows frozen; `acc2`: `am, sr, ed, mwnd` — **100% active**), plus **Cluster 3 (`acc3`) in `standby`** (`COMPOSIO_API_KEY_ACC3`, `data/posted_reels_acc3.json`; 4 planned niches: Tech/AI, Đời sống/Tiêu dùng, Thời tiết & Lưới điện, Phân tích tổng hợp 60s — not added to `channels.json` until 4 real Pages exist).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts; 70% Weather/Grid/Incidents + 30% US Breaking/Policy & Tech/Economy; 50-track `BGM_Library` on Drive).
   - **Bluesky**: `@mwnwire.live` (`data/bsky_strategy.json`).
 
@@ -36,7 +36,7 @@
 ### Strict Brand Hygiene Rules
 1. **Zero Flagship Leakage on Satellites (`ck != "mwn"`)**: Satellite Reels, scripts, captions, lower-thirds, and Facebook auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. Each page speaks as an independent American creator/brand.
 2. **Zero URLs in Reel Captions**: Outbound links belong **only** in delayed Comment #1 / Comment #2, never inside video captions.
-3. **Zero Cross-Cluster Auth Contamination**: `acc1` workflows must never read `COMPOSIO_API_KEY_ACC2`; `acc2` workflows must never inject `COMPOSIO_API_KEY`. `resolve_composio_key()` is strictly **fail-closed**.
+3. **Zero Cross-Cluster Auth Contamination**: `acc1` workflows must never read `COMPOSIO_API_KEY_ACC2` or `COMPOSIO_API_KEY_ACC3`; `acc2` workflows must never inject `COMPOSIO_API_KEY` or `COMPOSIO_API_KEY_ACC3`; `acc3` workflows must never inject `COMPOSIO_API_KEY` or `COMPOSIO_API_KEY_ACC2`. `resolve_composio_key()` is strictly **fail-closed**.
 4. **Anti-Fingerprint Asset Separation**: Every channel keeps a unique Kokoro voice, distinct visual theme/palette, disjoint fallback BGM pool (`_validate_disjoint_bgm_pools()`), and B-roll URL exclusion (`--exclude-urls`).
 
 ---
@@ -81,9 +81,9 @@ Do **not** launch Cluster #3 until **all 3 conditions** pass:
 ## 4. Immutable Engineering Invariants (Anti-Regression Rules)
 
 Any code change violating these rules is an automatic **P0 FAIL**:
-1. **Fail-Closed Auth**: `scripts/composio_auth.py:resolve_composio_key()` must NEVER fall back from `COMPOSIO_API_KEY_ACC2` to `COMPOSIO_API_KEY`.
+1. **Fail-Closed Auth**: `scripts/composio_auth.py:resolve_composio_key()` must NEVER fall back across clusters (`COMPOSIO_API_KEY_ACC3` / `COMPOSIO_API_KEY_ACC2` / `COMPOSIO_API_KEY`).
 2. **Pre-Render `live_pid` Guard**: `scripts/auto_pipeline.py` must skip any channel with empty `live_pid` (when not `--dry-run`) **before** spending Gemini/B-roll/TTS/FFmpeg compute.
-3. **Separated Cluster State**: `acc1` writes exclusively to `data/posted_reels.json`; `acc2` writes exclusively to `data/posted_reels_acc2.json`. Shared readers (`followup_comment2.py`, `auto_reply.py`) must NEVER write back into `posted_reels*.json`.
+3. **Separated Cluster State**: `acc1` writes exclusively to `data/posted_reels.json`; `acc2` writes exclusively to `data/posted_reels_acc2.json`; `acc3` writes exclusively to `data/posted_reels_acc3.json`. Shared readers (`followup_comment2.py`, `auto_reply.py`) must NEVER write back into `posted_reels*.json`.
 4. **Snapshot Schema Consistency**: `data/post_snapshots.json` stores per-page post stats under `"latest_lifetime"` and `"prev_day_lifetime"` (each item containing `reach`, `views`, `engagement`, `created_date`, `last_seen`). `_compute_7d_avg_reach()` must read `"latest_lifetime"` first.
 5. **Zero-Overwrite Protection**: `update_dashboard.py` must use `25 -> 15 -> 10` post-fetch limit fallback and NEVER overwrite positive historical `lifetime_reach`, `lifetime_views`, `lifetime_engagement`, or `followers` with `0` on transient API failure.
 6. **Hard Filters for All Channels**: Every satellite channel (`sd`, `msp`, `am`, `sr`, `ed`) must enforce its deterministic niche filter inside `passes_channel_hard_filter()` so both `ai_queue.json` and `news.json` paths are protected.

@@ -17,12 +17,19 @@ UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/craw
 def resolve_composio_key(ch_cfg: dict | None) -> str:
     """Resolve the Composio API key for a channel (fail-closed: never fall back across clusters)."""
     cfg = ch_cfg if isinstance(ch_cfg, dict) else {}
+    grp = str(cfg.get("account_group") or "acc1").strip().lower()
+    if grp == "acc3":
+        return os.environ.get("COMPOSIO_API_KEY_ACC3", "").strip()
+    if grp == "acc2":
+        return os.environ.get("COMPOSIO_API_KEY_ACC2", "").strip()
     env_name = str(cfg.get("composio_key_env") or "COMPOSIO_API_KEY").strip() or "COMPOSIO_API_KEY"
     return os.environ.get(env_name, "").strip()
 
 
 def get_posted_log_path(account_group: str = "acc1", data_dir: Path = Path("data")) -> Path:
     grp = str(account_group or "acc1").strip().lower()
+    if grp == "acc3":
+        return data_dir / "posted_reels_acc3.json"
     if grp == "acc2":
         return data_dir / "posted_reels_acc2.json"
     return data_dir / "posted_reels.json"
@@ -39,8 +46,12 @@ def _read_json_list(path: Path) -> list[dict]:
 
 
 def load_all_posted_reels(data_dir: Path = Path("data")) -> list[dict]:
-    """Load and merge posted_reels.json + posted_reels_acc2.json, deduplicated and sorted by posted_at."""
-    items = _read_json_list(data_dir / "posted_reels.json") + _read_json_list(data_dir / "posted_reels_acc2.json")
+    """Load and merge posted_reels.json + posted_reels_acc2.json + posted_reels_acc3.json, deduplicated and sorted by posted_at."""
+    items = (
+        _read_json_list(data_dir / "posted_reels.json")
+        + _read_json_list(data_dir / "posted_reels_acc2.json")
+        + _read_json_list(data_dir / "posted_reels_acc3.json")
+    )
     seen: set[tuple[str, str, str]] = set()
     merged: list[dict] = []
     for it in items:

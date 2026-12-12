@@ -176,6 +176,40 @@ def fetch_page_posts(
     return merged[:30]
 
 
+def _make_fallback_page_entry(ck: str, ch: dict, pid: str, prev_p: dict) -> dict:
+    return {
+        "channel": ck,
+        "account_group": ch.get("account_group", "acc1"),
+        "name": ch["name"],
+        "page_id": pid,
+        "url": ch.get("url") or (f"https://www.facebook.com/{pid}" if pid else ""),
+        "reach": int(prev_p.get("daily_reach", prev_p.get("reach", 0))),
+        "views": int(prev_p.get("daily_views", prev_p.get("views", 0))),
+        "engagement": int(prev_p.get("daily_engagement", prev_p.get("engagement", 0))),
+        "daily_reach": int(prev_p.get("daily_reach", prev_p.get("reach", 0))),
+        "daily_views": int(prev_p.get("daily_views", prev_p.get("views", 0))),
+        "daily_engagement": int(prev_p.get("daily_engagement", prev_p.get("engagement", 0))),
+        "lifetime_reach": int(prev_p.get("lifetime_reach", prev_p.get("reach", 0))),
+        "lifetime_views": int(prev_p.get("lifetime_views", prev_p.get("views", 0))),
+        "lifetime_engagement": int(prev_p.get("lifetime_engagement", prev_p.get("engagement", 0))),
+        "followers": int(prev_p.get("followers", 0)),
+        "posts_recent": int(prev_p.get("posts_recent", 0)),
+        "posts_tracked": int(prev_p.get("posts_tracked", 0)),
+    }
+
+
+def _mcp_has_error(resp: dict) -> bool:
+    if not isinstance(resp, dict) or not resp:
+        return True
+    try:
+        res = (resp.get("data") or {}).get("results", [{}])[0]
+        if res.get("successful") is False or res.get("error"):
+            return True
+    except Exception:
+        return True
+    return False
+
+
 def main():
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     hist_path = Path("data/metrics_history.json")
@@ -256,221 +290,233 @@ def main():
         if not comp_key or not pid:
             reason = f"missing {ch.get('composio_key_env', 'COMPOSIO_API_KEY')}" if not comp_key else "unresolved page_id"
             print(f"[WARN] Skipping live fetch for {ch['name']} ({ck}): {reason}")
+            pages_out.append(_make_fallback_page_entry(ck, ch, pid, prev_p))
+            continue
+
+        try:
+            followers = 0
+            reach = 0
+            views = 0
+            eng = 0
+            details_ok = False
+            insights_ok = False
+
+            # 1. Page details (followers/fans)
+            try:
+                det = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_DETAILS", {"page_id": pid})
+                if not _mcp_has_error(det):
+                    ddata = det["data"]["results"][0]["response"]["data"]
+                    followers = max(followers, int(ddata.get("followers_count") or ddata.get("fan_count") or 0))
+                    details_ok = True
+                else:
+                    print(f"[WARN] {ch['name']} ({pid}) FACEBOOK_GET_PAGE_DETAILS returned error/empty")
+            except Exception as e:
+                print(f"[WARN] {ch['name']} ({pid}) FACEBOOK_GET_PAGE_DETAILS failed: {type(e).__name__}: {e}")
+
+            # 2. Page-level Insights using exact comma-separated `metrics` string
+            try:
+                ins = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_INSIGHTS", {
+                    "page_id": pid,
+                    "metrics": "page_follows,page_media_view,page_post_engagements,page_video_views",
+                    "period": "day",
+                })
+                if not _mcp_has_error(ins):
+                    imap = parse_insights_map(ins)
+                    followers = max(followers, imap.get("page_follows", 0))
+                    views = max(views, imap.get("page_media_view", 0), imap.get("page_video_views", 0))
+                    eng = max(eng, imap.get("page_post_engagements", 0))
+                    insights_ok = True
+                else:
+                    print(f"[WARN] {ch['name']} ({pid}) FACEBOOK_GET_PAGE_INSIGHTS returned error/empty")
+            except Exception as e:
+                print(f"[WARN] {ch['name']} ({pid}) FACEBOOK_GET_PAGE_INSIGHTS failed: {type(e).__name__}: {e}")
+
+            # 3. Per-post/Reel real views, unique reach, reactions & comments (works even on brand-new Pages!)
+            pstate = snap.setdefault("pages", {}).setdefault(pid, {
+                "channel": ck,
+                "name": ch["name"],
+                "prev_day_lifetime": {},
+                "latest_lifetime": {},
+            })
+            pstate["channel"] = ck
+            pstate["name"] = ch["name"]
+            prev_map = pstate.setdefault("prev_day_lifetime", {})
+            latest_map = pstate.setdefault("latest_lifetime", {})
+
+            post_items = fetch_page_posts(
+                comp_key, pid, ch["name"], latest_map,
+                posted_reels=posted_reels, channel_key=ck,
+            )
+
+            state_file = ch.get("state_file")
+            if state_file and Path(state_file).exists():
+                try:
+                    sobj = json.loads(Path(state_file).read_text(encoding="utf-8"))
+                    local_cnt = len(sobj.get("posts", [])) if isinstance(sobj, dict) else len(sobj)
+                except Exception:
+                    local_cnt = 0
+            else:
+                local_cnt = len([r for r in posted_reels if r.get("channel") == ck])
+            post_cnt = max(len(post_items), local_cnt)
+
+            consec_post_err = 0
+            for obj_id, created_date in post_items:
+                post_reactions = 0
+                pv = 0
+                pr = 0
+                real_c_cnt = 0
+                post_ok = False
+                try:
+                    pi = mcp_exec(comp_key, "FACEBOOK_GET_POST_INSIGHTS", {
+                        "post_id": obj_id,
+                        "metrics": "post_media_view,post_total_media_view_unique,post_reactions_by_type_total",
+                        "period": "lifetime",
+                    })
+                    if not _mcp_has_error(pi):
+                        pmap = parse_insights_map(pi)
+                        pv = pmap.get("post_media_view", 0)
+                        pr = pmap.get("post_total_media_view_unique", 0)
+                        post_reactions = pmap.get("post_reactions_by_type_total", 0)
+                        post_ok = True
+                except Exception:
+                    pass
+                if post_ok:
+                    consec_post_err = 0
+                else:
+                    consec_post_err += 1
+                    if (consec_post_err >= 3 and not details_ok and not insights_ok) or consec_post_err >= 5:
+                        print(
+                            f"[WARN] {ch['name']} ({pid}) appears API-restricted/unavailable "
+                            f"after {consec_post_err} consecutive post errors; skipping remaining posts cleanly."
+                        )
+                        break
+
+                if post_reactions <= 0:
+                    try:
+                        r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": obj_id})
+                        post_reactions = len(r1["data"]["results"][0]["response"]["data"].get("data", []))
+                    except Exception:
+                        pass
+                try:
+                    r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
+                    c_list = r2["data"]["results"][0]["response"]["data"].get("data", [])
+                    real_c = [c for c in c_list if str((c.get("from") or {}).get("id", "")) != str(pid)]
+                    real_c_cnt = len(real_c)
+                except Exception:
+                    pass
+
+                fetched_reach = pr if pr > 0 else pv
+                fetched_views = max(pv, fetched_reach)
+                fetched_eng = post_reactions + real_c_cnt
+
+                old_latest = latest_map.get(obj_id) or {}
+                cur_reach = max(fetched_reach, int(old_latest.get("reach", 0)))
+                cur_views = max(fetched_views, int(old_latest.get("views", 0)), cur_reach)
+                cur_eng = max(fetched_eng, int(old_latest.get("engagement", 0)))
+                cdate = created_date or str(old_latest.get("created_date", ""))
+
+                latest_map[obj_id] = {
+                    "reach": cur_reach,
+                    "views": cur_views,
+                    "engagement": cur_eng,
+                    "created_date": cdate,
+                    "last_seen": today_str,
+                }
+
+                if obj_id not in prev_map:
+                    if cdate == today_str:
+                        prev_map[obj_id] = {
+                            "reach": 0,
+                            "views": 0,
+                            "engagement": 0,
+                            "created_date": cdate,
+                        }
+                    else:
+                        prev_map[obj_id] = {
+                            "reach": cur_reach,
+                            "views": cur_views,
+                            "engagement": cur_eng,
+                            "created_date": cdate,
+                        }
+
+            daily_reach = 0
+            daily_views = 0
+            daily_eng = 0
+            for obj_id, cur in latest_map.items():
+                prev = prev_map.get(obj_id) or {"reach": 0, "views": 0, "engagement": 0}
+                d_r = max(0, int(cur.get("reach", 0)) - int(prev.get("reach", 0)))
+                d_v = max(0, int(cur.get("views", 0)) - int(prev.get("views", 0)))
+                d_e = max(0, int(cur.get("engagement", 0)) - int(prev.get("engagement", 0)))
+                d_v = max(d_v, d_r)
+                daily_reach += d_r
+                daily_views += d_v
+                daily_eng += d_e
+
+            active_oids = [oid for oid, _ in post_items]
+            if not active_oids:
+                active_oids = sorted(
+                    latest_map.keys(),
+                    key=lambda oid: (
+                        str((latest_map[oid] or {}).get("last_seen", "")),
+                        str((latest_map[oid] or {}).get("created_date", "")),
+                    ),
+                    reverse=True,
+                )[:30]
+
+            prev_lr = int(prev_p.get("lifetime_reach", prev_p.get("reach", 0)))
+            prev_lv = int(prev_p.get("lifetime_views", prev_p.get("views", 0)))
+            prev_le = int(prev_p.get("lifetime_engagement", prev_p.get("engagement", 0)))
+            if latest_map:
+                lifetime_reach = sum(int((latest_map.get(oid) or {}).get("reach", 0)) for oid in active_oids)
+                lifetime_views = sum(int((latest_map.get(oid) or {}).get("views", 0)) for oid in active_oids)
+                lifetime_eng = sum(int((latest_map.get(oid) or {}).get("engagement", 0)) for oid in active_oids)
+                if lifetime_reach == 0 and prev_lr > 0:
+                    lifetime_reach = prev_lr
+                if lifetime_views == 0 and prev_lv > 0:
+                    lifetime_views = prev_lv
+                if lifetime_eng == 0 and prev_le > 0:
+                    lifetime_eng = prev_le
+                lifetime_views = max(lifetime_views, lifetime_reach)
+            else:
+                lifetime_reach = prev_lr
+                lifetime_views = prev_lv
+                lifetime_eng = prev_le
+                lifetime_views = max(lifetime_views, lifetime_reach)
+
+            prev_page_fol = max(
+                int((prev_today_by_page.get(pid) or {}).get("followers", 0)),
+                int((prev_pages_by_pid.get(pid) or {}).get("followers", 0)),
+                int(prev_p.get("followers", 0)),
+            )
+            followers = max(followers, prev_page_fol)
+
             pages_out.append({
                 "channel": ck,
                 "account_group": ch.get("account_group", "acc1"),
                 "name": ch["name"],
                 "page_id": pid,
-                "url": ch.get("url") or (f"https://www.facebook.com/{pid}" if pid else ""),
-                "reach": int(prev_p.get("daily_reach", prev_p.get("reach", 0))),
-                "views": int(prev_p.get("daily_views", prev_p.get("views", 0))),
-                "engagement": int(prev_p.get("daily_engagement", prev_p.get("engagement", 0))),
-                "daily_reach": int(prev_p.get("daily_reach", prev_p.get("reach", 0))),
-                "daily_views": int(prev_p.get("daily_views", prev_p.get("views", 0))),
-                "daily_engagement": int(prev_p.get("daily_engagement", prev_p.get("engagement", 0))),
-                "lifetime_reach": int(prev_p.get("lifetime_reach", prev_p.get("reach", 0))),
-                "lifetime_views": int(prev_p.get("lifetime_views", prev_p.get("views", 0))),
-                "lifetime_engagement": int(prev_p.get("lifetime_engagement", prev_p.get("engagement", 0))),
-                "followers": int(prev_p.get("followers", 0)),
-                "posts_recent": int(prev_p.get("posts_recent", 0)),
-                "posts_tracked": int(prev_p.get("posts_tracked", 0)),
+                "url": ch.get("url") or f"https://www.facebook.com/{pid}",
+                "reach": daily_reach,
+                "views": daily_views,
+                "engagement": daily_eng,
+                "daily_reach": daily_reach,
+                "daily_views": daily_views,
+                "daily_engagement": daily_eng,
+                "lifetime_reach": lifetime_reach,
+                "lifetime_views": lifetime_views,
+                "lifetime_engagement": lifetime_eng,
+                "followers": followers,
+                "posts_recent": post_cnt,
+                "posts_tracked": len(post_items),
             })
-            continue
-        followers = 0
-        reach = 0
-        views = 0
-        eng = 0
-
-        # 1. Page details (followers/fans)
-        try:
-            det = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_DETAILS", {"page_id": pid})
-            ddata = det["data"]["results"][0]["response"]["data"]
-            followers = max(followers, int(ddata.get("followers_count") or ddata.get("fan_count") or 0))
+            print(
+                f"[PAGE] {ch['name']} ({pid}): daily_reach={daily_reach} daily_views={daily_views} daily_eng={daily_eng} "
+                f"| lifetime30_reach={lifetime_reach} views={lifetime_views} eng={lifetime_eng} "
+                f"| followers={followers} posts={len(post_items)}/{post_cnt}"
+            )
         except Exception as e:
-            print(f"[WARN] {ch['name']} ({pid}) FACEBOOK_GET_PAGE_DETAILS failed: {type(e).__name__}: {e}")
-
-        # 2. Page-level Insights using exact comma-separated `metrics` string
-        try:
-            ins = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_INSIGHTS", {
-                "page_id": pid,
-                "metrics": "page_follows,page_media_view,page_post_engagements,page_video_views",
-                "period": "day",
-            })
-            imap = parse_insights_map(ins)
-            followers = max(followers, imap.get("page_follows", 0))
-            views = max(views, imap.get("page_media_view", 0), imap.get("page_video_views", 0))
-            eng = max(eng, imap.get("page_post_engagements", 0))
-        except Exception as e:
-            print(f"[WARN] {ch['name']} ({pid}) FACEBOOK_GET_PAGE_INSIGHTS failed: {type(e).__name__}: {e}")
-
-        # 3. Per-post/Reel real views, unique reach, reactions & comments (works even on brand-new Pages!)
-        pstate = snap.setdefault("pages", {}).setdefault(pid, {
-            "channel": ck,
-            "name": ch["name"],
-            "prev_day_lifetime": {},
-            "latest_lifetime": {},
-        })
-        pstate["channel"] = ck
-        pstate["name"] = ch["name"]
-        prev_map = pstate.setdefault("prev_day_lifetime", {})
-        latest_map = pstate.setdefault("latest_lifetime", {})
-
-        post_items = fetch_page_posts(
-            comp_key, pid, ch["name"], latest_map,
-            posted_reels=posted_reels, channel_key=ck,
-        )
-
-        state_file = ch.get("state_file")
-        if state_file and Path(state_file).exists():
-            try:
-                sobj = json.loads(Path(state_file).read_text(encoding="utf-8"))
-                local_cnt = len(sobj.get("posts", [])) if isinstance(sobj, dict) else len(sobj)
-            except Exception:
-                local_cnt = 0
-        else:
-            local_cnt = len([r for r in posted_reels if r.get("channel") == ck])
-        post_cnt = max(len(post_items), local_cnt)
-
-        for obj_id, created_date in post_items:
-            post_reactions = 0
-            pv = 0
-            pr = 0
-            real_c_cnt = 0
-            try:
-                pi = mcp_exec(comp_key, "FACEBOOK_GET_POST_INSIGHTS", {
-                    "post_id": obj_id,
-                    "metrics": "post_media_view,post_total_media_view_unique,post_reactions_by_type_total",
-                    "period": "lifetime",
-                })
-                pmap = parse_insights_map(pi)
-                pv = pmap.get("post_media_view", 0)
-                pr = pmap.get("post_total_media_view_unique", 0)
-                post_reactions = pmap.get("post_reactions_by_type_total", 0)
-            except Exception:
-                pass
-            if post_reactions <= 0:
-                try:
-                    r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": obj_id})
-                    post_reactions = len(r1["data"]["results"][0]["response"]["data"].get("data", []))
-                except Exception:
-                    pass
-            try:
-                r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
-                c_list = r2["data"]["results"][0]["response"]["data"].get("data", [])
-                real_c = [c for c in c_list if str((c.get("from") or {}).get("id", "")) != str(pid)]
-                real_c_cnt = len(real_c)
-            except Exception:
-                pass
-
-            fetched_reach = pr if pr > 0 else pv
-            fetched_views = max(pv, fetched_reach)
-            fetched_eng = post_reactions + real_c_cnt
-
-            old_latest = latest_map.get(obj_id) or {}
-            cur_reach = max(fetched_reach, int(old_latest.get("reach", 0)))
-            cur_views = max(fetched_views, int(old_latest.get("views", 0)), cur_reach)
-            cur_eng = max(fetched_eng, int(old_latest.get("engagement", 0)))
-            cdate = created_date or str(old_latest.get("created_date", ""))
-
-            latest_map[obj_id] = {
-                "reach": cur_reach,
-                "views": cur_views,
-                "engagement": cur_eng,
-                "created_date": cdate,
-                "last_seen": today_str,
-            }
-
-            if obj_id not in prev_map:
-                if cdate == today_str:
-                    prev_map[obj_id] = {
-                        "reach": 0,
-                        "views": 0,
-                        "engagement": 0,
-                        "created_date": cdate,
-                    }
-                else:
-                    prev_map[obj_id] = {
-                        "reach": cur_reach,
-                        "views": cur_views,
-                        "engagement": cur_eng,
-                        "created_date": cdate,
-                    }
-
-        daily_reach = 0
-        daily_views = 0
-        daily_eng = 0
-        for obj_id, cur in latest_map.items():
-            prev = prev_map.get(obj_id) or {"reach": 0, "views": 0, "engagement": 0}
-            d_r = max(0, int(cur.get("reach", 0)) - int(prev.get("reach", 0)))
-            d_v = max(0, int(cur.get("views", 0)) - int(prev.get("views", 0)))
-            d_e = max(0, int(cur.get("engagement", 0)) - int(prev.get("engagement", 0)))
-            d_v = max(d_v, d_r)
-            daily_reach += d_r
-            daily_views += d_v
-            daily_eng += d_e
-
-        active_oids = [oid for oid, _ in post_items]
-        if not active_oids:
-            active_oids = sorted(
-                latest_map.keys(),
-                key=lambda oid: (
-                    str((latest_map[oid] or {}).get("last_seen", "")),
-                    str((latest_map[oid] or {}).get("created_date", "")),
-                ),
-                reverse=True,
-            )[:30]
-
-        prev_lr = int(prev_p.get("lifetime_reach", prev_p.get("reach", 0)))
-        prev_lv = int(prev_p.get("lifetime_views", prev_p.get("views", 0)))
-        prev_le = int(prev_p.get("lifetime_engagement", prev_p.get("engagement", 0)))
-        if latest_map:
-            lifetime_reach = sum(int((latest_map.get(oid) or {}).get("reach", 0)) for oid in active_oids)
-            lifetime_views = sum(int((latest_map.get(oid) or {}).get("views", 0)) for oid in active_oids)
-            lifetime_eng = sum(int((latest_map.get(oid) or {}).get("engagement", 0)) for oid in active_oids)
-            if lifetime_reach == 0 and prev_lr > 0:
-                lifetime_reach = prev_lr
-            if lifetime_views == 0 and prev_lv > 0:
-                lifetime_views = prev_lv
-            if lifetime_eng == 0 and prev_le > 0:
-                lifetime_eng = prev_le
-            lifetime_views = max(lifetime_views, lifetime_reach)
-        else:
-            lifetime_reach = prev_lr
-            lifetime_views = prev_lv
-            lifetime_eng = prev_le
-            lifetime_views = max(lifetime_views, lifetime_reach)
-
-        prev_page_fol = max(
-            int((prev_today_by_page.get(pid) or {}).get("followers", 0)),
-            int((prev_pages_by_pid.get(pid) or {}).get("followers", 0)),
-            int(prev_p.get("followers", 0)),
-        )
-        followers = max(followers, prev_page_fol)
-
-        pages_out.append({
-            "channel": ck,
-            "account_group": ch.get("account_group", "acc1"),
-            "name": ch["name"],
-            "page_id": pid,
-            "url": ch.get("url") or f"https://www.facebook.com/{pid}",
-            "reach": daily_reach,
-            "views": daily_views,
-            "engagement": daily_eng,
-            "daily_reach": daily_reach,
-            "daily_views": daily_views,
-            "daily_engagement": daily_eng,
-            "lifetime_reach": lifetime_reach,
-            "lifetime_views": lifetime_views,
-            "lifetime_engagement": lifetime_eng,
-            "followers": followers,
-            "posts_recent": post_cnt,
-            "posts_tracked": len(post_items),
-        })
-        print(
-            f"[PAGE] {ch['name']} ({pid}): daily_reach={daily_reach} daily_views={daily_views} daily_eng={daily_eng} "
-            f"| lifetime30_reach={lifetime_reach} views={lifetime_views} eng={lifetime_eng} "
-            f"| followers={followers} posts={len(post_items)}/{post_cnt}"
-        )
+            print(f"[WARN] Skipping live fetch for {ch['name']} ({ck}) due to API error/restriction: {type(e).__name__}: {e}")
+            pages_out.append(_make_fallback_page_entry(ck, ch, pid, prev_p))
 
     # Exact day totals from sum(by_page) — no max() override at the aggregate level
     total_daily_reach = sum(p["daily_reach"] for p in pages_out)

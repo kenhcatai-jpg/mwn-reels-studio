@@ -1,8 +1,14 @@
 name: Daily 4x US Peak Reels Auto-Pipeline
 
 on:
+  # schedule: disabled — acc1 paused until 2027-01-12 (Meta 30-day restriction)
   workflow_dispatch:
     inputs:
+      force_acc1:
+        description: "Override acc1 pause guard (paused until 2027-01-12)"
+        required: false
+        default: false
+        type: boolean
       immediate:
         description: "Run immediately without 0-20m random jitter"
         required: false
@@ -23,6 +29,7 @@ permissions:
 
 jobs:
   render-and-publish:
+    if: ${{ inputs.force_acc1 == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:

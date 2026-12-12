@@ -1,8 +1,14 @@
 name: Stateside Dispatch — Isolated Photo Pipeline
 
 on:
+  # schedule: disabled — acc1 paused until 2027-01-12 (Meta 30-day restriction)
   workflow_dispatch:
     inputs:
+      force_acc1:
+        description: "Override acc1 pause guard (paused until 2027-01-12)"
+        required: false
+        default: false
+        type: boolean
       dry_run:
         description: "Run in dry-run mode (no Facebook post, no state mutation)"
         type: boolean
@@ -33,6 +39,7 @@ permissions:
 
 jobs:
   stateside-photo-dispatch:
+    if: ${{ inputs.force_acc1 == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
