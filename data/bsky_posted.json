@@ -482,5 +482,16 @@
     "style": "tension_point",
     "text": "Donald Trump’s 2017 inaugural committee transferred nearly $170 million in surplus donor cash to his private presidential library foundation. The move converts a massive public celebration fund into a \"shadow treasury\" with almost no spending oversight.",
     "posted_at": "2026-12-12T00:43:27.353368+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4gycxessx2q",
+    "cid": "bafyreie2t44hdz5ahrx5mcjob7cgpx25rc7xxg53ao7uar3a5neiomymdi",
+    "story_url": "https://www.bbc.co.uk/news/articles/c3qj51gwwv2eo?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/jensen-huang-was-unsure-if-he-had-security-clearance-how-is-that-78f73c.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_business&utm_content=wire_sharp",
+    "title": "Jensen Huang was unsure if he had security clearance. How is that possible?",
+    "category": "Business",
+    "style": "wire_sharp",
+    "text": "Jensen Huang told lawmakers he is uncertain if he holds an active security clearance, raising questions about how Nvidia manages sensitive national security protocols. The ambiguity creates a potential friction point as export controls tighten on AI chips.",
+    "posted_at": "2026-12-12T03:40:44.784697+00:00"
   }
 ]
