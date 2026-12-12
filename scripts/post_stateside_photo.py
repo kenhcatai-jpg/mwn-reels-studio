@@ -8,6 +8,7 @@ Uses only Python standard library.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import random
@@ -929,7 +930,22 @@ def generate_caption(art: dict, rep: dict, topic: str, hook_style: str) -> str:
     return sanitize_caption(fallback)
 
 
+def download_image_as_jpeg_bytes(image_url: str, timeout: int = 25) -> bytes:
+    """Download remote image (including .webp) and convert to RGB JPEG bytes."""
+    req = urllib.request.Request(image_url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read()
+    with Image.open(io.BytesIO(raw)) as im:
+        rgb = im.convert("RGB")
+        buf = io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=88, optimize=True)
+        return buf.getvalue()
+
+
 def publish_photo_post(page_token: str, image_url: str, caption: str) -> tuple[str, str]:
+    if HAS_PIL:
+        jpg_bytes = download_image_as_jpeg_bytes(image_url)
+        return publish_photo_bytes(page_token, jpg_bytes, caption, filename="news_photo.jpg")
     res = http_json(
         f"{GRAPH_BASE}/{PAGE_ID}/photos",
         form_data={
@@ -1097,7 +1113,7 @@ def generate_checklist_caption(tpl: dict) -> str:
     )
 
 
-def publish_photo_file(page_token: str, image_path: Path, caption: str) -> tuple[str, str]:
+def publish_photo_bytes(page_token: str, img_bytes: bytes, caption: str, filename: str = "photo.jpg") -> tuple[str, str]:
     boundary = f"----SDPhotoBoundary{uuid.uuid4().hex}"
     fields = {
         "caption": caption,
@@ -1107,9 +1123,8 @@ def publish_photo_file(page_token: str, image_path: Path, caption: str) -> tuple
     chunks: list[bytes] = []
     for k, v in fields.items():
         chunks.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8"))
-    img_bytes = image_path.read_bytes()
     chunks.append(
-        f"--{boundary}\r\nContent-Disposition: form-data; name=\"source\"; filename=\"{image_path.name}\"\r\n"
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"source\"; filename=\"{filename}\"\r\n"
         f"Content-Type: image/jpeg\r\n\r\n".encode("utf-8") + img_bytes + b"\r\n"
     )
     chunks.append(f"--{boundary}--\r\n".encode("utf-8"))
@@ -1140,6 +1155,18 @@ def publish_photo_file(page_token: str, image_path: Path, caption: str) -> tuple
         except Exception:
             pass
     return photo_id, composite_id
+
+
+def publish_photo_file(page_token: str, image_path: Path, caption: str) -> tuple[str, str]:
+    img_bytes = image_path.read_bytes()
+    filename = image_path.name
+    if image_path.suffix.lower() not in (".jpg", ".jpeg") and HAS_PIL:
+        with Image.open(io.BytesIO(img_bytes)) as im:
+            buf = io.BytesIO()
+            im.convert("RGB").save(buf, format="JPEG", quality=88, optimize=True)
+            img_bytes = buf.getvalue()
+        filename = f"{image_path.stem}.jpg"
+    return publish_photo_bytes(page_token, img_bytes, caption, filename=filename)
 
 
 def post_first_comment(page_token: str, comp_key: str, composite_id: str, post_id: str, message: str) -> bool:

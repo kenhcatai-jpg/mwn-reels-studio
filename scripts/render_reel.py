@@ -5,7 +5,7 @@
   and composites crisp Wealbee-style news cards, highlighter sweeps, and karaoke captions directly on top.
 - Zero pixel-stepping jitter via floating-point Image.AFFINE sub-pixel Ken Burns transform.
 """
-import argparse, json, math, os, re, shutil, subprocess, textwrap, urllib.parse, urllib.request, zlib
+import argparse, io, json, math, os, re, shutil, subprocess, textwrap, urllib.parse, urllib.request, zlib
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -273,12 +273,15 @@ def download_photo(url: str, cache_path: Path, subject: str = "", headline: str 
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=15) as r:
-                cache_path.write_bytes(r.read())
-            im = Image.open(cache_path).convert("RGB")
+                raw = r.read()
+            with Image.open(io.BytesIO(raw)) as src_im:
+                im = src_im.convert("RGB")
             if im.width >= 350 and im.height >= 200:
                 if im.width < 1080:
                     scale = 1200 / max(1, im.width)
                     im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                im.save(cache_path, format="JPEG", quality=90)
                 return im
         except Exception:
             pass
