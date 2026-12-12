@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-13T00:53:43+07:00",
+  "updated_at": "2026-12-13T02:11:38+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 254,
-    "total_sessions": 229,
-    "total_engaged_sessions": 107,
-    "avg_session_duration_sec": 39.55,
-    "scroll_events": 77,
+    "total_views": 262,
+    "total_sessions": 237,
+    "total_engaged_sessions": 108,
+    "avg_session_duration_sec": 38.37,
+    "scroll_events": 78,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 27,
+    "deep_read_pages": 26,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 55,
-      "sessions": 40,
+      "screen_page_views": 56,
+      "sessions": 41,
       "engaged_sessions": 11,
-      "average_session_duration": 45.8,
+      "average_session_duration": 44.69,
       "scroll_events": 4,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -372,6 +372,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "average_session_duration": 12.5,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
       "screen_page_views": 3,
       "sessions": 3,
@@ -515,6 +528,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/trump-administration-escalates-pressure-on-cubas-leadership-to-t-b55c31.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 15.46,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
       "screen_page_views": 2,
       "sessions": 1,
@@ -550,19 +576,6 @@
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 1,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 37.49,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -866,6 +879,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/robloxs-ai-game-making-tool-is-rolling-out-in-the-us-1a5852.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/senate-democrats-ask-how-tiktok-settlement-was-diverted-to-fund-c65e18.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -996,7 +1022,7 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/robloxs-ai-game-making-tool-is-rolling-out-in-the-us-1a5852.html",
+      "page_path": "/articles/ryanair-reports-",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
@@ -1014,6 +1040,19 @@
       "sessions": 1,
       "engaged_sessions": 0,
       "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 4.2,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1136,10 +1175,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 21,
+      "sessions": 22,
       "engaged_sessions": 9,
-      "avg_duration_sec": 12.37,
-      "event_count": 86,
+      "avg_duration_sec": 11.8,
+      "event_count": 89,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1208,10 +1247,10 @@
       "alerts_state_changes": 0
     },
     "fb_am": {
-      "sessions": 0,
+      "sessions": 1,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "event_count": 3,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1308,10 +1347,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 29,
+      "sessions": 30,
       "engaged_sessions": 26,
-      "avg_duration_sec": 98.53,
-      "event_count": 189,
+      "avg_duration_sec": 95.38,
+      "event_count": 194,
       "conversions": 0
     },
     {
@@ -1326,10 +1365,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 53,
+      "sessions": 55,
       "engaged_sessions": 15,
-      "avg_duration_sec": 83.1,
-      "event_count": 267,
+      "avg_duration_sec": 80.08,
+      "event_count": 273,
       "conversions": 0
     },
     {
@@ -1353,10 +1392,10 @@
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 14,
+      "sessions": 15,
       "engaged_sessions": 6,
-      "avg_duration_sec": 12.1,
-      "event_count": 58,
+      "avg_duration_sec": 11.29,
+      "event_count": 61,
       "conversions": 0
     },
     {
@@ -1375,6 +1414,15 @@
       "engaged_sessions": 3,
       "avg_duration_sec": 12.9,
       "event_count": 28,
+      "conversions": 0
+    },
+    {
+      "source": "m.facebook.com",
+      "medium": "referral",
+      "sessions": 33,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 1.42,
+      "event_count": 104,
       "conversions": 0
     },
     {
@@ -1405,29 +1453,29 @@
       "conversions": 0
     },
     {
-      "source": "m.facebook.com",
-      "medium": "referral",
-      "sessions": 30,
+      "source": "fb_am",
+      "medium": "reel_comment",
+      "sessions": 1,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.53,
-      "event_count": 92,
+      "avg_duration_sec": 0.0,
+      "event_count": 3,
       "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 45,
-      "engaged_sessions": 10
+      "sessions": 48,
+      "engaged_sessions": 11
     },
     {
       "state": "North Carolina",
-      "sessions": 20,
+      "sessions": 21,
       "engaged_sessions": 11
     },
     {
       "state": "Virginia",
-      "sessions": 12,
+      "sessions": 13,
       "engaged_sessions": 1
     },
     {
