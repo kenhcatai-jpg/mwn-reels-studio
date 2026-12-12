@@ -450,6 +450,25 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
         while scroll_x < W:
             draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(224, 242, 254))
             scroll_x += msg_w
+    elif mode == "everyday_gold":
+        draw.rectangle([0, 0, W, 8], fill=acc)
+        px = int((t_sec * 340) % (W + 240)) - 240
+        if px + 200 > 0 and px < W:
+            draw.rectangle([max(0, px), 0, min(W, px + 200), 8], fill=hi)
+        b = 42
+        for (cx, cy, dx, dy) in [(24, 34, 1, 1), (W - 24, 34, -1, 1), (24, H - 70, 1, -1), (W - 24, H - 70, -1, -1)]:
+            draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=4)
+            draw.line([(cx, cy), (cx, cy + dy * b)], fill=hi, width=4)
+        ty0, ty1 = H - 54, H - 16
+        draw.rectangle([0, ty0, W, ty1], fill=(20, 18, 10))
+        draw.rectangle([0, ty0, W, ty0 + 2], fill=acc)
+        ticker_msg = "EVERYDAY DOLLAR  \u2022  WALLET BRIEF  \u2022  COST OF LIVING  \u2022  US HOUSEHOLDS  \u2022  "
+        f_tick = load_font(22, True)
+        msg_w = max(1, int(draw.textlength(ticker_msg, font=f_tick)))
+        scroll_x = -int((t_sec * 95) % msg_w)
+        while scroll_x < W:
+            draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(254, 249, 195))
+            scroll_x += msg_w
 
 
 def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: str = ""):
@@ -480,12 +499,12 @@ def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: s
         draw.ellipse([rx0 + 18, 94, rx0 + 36, 112], fill=dot_col)
         draw.text((rx0 + 48, 88), lbl, font=f_live, fill=(248, 250, 252))
         return
-    if mode in ("atlas_forest", "stormline_cyan"):
+    if mode in ("atlas_forest", "stormline_cyan", "everyday_gold"):
         acc = hex_rgb(th["accent"])
         acc_dark = hex_rgb(th.get("accent_dark", th["accent"]))
         hi = hex_rgb(th["highlight"])
-        bg_pill = (6, 19, 14) if mode == "atlas_forest" else (5, 19, 26)
-        lbl = "GLOBAL MACRO" if mode == "atlas_forest" else "STORM WATCH"
+        bg_pill = (6, 19, 14) if mode == "atlas_forest" else ((20, 18, 10) if mode == "everyday_gold" else (5, 19, 26))
+        lbl = "GLOBAL MACRO" if mode == "atlas_forest" else ("WALLET BRIEF" if mode == "everyday_gold" else "STORM WATCH")
         tw = int(draw.textlength(text, font=f_badge))
         draw.rounded_rectangle([bx, by, bx + tw + 64, by + 64], radius=10, fill=bg_pill, outline=acc, width=3)
         draw.rectangle([bx, by + 6, bx + 10, by + 58], fill=acc_dark)
@@ -614,7 +633,7 @@ def draw_credit(draw: ImageDraw.ImageDraw, source: str, mode: str = ""):
     f_cr = load_font(24, False)
     txt = f"Source: {source} · Public-Domain Footage"
     tw = int(draw.textlength(txt, font=f_cr))
-    y_bot = H - 68 if mode in ("emerald_pulse", "atlas_forest", "stormline_cyan") else H - 46
+    y_bot = H - 68 if mode in ("emerald_pulse", "atlas_forest", "stormline_cyan", "everyday_gold") else H - 46
     y_top = y_bot - 50
     draw.rounded_rectangle([W - tw - 66, y_top, W - 36, y_bot], radius=8, fill=(0, 0, 0))
     draw.text((W - tw - 51, y_top + 12), txt, font=f_cr, fill=(220, 224, 230))
@@ -1392,7 +1411,7 @@ def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
         txt,
     ):
         return "tension_weather"
-    if ck in ("atw", "msp", "am") or re.search(
+    if ck in ("atw", "msp", "am", "ed") or re.search(
         r"\b(ai|artificial intelligence|chip|nvidia|semiconductor|openai|anthropic|google|apple|microsoft|tech|cyber|quantum|robot|space|nasa|rocket|startup|software|data center|fed|inflation|tariff|economy|market|stock|wall street|treasury|gdp|jobs|unemployment|mortgage|rate cut|bank|oil|gas price|recession|earnings|dollar|tax|budget|debt|wallet)\b",
         txt,
     ):
@@ -1412,14 +1431,19 @@ def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
 
 FALLBACK_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "am": (
-        ("news_pulse_01.mp3", ("tech_economy", "general_briefing", "investigative")),
-        ("news_tension_01.mp3", ("breaking_news", "investigative")),
-        ("news_ambient_01.mp3", ("general_briefing", "tech_economy")),
+        ("tech_economy.mp3", ("tech_economy", "general_briefing", "investigative")),
+        ("investigative.mp3", ("breaking_news", "investigative")),
+        ("general_briefing.mp3", ("general_briefing", "tech_economy")),
     ),
     "sr": (
-        ("news_alert_01.mp3", ("tension_weather", "breaking_news")),
-        ("news_tension_02.mp3", ("tension_weather", "investigative")),
-        ("news_dark_01.mp3", ("tension_weather", "general_briefing")),
+        ("tension_weather.mp3", ("tension_weather", "breaking_news")),
+        ("breaking_news.mp3", ("tension_weather", "investigative")),
+        ("breaking_news_alt.mp3", ("tension_weather", "general_briefing")),
+    ),
+    "ed": (
+        ("general_briefing.mp3", ("tech_economy", "general_briefing")),
+        ("tech_economy.mp3", ("tech_economy", "investigative")),
+        ("sd_calm_04.mp3", ("general_briefing", "investigative")),
     ),
 }
 
@@ -1602,7 +1626,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd", "am", "sr"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd", "am", "sr", "ed"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)

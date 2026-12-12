@@ -24,6 +24,7 @@ VERIFIED_FALLBACKS = {
     "msp": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "am": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "sr": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
+    "ed": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
 }
 
 
@@ -49,6 +50,16 @@ def build_queries(headline: str, channel: str) -> tuple[str, str]:
         return "data center server technology", "futuristic circuit microchip"
     if channel == "msp":
         return "wall street finance personal finance", "city lights earth night"
+    if channel == "ed":
+        if any(k in h for k in ("grocer", "food", "supermarket", "egg", "meat", "milk")):
+            return "supermarket grocery shopping prices", "city lights earth night"
+        if any(k in h for k in ("housing", "mortgage", "rent", "home", "house")):
+            return "suburban house home mortgage america", "city lights earth night"
+        if any(k in h for k in ("retire", "401k", "social security", "pension", "medicare")):
+            return "senior couple retirement savings finance", "city lights earth night"
+        if any(k in h for k in ("bill", "tax", "debt", "loan", "credit", "budget", "irs")):
+            return "household budget calculator dollar bills", "city lights earth night"
+        return "american dollar bills personal finance grocery", "city lights earth night"
     return "city skyline america", "earth at night city lights"
 
 
@@ -531,7 +542,7 @@ def download_broll(
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd", "am", "sr"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd", "am", "sr", "ed"])
     ap.add_argument("--headline", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--count", type=int, default=1)

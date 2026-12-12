@@ -310,5 +310,67 @@
         "stage": "full_d15_plus"
       }
     ]
+  },
+  "ed": {
+    "enabled": true,
+    "account_group": "acc2",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC2",
+    "dedup_group": "cluster2",
+    "name": "Everyday Dollar",
+    "badge": "ED",
+    "default_kicker": "EVERYDAY DOLLAR",
+    "creator_kickers": ["EVERYDAY DOLLAR", "WALLET BRIEF", "COST OF LIVING"],
+    "page_id": "",
+    "page_id_verified": false,
+    "url": "",
+    "kokoro_voice": "af_sarah",
+    "kokoro_speed": 1.02,
+    "preferred_categories": ["Business", "US", "US & Canada", "Economy", "Personal Finance"],
+    "writing_style": "Practical, relatable American personal-finance & household cost-of-living creator; opens with exact dollar impact on U.S. families, groceries, housing, bills, taxes, or retirement — zero mention of MWN or breaking-news jargon.",
+    "cta_line": "Save this breakdown · Follow Everyday Dollar for daily US money & cost-of-living updates",
+    "niche_rule": "ONLY U.S. personal finance, cost of living, grocery inflation, housing/mortgage/rent, interest rates, taxes, household bills, paychecks/wages, retirement/Social Security/401k, and U.S. consumer product recalls. STRICTLY REJECT foreign geopolitics/wars/diplomacy (yield to Atlas Macro) and pure severe-weather/power-grid alerts without household wallet impact (yield to Stormline Ready), plus sports/celebrity news.",
+    "theme": {
+      "mode": "everyday_gold",
+      "bg": "#14120A",
+      "card_bg": "#211D10",
+      "card_text": "#FEFCE8",
+      "accent": "#EAB308",
+      "accent_dark": "#A16207",
+      "highlight": "#FDE047",
+      "sub_bg": "#0C0A05",
+      "sub_accent": "#FACC15"
+    },
+    "launch_date": "2026-12-12",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 2,
+        "link_comment_prob": 0.15,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 3,
+        "link_comment_prob": 0.45,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 0.80,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "stage": "full_d15_plus"
+      }
+    ]
   }
 }

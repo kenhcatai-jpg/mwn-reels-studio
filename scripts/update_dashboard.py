@@ -249,18 +249,19 @@ def main():
         comp_key = resolve_composio_key(ch)
         pid = resolve_live_page_id(comp_key, ch, page_id_cache) if comp_key else str(ch.get("page_id") or "")
         prev_p = (
-            prev_today_by_page.get(pid)
+            prev_today_by_page.get(pid or f"pending_{ck}")
             or prev_pages_by_pid.get(pid)
             or next((p for p in prev_pages_by_pid.values() if p.get("channel") == ck), {})
         )
-        if not comp_key:
-            print(f"[WARN] Skipping live fetch for {ch['name']} ({ck}): missing {ch.get('composio_key_env', 'COMPOSIO_API_KEY')}")
+        if not comp_key or not pid:
+            reason = f"missing {ch.get('composio_key_env', 'COMPOSIO_API_KEY')}" if not comp_key else "unresolved page_id"
+            print(f"[WARN] Skipping live fetch for {ch['name']} ({ck}): {reason}")
             pages_out.append({
                 "channel": ck,
                 "account_group": ch.get("account_group", "acc1"),
                 "name": ch["name"],
                 "page_id": pid,
-                "url": ch.get("url") or f"https://www.facebook.com/{pid}",
+                "url": ch.get("url") or (f"https://www.facebook.com/{pid}" if pid else ""),
                 "reach": int(prev_p.get("daily_reach", prev_p.get("reach", 0))),
                 "views": int(prev_p.get("daily_views", prev_p.get("views", 0))),
                 "engagement": int(prev_p.get("daily_engagement", prev_p.get("engagement", 0))),
@@ -494,8 +495,8 @@ def main():
         "lifetime_views": total_lifetime_views,
         "lifetime_engagement": total_lifetime_eng,
         "followers": total_followers,
-        "by_page": {
-            p["page_id"]: {
+            "by_page": {
+            (p["page_id"] or f"pending_{p['channel']}"): {
                 "reach": p["daily_reach"],
                 "views": p["daily_views"],
                 "engagement": p["daily_engagement"],

@@ -9,9 +9,9 @@ on:
         default: false
         type: boolean
       channels:
-        description: "Comma-separated Cluster 2 channels (default: am,sr)"
+        description: "Comma-separated Cluster 2 channels (default: am,sr,ed)"
         required: false
-        default: "am,sr"
+        default: "am,sr,ed"
         type: string
       dry_run:
         description: "Dry run without publishing to Facebook"
@@ -37,7 +37,7 @@ jobs:
           python-version: "3.11"
       - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
         run: pip install -r requirements.txt
-      - name: Run Cluster 2 Reels pipeline (am, sr)
+      - name: Run Cluster 2 Reels pipeline (am, sr, ed)
         env:
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
@@ -56,7 +56,7 @@ jobs:
           GDRIVE_BGM_FOLDER_ID: ${{ vars.GDRIVE_BGM_FOLDER_ID || secrets.GDRIVE_BGM_FOLDER_ID }}
         run: |
           CHS="${{ inputs.channels }}"
-          if [ -z "$CHS" ]; then CHS="am,sr"; fi
+          if [ -z "$CHS" ]; then CHS="am,sr,ed"; fi
           EXTRA_FLAGS=""
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             EXTRA_FLAGS="--dry-run"

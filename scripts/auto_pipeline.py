@@ -373,7 +373,7 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
     title_summary = f"{story.get('title', '')} {story.get('summary', '')}".strip()
     full_blob = " ".join([title_summary, " ".join((report or {}).get("paragraphs", [])[:2])])
 
-    if ck in ("agw", "atw", "msp", "usfd", "sd"):
+    if ck in ("agw", "atw", "msp", "usfd", "sd", "am", "sr", "ed"):
         if cat in {"Sport", "Sports", "Culture", "Entertainment", "Lifestyle"}:
             return False, "excluded_category"
         if NON_CORE_URL_RE.search(url) or NON_CORE_RE.search(title_summary):
@@ -422,6 +422,16 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
     if ck == "msp":
         if cat not in {"Business", "Economy", "Markets", "Personal Finance"} and not MSP_TOPIC_RE.search(title_summary):
             return False, "msp_missing_finance_topic"
+
+    if ck == "ed":
+        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url) or re.search(r"£\s*\d", title_summary)) and not US_GEO_RE.search(title_summary):
+            return False, "ed_foreign_local"
+        if re.search(r"\b(geopolitic\w*|sanction\w*|nato|diplomacy|red sea|hormuz|missile|airstrike|ceasefire|treaty|foreign minister|embassy|troops)\b", title_summary, re.I) and not re.search(r"\b(grocer\w*|mortgage|rent|401k|social security|paycheck|household|tax\w*|utility bill|cost of living|recall)\b", title_summary, re.I):
+            return False, "ed_foreign_geopolitics_yield_am"
+        if SR_TOPIC_RE.search(title_summary) and not re.search(r"\b(bill|rate hike|insurance|cost|price|mortgage|rent|grocer\w*|tax\w*|budget|household)\b", title_summary, re.I):
+            return False, "ed_storm_grid_yield_sr"
+        if not ED_TOPIC_RE.search(title_summary):
+            return False, "ed_missing_wallet_topic"
 
     return True, "ok"
 
@@ -503,6 +513,7 @@ _SATELLITE_DEFAULT_TAGS = {
     "sd": ("#DailyStory", "#USReadiness"),
     "am": ("#AtlasMacro", "#GlobalEconomy"),
     "sr": ("#StormlineReady", "#SevereWeather"),
+    "ed": ("#EverydayDollar", "#USCostOfLiving"),
 }
 
 AM_TOPIC_RE = re.compile(
@@ -511,6 +522,10 @@ AM_TOPIC_RE = re.compile(
 )
 SR_TOPIC_RE = re.compile(
     r"\b(storm|hurricane|tornado|blizzard|flood|wildfire|heatwave|freeze|power outage|grid|blackout|noaa|nws|fema|evacuat\w*|emergency|severe weather|wind advisory|ice storm|thunderstorm)\b",
+    re.I,
+)
+ED_TOPIC_RE = re.compile(
+    r"\b(cost of living|grocer\w*|supermarket|food price\w*|inflation|housing|mortgage\w*|rent\w*|interest rate\w*|rate cut\w*|rate hike\w*|\bfed\b|tax\w*|\birs\b|tax refund|utility bill\w*|electric(?:ity)? bill\w*|gas bill\w*|water bill\w*|insurance|paycheck\w*|wage\w*|salary|layoff\w*|jobs|retire\w*|social security|401k|\bira\b|pension|medicare|credit card\w*|debt|loan\w*|student loan\w*|auto loan\w*|consumer\w*|budget\w*|savings|bank fee\w*|recall\w*|\bfda\b|\bcpsc\b|\bnhtsa\b|household\w*)\b",
     re.I,
 )
 
@@ -1303,7 +1318,7 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     }
 
 
-NICHE_PRIORITY_CHANNELS = ("agw", "atw", "msp", "sd", "am", "sr")
+NICHE_PRIORITY_CHANNELS = ("agw", "atw", "msp", "sd", "am", "sr", "ed")
 GENERAL_CHANNELS = ("mwn", "usfd")
 
 
@@ -1550,8 +1565,9 @@ def main():
                     if passes_channel_hard_filter(ck, a, reports.get(a["url"]))[0]
                     and (ck != "am" or AM_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
                     and (ck != "sr" or SR_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
+                    and (ck != "ed" or ED_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
                     and not is_duplicate_topic_24h(
-                        ck, a.get("title", ""), posted, cross_channel=(ck in ("sd", "am", "sr")), extra_posts=(sd_photo_posts if ck == "sd" else None)
+                        ck, a.get("title", ""), posted, cross_channel=(ck in ("sd", "am", "sr", "ed")), extra_posts=(sd_photo_posts if ck == "sd" else None)
                     )[0]
                 ]
                 if not filtered_pool:
@@ -1749,7 +1765,7 @@ def main():
                     else:
                         delay_s = resolve_comment_delay_sec(ch)
                     if link_prob <= 0.0:
-                        if ck in ("agw", "sd", "msp", "am", "sr"):
+                        if ck in ("agw", "sd", "msp", "am", "sr", "ed"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             target_ts = time.time() + delay_s
                             pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
@@ -1776,7 +1792,7 @@ def main():
                         has_link = True
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
-                        if ck in ("agw", "sd", "msp", "am", "sr"):
+                        if ck in ("agw", "sd", "msp", "am", "sr", "ed"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             target_ts = time.time() + delay_s
                             pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
