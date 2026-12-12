@@ -23,6 +23,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
+from ops_rules import load_ops_rules
+
+OPS_RULES = load_ops_rules()
+REPLY_VOICE_DIRECTIVE = str((OPS_RULES.get("gemini_prompt_directives") or {}).get("reply_voice") or "").strip()
+FLAGSHIP_CHANNEL = str((OPS_RULES.get("brand_hygiene") or {}).get("flagship_channel") or "mwn").lower()
+SATELLITE_FORBIDDEN_TERMS = tuple(
+    str(t).strip()
+    for t in ((OPS_RULES.get("brand_hygiene") or {}).get("satellite_forbidden_terms") or [])
+    if str(t).strip()
+)
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -143,12 +153,16 @@ def pick_reply_style(ch_strat: dict) -> str:
     return random.choice(pool)
 
 
-def is_valid_human_reply(txt: str) -> bool:
+def is_valid_human_reply(txt: str, channel_key: str = "") -> bool:
     low = (txt or "").lower()
     if any(tok in low for tok in FORBIDDEN_URL_TOKENS):
         return False
     if any(pat in low for pat in BANNED_AI_REPLY_PATTERNS):
         return False
+    if channel_key and channel_key.lower() != FLAGSHIP_CHANNEL:
+        for term in SATELLITE_FORBIDDEN_TERMS:
+            if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", txt or "", re.IGNORECASE):
+                return False
     return True
 
 
@@ -229,20 +243,28 @@ def ai_write_reply(
     story_context: str = "",
     top_replies: list | None = None,
     avoid_replies: list | None = None,
+    channel_key: str = "",
 ) -> str | None:
     if not GEMINI_KEYS:
         print("[AI WARN] No Gemini API keys configured.")
         return None
     style_label, style_rule = REPLY_STYLE_OPTIONS.get(reply_style, REPLY_STYLE_OPTIONS["flip_question"])
     max_len = 130 if reply_style == "short_human" else 220
+    hygiene_rule = (
+        f"- BRAND HYGIENE: Strictly match {brand_name}'s identity; NEVER mention any of these forbidden terms: {', '.join(SATELLITE_FORBIDDEN_TERMS)}.\n"
+        if (channel_key and channel_key.lower() != FLAGSHIP_CHANNEL and SATELLITE_FORBIDDEN_TERMS)
+        else ""
+    )
     sys_prompt = (
         f"You are a calm, sharp social media editor at {brand_name}, an independent American digital newsroom on {platform}.\n"
-        "Write a brief, natural reply directly answering a reader's comment under our news post.\n"
-        f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"
+        + (f"Reply Voice Directive: {REPLY_VOICE_DIRECTIVE}\n" if REPLY_VOICE_DIRECTIVE else "")
+        + "Write a brief, natural reply directly answering a reader's comment under our news post.\n"
+        + f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"
         + (f"Recent replies on this channel that sparked viewer reply-backs (match this natural energy, NEVER copy verbatim): {top_replies[:3]}\n" if top_replies else "")
         + (f"Replies that got ZERO engagement (AVOID this tone): {avoid_replies[:2]}\n" if avoid_replies else "")
         + "STRICT RULES:\n"
-        "- 1 to 2 short sentences maximum (<= 175 characters total; <= 110 chars for Short Human).\n"
+        + hygiene_rule
+        + "- 1 to 2 short sentences maximum (<= 175 characters total; <= 110 chars for Short Human).\n"
         "- Sound like a real, thoughtful human journalist—NEVER use AI clichés ('Thanks for sharing!', 'Great point!', 'Interesting perspective!', 'Well said!').\n"
         "- NEVER include URLs, links, domain names, hashtags, or sales pitches.\n"
         "- NEVER argue aggressively or take partisan sides on controversial politics; stay journalistic and curious.\n"
@@ -275,7 +297,7 @@ def ai_write_reply(
                     pos = max(txt[:max_len].rfind("."), txt[:max_len].rfind("?"), txt[:max_len].rfind("!"))
                     if pos >= 14:
                         txt = txt[: pos + 1]
-                if 12 <= len(txt) <= max_len and is_valid_human_reply(txt):
+                if 12 <= len(txt) <= max_len and is_valid_human_reply(txt, channel_key=channel_key):
                     if txt[-1] not in ".?!":
                         txt += "."
                     return txt
@@ -458,6 +480,7 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
             story_context=cand.get("story_context", ""),
             top_replies=ch_strat.get("top_replies"),
             avoid_replies=ch_strat.get("avoid_replies"),
+            channel_key=ck,
         )
         if not reply_txt:
             print(f"[FB AI SKIP] {brand}: {msg[:60]}")
@@ -796,8 +819,9 @@ def ai_write_ig_reply(
     max_len = 120 if reply_style == "short_human" else 200
     sys_prompt = (
         "You are a calm, sharp American newsroom editor at Meridian World News (@mwnwire) on Instagram.\n"
-        "Write a brief, natural reply directly answering a reader's comment under our Instagram Reel.\n"
-        f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"
+        + (f"Reply Voice Directive: {REPLY_VOICE_DIRECTIVE}\n" if REPLY_VOICE_DIRECTIVE else "")
+        + "Write a brief, natural reply directly answering a reader's comment under our Instagram Reel.\n"
+        + f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"
         "STRICT RULES:\n"
         "- 1 to 2 short English sentences maximum (<= 200 characters total; <= 120 chars for Short Human).\n"
         "- Directly address the reader's question or point.\n"

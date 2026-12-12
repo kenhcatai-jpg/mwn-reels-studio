@@ -9,6 +9,9 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from composio_auth import get_posted_log_path, load_all_posted_reels, resolve_composio_key, resolve_live_page_id
+from ops_rules import load_ops_rules
+
+OPS_RULES = load_ops_rules()
 
 try:
     from bgm_drive import DriveBGMResolver
@@ -818,10 +821,12 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
             else "BREAKING LABEL RULE: This story is NOT an emergency — DO NOT use 'BREAKING' in kicker or caption; use 'WORLD BRIEFING' or a calm topic label instead.\n"
         )
     )
+    editorial_voice = str((OPS_RULES.get("gemini_prompt_directives") or {}).get("editorial_voice") or "").strip()
     sys_prompt = (
         "You are a viral U.S. short-form news producer creating a 9:16 vertical Reel script in English.\n"
         f"Channel: {ch['name']} | Style: {ch['writing_style']}\n"
-        f"Pacing & Length Target: {pacing_name} — {pacing_rule}\n"
+        + (f"Editorial Voice Directive: {editorial_voice}\n" if editorial_voice else "")
+        + f"Pacing & Length Target: {pacing_name} — {pacing_rule}\n"
         f"Ending / Outro Style (MUST follow this exact angle so no two Reels end the same way): {outro_style}\n"
         + curiosity_rule
         + satellite_creator_rule
@@ -1248,9 +1253,69 @@ def _compute_7d_avg_reach(ck: str, ch: dict, live_pid: str = "") -> tuple[float,
     return (0.0, 0)
 
 
+def _check_reach_protection(ck: str, ch: dict, live_pid: str = "", now_utc: datetime | None = None) -> tuple[bool, float, int, int]:
+    """Return (triggered, avg_7d, sample_n, consecutive_low_days) per ops_rules reach_protection."""
+    now_utc = now_utc or datetime.now(timezone.utc)
+    rp = (OPS_RULES.get("facebook_reels_policy") or {}).get("reach_protection") or {}
+    threshold = float(rp.get("low_reach_threshold_7d", 50))
+    consec_trigger = max(1, int(rp.get("consecutive_low_days_trigger", 3)))
+
+    avg_7d, sample_n = _compute_7d_avg_reach(ck, ch, live_pid=live_pid)
+    if sample_n == 0 or avg_7d >= threshold:
+        return (False, avg_7d, sample_n, 0)
+
+    pid = str(live_pid or ch.get("page_id") or "").strip()
+    low_days = 0
+
+    snaps = _load_json_safe(Path("data/post_snapshots.json"), {})
+    page_snap = (snaps.get("pages") or {}).get(pid) or {}
+    latest = page_snap.get("latest_lifetime") or page_snap.get("latest") or {}
+    dated_posts: list[tuple[str, int]] = []
+    for meta in latest.values():
+        if not isinstance(meta, dict):
+            continue
+        dt_str = str(meta.get("created_date") or meta.get("created_time") or meta.get("last_seen") or "")[:10]
+        if len(dt_str) == 10:
+            v = max(int(meta.get("reach") or 0), int(meta.get("views") or 0))
+            dated_posts.append((dt_str, v))
+
+    if dated_posts:
+        for day_offset in range(consec_trigger):
+            end_d = (now_utc - timedelta(days=day_offset)).date()
+            start_d = end_d - timedelta(days=6)
+            s_iso, e_iso = start_d.isoformat(), end_d.isoformat()
+            vals = [v for dt_s, v in dated_posts if s_iso <= dt_s <= e_iso]
+            if vals and (sum(vals) / len(vals)) < threshold:
+                low_days += 1
+            else:
+                break
+        return (low_days >= consec_trigger, avg_7d, sample_n, low_days)
+
+    hist = _load_json_safe(Path("data/metrics_history.json"), {})
+    daily_list = [d for d in (hist.get("daily") or []) if isinstance(d, dict) and d.get("date")]
+    daily_list.sort(key=lambda d: str(d.get("date")), reverse=True)
+    for entry in daily_list:
+        by_page = entry.get("by_page") or {}
+        if not isinstance(by_page, dict) or pid not in by_page:
+            continue
+        p_meta = by_page[pid] or {}
+        day_val = max(int(p_meta.get("daily_reach") or p_meta.get("reach") or 0), int(p_meta.get("daily_views") or p_meta.get("views") or 0))
+        if day_val < threshold:
+            low_days += 1
+            if low_days >= consec_trigger:
+                break
+        else:
+            break
+    return (low_days >= consec_trigger, avg_7d, sample_n, low_days)
+
+
 def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None = None, live_pid: str = "") -> dict:
     """Computes daily post cap, comment delay, and outbound-link comment probability (supports ramp_schedule & legacy warmup)."""
     now_utc = now_utc or datetime.now(timezone.utc)
+    rp = (OPS_RULES.get("facebook_reels_policy") or {}).get("reach_protection") or {}
+    prot_max_daily = int(rp.get("protective_max_daily_posts", 2))
+    prot_link_prob = float(rp.get("protective_link_comment_prob", 0.25))
+    rp_triggered, rp_avg_7d, rp_n, rp_days = _check_reach_protection(ck, ch, live_pid=live_pid, now_utc=now_utc)
 
     ramp_schedule = ch.get("ramp_schedule")
     launch_date_str = str(ch.get("launch_date") or "").strip()
@@ -1291,9 +1356,17 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
                 f"[RAMP] {ck.upper()} day={day_index} stage={stage.get('stage')}: "
                 f"max_daily={max_daily}, link_prob={link_prob}"
             )
+        if rp_triggered:
+            max_daily = min(max_daily, prot_max_daily)
+            link_prob = min(link_prob, prot_link_prob)
+            print(
+                f"[REACH-PROTECTION] {ck.upper()} 7d_avg_reach={rp_avg_7d:.1f} (n={rp_n}, low_days={rp_days}) "
+                f"-> capping max_daily_posts={max_daily}, link_comment_prob={link_prob}"
+            )
         return {
             "active": True,
             "ramp": True,
+            "reach_protection": rp_triggered,
             "day_index": day_index,
             "max_daily_posts": max_daily,
             "recent_24h": recent_today,
@@ -1306,12 +1379,33 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
     warmup_until = ch.get("warmup_until") or ""
     if not warmup_until or today_vn >= warmup_until:
+        base_link_prob = float(ch.get("link_comment_prob", 1.0))
+        if rp_triggered:
+            today_utc_str = now_utc.strftime("%Y-%m-%d")
+            recent_today = sum(
+                1 for item in posted
+                if item.get("channel") == ck and str(item.get("posted_at") or "").startswith(today_utc_str)
+            )
+            eff_link_prob = min(base_link_prob, prot_link_prob)
+            print(
+                f"[REACH-PROTECTION] {ck.upper()} 7d_avg_reach={rp_avg_7d:.1f} (n={rp_n}, low_days={rp_days}) "
+                f"-> capping max_daily_posts={prot_max_daily}, link_comment_prob={eff_link_prob}"
+            )
+            return {
+                "active": True,
+                "reach_protection": True,
+                "max_daily_posts": prot_max_daily,
+                "recent_24h": recent_today,
+                "skip": recent_today >= prot_max_daily,
+                "link_comment_prob": eff_link_prob,
+            }
         return {
             "active": False,
+            "reach_protection": False,
             "max_daily_posts": None,
             "recent_24h": 0,
             "skip": False,
-            "link_comment_prob": float(ch.get("link_comment_prob", 1.0)),
+            "link_comment_prob": base_link_prob,
         }
 
     recent_24h = 0
@@ -1337,8 +1431,17 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     else:
         link_prob = float(ch.get("warmup_link_comment_prob", 0.5))
 
+    if rp_triggered:
+        max_daily = min(max_daily, prot_max_daily)
+        link_prob = min(link_prob, prot_link_prob)
+        print(
+            f"[REACH-PROTECTION] {ck.upper()} 7d_avg_reach={rp_avg_7d:.1f} (n={rp_n}, low_days={rp_days}) "
+            f"-> capping max_daily_posts={max_daily}, link_comment_prob={link_prob}"
+        )
+
     return {
         "active": True,
+        "reach_protection": rp_triggered,
         "max_daily_posts": max_daily,
         "recent_24h": recent_24h,
         "skip": recent_24h >= max_daily,
@@ -1557,6 +1660,9 @@ def main():
                 other_cluster_72h_urls = set()
                 other_cluster_72h_titles = set()
                 other_cluster_all_urls = set()
+                cross_cluster_dedup_hours = float(
+                    (OPS_RULES.get("facebook_reels_policy") or {}).get("cross_cluster_dedup_hours", 72)
+                )
                 for p in all_posted:
                     if not p.get("post_id"):
                         continue
@@ -1575,7 +1681,7 @@ def main():
                             p_ts = datetime.fromisoformat(str(p.get("posted_at") or "").replace("Z", "+00:00")).timestamp()
                         except Exception:
                             p_ts = 0.0
-                        if p_ts and (now_ts_dedup - p_ts) < 72 * 3600:
+                        if p_ts and (now_ts_dedup - p_ts) < cross_cluster_dedup_hours * 3600:
                             if p_url:
                                 other_cluster_72h_urls.add(p_url)
                             if p_tit:

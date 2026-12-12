@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key
+from ops_rules import load_ops_rules
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -720,6 +721,55 @@ def main():
     strat["global"] = global_summary
     strat["by_channel"] = by_channel
 
+    ops_rules = load_ops_rules()
+    rp_rules = (ops_rules.get("facebook_reels_policy") or {}).get("reach_protection") or {}
+    low_reach_thr = float(rp_rules.get("low_reach_threshold_7d", 50))
+    full_min_reach = float((((ops_rules.get("facebook_reels_policy") or {}).get("warmup_stages") or {}).get("full_d15_plus") or {}).get("min_7d_avg_reach", 100))
+    dedup_h = int((ops_rules.get("facebook_reels_policy") or {}).get("cross_cluster_dedup_hours", 72))
+    exp_gate = ops_rules.get("cluster_expansion_gate") or {}
+    hygiene = ops_rules.get("brand_hygiene") or {}
+    flagship = str(hygiene.get("flagship_channel") or "mwn").lower()
+    forbidden_terms = [str(t) for t in (hygiene.get("satellite_forbidden_terms") or []) if str(t).strip()]
+
+    lines += [
+        "",
+        "## Ops Rules Compliance & Benchmarks (ops_rules.json)",
+        "",
+        f"- **Rules Schema:** `v{ops_rules.get('schema_version', '1.0.0')}` (updated `{ops_rules.get('updated_at', '-')}`) | **Cross-Cluster Dedup:** `{dedup_h}h`",
+        f"- **Benchmarks:** Reach Protection `< {int(low_reach_thr)}` avg views | Full Ramp Target `>= {int(full_min_reach)}` avg views | Expansion Gate `>= {int(exp_gate.get('min_7d_avg_reach_all_pages', 100))}`",
+        "",
+        "| Channel | Sample (n) | Avg Views | Reach Status | Brand Hygiene |",
+        "|---|---:|---:|---|---|",
+    ]
+    for ck in sorted(by_channel.keys()):
+        ch_sum = by_channel[ck]
+        ch_items = [x for x in scored if x["channel"] == ck]
+        n_items = len(ch_items)
+        avg_views = round(sum(int(x.get("views") or 0) for x in ch_items) / n_items, 1) if n_items else 0.0
+        if n_items == 0:
+            reach_status = "NO_DATA"
+        elif avg_views < low_reach_thr:
+            reach_status = f"PROTECT (<{int(low_reach_thr)})"
+        elif avg_views < full_min_reach:
+            reach_status = f"RAMP ({int(low_reach_thr)}-{int(full_min_reach) - 1})"
+        else:
+            reach_status = f"HEALTHY (>={int(full_min_reach)})"
+
+        hygiene_status = "PASS"
+        if ck.lower() != flagship and forbidden_terms:
+            texts = []
+            for key_name in ("top_hook_narrations", "top_first_comments", "top_replies"):
+                texts.extend(str(t) for t in (ch_sum.get(key_name) or []) if t)
+            joined_txt = " \n ".join(texts)
+            hits = [
+                term for term in forbidden_terms
+                if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", joined_txt, re.IGNORECASE)
+            ]
+            if hits:
+                hygiene_status = f"FLAG ({', '.join(hits)})"
+
+        lines.append(f"| `{ck.upper()}` | {n_items} | {avg_views} | {reach_status} | {hygiene_status} |")
+
     if not args.dry_run and not args.no_write:
         strat_path.write_text(json.dumps(strat, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -753,6 +803,55 @@ def main():
             f"(rb={ch_sum.get('reply_backs_total', 0)}/rx={ch_sum.get('reply_reactions_total', 0)}), "
             f"variant=`{ch_sum.get('top_variant', '-')}`, pacing=`{ch_sum.get('top_pacing', '-')}`, outro=`{ch_sum.get('top_outro_style', '-')}`"
         )
+
+    ops_rules = load_ops_rules()
+    rp_rules = (ops_rules.get("facebook_reels_policy") or {}).get("reach_protection") or {}
+    low_reach_thr = float(rp_rules.get("low_reach_threshold_7d", 50))
+    full_min_reach = float((((ops_rules.get("facebook_reels_policy") or {}).get("warmup_stages") or {}).get("full_d15_plus") or {}).get("min_7d_avg_reach", 100))
+    dedup_h = int((ops_rules.get("facebook_reels_policy") or {}).get("cross_cluster_dedup_hours", 72))
+    exp_gate = ops_rules.get("cluster_expansion_gate") or {}
+    hygiene = ops_rules.get("brand_hygiene") or {}
+    flagship = str(hygiene.get("flagship_channel") or "mwn").lower()
+    forbidden_terms = [str(t) for t in (hygiene.get("satellite_forbidden_terms") or []) if str(t).strip()]
+
+    lines += [
+        "",
+        "## Ops Rules Compliance & Benchmarks (ops_rules.json)",
+        "",
+        f"- **Rules Schema:** `v{ops_rules.get('schema_version', '1.0.0')}` (updated `{ops_rules.get('updated_at', '-')}`) | **Cross-Cluster Dedup:** `{dedup_h}h`",
+        f"- **Benchmarks:** Reach Protection `< {int(low_reach_thr)}` avg views | Full Ramp Target `>= {int(full_min_reach)}` avg views | Expansion Gate `>= {int(exp_gate.get('min_7d_avg_reach_all_pages', 100))}`",
+        "",
+        "| Channel | Sample (n) | Avg Views | Reach Status | Brand Hygiene |",
+        "|---|---:|---:|---|---|",
+    ]
+    for ck in sorted(by_channel.keys()):
+        ch_sum = by_channel[ck]
+        ch_items = [x for x in scored if x["channel"] == ck]
+        n_items = len(ch_items)
+        avg_views = round(sum(int(x.get("views") or 0) for x in ch_items) / n_items, 1) if n_items else 0.0
+        if n_items == 0:
+            reach_status = "NO_DATA"
+        elif avg_views < low_reach_thr:
+            reach_status = f"PROTECT (<{int(low_reach_thr)})"
+        elif avg_views < full_min_reach:
+            reach_status = f"RAMP ({int(low_reach_thr)}-{int(full_min_reach) - 1})"
+        else:
+            reach_status = f"HEALTHY (>={int(full_min_reach)})"
+
+        hygiene_status = "PASS"
+        if ck.lower() != flagship and forbidden_terms:
+            texts = []
+            for key_name in ("top_hook_narrations", "top_first_comments", "top_replies"):
+                texts.extend(str(t) for t in (ch_sum.get(key_name) or []) if t)
+            joined_txt = " \n ".join(texts)
+            hits = [
+                term for term in forbidden_terms
+                if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", joined_txt, re.IGNORECASE)
+            ]
+            if hits:
+                hygiene_status = f"FLAG ({', '.join(hits)})"
+
+        lines.append(f"| `{ck.upper()}` | {n_items} | {avg_views} | {reach_status} | {hygiene_status} |")
 
     if not args.dry_run and not args.no_write:
         Path("reports").mkdir(exist_ok=True)
