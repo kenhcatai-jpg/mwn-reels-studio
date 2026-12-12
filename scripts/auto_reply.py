@@ -22,6 +22,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
+
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
 BSKY_PDS = "https://bsky.social/xrpc"
@@ -300,43 +302,52 @@ def adaptive_reply_prob(candidate_count: int) -> float:
 
 def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, strategy: dict | None = None) -> int:
     strategy = strategy or {}
-    posted_path = Path("data/posted_reels.json")
     channels_path = Path("channels.json")
-    if not posted_path.exists() or not channels_path.exists():
+    if not channels_path.exists():
         return 0
-    posted = json.loads(posted_path.read_text(encoding="utf-8"))
+    posted = load_all_posted_reels(Path("data"))
+    if not posted:
+        return 0
     channels = json.loads(channels_path.read_text(encoding="utf-8"))
 
-    # Fetch live per-Page access tokens in memory (paginated across all managed pages)
+    # Fetch live per-Page access tokens separately per Composio key (cluster isolation)
     page_tokens = {}
-    try:
-        after_cursor = None
-        for _ in range(10):
-            args_mp = {"fields": "id,access_token", "limit": 100}
-            if after_cursor:
-                args_mp["after"] = after_cursor
-            resp_data = {}
-            for attempt in range(1, 4):
-                mp = mcp_exec(comp_key, "FACEBOOK_LIST_MANAGED_PAGES", args_mp)
-                res0 = (mp.get("data", {}).get("results") or [{}])[0]
-                resp = res0.get("response") or {}
-                resp_data = resp.get("data") or {}
-                if resp_data.get("data") or after_cursor is not None:
+    unique_keys = []
+    for ch_cfg in channels.values():
+        k = resolve_composio_key(ch_cfg)
+        if k and k not in unique_keys:
+            unique_keys.append(k)
+    if comp_key and comp_key not in unique_keys:
+        unique_keys.insert(0, comp_key)
+    for use_key in unique_keys:
+        try:
+            after_cursor = None
+            for _ in range(10):
+                args_mp = {"fields": "id,access_token", "limit": 100}
+                if after_cursor:
+                    args_mp["after"] = after_cursor
+                resp_data = {}
+                for attempt in range(1, 4):
+                    mp = mcp_exec(use_key, "FACEBOOK_LIST_MANAGED_PAGES", args_mp)
+                    res0 = (mp.get("data", {}).get("results") or [{}])[0]
+                    resp = res0.get("response") or {}
+                    resp_data = resp.get("data") or {}
+                    if resp_data.get("data") or after_cursor is not None:
+                        break
+                    err_msg = str(resp.get("error") or mp.get("error") or "")[:200]
+                    print(f"[AUTO-REPLY WARN] list_pages empty attempt={attempt} top_keys={list(mp.keys())} successful={resp.get('successful')} error={err_msg}")
+                    if attempt < 3:
+                        time.sleep(3)
+                for p in resp_data.get("data", []):
+                    if p.get("id") and p.get("access_token"):
+                        page_tokens[str(p["id"])] = str(p["access_token"])
+                paging = resp_data.get("paging") or {}
+                next_after = (paging.get("cursors") or {}).get("after")
+                if not paging.get("next") or not next_after or next_after == after_cursor:
                     break
-                err_msg = str(resp.get("error") or mp.get("error") or "")[:200]
-                print(f"[AUTO-REPLY WARN] list_pages empty attempt={attempt} top_keys={list(mp.keys())} successful={resp.get('successful')} error={err_msg}")
-                if attempt < 3:
-                    time.sleep(3)
-            for p in resp_data.get("data", []):
-                if p.get("id") and p.get("access_token"):
-                    page_tokens[str(p["id"])] = str(p["access_token"])
-            paging = resp_data.get("paging") or {}
-            next_after = (paging.get("cursors") or {}).get("after")
-            if not paging.get("next") or not next_after or next_after == after_cursor:
-                break
-            after_cursor = next_after
-    except Exception as e:
-        print(f"[AUTO-REPLY WARN] Failed to list managed pages: {str(e)[:140]}")
+                after_cursor = next_after
+        except Exception as e:
+            print(f"[AUTO-REPLY WARN] could not fetch page tokens: {str(e)[:200]}")
 
     active_channels = {k: v for k, v in channels.items() if v.get("enabled", True) is not False}
     matched_channels = sum(1 for v in active_channels.values() if str(v.get("page_id", "")) in page_tokens)
@@ -344,15 +355,20 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
 
     scanned_reels = 0
     candidates = []
-    for item in posted[-60:]:
+    page_id_cache: dict = {}
+    for item in posted[-80:]:
         pid = str(item.get("post_id") or "").strip()
         comp_id = str(item.get("composite_id") or item.get("object_id") or "").strip()
         read_ids = list(dict.fromkeys(x for x in (comp_id, pid) if x))
         ck = item.get("channel", "mwn")
         if ck not in channels or channels[ck].get("enabled", True) is False:
             continue
-        page_id = str(item.get("page_id") or channels.get(ck, {}).get("page_id", ""))
-        brand = channels.get(ck, {}).get("name", "Meridian World News")
+        ch_cfg = channels.get(ck, {})
+        ch_comp_key = resolve_composio_key(ch_cfg)
+        if not ch_comp_key:
+            continue
+        page_id = str(item.get("page_id") or resolve_live_page_id(ch_comp_key, ch_cfg, page_id_cache))
+        brand = ch_cfg.get("name", "Meridian World News")
         if not read_ids or not page_id:
             continue
         scanned_reels += 1
@@ -376,7 +392,7 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
         if not fetched:
             for obj_id in read_ids:
                 try:
-                    res = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
+                    res = mcp_exec(ch_comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
                     res0 = (res.get("data", {}).get("results") or [{}])[0]
                     resp = res0.get("response") or {}
                     if resp.get("successful") is True:
@@ -471,7 +487,10 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
                     print(f"[FB GRAPH REPLY WARN] {brand} cid={cid}: {str(ge)[:140]}")
             if not ok:
                 bare_cid = cid.split("_")[-1] if "_" in cid else cid
-                r_res = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"object_id": bare_cid, "message": reply_txt})
+                ch_key = resolve_composio_key(channels.get(ck, {}))
+                if not ch_key:
+                    continue
+                r_res = mcp_exec(ch_key, "FACEBOOK_CREATE_COMMENT", {"object_id": bare_cid, "message": reply_txt})
                 ok = is_composio_success(r_res)
                 try:
                     reply_id = str((r_res.get("data", {}).get("results") or [{}])[0].get("response", {}).get("data", {}).get("id") or "")

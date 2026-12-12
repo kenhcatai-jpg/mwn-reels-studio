@@ -22,6 +22,7 @@ jobs:
       - name: Analyze Top 3 Reels & auto-update winning caption/comment strategy
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
         run: python3 scripts/analyze_top3.py
       - name: Analyze Bluesky engagement & update bsky_strategy.json
         env:

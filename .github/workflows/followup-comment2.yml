@@ -28,6 +28,7 @@ jobs:
       - name: Run selective 6-12h follow-up Comment #2
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python3 scripts/followup_comment2.py --dry-run

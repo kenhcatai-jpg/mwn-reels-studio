@@ -10,6 +10,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from composio_auth import load_all_posted_reels, resolve_composio_key
+
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
 
@@ -575,8 +577,7 @@ def main():
     ap.add_argument("--no-write", action="store_true")
     args = ap.parse_args()
 
-    posted_path = Path("data/posted_reels.json")
-    posted = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+    posted = load_all_posted_reels(Path("data"))
     channels_cfg = json.loads(Path("channels.json").read_text(encoding="utf-8")) if Path("channels.json").exists() else {}
     active_channels = set(channels_cfg.keys())
     own_page_ids = {str(v.get("page_id", "")) for v in channels_cfg.values() if v.get("page_id")}
@@ -634,7 +635,8 @@ def main():
                 "duration_sec": float(p.get("duration_sec") or 0.0),
             }
         else:
-            m = fetch_reel_metrics(comp_key, p, page_tok_cache)
+            ch_comp_key = resolve_composio_key(channels_cfg.get(p.get("channel", ""), {}))
+            m = fetch_reel_metrics(ch_comp_key, p, page_tok_cache)
         sc = compute_scores(m)
         if compute_pwa_conversion_bonus is not None:
             pwa_bonus, reasons = compute_pwa_conversion_bonus(

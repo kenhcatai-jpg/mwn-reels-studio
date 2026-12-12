@@ -1,6 +1,9 @@
 {
   "mwn": {
     "enabled": true,
+    "account_group": "acc1",
+    "composio_key_env": "COMPOSIO_API_KEY",
+    "dedup_group": "cluster1",
     "name": "Meridian World News",
     "badge": "M | W | N",
     "default_kicker": "WORLD BRIEFING",
@@ -22,6 +25,9 @@
   },
   "usfd": {
     "enabled": true,
+    "account_group": "acc1",
+    "composio_key_env": "COMPOSIO_API_KEY",
+    "dedup_group": "cluster1",
     "name": "US Frontline Dispatch",
     "badge": "U.S. EXPLAINED",
     "default_kicker": "U.S. EXPLAINED",
@@ -46,6 +52,9 @@
   },
   "agw": {
     "enabled": true,
+    "account_group": "acc1",
+    "composio_key_env": "COMPOSIO_API_KEY",
+    "dedup_group": "cluster1",
     "name": "American Grid Watch",
     "badge": "GRID WATCH",
     "default_kicker": "STORM PREP",
@@ -78,6 +87,9 @@
   },
   "atw": {
     "enabled": true,
+    "account_group": "acc1",
+    "composio_key_env": "COMPOSIO_API_KEY",
+    "dedup_group": "cluster1",
     "name": "American Tech Wire",
     "badge": "GLOBAL BRIEF",
     "default_kicker": "GLOBAL BRIEF",
@@ -103,6 +115,9 @@
   },
   "msp": {
     "enabled": true,
+    "account_group": "acc1",
+    "composio_key_env": "COMPOSIO_API_KEY",
+    "dedup_group": "cluster1",
     "name": "Main Street Pulse",
     "badge": "MSP",
     "default_kicker": "MONEY PULSE",
@@ -138,6 +153,9 @@
   },
   "sd": {
     "enabled": true,
+    "account_group": "acc1",
+    "composio_key_env": "COMPOSIO_API_KEY",
+    "dedup_group": "cluster1",
     "name": "Stateside Dispatch",
     "badge": "DAILY STORY",
     "default_kicker": "DAILY STORY",
@@ -168,5 +186,129 @@
     "warmup_link_comment_prob": 0.30,
     "comment_delay_min_sec": 300,
     "comment_delay_max_sec": 600
+  },
+  "am": {
+    "enabled": true,
+    "account_group": "acc2",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC2",
+    "dedup_group": "cluster2",
+    "name": "Atlas Macro",
+    "badge": "AM",
+    "default_kicker": "GLOBAL MACRO",
+    "creator_kickers": ["GLOBAL MACRO", "WORLD SHIFT", "MACRO BRIEF"],
+    "page_id": "61596988290717",
+    "page_id_verified": false,
+    "url": "https://www.facebook.com/profile.php?id=61596988290717",
+    "kokoro_voice": "bf_emma",
+    "kokoro_speed": 1.01,
+    "preferred_categories": ["World", "Business", "Economy", "Markets"],
+    "writing_style": "Independent global macro & geopolitics creator; sharp analytical tone explaining how global power shifts, trade wars, energy chokepoints, central banks, and sovereign debt hit global supply chains and wallets — zero mention of MWN or breaking-news jargon.",
+    "cta_line": "Follow Atlas Macro for daily world & macro briefs",
+    "niche_rule": "ONLY global geopolitics, trade & tariffs, energy/oil/shipping chokepoints, central banks, sovereign debt, currency shifts, defense/diplomacy, and major international macro-economic developments. STRICTLY REJECT U.S. local weather/grid outages, partisan culture-war drama, sports, celebrity gossip, or gadget reviews.",
+    "theme": {
+      "mode": "atlas_forest",
+      "bg": "#06130E",
+      "card_bg": "#0D241A",
+      "card_text": "#F0FDF4",
+      "accent": "#16A34A",
+      "accent_dark": "#14532D",
+      "highlight": "#86EFAC",
+      "sub_bg": "#040D09",
+      "sub_accent": "#4ADE80"
+    },
+    "launch_date": "2026-12-12",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 2,
+        "link_comment_prob": 0.15,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 3,
+        "link_comment_prob": 0.45,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 0.80,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "stage": "full_d15_plus"
+      }
+    ]
+  },
+  "sr": {
+    "enabled": true,
+    "account_group": "acc2",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC2",
+    "dedup_group": "cluster2",
+    "name": "Stormline Ready",
+    "badge": "SR",
+    "default_kicker": "STORM WATCH",
+    "creator_kickers": ["STORM WATCH", "GRID ALERT", "HOME READY"],
+    "page_id": "61597030409065",
+    "page_id_verified": false,
+    "url": "https://www.facebook.com/profile.php?id=61597030409065",
+    "kokoro_voice": "am_fenrir",
+    "kokoro_speed": 1.03,
+    "preferred_categories": ["Earth", "Readiness", "US & Canada"],
+    "writing_style": "Urgent, practical American severe-weather, power-grid & household survival creator; opens with exact storm track, grid strain, or family preparedness action in plain language — zero mention of MWN or breaking-news jargon.",
+    "cta_line": "Save this alert · Follow Stormline Ready for storm & grid updates",
+    "niche_rule": "ONLY U.S. severe weather (hurricanes, tornadoes, blizzards, floods, extreme heat/cold, wildfires), power outages & grid alerts, NOAA/NWS/FEMA advisories, and practical household emergency readiness/survival steps. STRICTLY REJECT foreign politics, dry corporate/B2B utility filings, sports, or celebrity news.",
+    "theme": {
+      "mode": "stormline_cyan",
+      "bg": "#05131A",
+      "card_bg": "#0B222E",
+      "card_text": "#F0F9FF",
+      "accent": "#06B6D4",
+      "accent_dark": "#0E7490",
+      "highlight": "#67E8F9",
+      "sub_bg": "#030C11",
+      "sub_accent": "#22D3EE"
+    },
+    "launch_date": "2026-12-12",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 2,
+        "link_comment_prob": 0.15,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 3,
+        "link_comment_prob": 0.45,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 0.80,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "stage": "full_d15_plus"
+      }
+    ]
   }
 }

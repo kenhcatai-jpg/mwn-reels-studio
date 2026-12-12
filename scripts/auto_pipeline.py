@@ -5,8 +5,10 @@ Supports multi-key Gemini rotation via GEMINI_API_KEYS (comma-separated) or GEMI
 to write completely distinct scripts, captions & first comments per channel.
 """
 import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.parse, urllib.request, zlib
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+from composio_auth import get_posted_log_path, load_all_posted_reels, resolve_composio_key, resolve_live_page_id
 
 try:
     from bgm_drive import DriveBGMResolver
@@ -499,7 +501,18 @@ _SATELLITE_DEFAULT_TAGS = {
     "atw": ("#GlobalBrief", "#TechExplained"),
     "msp": ("#MoneyPulse", "#CostOfLiving"),
     "sd": ("#DailyStory", "#USReadiness"),
+    "am": ("#AtlasMacro", "#GlobalEconomy"),
+    "sr": ("#StormlineReady", "#SevereWeather"),
 }
+
+AM_TOPIC_RE = re.compile(
+    r"\b(geopolitic\w*|tariff\w*|sanction\w*|trade war|opec|central bank|fed|ecb|imf|world bank|sovereign debt|currency|dollar|euro|yuan|oil|crude|shipping|red sea|hormuz|nato|diplomacy|supply chain|global economy|export|import|gdp|inflation)\b",
+    re.I,
+)
+SR_TOPIC_RE = re.compile(
+    r"\b(storm|hurricane|tornado|blizzard|flood|wildfire|heatwave|freeze|power outage|grid|blackout|noaa|nws|fema|evacuat\w*|emergency|severe weather|wind advisory|ice storm|thunderstorm)\b",
+    re.I,
+)
 
 
 def is_true_emergency_story(story: dict) -> bool:
@@ -1145,8 +1158,8 @@ def post_first_comment(comp_key: str, ck: str, page_id: str, pid: str, cmsg: str
         print(f"[{ck.upper()}] [COMMENT RETRY] waiting {retry_wait or 20}s...")
 
 
-def flush_due_comments(pending_comments: list, comp_key: str, posted: list, posted_path: Path):
-    if not pending_comments or not comp_key:
+def flush_due_comments(pending_comments: list, default_comp_key: str, posted: list, posted_path: Path):
+    if not pending_comments:
         return
     now = time.time()
     due = [item for item in pending_comments if item[0] <= now]
@@ -1155,16 +1168,98 @@ def flush_due_comments(pending_comments: list, comp_key: str, posted: list, post
     due.sort(key=lambda x: x[0])
     for item in due:
         pending_comments.remove(item)
-        _, ck, page_id, pid, cmsg, orig_delay = item
+        _, ck, page_id, pid, cmsg, orig_delay, item_comp_key = item
+        use_key = item_comp_key or default_comp_key
+        if not use_key:
+            continue
         try:
-            post_first_comment(comp_key, ck, page_id, pid, cmsg, orig_delay, posted, posted_path)
+            post_first_comment(use_key, ck, page_id, pid, cmsg, orig_delay, posted, posted_path)
         except Exception as exc:
             print(f"[{ck.upper()}] [COMMENT ERROR] {exc}")
 
 
-def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None = None) -> dict:
-    """Computes daily post cap and outbound-link comment probability for warming-up channels."""
+def _compute_7d_avg_reach(ck: str, ch: dict, live_pid: str = "") -> tuple[float, int]:
+    """Compute 7-day average reach/views per Reel from post_snapshots.json (fallback metrics_history.json)."""
+    pid = str(live_pid or ch.get("page_id") or "").strip()
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
+    snaps = _load_json_safe(Path("data/post_snapshots.json"), {})
+    page_snap = (snaps.get("pages") or {}).get(pid) or {}
+    latest = page_snap.get("latest") or {}
+    vals: list[int] = []
+    for _, meta in latest.items():
+        if not isinstance(meta, dict):
+            continue
+        dt_str = str(meta.get("created_date") or meta.get("last_seen") or "")[:10]
+        if dt_str and dt_str >= cutoff:
+            v = max(int(meta.get("reach") or 0), int(meta.get("views") or 0))
+            vals.append(v)
+    if vals:
+        return (sum(vals) / len(vals), len(vals))
+    hist = _load_json_safe(Path("data/metrics_history.json"), {})
+    for p in hist.get("pages") or []:
+        if isinstance(p, dict) and (p.get("channel") == ck or str(p.get("page_id") or "") == pid):
+            posts_tracked = max(1, int(p.get("posts_tracked") or 1))
+            tot = max(int(p.get("lifetime_reach") or 0), int(p.get("lifetime_views") or 0))
+            if tot > 0:
+                return (tot / posts_tracked, posts_tracked)
+    return (0.0, 0)
+
+
+def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None = None, live_pid: str = "") -> dict:
+    """Computes daily post cap, comment delay, and outbound-link comment probability (supports ramp_schedule & legacy warmup)."""
     now_utc = now_utc or datetime.now(timezone.utc)
+
+    ramp_schedule = ch.get("ramp_schedule")
+    launch_date_str = str(ch.get("launch_date") or "").strip()
+    if isinstance(ramp_schedule, list) and ramp_schedule and launch_date_str:
+        try:
+            launch_d = date.fromisoformat(launch_date_str)
+            day_index = max(1, (now_utc.date() - launch_d).days + 1)
+        except Exception:
+            day_index = 1
+        stage = ramp_schedule[-1]
+        for st in ramp_schedule:
+            if int(st.get("min_day", 1)) <= day_index <= int(st.get("max_day", 9999)):
+                stage = st
+                break
+        today_utc_str = now_utc.strftime("%Y-%m-%d")
+        recent_today = sum(
+            1 for item in posted
+            if item.get("channel") == ck and str(item.get("posted_at") or "").startswith(today_utc_str)
+        )
+        max_daily = int(stage.get("max_daily_posts") or 2)
+        link_prob = float(stage.get("link_comment_prob", 0.15))
+        min_7d = stage.get("min_7d_avg_reach")
+        if min_7d is not None:
+            avg_7d, sample_n = _compute_7d_avg_reach(ck, ch, live_pid=live_pid)
+            if sample_n == 0 or avg_7d < float(min_7d):
+                link_prob = float(stage.get("fallback_link_comment_prob", 0.45))
+                print(
+                    f"[RAMP][SAFETY-GATE] {ck.upper()} day={day_index}: 7d_avg_reach={avg_7d:.1f} < {min_7d} "
+                    f"(n={sample_n}) -> holding link_comment_prob at {link_prob}"
+                )
+            else:
+                print(
+                    f"[RAMP] {ck.upper()} day={day_index} stage={stage.get('stage')}: "
+                    f"max_daily={max_daily}, link_prob={link_prob}, 7d_avg_reach={avg_7d:.1f} (n={sample_n})"
+                )
+        else:
+            print(
+                f"[RAMP] {ck.upper()} day={day_index} stage={stage.get('stage')}: "
+                f"max_daily={max_daily}, link_prob={link_prob}"
+            )
+        return {
+            "active": True,
+            "ramp": True,
+            "day_index": day_index,
+            "max_daily_posts": max_daily,
+            "recent_24h": recent_today,
+            "skip": recent_today >= max_daily,
+            "link_comment_prob": link_prob,
+            "comment_delay_min_sec": int(stage.get("comment_delay_min_sec") or 300),
+            "comment_delay_max_sec": int(stage.get("comment_delay_max_sec") or 600),
+        }
+
     today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
     warmup_until = ch.get("warmup_until") or ""
     if not warmup_until or today_vn >= warmup_until:
@@ -1208,7 +1303,7 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     }
 
 
-NICHE_PRIORITY_CHANNELS = ("agw", "atw", "msp", "sd")
+NICHE_PRIORITY_CHANNELS = ("agw", "atw", "msp", "sd", "am", "sr")
 GENERAL_CHANNELS = ("mwn", "usfd")
 
 
@@ -1238,6 +1333,7 @@ def _load_json_safe(path: Path, default):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--account-group", choices=["all", "acc1", "acc2"], default="all")
     ap.add_argument("--channels", default="mwn,usfd,agw,atw,msp,sd")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
@@ -1246,8 +1342,17 @@ def main():
     ap.add_argument("--min-gap-hours", type=float, default=0.0)
     args = ap.parse_args()
 
-    posted_path = Path("data/posted_reels.json")
+    channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    raw_ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
+    if args.account_group != "all":
+        raw_ch_list = [c for c in raw_ch_list if channels.get(c, {}).get("account_group", "acc1") == args.account_group]
+
+    effective_group = args.account_group
+    if effective_group == "all" and raw_ch_list and all(channels.get(c, {}).get("account_group", "acc1") == "acc2" for c in raw_ch_list):
+        effective_group = "acc2"
+    posted_path = get_posted_log_path(effective_group)
     posted = _load_json_safe(posted_path, [])
+    all_posted = load_all_posted_reels()
     if args.min_gap_hours > 0 and not args.dry_run and posted:
         try:
             last_ts = max(datetime.fromisoformat(p["posted_at"].replace("Z", "+00:00")).timestamp() for p in posted[-6:] if p.get("posted_at"))
@@ -1287,6 +1392,7 @@ def main():
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
     out_dir = Path("out")
     out_dir.mkdir(exist_ok=True)
+    page_id_cache: dict = {}
 
     pending_comments = []
     global_posted_urls = {p.get("story_url", "").strip() for p in posted if p.get("post_id") and p.get("story_url")}
@@ -1295,7 +1401,6 @@ def main():
     used_titles_this_run = set()
     used_variants_this_run = set()
     ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
-    raw_ch_list = [c.strip() for c in args.channels.split(",") if c.strip()]
     ch_list = []
     for ck in raw_ch_list:
         if ck not in channels:
@@ -1310,12 +1415,16 @@ def main():
     bgm_resolver = DriveBGMResolver.from_env() if not args.dry_run else DriveBGMResolver.inactive("dry_run")
     for ci, ck in enumerate(ch_list):
         ch = channels[ck]
-        warmup = get_warmup_state(ch, posted, ck)
+        ch_comp_key = resolve_composio_key(ch)
+        if not ch_comp_key and not args.dry_run:
+            print(f"[{ck.upper()}] [AUTH ERROR] Missing secret {ch.get('composio_key_env', 'COMPOSIO_API_KEY')} for {ck}; skipping")
+            continue
+        live_pid = resolve_live_page_id(ch_comp_key, ch, page_id_cache) if ch_comp_key else str(ch.get("page_id") or "")
+        warmup = get_warmup_state(ch, posted, ck, live_pid=live_pid)
         if warmup["skip"]:
             print(
-                f"[{ck.upper()}] [WARMUP] Skipping {ck.upper()}: "
-                f"{warmup['recent_24h']}/{warmup['max_daily_posts']} posts in last 24h "
-                f"(warmup until {ch.get('warmup_until')})"
+                f"[{ck.upper()}] [WARMUP/RAMP] Skipping {ck.upper()}: "
+                f"{warmup['recent_24h']}/{warmup['max_daily_posts']} posts today"
             )
             continue
         if ci > 0 and args.page_stagger_max_sec > 0 and not args.dry_run:
@@ -1395,20 +1504,54 @@ def main():
                         for p in sd_photo_posts
                         if p.get("source_url") and (now_ts - float(p.get("posted_ts") or 0)) < 86400
                     }
-                blocked_urls = global_posted_urls | used_urls_this_run | sd_24h_urls
-                blocked_titles = global_posted_titles | used_titles_this_run
+                my_dedup_group = ch.get("dedup_group", "cluster1")
+                now_ts_dedup = time.time()
+                same_cluster_urls = set()
+                same_cluster_titles = set()
+                other_cluster_72h_urls = set()
+                other_cluster_72h_titles = set()
+                other_cluster_all_urls = set()
+                for p in all_posted:
+                    if not p.get("post_id"):
+                        continue
+                    p_grp = channels.get(p.get("channel", ""), {}).get("dedup_group", "cluster1")
+                    p_url = (p.get("story_url") or "").strip()
+                    p_tit = normalize_title(p.get("title", ""))
+                    if p_grp == my_dedup_group:
+                        if p_url:
+                            same_cluster_urls.add(p_url)
+                        if p_tit:
+                            same_cluster_titles.add(p_tit)
+                    else:
+                        if p_url:
+                            other_cluster_all_urls.add(p_url)
+                        try:
+                            p_ts = datetime.fromisoformat(str(p.get("posted_at") or "").replace("Z", "+00:00")).timestamp()
+                        except Exception:
+                            p_ts = 0.0
+                        if p_ts and (now_ts_dedup - p_ts) < 72 * 3600:
+                            if p_url:
+                                other_cluster_72h_urls.add(p_url)
+                            if p_tit:
+                                other_cluster_72h_titles.add(p_tit)
+
+                blocked_urls = same_cluster_urls | other_cluster_72h_urls | used_urls_this_run | sd_24h_urls
+                blocked_titles = same_cluster_titles | other_cluster_72h_titles | used_titles_this_run
                 base_pool = [
                     a for a in safe_eligible
                     if a["url"] not in blocked_urls and normalize_title(a.get("title", "")) not in blocked_titles
                 ]
+                base_pool.sort(key=lambda a: 1 if a["url"] in other_cluster_all_urls else 0)
                 if not base_pool:
                     print(f"[{ck.upper()}] [SKIP] No unique safe story available (zero-duplicate policy)")
                     continue
                 filtered_pool = [
                     a for a in base_pool
                     if passes_channel_hard_filter(ck, a, reports.get(a["url"]))[0]
+                    and (ck != "am" or AM_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
+                    and (ck != "sr" or SR_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
                     and not is_duplicate_topic_24h(
-                        ck, a.get("title", ""), posted, cross_channel=(ck == "sd"), extra_posts=(sd_photo_posts if ck == "sd" else None)
+                        ck, a.get("title", ""), posted, cross_channel=(ck in ("sd", "am", "sr")), extra_posts=(sd_photo_posts if ck == "sd" else None)
                     )[0]
                 ]
                 if not filtered_pool:
@@ -1531,7 +1674,24 @@ def main():
             broll_base = out_dir / f"{ck}_broll.mp4"
             for old_c in out_dir.glob(f"{ck}_broll_*.mp4"):
                 old_c.unlink(missing_ok=True)
-            subprocess.run(["python3", "scripts/fetch_broll.py", "--channel", ck, "--headline", story["title"], "--out", str(broll_base), "--count", "6"], check=False)
+            other_broll_urls = []
+            for p in all_posted:
+                p_grp = channels.get(p.get("channel", ""), {}).get("dedup_group", "cluster1")
+                if p_grp != ch.get("dedup_group", "cluster1"):
+                    other_broll_urls.extend(p.get("broll_urls") or [])
+            excl_broll_path = out_dir / f"{ck}_exclude_broll.json"
+            meta_broll_path = out_dir / f"{ck}_chosen_broll.json"
+            excl_broll_path.write_text(json.dumps(other_broll_urls[-80:]), encoding="utf-8")
+            subprocess.run([
+                "python3", "scripts/fetch_broll.py",
+                "--channel", ck,
+                "--headline", story["title"],
+                "--out", str(broll_base),
+                "--count", "6",
+                "--exclude-urls", str(excl_broll_path),
+                "--meta-out", str(meta_broll_path),
+            ], check=False)
+            chosen_broll_urls = _load_json_safe(meta_broll_path, [])
             clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
             full_hl = script.get("title") or (script.get("scenes") or [{}])[0].get("headline", "") or story["title"]
             article_id = str(script.get("slug") or script.get("article_id") or script.get("id") or script.get("url") or "").strip()
@@ -1558,11 +1718,11 @@ def main():
                 render_cmd += ["--broll-list", ",".join(str(c) for c in clips)]
             subprocess.run(render_cmd, check=True)
 
-            if comp_key and os.environ.get("GH_TOKEN"):
+            if ch_comp_key and os.environ.get("GH_TOKEN"):
                 video_url = upload_mp4_to_release(mp4_path)
                 print(f"  [UPLOADED] {video_url}")
-                pub = mcp_exec(comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", {
-                    "page_id": ch["page_id"],
+                pub = mcp_exec(ch_comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", {
+                    "page_id": live_pid,
                     "file_url": video_url,
                     "title": story["title"][:255],
                     "description": caption,
@@ -1582,38 +1742,44 @@ def main():
                     link_skipped_warmup = False
                     has_link = False
                     link_prob = warmup["link_comment_prob"]
+                    if warmup.get("ramp"):
+                        d_lo = int(warmup.get("comment_delay_min_sec") or 300)
+                        d_hi = int(warmup.get("comment_delay_max_sec") or 600)
+                        delay_s = random.randint(min(d_lo, d_hi), max(d_lo, d_hi))
+                    else:
+                        delay_s = resolve_comment_delay_sec(ch)
                     if link_prob <= 0.0:
-                        if ck in ("agw", "sd", "msp"):
+                        if ck in ("agw", "sd", "msp", "am", "sr"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
-                            delay_s = resolve_comment_delay_sec(ch)
                             target_ts = time.time() + delay_s
-                            pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                            pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
                             linkless_trust = True
                             link_skipped_warmup = True
                             print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
                         else:
                             link_skipped_warmup = True
                             print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
-                    elif should_use_linkless_trust_comment(story, ck, outro_key):
+                    elif (not warmup.get("ramp")) and should_use_linkless_trust_comment(story, ck, outro_key):
                         clean_comment = build_linkless_discussion_comment(first_comment, story)
-                        delay_s = resolve_comment_delay_sec(ch)
                         target_ts = time.time() + delay_s
-                        pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                        pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
                         linkless_trust = True
                         print(f"  [PAGE TRUST] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m)")
                     elif link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
-                        clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", first_comment).strip()
-                        delay_s = resolve_comment_delay_sec(ch)
+                        comment_body = first_comment
+                        if ck == "sr" and random.random() < 0.38:
+                            alerts_url = "https://mwnwire.live/alerts.html?utm_source=fb_sr&utm_medium=reel_comment&utm_campaign=sr"
+                            comment_body = re.sub(r"https?://[^\s]+", alerts_url, comment_body)
+                        clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", comment_body).strip()
                         target_ts = time.time() + delay_s
-                        pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                        pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
                         has_link = True
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
-                        if ck in ("agw", "sd", "msp"):
+                        if ck in ("agw", "sd", "msp", "am", "sr"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
-                            delay_s = resolve_comment_delay_sec(ch)
                             target_ts = time.time() + delay_s
-                            pending_comments.append((target_ts, ck, ch["page_id"], post_id, clean_comment, delay_s))
+                            pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
                             linkless_trust = True
                             link_skipped_warmup = True
                             print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
@@ -1630,7 +1796,9 @@ def main():
                         or ""
                     ).strip()
                     posted.append({
-                        "channel": ck, "page_id": ch["page_id"], "post_id": post_id,
+                        "channel": ck, "page_id": live_pid, "post_id": post_id,
+                        "account_group": ch.get("account_group", "acc1"),
+                        "broll_urls": chosen_broll_urls,
                         "video_url": video_url,
                         "story_url": story["url"], "article_url": article_url, "title": story["title"],
                         "category": story.get("category", ""),
@@ -1676,15 +1844,18 @@ def main():
     if os.environ.get("GH_TOKEN") and not args.dry_run:
         cleanup_old_release_assets(max_age_hours=24)
 
-    if pending_comments and comp_key and not args.dry_run:
+    if pending_comments and not args.dry_run:
         pending_comments.sort(key=lambda x: x[0])
-        for target_ts, ck, page_id, pid, cmsg, orig_delay in pending_comments:
+        for target_ts, ck, page_id, pid, cmsg, orig_delay, item_comp_key in pending_comments:
+            use_key = item_comp_key or comp_key
+            if not use_key:
+                continue
             rem = target_ts - time.time()
             if rem > 0:
                 print(f"[{ck.upper()}] Waiting {int(rem)}s before natural first comment...")
                 time.sleep(rem)
             try:
-                post_first_comment(comp_key, ck, page_id, pid, cmsg, orig_delay, posted, posted_path)
+                post_first_comment(use_key, ck, page_id, pid, cmsg, orig_delay, posted, posted_path)
             except Exception as exc:
                 print(f"[{ck.upper()}] [COMMENT ERROR] {exc}")
 

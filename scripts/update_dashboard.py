@@ -10,6 +10,8 @@ import json, os, urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
+
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
 VN_TZ = timezone(timedelta(hours=7))
@@ -175,15 +177,11 @@ def fetch_page_posts(
 
 
 def main():
-    comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
-    if not comp_key:
-        raise SystemExit("COMPOSIO_API_KEY is required")
-
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     hist_path = Path("data/metrics_history.json")
     hist = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else {"updated_at": "", "pages": [], "daily": []}
-    posted_path = Path("data/posted_reels.json")
-    posted_reels = json.loads(posted_path.read_text(encoding="utf-8")) if posted_path.exists() else []
+    posted_reels = load_all_posted_reels(Path("data"))
+    page_id_cache: dict = {}
 
     now_vn = datetime.now(VN_TZ)
     today_str = now_vn.strftime("%Y-%m-%d")
@@ -246,7 +244,37 @@ def main():
     pages_out = []
 
     for ck, ch in monitored_pages.items():
-        pid = ch["page_id"]
+        if ch.get("enabled", True) is False:
+            continue
+        comp_key = resolve_composio_key(ch)
+        pid = resolve_live_page_id(comp_key, ch, page_id_cache) if comp_key else str(ch.get("page_id") or "")
+        prev_p = (
+            prev_today_by_page.get(pid)
+            or prev_pages_by_pid.get(pid)
+            or next((p for p in prev_pages_by_pid.values() if p.get("channel") == ck), {})
+        )
+        if not comp_key:
+            print(f"[WARN] Skipping live fetch for {ch['name']} ({ck}): missing {ch.get('composio_key_env', 'COMPOSIO_API_KEY')}")
+            pages_out.append({
+                "channel": ck,
+                "account_group": ch.get("account_group", "acc1"),
+                "name": ch["name"],
+                "page_id": pid,
+                "url": ch.get("url") or f"https://www.facebook.com/{pid}",
+                "reach": int(prev_p.get("daily_reach", prev_p.get("reach", 0))),
+                "views": int(prev_p.get("daily_views", prev_p.get("views", 0))),
+                "engagement": int(prev_p.get("daily_engagement", prev_p.get("engagement", 0))),
+                "daily_reach": int(prev_p.get("daily_reach", prev_p.get("reach", 0))),
+                "daily_views": int(prev_p.get("daily_views", prev_p.get("views", 0))),
+                "daily_engagement": int(prev_p.get("daily_engagement", prev_p.get("engagement", 0))),
+                "lifetime_reach": int(prev_p.get("lifetime_reach", prev_p.get("reach", 0))),
+                "lifetime_views": int(prev_p.get("lifetime_views", prev_p.get("views", 0))),
+                "lifetime_engagement": int(prev_p.get("lifetime_engagement", prev_p.get("engagement", 0))),
+                "followers": int(prev_p.get("followers", 0)),
+                "posts_recent": int(prev_p.get("posts_recent", 0)),
+                "posts_tracked": int(prev_p.get("posts_tracked", 0)),
+            })
+            continue
         followers = 0
         reach = 0
         views = 0
@@ -391,26 +419,36 @@ def main():
                 reverse=True,
             )[:30]
 
+        prev_lr = int(prev_p.get("lifetime_reach", prev_p.get("reach", 0)))
+        prev_lv = int(prev_p.get("lifetime_views", prev_p.get("views", 0)))
+        prev_le = int(prev_p.get("lifetime_engagement", prev_p.get("engagement", 0)))
         if latest_map:
             lifetime_reach = sum(int((latest_map.get(oid) or {}).get("reach", 0)) for oid in active_oids)
             lifetime_views = sum(int((latest_map.get(oid) or {}).get("views", 0)) for oid in active_oids)
             lifetime_eng = sum(int((latest_map.get(oid) or {}).get("engagement", 0)) for oid in active_oids)
+            if lifetime_reach == 0 and prev_lr > 0:
+                lifetime_reach = prev_lr
+            if lifetime_views == 0 and prev_lv > 0:
+                lifetime_views = prev_lv
+            if lifetime_eng == 0 and prev_le > 0:
+                lifetime_eng = prev_le
             lifetime_views = max(lifetime_views, lifetime_reach)
         else:
-            prev_p = prev_today_by_page.get(pid) or prev_pages_by_pid.get(pid) or {}
-            lifetime_reach = int(prev_p.get("lifetime_reach", prev_p.get("reach", 0)))
-            lifetime_views = int(prev_p.get("lifetime_views", prev_p.get("views", 0)))
-            lifetime_eng = int(prev_p.get("lifetime_engagement", prev_p.get("engagement", 0)))
+            lifetime_reach = prev_lr
+            lifetime_views = prev_lv
+            lifetime_eng = prev_le
             lifetime_views = max(lifetime_views, lifetime_reach)
 
         prev_page_fol = max(
             int((prev_today_by_page.get(pid) or {}).get("followers", 0)),
             int((prev_pages_by_pid.get(pid) or {}).get("followers", 0)),
+            int(prev_p.get("followers", 0)),
         )
         followers = max(followers, prev_page_fol)
 
         pages_out.append({
             "channel": ck,
+            "account_group": ch.get("account_group", "acc1"),
             "name": ch["name"],
             "page_id": pid,
             "url": ch.get("url") or f"https://www.facebook.com/{pid}",

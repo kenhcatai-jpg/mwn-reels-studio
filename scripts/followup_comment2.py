@@ -21,6 +21,7 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from composio_auth import load_all_posted_reels, resolve_composio_key
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -322,17 +323,10 @@ def fetch_post_engagement_score(comp_key: str, post: dict) -> int:
 
 
 def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
-    posts: list[dict] = []
-    reels_path = data_dir / "posted_reels.json"
-    if reels_path.exists():
-        try:
-            raw = json.loads(reels_path.read_text(encoding="utf-8"))
-            if isinstance(raw, list):
-                for r in raw:
-                    if isinstance(r, dict) and r.get("post_id") and r.get("channel"):
-                        posts.append(r)
-        except Exception:
-            pass
+    posts: list[dict] = [
+        r for r in load_all_posted_reels(data_dir)
+        if r.get("post_id") and r.get("channel")
+    ]
 
     sd_path = data_dir / "sd_posted.json"
     if sd_path.exists():
@@ -357,6 +351,8 @@ def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
 
 def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc: datetime) -> bool:
     ch = channels_cfg.get(ck) or {}
+    if ch.get("ramp_schedule"):
+        return False
     today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
     no_link_until = str(ch.get("warmup_no_link_until") or "").strip()
     if no_link_until and today_vn < no_link_until:
@@ -533,12 +529,13 @@ def run_followup_c2(
                 ok = True
                 target_used = str(p.get("composite_id") or pid)
             else:
-                if not comp_key or not page_id:
+                ch_comp_key = resolve_composio_key(channels_cfg.get(ck))
+                if not ch_comp_key or not page_id:
                     print(f"[SKIP] [{ck.upper()}] missing comp_key or page_id for {pid}")
                     continue
                 if summary["posted"] > 0:
                     time.sleep(random.randint(15, 45))
-                ok, target_used = post_comment_with_fallback(comp_key, page_id, p, msg)
+                ok, target_used = post_comment_with_fallback(ch_comp_key, page_id, p, msg)
                 print(f"[{'OK' if ok else 'FAIL'}] [{ck.upper()}] post={pid} target={target_used} reason={reason} variant={vid}")
 
             if ok:

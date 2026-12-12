@@ -29,6 +29,7 @@ jobs:
       - name: Collect live Fanpage Reach & Growth metrics via Composio
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
         run: python3 scripts/update_dashboard.py
       - name: Collect live Website Health, SEO & Traffic Analytics
         env:

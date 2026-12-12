@@ -52,9 +52,9 @@ jobs:
           CHS="${{ inputs.channels }}"
           if [ -z "$CHS" ]; then CHS="mwn,usfd,agw,atw,msp,sd"; fi
           if [ "${{ inputs.immediate }}" = "true" ]; then
-            python3 scripts/auto_pipeline.py --channels "$CHS" --jitter-max-sec 0 --page-stagger-min-sec 180 --page-stagger-max-sec 300 --min-gap-hours 0
+            python3 scripts/auto_pipeline.py --account-group acc1 --channels "$CHS" --jitter-max-sec 0 --page-stagger-min-sec 180 --page-stagger-max-sec 300 --min-gap-hours 0
           else
-            python3 scripts/auto_pipeline.py --channels "$CHS" --jitter-max-sec 600 --page-stagger-min-sec 900 --page-stagger-max-sec 1500 --min-gap-hours 0
+            python3 scripts/auto_pipeline.py --account-group acc1 --channels "$CHS" --jitter-max-sec 600 --page-stagger-min-sec 900 --page-stagger-max-sec 1500 --min-gap-hours 0
           fi
       - name: Commit updated post log
         if: always()

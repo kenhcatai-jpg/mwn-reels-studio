@@ -413,6 +413,43 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
             draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=4)
             draw.line([(cx, cy), (cx, cy + dy * b)], fill=acc, width=4)
             draw.ellipse([cx + dx * b - 5, cy - 5, cx + dx * b + 5, cy + 5], fill=hi)
+    elif mode == "atlas_forest":
+        acc_dark = hex_rgb(ch["theme"].get("accent_dark", ch["theme"]["accent"]))
+        draw.rectangle([0, 0, W, 6], fill=acc)
+        px = int((t_sec * 300) % (W + 220)) - 220
+        if px + 180 > 0 and px < W:
+            draw.rectangle([max(0, px), 0, min(W, px + 180), 6], fill=hi)
+        draw.line([(20, 170), (20, H - 150)], fill=acc_dark, width=2)
+        draw.line([(W - 20, 170), (W - 20, H - 150)], fill=acc_dark, width=2)
+        ty0, ty1 = H - 54, H - 16
+        draw.rectangle([0, ty0, W, ty1], fill=(6, 19, 14))
+        draw.rectangle([0, ty0, W, ty0 + 2], fill=acc)
+        ticker_msg = "ATLAS MACRO  \u2022  GLOBAL SHIFT  \u2022  MACRO BRIEF  \u2022  WORLD ECONOMY  \u2022  "
+        f_tick = load_font(22, True)
+        msg_w = max(1, int(draw.textlength(ticker_msg, font=f_tick)))
+        scroll_x = -int((t_sec * 90) % msg_w)
+        while scroll_x < W:
+            draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(220, 252, 231))
+            scroll_x += msg_w
+    elif mode == "stormline_cyan":
+        draw.rectangle([0, 0, W, 8], fill=acc)
+        px = int((t_sec * 360) % (W + 240)) - 240
+        if px + 200 > 0 and px < W:
+            draw.rectangle([max(0, px), 0, min(W, px + 200), 8], fill=hi)
+        b = 46
+        for (cx, cy, dx, dy) in [(24, 34, 1, 1), (W - 24, 34, -1, 1), (24, H - 70, 1, -1), (W - 24, H - 70, -1, -1)]:
+            draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=4)
+            draw.line([(cx, cy), (cx, cy + dy * b)], fill=hi, width=4)
+        ty0, ty1 = H - 54, H - 16
+        draw.rectangle([0, ty0, W, ty1], fill=(5, 19, 26))
+        draw.rectangle([0, ty0, W, ty0 + 2], fill=acc)
+        ticker_msg = "STORMLINE READY  \u2022  STORM WATCH  \u2022  GRID ALERT  \u2022  HOME READY  \u2022  "
+        f_tick = load_font(22, True)
+        msg_w = max(1, int(draw.textlength(ticker_msg, font=f_tick)))
+        scroll_x = -int((t_sec * 100) % msg_w)
+        while scroll_x < W:
+            draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(224, 242, 254))
+            scroll_x += msg_w
 
 
 def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: str = ""):
@@ -439,6 +476,26 @@ def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: s
         rx1 = W - 56
         rx0 = rx1 - lw - 68
         draw.rounded_rectangle([rx0, 72, rx1, 136], radius=10, fill=(9, 19, 29), outline=acc, width=2)
+        dot_col = acc if int(t_sec * 2) % 2 == 0 else hi
+        draw.ellipse([rx0 + 18, 94, rx0 + 36, 112], fill=dot_col)
+        draw.text((rx0 + 48, 88), lbl, font=f_live, fill=(248, 250, 252))
+        return
+    if mode in ("atlas_forest", "stormline_cyan"):
+        acc = hex_rgb(th["accent"])
+        acc_dark = hex_rgb(th.get("accent_dark", th["accent"]))
+        hi = hex_rgb(th["highlight"])
+        bg_pill = (6, 19, 14) if mode == "atlas_forest" else (5, 19, 26)
+        lbl = "GLOBAL MACRO" if mode == "atlas_forest" else "STORM WATCH"
+        tw = int(draw.textlength(text, font=f_badge))
+        draw.rounded_rectangle([bx, by, bx + tw + 64, by + 64], radius=10, fill=bg_pill, outline=acc, width=3)
+        draw.rectangle([bx, by + 6, bx + 10, by + 58], fill=acc_dark)
+        draw.text((bx + 24, by + 13), text, font=f_badge, fill=(255, 255, 255))
+        draw.ellipse([bx + tw + 36, by + 24, bx + tw + 50, by + 38], fill=hi if int(t_sec * 2) % 2 == 0 else acc)
+        f_live = load_font(26, True)
+        lw = int(draw.textlength(lbl, font=f_live))
+        rx1 = W - 56
+        rx0 = rx1 - lw - 68
+        draw.rounded_rectangle([rx0, 72, rx1, 136], radius=10, fill=bg_pill, outline=acc, width=2)
         dot_col = acc if int(t_sec * 2) % 2 == 0 else hi
         draw.ellipse([rx0 + 18, 94, rx0 + 36, 112], fill=dot_col)
         draw.text((rx0 + 48, 88), lbl, font=f_live, fill=(248, 250, 252))
@@ -557,7 +614,7 @@ def draw_credit(draw: ImageDraw.ImageDraw, source: str, mode: str = ""):
     f_cr = load_font(24, False)
     txt = f"Source: {source} · Public-Domain Footage"
     tw = int(draw.textlength(txt, font=f_cr))
-    y_bot = H - 68 if mode == "emerald_pulse" else H - 46
+    y_bot = H - 68 if mode in ("emerald_pulse", "atlas_forest", "stormline_cyan") else H - 46
     y_top = y_bot - 50
     draw.rounded_rectangle([W - tw - 66, y_top, W - 36, y_bot], radius=8, fill=(0, 0, 0))
     draw.text((W - tw - 51, y_top + 12), txt, font=f_cr, fill=(220, 224, 230))
@@ -1330,12 +1387,12 @@ _validate_disjoint_bgm_pools()
 def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
     txt = (seed_text or "").lower()
     ck = (channel_key or "").strip().lower()
-    if ck in ("agw", "sd") or re.search(
+    if ck in ("agw", "sd", "sr") or re.search(
         r"\b(storm|hurricane|tornado|wildfire|blackout|outage|power grid|ercot|fema|earthquake|flood|blizzard|heatwave|emergency|evacuat|warning|alert|disaster|crisis|grid)\b",
         txt,
     ):
         return "tension_weather"
-    if ck in ("atw", "msp") or re.search(
+    if ck in ("atw", "msp", "am") or re.search(
         r"\b(ai|artificial intelligence|chip|nvidia|semiconductor|openai|anthropic|google|apple|microsoft|tech|cyber|quantum|robot|space|nasa|rocket|startup|software|data center|fed|inflation|tariff|economy|market|stock|wall street|treasury|gdp|jobs|unemployment|mortgage|rate cut|bank|oil|gas price|recession|earnings|dollar|tax|budget|debt|wallet)\b",
         txt,
     ):
@@ -1353,12 +1410,29 @@ def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
     return "general_briefing"
 
 
+FALLBACK_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
+    "am": (
+        ("news_pulse_01.mp3", ("tech_economy", "general_briefing", "investigative")),
+        ("news_tension_01.mp3", ("breaking_news", "investigative")),
+        ("news_ambient_01.mp3", ("general_briefing", "tech_economy")),
+    ),
+    "sr": (
+        ("news_alert_01.mp3", ("tension_weather", "breaking_news")),
+        ("news_tension_02.mp3", ("tension_weather", "investigative")),
+        ("news_dark_01.mp3", ("tension_weather", "general_briefing")),
+    ),
+}
+
+
 def select_bgm_track(seed_text: str, channel_key: str = "", variation_seed: str = "") -> tuple[str, Path]:
     ck = (channel_key or "").strip().lower()
-    if ck not in CHANNEL_BGM_POOLS:
+    if ck in CHANNEL_BGM_POOLS:
+        pool = CHANNEL_BGM_POOLS[ck]
+    elif ck in FALLBACK_BGM_POOLS:
+        pool = FALLBACK_BGM_POOLS[ck]
+    else:
         raise ValueError(f"Unknown channel_key for BGM pool: '{channel_key}'")
     mood = classify_audio_mood(seed_text, ck)
-    pool = CHANNEL_BGM_POOLS[ck]
     matched = [fname for fname, moods in pool if mood in moods]
     candidates = matched if matched else [fname for fname, _ in pool]
     seed_str = variation_seed or f"{ck}:{seed_text}"
@@ -1422,7 +1496,8 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
     fade_out_st = max(0.5, total_dur - 0.35)
 
     article_id = str(script.get("slug") or script.get("article_id") or script.get("id") or script.get("url") or "").strip()
-    seed_basis = f"{channel_key}:{article_id or full_hl or script_path.stem}"
+    acct_salt = str(ch.get("account_group") or "acc1").strip().lower()
+    seed_basis = f"{acct_salt}:{channel_key}:{article_id or full_hl or script_path.stem}"
     mood = classify_audio_mood(full_hl or script_path.stem, channel_key)
     if bgm_override is not None and bgm_override.exists() and bgm_override.stat().st_size >= 50_000:
         bgm_path = bgm_override
@@ -1527,7 +1602,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd", "am", "sr"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)

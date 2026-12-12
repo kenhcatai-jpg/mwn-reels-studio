@@ -22,6 +22,8 @@ VERIFIED_FALLBACKS = {
     "sd": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
     "atw": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "msp": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
+    "am": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
+    "sr": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
 }
 
 
@@ -252,7 +254,7 @@ def _get_ffmpeg_bin() -> str:
 
 
 def _is_weather_topic(headline: str, channel: str) -> bool:
-    return channel in ("agw", "sd") or bool(re.search(
+    return channel in ("agw", "sd", "sr") or bool(re.search(
         r"\b(storm|hurricane|tornado|wildfire|blizzard|flood|el nino|heatwave|cyclone|weather|rain|snow|power grid|blackout|outage)\b",
         (headline or "").lower(),
     ))
@@ -447,9 +449,18 @@ def _dl_one(url: str, dest: Path, label: str) -> Path | None:
     return None
 
 
-def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) -> list[Path]:
+def download_broll(
+    channel: str,
+    headline: str,
+    out_path: Path,
+    count: int = 1,
+    exclude_urls: set[str] | None = None,
+    meta_out: Path | None = None,
+) -> list[Path]:
     gen_q, nasa_q = build_queries(headline, channel)
     saved: list[Path] = []
+    chosen_urls: list[str] = []
+    excl = exclude_urls or set()
 
     if _is_weather_topic(headline, channel):
         noaa_dest = out_path if count == 1 else out_path.with_name(f"{out_path.stem}_0{out_path.suffix}")
@@ -487,7 +498,7 @@ def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) 
             if c["url"] not in {u for u, _ in ordered_urls}:
                 ordered_urls.append((c["url"], c["source"]))
     if len(saved) + len(ordered_urls) < count:
-        sec_q = "city aerial traffic night" if channel not in ("usfd", "agw", "sd") else "storm clouds lightning dark"
+        sec_q = "city aerial traffic night" if channel not in ("usfd", "agw", "sd", "sr") else "storm clouds lightning dark"
         sec_cands = search_pexels_candidates(sec_q) + search_pixabay_candidates(sec_q) + search_coverr_candidates(sec_q)
         random.shuffle(sec_cands)
         for c in sec_cands:
@@ -498,6 +509,11 @@ def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) 
         if nasa_url not in {u for u, _ in ordered_urls}:
             ordered_urls.append((nasa_url, "nasa"))
 
+    if excl:
+        filtered = [(u, lbl) for u, lbl in ordered_urls if u not in excl]
+        if len(filtered) + len(saved) >= count:
+            ordered_urls = filtered
+
     for u, lbl in ordered_urls:
         if len(saved) >= count:
             break
@@ -506,14 +522,28 @@ def download_broll(channel: str, headline: str, out_path: Path, count: int = 1) 
         p = _dl_one(u, dest, lbl)
         if p:
             saved.append(p)
+            chosen_urls.append(u)
+    if meta_out is not None:
+        meta_out.parent.mkdir(parents=True, exist_ok=True)
+        meta_out.write_text(json.dumps(chosen_urls, indent=2), encoding="utf-8")
     return saved
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd", "am", "sr"])
     ap.add_argument("--headline", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--count", type=int, default=1)
+    ap.add_argument("--exclude-urls", type=Path, default=None)
+    ap.add_argument("--meta-out", type=Path, default=None)
     args = ap.parse_args()
-    download_broll(args.channel, args.headline, args.out, count=max(1, args.count))
+    excl_set: set[str] = set()
+    if args.exclude_urls and args.exclude_urls.exists():
+        try:
+            raw_excl = json.loads(args.exclude_urls.read_text(encoding="utf-8"))
+            if isinstance(raw_excl, list):
+                excl_set = {str(u) for u in raw_excl if u}
+        except Exception:
+            pass
+    download_broll(args.channel, args.headline, args.out, count=max(1, args.count), exclude_urls=excl_set, meta_out=args.meta_out)
