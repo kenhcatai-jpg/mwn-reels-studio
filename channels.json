@@ -372,5 +372,19 @@
         "stage": "full_d15_plus"
       }
     ]
+  },
+  "mwnd": {
+    "enabled": true,
+    "account_group": "acc2",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC2",
+    "dedup_group": "cluster2",
+    "pipeline_mode": "graphic_novel_queue",
+    "name": "MWN Dispatch",
+    "badge": "MWN DISPATCH",
+    "default_kicker": "GRAPHIC BRIEF",
+    "page_id": "1655842717605731",
+    "page_id_verified": true,
+    "url": "https://www.facebook.com/MWNDispatch/",
+    "cta_line": "Follow MWN Dispatch for daily visual stories"
   }
 }
