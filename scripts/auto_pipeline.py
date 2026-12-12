@@ -1322,8 +1322,10 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     if isinstance(ramp_schedule, list) and ramp_schedule and launch_date_str:
         try:
             launch_d = date.fromisoformat(launch_date_str)
-            day_index = max(1, (now_utc.date() - launch_d).days + 1)
+            days_since_launch = (now_utc.date() - launch_d).days
+            day_index = max(1, days_since_launch + 1)
         except Exception:
+            days_since_launch = 0
             day_index = 1
         stage = ramp_schedule[-1]
         for st in ramp_schedule:
@@ -1356,7 +1358,8 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
                 f"[RAMP] {ck.upper()} day={day_index} stage={stage.get('stage')}: "
                 f"max_daily={max_daily}, link_prob={link_prob}"
             )
-        if rp_triggered:
+        rp_applied = bool(rp_triggered and days_since_launch >= 7)
+        if rp_applied:
             max_daily = min(max_daily, prot_max_daily)
             link_prob = min(link_prob, prot_link_prob)
             print(
@@ -1366,7 +1369,7 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
         return {
             "active": True,
             "ramp": True,
-            "reach_protection": rp_triggered,
+            "reach_protection": rp_applied,
             "day_index": day_index,
             "max_daily_posts": max_daily,
             "recent_24h": recent_today,
@@ -1380,23 +1383,33 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     warmup_until = ch.get("warmup_until") or ""
     if not warmup_until or today_vn >= warmup_until:
         base_link_prob = float(ch.get("link_comment_prob", 1.0))
-        if rp_triggered:
+        days_since_launch = None
+        if launch_date_str:
+            try:
+                days_since_launch = (now_utc.date() - date.fromisoformat(launch_date_str)).days
+            except Exception:
+                days_since_launch = 0
+        post_warmup = days_since_launch is None or days_since_launch >= 7
+        rp_applied = bool(rp_triggered and post_warmup)
+        if rp_applied:
             today_utc_str = now_utc.strftime("%Y-%m-%d")
             recent_today = sum(
                 1 for item in posted
                 if item.get("channel") == ck and str(item.get("posted_at") or "").startswith(today_utc_str)
             )
+            base_max_daily = ch.get("max_daily_posts")
+            eff_max_daily = min(int(base_max_daily), prot_max_daily) if base_max_daily is not None else prot_max_daily
             eff_link_prob = min(base_link_prob, prot_link_prob)
             print(
                 f"[REACH-PROTECTION] {ck.upper()} 7d_avg_reach={rp_avg_7d:.1f} (n={rp_n}, low_days={rp_days}) "
-                f"-> capping max_daily_posts={prot_max_daily}, link_comment_prob={eff_link_prob}"
+                f"-> capping max_daily_posts={eff_max_daily}, link_comment_prob={eff_link_prob}"
             )
             return {
                 "active": True,
                 "reach_protection": True,
-                "max_daily_posts": prot_max_daily,
+                "max_daily_posts": eff_max_daily,
                 "recent_24h": recent_today,
-                "skip": recent_today >= prot_max_daily,
+                "skip": recent_today >= eff_max_daily,
                 "link_comment_prob": eff_link_prob,
             }
         return {
@@ -1431,17 +1444,9 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     else:
         link_prob = float(ch.get("warmup_link_comment_prob", 0.5))
 
-    if rp_triggered:
-        max_daily = min(max_daily, prot_max_daily)
-        link_prob = min(link_prob, prot_link_prob)
-        print(
-            f"[REACH-PROTECTION] {ck.upper()} 7d_avg_reach={rp_avg_7d:.1f} (n={rp_n}, low_days={rp_days}) "
-            f"-> capping max_daily_posts={max_daily}, link_comment_prob={link_prob}"
-        )
-
     return {
         "active": True,
-        "reach_protection": rp_triggered,
+        "reach_protection": False,
         "max_daily_posts": max_daily,
         "recent_24h": recent_24h,
         "skip": recent_24h >= max_daily,

@@ -29,7 +29,7 @@
     "satellite_forbidden_terms": ["MWN", "Meridian World News", "mwnwire", "BREAKING", "NEWS FLASH", "LIVE ALERT"],
     "allow_urls_in_reel_caption": false,
     "allow_elesurvivor_only_on_readiness": true,
-    "readiness_allowed_channels": ["mwn", "agw", "sd", "sr"]
+    "readiness_allowed_channels": ["mwn", "usfd", "agw", "sd", "sr"]
   },
   "seo_rules": {
     "internal_links_per_article": 2,
