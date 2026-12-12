@@ -5,7 +5,7 @@ Pulls 7-day behavioral & conversion metrics by:
   1) pagePath: screenPageViews, engagedSessions, averageSessionDuration,
      scroll, click (outbound to elesurvivor.com), generate_lead / newsletter_signup
   2) sessionSource + sessionMedium: engagedSessions, eventCount, conversions
-     for tracked UTM channels (fb_mwn, fb_usfd, fb_atw, fb_agw, fb_msp, fb_sd, bsky, telegram, instagram, youtube)
+     for tracked UTM channels (fb_mwn, fb_usfd, fb_atw, fb_agw, fb_msp, fb_sd, fb_am, fb_sr, fb_ed, fb_mwnd, bsky, telegram, instagram, youtube)
 
 Graceful fallback: never raises on missing credentials, 24-48h GA4 lag (0 rows),
 or transient API errors.
@@ -28,6 +28,7 @@ TRACKED_UTM_CHANNELS = (
     "fb_am",
     "fb_sr",
     "fb_ed",
+    "fb_mwnd",
     "bsky",
     "telegram",
     "instagram",
@@ -113,6 +114,8 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         return "fb_sr"
     if "everyday" in s or "dollar" in s or ("facebook" in s and ("everyday" in m or "dollar" in m)):
         return "fb_ed"
+    if "mwndispatch" in s or "mwn_dispatch" in s or "mwn dispatch" in s or ("facebook" in s and "mwnd" in m):
+        return "fb_mwnd"
     if "youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts"):
         return "youtube"
     return None

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-13",
   "company": {
     "name": "Meridian World News",
     "hub_domain": "mwnwire.live",
@@ -21,7 +21,7 @@
       "composio_key_env": "COMPOSIO_API_KEY_ACC2",
       "dedup_group": "cluster2",
       "posted_log_path": "data/posted_reels_acc2.json",
-      "channels": ["am", "sr", "ed"]
+      "channels": ["am", "sr", "ed", "mwnd"]
     }
   },
   "brand_hygiene": {

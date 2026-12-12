@@ -44,7 +44,6 @@ jobs:
         run: pip install --quiet requests
       - name: Publish ready GraphicNovel Reel from Google Drive
         env:
-          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}

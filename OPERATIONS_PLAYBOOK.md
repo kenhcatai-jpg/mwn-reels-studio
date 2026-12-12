@@ -14,13 +14,13 @@
   - **Newsletter / Retention**: Beehiiv email capture + welcome sequence.
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
 - **Distribution Channels**:
-  - **Facebook Reels & Photo Posts**: 9 Fanpages split across 2 isolated account clusters (`acc1` and `acc2`).
+  - **Facebook Reels & Photo Posts**: 10 Fanpages split across 2 isolated account clusters (`acc1` and `acc2`).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts; 70% Weather/Grid/Incidents + 30% US Breaking/Policy & Tech/Economy; 50-track `BGM_Library` on Drive).
   - **Bluesky**: `@mwnwire.live` (`data/bsky_strategy.json`).
 
 ---
 
-## 2. Channel Matrix & Brand Isolation (9 Fanpages, 2 Clusters)
+## 2. Channel Matrix & Brand Isolation (10 Fanpages, 2 Clusters)
 
 | Key | Fanpage Name | Cluster | Auth Secret Env | Dedup Group | Kokoro Voice | Badge | Niche Focus |
 |---|---|---|---|---|---|---|---|
@@ -33,6 +33,7 @@
 | `am` | Atlas Macro | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `bf_emma` | `AM` | Global macro, geopolitics, tariffs, energy chokepoints |
 | `sr` | Stormline Ready | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `am_fenrir` | `SR` | U.S. severe weather, storm tracks, grid & home readiness |
 | `ed` | Everyday Dollar | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `af_sarah` | `ED` | U.S. household cost of living, bills, taxes, mortgages, recalls |
+| `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `graphic_novel_queue` (Gemini Drive) | `MWN DISPATCH` | Graphic Novel 9:16 Reels via `MWN_Facebook_GraphicNovel_Queue` (100% first-comment article link) |
 
 ### Strict Brand Hygiene Rules
 1. **Zero Flagship Leakage on Satellites (`ck != "mwn"`)**: Satellite Reels, scripts, captions, lower-thirds, and Facebook auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. Each page speaks as an independent American creator/brand.
@@ -97,6 +98,6 @@ Any code change violating these rules is an automatic **P0 FAIL**:
 
 At 09:00 Asia/Ho_Chi_Minh daily, Gemini reviews live data (`metrics_history.json`, `post_snapshots.json`, `web_history.json`, `news.json`, and latest workflow logs) against Section 3 and outputs a concise 4-point executive brief:
 1. **Web & SEO Health**: 7d GSC clicks/impressions/CTR, GA4 visits, indexing trend.
-2. **9-Fanpage Health (Cluster 1 & 2)**: `7d_avg_reach`, `posts_tracked`, any `0`-tracking or unresolved `page_id` alerts.
+2. **10-Fanpage Health (Cluster 1 & 2)**: `7d_avg_reach`, `posts_tracked`, any `0`-tracking or unresolved `page_id` alerts.
 3. **Content Supply Check**: Live qualifying story counts per niche (`am`, `sr`, `ed`, `agw`, `sd`).
 4. **Throttle / Ramp Recommendation**: Explicit `HOLD` / `RAMP +30%` / `THROTTLE DOWN` call with exact numbers — never auto-changing web volume without user approval.
