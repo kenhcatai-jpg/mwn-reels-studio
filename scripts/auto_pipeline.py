@@ -1496,7 +1496,7 @@ def load_evolution_memory(channel_key: str, path: Path = Path("data/evolution_me
 
 
 def format_evolution_prompt_block(evo_mem: dict | None, channel_key: str) -> str:
-    """Format a <=180-word self-learning prompt block from active evolution memory."""
+    """Format a <=150-word self-learning prompt block from active evolution memory."""
     if not isinstance(evo_mem, dict) or evo_mem.get("status") != "active":
         return ""
     hygiene = OPS_RULES.get("brand_hygiene") or {}
@@ -1521,15 +1521,15 @@ def format_evolution_prompt_block(evo_mem: dict | None, channel_key: str) -> str
     if not hooks and not flops:
         return ""
 
-    parts = ["EVOLUTION MEMORY (14d channel performance — obey all brand & ops_rules):"]
+    parts = ["EVOLUTION MEMORY (14d channel performance — obey ops_rules & brand hygiene; NEVER copy old phrases verbatim):"]
     if hooks:
-        parts.append("Winning hook rhythms to emulate: " + " | ".join(hooks))
+        parts.append("Winning hook structures/angles (emulate rhythm only, write fresh wording): " + " | ".join(hooks))
     if flops:
         parts.append("Flop patterns to avoid: " + " | ".join(flops))
     block = "\n".join(parts)
     words = block.split()
-    if len(words) > 180:
-        block = " ".join(words[:180])
+    if len(words) > 150:
+        block = " ".join(words[:150])
     return block + "\n"
 
 

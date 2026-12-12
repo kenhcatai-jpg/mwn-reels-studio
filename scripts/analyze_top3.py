@@ -36,7 +36,9 @@ EVOLUTION_MIN_SAMPLES = 8
 
 
 def _load_gemini_keys() -> list[str]:
-    raw = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")
+    raw = ",".join(
+        v for v in (os.environ.get("GEMINI_API_KEYS", ""), os.environ.get("GEMINI_API_KEY", "")) if v
+    )
     return list(dict.fromkeys(k.strip() for k in raw.split(",") if k.strip()))
 
 
@@ -100,56 +102,63 @@ def sanitize_evolution_entry(ck: str, entry: dict, ops_rules: dict) -> dict:
     }
 
 
-def _call_gemini_evolution(
-    ck: str,
-    ch_cfg: dict,
-    top3: list[dict],
-    bottom3: list[dict],
+def _call_gemini_evolution_batch(
+    ready_by_ch: dict[str, dict],
+    channels_cfg: dict,
     forbidden_terms: list[str],
     flagship: str,
-) -> dict | None:
+) -> dict[str, dict] | None:
     keys = _load_gemini_keys()
-    if not keys:
+    if not keys or not ready_by_ch:
         return None
     primary_model = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview").strip() or "gemini-3-flash-preview"
-    models = list(dict.fromkeys([primary_model, "gemini-3.5-flash-lite"]))
-    ch_name = str((ch_cfg or {}).get("name") or ck.upper())
-    is_sat = ck.strip().lower() != flagship.lower()
+    models = list(dict.fromkeys([primary_model, "gemini-2.5-flash"]))
 
     def _fmt(rows: list[dict]) -> str:
         lines = []
         for idx, r in enumerate(rows, 1):
             hook_txt = (r.get("hook_narration") or r.get("hook") or "").strip()
             lines.append(
-                f"{idx}. title={r.get('title', '')[:110]!r} | hook={hook_txt[:140]!r} | "
-                f"category={r.get('category', '')!r} | reach={r.get('reach', 0)} | "
-                f"views={r.get('views', 0)} | engagement={r.get('engagement', 0)} | score={r.get('score', 0)}"
+                f"  {idx}. title={r.get('title', '')[:100]!r} | hook={hook_txt[:130]!r} | "
+                f"category={r.get('category', '')!r} | views={r.get('views', 0)} | "
+                f"engagement={r.get('engagement', 0)} | score={r.get('score', 0)}"
             )
         return "\n".join(lines)
 
+    ch_blocks = []
+    for ck, info in ready_by_ch.items():
+        ch_cfg = channels_cfg.get(ck) or {}
+        ch_name = str(ch_cfg.get("name") or ck.upper())
+        is_sat = ck.strip().lower() != flagship.lower()
+        ch_blocks.append(
+            f"=== CHANNEL {ck} ({ch_name}, satellite={is_sat}) ===\n"
+            f"TOP 3 WINNERS:\n{_fmt(info['top3'])}\n"
+            f"BOTTOM 3 FLOPS:\n{_fmt(info['bottom3'])}"
+        )
+
     brand_rule = (
-        f"CRITICAL BRAND RULE: Channel '{ch_name}' is an independent satellite page. "
-        f"NEVER include any of these terms anywhere in your output: {', '.join(forbidden_terms)}.\n"
-        if is_sat and forbidden_terms
+        f"CRITICAL BRAND RULE: For ALL satellite channels (satellite=True), NEVER include any of these terms anywhere: "
+        f"{', '.join(forbidden_terms)}.\n"
+        if forbidden_terms
         else ""
     )
     sys_prompt = (
-        "You are a concise social video performance analyst. Compare a channel's Top 3 winning Reels "
+        "You are a concise social video performance analyst. In ONE pass, analyze each channel's Top 3 winning Reels "
         "against its Bottom 3 flop Reels from the last 14 days.\n"
         + brand_rule
-        + "Return ONLY valid JSON with these exact keys:\n"
+        + "Return ONLY valid JSON with this exact structure:\n"
         '{\n'
-        '  "winning_hooks": ["up to 3 concise hook/opening observations or patterns, <= 140 chars each"],\n'
-        '  "losing_patterns": ["up to 3 concise flop opening/angle patterns to avoid, <= 140 chars each"],\n'
-        '  "winning_topics": ["3 to 5 short English topic keyword phrases driving the strongest performance"]\n'
+        '  "channels": {\n'
+        '    "<channel_key>": {\n'
+        '      "winning_hooks": ["3 reusable structural opening + angle motifs/formulas to emulate rhythm (DO NOT copy old sentences verbatim), <= 140 chars each"],\n'
+        '      "losing_patterns": ["3 flop opening/topic patterns to avoid, <= 140 chars each"],\n'
+        '      "winning_topics": ["3 to 5 concise English topic keyword phrases driving highest reach"]\n'
+        '    }\n'
+        '  }\n'
         '}\n'
-        "Be concrete, specific to the data, and keep every string under its character limit."
+        "Focus winning_hooks on structural formulas/motifs (e.g. '[Specific number/dollar impact] + [unexpected contrast]'), never verbatim quotes."
     )
-    user_prompt = (
-        f"Channel: {ch_name} ({ck})\n"
-        f"TOP 3 WINNERS:\n{_fmt(top3)}\n\n"
-        f"BOTTOM 3 FLOPS:\n{_fmt(bottom3)}"
-    )
+    user_prompt = "\n\n".join(ch_blocks)
 
     for model in models:
         gen_cfg: dict = {"temperature": 0.2, "responseMimeType": "application/json"}
@@ -164,18 +173,20 @@ def _call_gemini_evolution(
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
             req = urllib.request.Request(url, data=payload, method="POST", headers={"Content-Type": "application/json", "User-Agent": UA})
             try:
-                with urllib.request.urlopen(req, timeout=30) as r:
+                with urllib.request.urlopen(req, timeout=45) as r:
                     data = json.loads(r.read().decode("utf-8"))
                 parsed = json.loads(_extract_gemini_text(data))
-                if (
-                    isinstance(parsed, dict)
-                    and isinstance(parsed.get("winning_hooks"), list)
-                    and isinstance(parsed.get("losing_patterns"), list)
-                    and isinstance(parsed.get("winning_topics"), list)
+                ch_map = parsed.get("channels") if isinstance(parsed, dict) else None
+                if isinstance(ch_map, dict) and any(
+                    isinstance(ch_map.get(ck), dict)
+                    and isinstance(ch_map[ck].get("winning_hooks"), list)
+                    and isinstance(ch_map[ck].get("losing_patterns"), list)
+                    and isinstance(ch_map[ck].get("winning_topics"), list)
+                    for ck in ready_by_ch
                 ):
-                    return parsed
+                    return ch_map
             except urllib.error.HTTPError as e:
-                if e.code in (429, 403):
+                if e.code in (400, 401, 403, 429):
                     continue
                 break
             except Exception:
@@ -265,6 +276,7 @@ def build_evolution_memory(
     posted = load_all_posted_reels(data_dir)
     all_chs = sorted(set(channels_cfg.keys()) | set(snap_by_channel.keys()))
     out_channels: dict[str, dict] = {}
+    ready_by_ch: dict[str, dict] = {}
 
     for ck in all_chs:
         snap_map = snap_by_channel.get(ck) or {}
@@ -288,7 +300,7 @@ def build_evolution_memory(
             reach = int(snap.get("reach") or 0)
             views = int(snap.get("views") or 0)
             engagement = int(snap.get("engagement") or 0)
-            score = round(max(reach, views) + engagement * 25.0, 2)
+            score = round(views + 20.0 * engagement, 2)
             qualified.append({
                 "title": p.get("title") or "",
                 "hook": p.get("hook") or "",
@@ -301,34 +313,52 @@ def build_evolution_memory(
             })
 
         if len(qualified) < EVOLUTION_MIN_SAMPLES:
-            out_channels[ck] = {
-                "status": "collecting_data",
-                "updated_at": now_iso,
-                "sample_size": len(qualified),
+            prev_ch = prev_channels.get(ck)
+            base_entry = dict(prev_ch) if isinstance(prev_ch, dict) else {
                 "avg_top3_score": 0.0,
                 "avg_bottom3_score": 0.0,
                 "winning_hooks": [],
                 "losing_patterns": [],
                 "winning_topics": [],
             }
+            base_entry["status"] = "collecting_data"
+            base_entry["updated_at"] = now_iso
+            base_entry["sample_size"] = len(qualified)
+            out_channels[ck] = sanitize_evolution_entry(ck, base_entry, ops_rules)
             continue
 
         ranked = sorted(qualified, key=lambda x: (x["score"], x["views"], x["engagement"]), reverse=True)
         top3 = ranked[:3]
         bottom3 = ranked[-3:]
-        avg_top3 = round(sum(x["score"] for x in top3) / len(top3), 1)
-        avg_bot3 = round(sum(x["score"] for x in bottom3) / len(bottom3), 1)
+        ready_by_ch[ck] = {
+            "sample_size": len(qualified),
+            "top3": top3,
+            "bottom3": bottom3,
+            "avg_top3": round(sum(x["score"] for x in top3) / len(top3), 1),
+            "avg_bot3": round(sum(x["score"] for x in bottom3) / len(bottom3), 1),
+        }
 
-        learned = None if dry_run else _call_gemini_evolution(
-            ck, channels_cfg.get(ck, {}), top3, bottom3, forbidden_terms, flagship
-        )
-        if learned is not None:
+    batch_learned: dict[str, dict] | None = None
+    if ready_by_ch and not dry_run:
+        batch_learned = _call_gemini_evolution_batch(ready_by_ch, channels_cfg, forbidden_terms, flagship)
+        if batch_learned is None and evo_path.exists() and prev_channels:
+            print("[EVOLUTION][FALLBACK] Gemini failed or returned invalid JSON — keeping existing data/evolution_memory.json intact.")
+            return prev_mem
+
+    for ck, info in ready_by_ch.items():
+        learned = (batch_learned or {}).get(ck) if isinstance(batch_learned, dict) else None
+        if (
+            isinstance(learned, dict)
+            and isinstance(learned.get("winning_hooks"), list)
+            and isinstance(learned.get("losing_patterns"), list)
+            and isinstance(learned.get("winning_topics"), list)
+        ):
             entry = {
                 "status": "active",
                 "updated_at": now_iso,
-                "sample_size": len(qualified),
-                "avg_top3_score": avg_top3,
-                "avg_bottom3_score": avg_bot3,
+                "sample_size": info["sample_size"],
+                "avg_top3_score": info["avg_top3"],
+                "avg_bottom3_score": info["avg_bot3"],
                 "winning_hooks": learned.get("winning_hooks") or [],
                 "losing_patterns": learned.get("losing_patterns") or [],
                 "winning_topics": learned.get("winning_topics") or [],
@@ -340,20 +370,20 @@ def build_evolution_memory(
                 print(f"[EVOLUTION][FALLBACK] Keeping previous active memory for {ck}")
                 preserved = {
                     **prev_ch,
-                    "sample_size": len(qualified),
-                    "avg_top3_score": avg_top3,
-                    "avg_bottom3_score": avg_bot3,
+                    "sample_size": info["sample_size"],
+                    "avg_top3_score": info["avg_top3"],
+                    "avg_bottom3_score": info["avg_bot3"],
                 }
                 out_channels[ck] = sanitize_evolution_entry(ck, preserved, ops_rules)
             else:
                 print(f"[EVOLUTION][FALLBACK] Built deterministic fallback for {ck}")
-                fb = _deterministic_evolution_fallback(top3, bottom3)
+                fb = _deterministic_evolution_fallback(info["top3"], info["bottom3"])
                 entry = {
                     "status": "active",
                     "updated_at": now_iso,
-                    "sample_size": len(qualified),
-                    "avg_top3_score": avg_top3,
-                    "avg_bottom3_score": avg_bot3,
+                    "sample_size": info["sample_size"],
+                    "avg_top3_score": info["avg_top3"],
+                    "avg_bottom3_score": info["avg_bot3"],
                     **fb,
                 }
                 out_channels[ck] = sanitize_evolution_entry(ck, entry, ops_rules)
@@ -364,6 +394,7 @@ def build_evolution_memory(
         "window_days": 14,
         "min_age_hours": int(EVOLUTION_MIN_AGE_HOURS),
         "min_samples": EVOLUTION_MIN_SAMPLES,
+        "score_formula": "views + 20 * engagement",
         "channels": out_channels,
     }
     if not dry_run and not no_write:
