@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-12T23:34:22+07:00",
+  "updated_at": "2026-12-13T00:53:44+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.1,
     "Earth": 1.03,
-    "Business": 1.54,
+    "Business": 1.55,
     "US & Canada": 1.6,
     "Innovation": 1.22,
     "World": 0.99,
@@ -24,19 +24,19 @@
     },
     {
       "category": "Business",
-      "weight": 1.54,
-      "sessions": 45,
-      "engaged_sessions": 31,
-      "avg_duration_sec": 55.7,
+      "weight": 1.55,
+      "sessions": 46,
+      "engaged_sessions": 32,
+      "avg_duration_sec": 58.5,
       "conversions": 8,
-      "score": 193.95
+      "score": 197.5
     },
     {
       "category": "Innovation",
       "weight": 1.22,
-      "sessions": 31,
+      "sessions": 32,
       "engaged_sessions": 10,
-      "avg_duration_sec": 9.5,
+      "avg_duration_sec": 9.2,
       "conversions": 6,
       "score": 97.36
     },
@@ -92,7 +92,7 @@
     "Innovation"
   ],
   "channel_signals": {
-    "facebook": 124,
+    "facebook": 125,
     "bluesky": 0,
     "youtube": 12,
     "search": 38
@@ -101,11 +101,11 @@
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
       "category": "Business",
-      "sessions": 30,
-      "engaged_sessions": 21,
-      "avg_duration_sec": 74.6,
+      "sessions": 31,
+      "engaged_sessions": 22,
+      "avg_duration_sec": 78.0,
       "conversions": 4,
-      "score": 122.24
+      "score": 125.8
     },
     {
       "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
