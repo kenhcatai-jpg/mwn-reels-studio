@@ -433,6 +433,34 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
         if not ED_TOPIC_RE.search(title_summary):
             return False, "ed_missing_wallet_topic"
 
+    if ck == "am":
+        if SR_TOPIC_RE.search(title_summary) and (
+            not AM_TOPIC_RE.search(title_summary)
+            or (
+                US_STATE_SPECIFIC_RE.search(title_summary)
+                and not re.search(
+                    r"\b(geopolitic\w*|tariff\w*|sanction\w*|opec|central bank|imf|world bank|sovereign debt|currency|shipping|red sea|hormuz|nato|diplomacy|global economy)\b",
+                    title_summary,
+                    re.I,
+                )
+            )
+        ):
+            return False, "am_us_storm_grid_yield_sr"
+        if not AM_TOPIC_RE.search(title_summary):
+            return False, "am_missing_macro_topic"
+
+    if ck == "sr":
+        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url)) and not US_GEO_RE.search(title_summary):
+            return False, "sr_foreign_local"
+        if re.search(r"\b(geopolitic\w*|sanction\w*|nato|diplomacy|red sea|hormuz|central bank|imf|world bank|tariff\w*)\b", title_summary, re.I) and not SR_TOPIC_RE.search(title_summary):
+            return False, "sr_foreign_geopolitics_yield_am"
+        if AGW_WILDLIFE_RE.search(title_summary) and not re.search(
+            r"\b(blackout|outage|power grid|hurricane|tornado|wildfire|emergency|evacuat)\b", title_summary, re.I
+        ):
+            return False, "sr_wildlife_non_weather"
+        if not SR_TOPIC_RE.search(title_summary):
+            return False, "sr_missing_storm_grid_topic"
+
     return True, "ok"
 
 
@@ -1199,12 +1227,12 @@ def _compute_7d_avg_reach(ck: str, ch: dict, live_pid: str = "") -> tuple[float,
     cutoff = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
     snaps = _load_json_safe(Path("data/post_snapshots.json"), {})
     page_snap = (snaps.get("pages") or {}).get(pid) or {}
-    latest = page_snap.get("latest") or {}
+    latest = page_snap.get("latest_lifetime") or page_snap.get("latest") or {}
     vals: list[int] = []
     for _, meta in latest.items():
         if not isinstance(meta, dict):
             continue
-        dt_str = str(meta.get("created_date") or meta.get("last_seen") or "")[:10]
+        dt_str = str(meta.get("created_date") or meta.get("created_time") or meta.get("last_seen") or "")[:10]
         if dt_str and dt_str >= cutoff:
             v = max(int(meta.get("reach") or 0), int(meta.get("views") or 0))
             vals.append(v)
@@ -1435,6 +1463,9 @@ def main():
             print(f"[{ck.upper()}] [AUTH ERROR] Missing secret {ch.get('composio_key_env', 'COMPOSIO_API_KEY')} for {ck}; skipping")
             continue
         live_pid = resolve_live_page_id(ch_comp_key, ch, page_id_cache) if ch_comp_key else str(ch.get("page_id") or "")
+        if not live_pid and not args.dry_run:
+            print(f"[{ck.upper()}] [PAGE_ID ERROR] Could not resolve live Graph API page_id for {ch.get('name', ck)}; skipping before render")
+            continue
         warmup = get_warmup_state(ch, posted, ck, live_pid=live_pid)
         if warmup["skip"]:
             print(
