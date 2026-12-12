@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-12T06:11:19+07:00",
+  "updated_at": "2026-12-12T07:18:09+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 36,
+    "ttfb_ms": 185,
     "seo_score": 100,
     "published_articles": 347,
-    "sitemap_urls": 407,
+    "sitemap_urls": 373,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 36
+        "ms": 185
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 75,
-        "detail": "407 URL"
+        "ms": 211,
+        "detail": "373 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 228
+        "ms": 182
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 42,
+        "ms": 185,
         "detail": "20 mục"
       },
       {
@@ -120,20 +120,15 @@
     {
       "date": "2026-12-12",
       "status_code": 200,
-      "ttfb_ms": 36,
+      "ttfb_ms": 185,
       "seo_score": 100,
       "published_articles": 347,
-      "sitemap_urls": 407
+      "sitemap_urls": 373
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-12",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-13",
         "visits": 0,
@@ -586,8 +581,13 @@
       },
       {
         "date": "2026-12-12",
-        "visits": 13,
-        "pageviews": 13
+        "visits": 17,
+        "pageviews": 17
+      },
+      {
+        "date": "2026-12-13",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -637,21 +637,25 @@
       },
       {
         "date": "2026-12-11",
-        "visits": 26
+        "visits": 27
+      },
+      {
+        "date": "2026-12-12",
+        "visits": 0
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 32
+        "visits": 34
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 135
+        "visits": 136
       },
       {
         "name": "Direct",
-        "visits": 50
+        "visits": 51
       },
       {
         "name": "Referral",
@@ -667,12 +671,12 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 50
+        "visits": 51
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 31
+        "visits": 33
       },
       {
         "source": "YouTube",
@@ -697,7 +701,7 @@
       {
         "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 7
+        "visits": 8
       },
       {
         "source": "fb_mwnd",
@@ -723,11 +727,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 44
+        "visits": 46
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 188
+        "visits": 190
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -738,7 +742,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 122
+        "visits": 126
       },
       {
         "code": "VN",
@@ -806,7 +810,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 20,
+        "views": 23,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -820,6 +824,12 @@
         "title": "Lawsuit Challenges Extra Testing Time for Disabled Students in Law School — MWN",
         "views": 5,
         "url": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html"
+      },
+      {
+        "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+        "title": "Of All the Trains on the Northeast Corridor, Joe Biden Walked Onto Mine — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html"
       },
       {
         "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
@@ -862,12 +872,6 @@
         "title": "Canva’s new AI agent can design across its entire platform — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html"
-      },
-      {
-        "path": "/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html",
-        "title": "Cubans' mental health at breaking point as US blockade bites — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html"
       }
     ]
   },
@@ -875,7 +879,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-12T06:11:26+07:00",
+    "updated_at": "2026-12-12T07:18:27+07:00",
     "summary": {
       "total_views": 212,
       "total_sessions": 198,

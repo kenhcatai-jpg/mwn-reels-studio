@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T23:18:43+07:00",
+  "updated_at": "2026-12-12T07:18:30+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,12 +8,12 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-04",
-      "end_date": "2026-12-11",
+      "start_date": "2026-12-05",
+      "end_date": "2026-12-12",
       "clicks": 2,
-      "impressions": 353,
+      "impressions": 349,
       "ctr": 0.57,
-      "position": 8.9,
+      "position": 8.8,
       "top_queries": [
         {
           "query": "72 hour blackout",
@@ -72,9 +72,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 15,
+          "impressions": 11,
           "ctr": 0.0,
-          "position": 19.7
+          "position": 21.5
         },
         {
           "page": "https://mwnwire.live/about.html",
@@ -96,8 +96,8 @@
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-13",
-      "end_date": "2026-12-11",
+      "start_date": "2026-11-14",
+      "end_date": "2026-12-12",
       "clicks": 2,
       "impressions": 353,
       "ctr": 0.57,
