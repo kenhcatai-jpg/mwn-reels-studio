@@ -87,36 +87,44 @@ def _post_mcp(comp_key: str, tool_name: str, arguments: dict) -> dict:
 
 
 def resolve_managed_pages(comp_key: str) -> list[dict]:
-    """Fetch managed Facebook Pages via FACEBOOK_LIST_MANAGED_PAGES for a given Composio key."""
+    """Fetch all managed Facebook Pages (with cursor pagination) for a given Composio key."""
     if not comp_key:
         return []
-    res = _post_mcp(
-        comp_key,
-        "COMPOSIO_MULTI_EXECUTE_TOOL",
-        {
-            "tools": [
-                {
-                    "tool_slug": "FACEBOOK_LIST_MANAGED_PAGES",
-                    "arguments": {"fields": "id,name,link", "limit": 100},
-                }
-            ]
-        },
-    )
-    txt = res.get("result", {}).get("content", [{}])[0].get("text", "{}")
-    try:
-        parsed = json.loads(txt) if isinstance(txt, str) else txt
-    except Exception:
-        parsed = {}
-    results = (parsed.get("data") or {}).get("results") or []
-    if not results:
-        return []
-    resp = results[0].get("response") or {}
-    data_block = resp.get("data")
-    if isinstance(data_block, dict) and isinstance(data_block.get("data"), list):
-        return [p for p in data_block["data"] if isinstance(p, dict)]
-    if isinstance(data_block, list):
-        return [p for p in data_block if isinstance(p, dict)]
-    return []
+    pages: list[dict] = []
+    after: str | None = None
+    for _ in range(10):
+        args: dict = {"fields": "id,name,link", "limit": 100}
+        if after:
+            args["after"] = after
+        res = _post_mcp(
+            comp_key,
+            "COMPOSIO_MULTI_EXECUTE_TOOL",
+            {"tools": [{"tool_slug": "FACEBOOK_LIST_MANAGED_PAGES", "arguments": args}]},
+        )
+        txt = res.get("result", {}).get("content", [{}])[0].get("text", "{}")
+        try:
+            parsed = json.loads(txt) if isinstance(txt, str) else txt
+        except Exception:
+            parsed = {}
+        results = (parsed.get("data") or {}).get("results") or []
+        if not results:
+            break
+        resp = results[0].get("response") or {}
+        data_block = resp.get("data")
+        if isinstance(data_block, dict) and isinstance(data_block.get("data"), list):
+            rows = [p for p in data_block["data"] if isinstance(p, dict)]
+            pages.extend(rows)
+            paging = data_block.get("paging") or {}
+            nxt = (paging.get("cursors") or {}).get("after")
+            if not nxt or not paging.get("next") or not rows:
+                break
+            after = nxt
+        elif isinstance(data_block, list):
+            pages.extend([p for p in data_block if isinstance(p, dict)])
+            break
+        else:
+            break
+    return pages
 
 
 def resolve_live_page_id(comp_key: str, ch_cfg: dict | None, cache: dict | None = None) -> str:
