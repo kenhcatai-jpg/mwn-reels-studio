@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T07:18:30+07:00",
+  "updated_at": "2026-12-12T15:18:39+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,10 +10,10 @@
       "days": 7,
       "start_date": "2026-12-05",
       "end_date": "2026-12-12",
-      "clicks": 2,
-      "impressions": 349,
-      "ctr": 0.57,
-      "position": 8.8,
+      "clicks": 16,
+      "impressions": 781,
+      "ctr": 2.05,
+      "position": 7.8,
       "top_queries": [
         {
           "query": "72 hour blackout",
@@ -53,6 +53,14 @@
       ],
       "top_pages": [
         {
+          "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "clicks": 11,
+          "impressions": 174,
+          "ctr": 6.32,
+          "position": 3.9
+        },
+        {
           "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
           "path": "/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
           "clicks": 1,
@@ -61,36 +69,28 @@
           "position": 21.0
         },
         {
-          "page": "https://mwnwire.live/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
-          "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
+          "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
+          "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
-          "impressions": 11,
-          "ctr": 9.09,
-          "position": 8.6
+          "impressions": 31,
+          "ctr": 3.23,
+          "position": 9.2
         },
         {
-          "page": "https://mwnwire.live/",
-          "path": "/",
-          "clicks": 0,
-          "impressions": 11,
-          "ctr": 0.0,
-          "position": 21.5
+          "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
+          "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
+          "clicks": 1,
+          "impressions": 3,
+          "ctr": 33.33,
+          "position": 5.7
         },
         {
-          "page": "https://mwnwire.live/about.html",
-          "path": "/about.html",
-          "clicks": 0,
-          "impressions": 23,
-          "ctr": 0.0,
-          "position": 24.1
-        },
-        {
-          "page": "https://mwnwire.live/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
-          "path": "/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
-          "clicks": 0,
-          "impressions": 50,
-          "ctr": 0.0,
-          "position": 4.6
+          "page": "https://mwnwire.live/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
+          "path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
+          "clicks": 1,
+          "impressions": 26,
+          "ctr": 3.85,
+          "position": 4.9
         }
       ]
     },
@@ -98,10 +98,10 @@
       "days": 28,
       "start_date": "2026-11-14",
       "end_date": "2026-12-12",
-      "clicks": 2,
-      "impressions": 353,
-      "ctr": 0.57,
-      "position": 8.9,
+      "clicks": 16,
+      "impressions": 785,
+      "ctr": 2.04,
+      "position": 7.8,
       "top_queries": [
         {
           "query": "72 hour blackout",
@@ -141,6 +141,14 @@
       ],
       "top_pages": [
         {
+          "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "clicks": 11,
+          "impressions": 174,
+          "ctr": 6.32,
+          "position": 3.9
+        },
+        {
           "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
           "path": "/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
           "clicks": 1,
@@ -149,36 +157,28 @@
           "position": 21.0
         },
         {
-          "page": "https://mwnwire.live/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
-          "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
+          "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
+          "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
-          "impressions": 11,
-          "ctr": 9.09,
-          "position": 8.6
+          "impressions": 31,
+          "ctr": 3.23,
+          "position": 9.2
         },
         {
-          "page": "https://mwnwire.live/",
-          "path": "/",
-          "clicks": 0,
-          "impressions": 15,
-          "ctr": 0.0,
-          "position": 19.7
+          "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
+          "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
+          "clicks": 1,
+          "impressions": 3,
+          "ctr": 33.33,
+          "position": 5.7
         },
         {
-          "page": "https://mwnwire.live/about.html",
-          "path": "/about.html",
-          "clicks": 0,
-          "impressions": 23,
-          "ctr": 0.0,
-          "position": 24.1
-        },
-        {
-          "page": "https://mwnwire.live/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
-          "path": "/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
-          "clicks": 0,
-          "impressions": 50,
-          "ctr": 0.0,
-          "position": 4.6
+          "page": "https://mwnwire.live/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
+          "path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
+          "clicks": 1,
+          "impressions": 26,
+          "ctr": 3.85,
+          "position": 4.9
         }
       ]
     }

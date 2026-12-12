@@ -1,36 +1,36 @@
 {
-  "updated_at": "2026-12-12T07:17:17+07:00",
+  "updated_at": "2026-12-12T15:17:26+07:00",
   "pages": [
     {
       "channel": "mwn",
       "name": "Meridian World News",
       "page_id": "1531460410046280",
       "url": "https://www.facebook.com/1531460410046280",
-      "reach": 999,
-      "views": 999,
-      "engagement": 18,
+      "reach": 1082,
+      "views": 1082,
+      "engagement": 19,
       "followers": 8,
-      "posts_recent": 26
+      "posts_recent": 28
     },
     {
       "channel": "usfd",
       "name": "US Frontline Dispatch",
       "page_id": "1484406524758332",
       "url": "https://www.facebook.com/1484406524758332",
-      "reach": 9332,
-      "views": 9332,
-      "engagement": 256,
+      "reach": 3649,
+      "views": 3649,
+      "engagement": 45,
       "followers": 38,
-      "posts_recent": 26
+      "posts_recent": 28
     },
     {
       "channel": "agw",
       "name": "American Grid Watch",
       "page_id": "1375529128986682",
       "url": "https://www.facebook.com/1375529128986682",
-      "reach": 713,
-      "views": 713,
-      "engagement": 6,
+      "reach": 459,
+      "views": 459,
+      "engagement": 10,
       "followers": 0,
       "posts_recent": 23
     },
@@ -43,29 +43,29 @@
       "views": 744,
       "engagement": 14,
       "followers": 3,
-      "posts_recent": 22
+      "posts_recent": 24
     },
     {
       "channel": "msp",
       "name": "Main Street Pulse",
       "page_id": "1460361837166267",
       "url": "https://www.facebook.com/MainStreetPulse/",
-      "reach": 28,
-      "views": 46,
+      "reach": 207,
+      "views": 240,
       "engagement": 0,
-      "followers": 0,
-      "posts_recent": 2
+      "followers": 1,
+      "posts_recent": 3
     },
     {
       "channel": "sd",
       "name": "Stateside Dispatch",
       "page_id": "1494306517102766",
       "url": "https://www.facebook.com/1494306517102766",
-      "reach": 51,
-      "views": 136,
+      "reach": 409,
+      "views": 516,
       "engagement": 0,
       "followers": 0,
-      "posts_recent": 12
+      "posts_recent": 13
     }
   ],
   "daily": [
@@ -347,24 +347,24 @@
       "reach": 11867,
       "views": 11970,
       "engagement": 294,
-      "followers": 49,
+      "followers": 50,
       "by_page": {
         "1531460410046280": {
-          "reach": 999,
-          "views": 999,
-          "engagement": 18,
+          "reach": 1082,
+          "views": 1082,
+          "engagement": 19,
           "followers": 8
         },
         "1484406524758332": {
-          "reach": 9332,
-          "views": 9332,
-          "engagement": 256,
+          "reach": 3649,
+          "views": 3649,
+          "engagement": 45,
           "followers": 38
         },
         "1375529128986682": {
-          "reach": 713,
-          "views": 713,
-          "engagement": 6,
+          "reach": 459,
+          "views": 459,
+          "engagement": 10,
           "followers": 0
         },
         "1489084377623417": {
@@ -374,14 +374,14 @@
           "followers": 3
         },
         "1460361837166267": {
-          "reach": 28,
-          "views": 46,
+          "reach": 207,
+          "views": 240,
           "engagement": 0,
-          "followers": 0
+          "followers": 1
         },
         "1494306517102766": {
-          "reach": 51,
-          "views": 136,
+          "reach": 409,
+          "views": 516,
           "engagement": 0,
           "followers": 0
         }

@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-12T07:18:28+07:00",
+  "updated_at": "2026-12-12T15:18:37+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.1,
     "Earth": 1.03,
-    "Business": 1.48,
+    "Business": 1.54,
     "US & Canada": 1.6,
-    "Innovation": 1.23,
+    "Innovation": 1.22,
     "World": 0.97,
     "Culture": 0.93,
     "Sport": 0.9
@@ -16,27 +16,27 @@
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "sessions": 55,
-      "engaged_sessions": 25,
-      "avg_duration_sec": 26.4,
+      "sessions": 62,
+      "engaged_sessions": 27,
+      "avg_duration_sec": 24.4,
       "conversions": 12,
-      "score": 204.42
+      "score": 211.84
     },
     {
       "category": "Business",
-      "weight": 1.48,
-      "sessions": 34,
-      "engaged_sessions": 25,
-      "avg_duration_sec": 50.4,
+      "weight": 1.54,
+      "sessions": 45,
+      "engaged_sessions": 31,
+      "avg_duration_sec": 55.7,
       "conversions": 8,
-      "score": 168.47
+      "score": 193.95
     },
     {
       "category": "Innovation",
-      "weight": 1.23,
-      "sessions": 27,
+      "weight": 1.22,
+      "sessions": 31,
       "engaged_sessions": 10,
-      "avg_duration_sec": 10.9,
+      "avg_duration_sec": 9.5,
       "conversions": 6,
       "score": 97.36
     },
@@ -44,10 +44,10 @@
       "category": "Readiness",
       "weight": 1.1,
       "sessions": 20,
-      "engaged_sessions": 11,
-      "avg_duration_sec": 86.3,
+      "engaged_sessions": 13,
+      "avg_duration_sec": 88.0,
       "conversions": 3,
-      "score": 57.09
+      "score": 61.37
     },
     {
       "category": "Earth",
@@ -92,20 +92,20 @@
     "Innovation"
   ],
   "channel_signals": {
-    "facebook": 121,
+    "facebook": 123,
     "bluesky": 0,
     "youtube": 12,
-    "search": 34
+    "search": 36
   },
   "top_pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
       "category": "Business",
-      "sessions": 19,
-      "engaged_sessions": 15,
-      "avg_duration_sec": 76.0,
+      "sessions": 30,
+      "engaged_sessions": 21,
+      "avg_duration_sec": 74.6,
       "conversions": 4,
-      "score": 96.77
+      "score": 122.24
     },
     {
       "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
