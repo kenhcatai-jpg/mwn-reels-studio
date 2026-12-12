@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12T12:11:38+07:00",
+  "updated_at": "2026-12-12T14:11:37+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 245,
-    "total_sessions": 221,
-    "total_engaged_sessions": 102,
-    "avg_session_duration_sec": 39.33,
-    "scroll_events": 71,
+    "total_views": 249,
+    "total_sessions": 224,
+    "total_engaged_sessions": 104,
+    "avg_session_duration_sec": 38.97,
+    "scroll_events": 74,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -22,11 +22,11 @@
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 29,
-      "sessions": 29,
-      "engaged_sessions": 20,
-      "average_session_duration": 76.97,
-      "scroll_events": 24,
+      "screen_page_views": 31,
+      "sessions": 30,
+      "engaged_sessions": 21,
+      "average_session_duration": 74.61,
+      "scroll_events": 26,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 4,
@@ -225,6 +225,19 @@
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 2,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "average_session_duration": 30.24,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0
     },
@@ -554,19 +567,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 30.25,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -635,6 +635,19 @@
       "page_path": "/articles/texas-approves-500m-gas-plant-for-meta-what-it-means-for-u-s-pow-d610bf.html",
       "screen_page_views": 3,
       "sessions": 3,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/5-reasons-investors-are-freaking-out-about-ai-and-fleeing-stocks-1d92dc.html",
+      "screen_page_views": 2,
+      "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 0.0,
       "scroll_events": 0,
@@ -918,19 +931,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/5-reasons-investors-are-freaking-out-about-ai-and-fleeing-stocks-1d92dc.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/aoc-made-her-high-stakes-senate-decision-after-sharing-her-musin-df0c9d.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1122,10 +1122,10 @@
       "alerts_state_changes": 0
     },
     "fb_usfd": {
-      "sessions": 15,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 18.14,
-      "event_count": 61,
+      "sessions": 16,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 18.9,
+      "event_count": 67,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1234,10 +1234,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 27,
-      "engaged_sessions": 24,
-      "avg_duration_sec": 98.88,
-      "event_count": 177,
+      "sessions": 28,
+      "engaged_sessions": 25,
+      "avg_duration_sec": 95.58,
+      "event_count": 183,
       "conversions": 0
     },
     {
@@ -1259,21 +1259,21 @@
       "conversions": 0
     },
     {
+      "source": "fb_usfd",
+      "medium": "reel_comment",
+      "sessions": 16,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 18.9,
+      "event_count": 67,
+      "conversions": 0
+    },
+    {
       "source": "fb_atw",
       "medium": "reel_comment",
       "sessions": 14,
       "engaged_sessions": 7,
       "avg_duration_sec": 14.32,
       "event_count": 59,
-      "conversions": 0
-    },
-    {
-      "source": "fb_usfd",
-      "medium": "reel_comment",
-      "sessions": 15,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 18.14,
-      "event_count": 61,
       "conversions": 0
     },
     {
@@ -1333,17 +1333,17 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 29,
+      "sessions": 30,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.55,
-      "event_count": 89,
+      "avg_duration_sec": 0.53,
+      "event_count": 92,
       "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 44,
+      "sessions": 45,
       "engaged_sessions": 10
     },
     {
@@ -1353,12 +1353,12 @@
     },
     {
       "state": "Virginia",
-      "sessions": 11,
-      "engaged_sessions": 0
+      "sessions": 12,
+      "engaged_sessions": 1
     },
     {
       "state": "Texas",
-      "sessions": 10,
+      "sessions": 11,
       "engaged_sessions": 2
     },
     {
