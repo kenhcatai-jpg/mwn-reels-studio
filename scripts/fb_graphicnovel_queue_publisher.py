@@ -292,7 +292,7 @@ def scan_ready_episodes(
             drive_auth,
             q=f"'{folder['id']}' in parents and trashed = false",
         )
-        if any(f.get("name") == "_READY.txt" for f in files):
+        if any((f.get("name") or "").strip().lower() in {"_ready.txt", "_ready"} for f in files):
             ready.append((folder, files))
         else:
             pending_without_ready.append(str(folder.get("name") or folder.get("id")))
