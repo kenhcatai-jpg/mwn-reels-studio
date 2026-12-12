@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-12T07:18:09+07:00",
+  "updated_at": "2026-12-12T08:11:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 185,
+    "ttfb_ms": 207,
     "seo_score": 100,
     "published_articles": 347,
     "sitemap_urls": 373,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 185
+        "ms": 207
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 211,
+        "ms": 173,
         "detail": "373 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 182
+        "ms": 168
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 185,
+        "ms": 142,
         "detail": "20 mục"
       },
       {
@@ -120,7 +120,7 @@
     {
       "date": "2026-12-12",
       "status_code": 200,
-      "ttfb_ms": 185,
+      "ttfb_ms": 207,
       "seo_score": 100,
       "published_articles": 347,
       "sitemap_urls": 373
@@ -581,8 +581,8 @@
       },
       {
         "date": "2026-12-12",
-        "visits": 17,
-        "pageviews": 17
+        "visits": 20,
+        "pageviews": 20
       },
       {
         "date": "2026-12-13",
@@ -647,7 +647,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 34
+        "visits": 35
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -655,7 +655,7 @@
       },
       {
         "name": "Direct",
-        "visits": 51
+        "visits": 53
       },
       {
         "name": "Referral",
@@ -671,12 +671,12 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 51
+        "visits": 53
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 33
+        "visits": 34
       },
       {
         "source": "YouTube",
@@ -727,11 +727,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 46
+        "visits": 48
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 190
+        "visits": 191
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -742,7 +742,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 126
+        "visits": 129
       },
       {
         "code": "VN",
@@ -810,7 +810,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 23,
+        "views": 26,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -879,13 +879,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-12T07:18:27+07:00",
+    "updated_at": "2026-12-12T08:11:36+07:00",
     "summary": {
-      "total_views": 212,
-      "total_sessions": 198,
-      "total_engaged_sessions": 91,
-      "avg_session_duration_sec": 36.56,
-      "scroll_events": 62,
+      "total_views": 219,
+      "total_sessions": 204,
+      "total_engaged_sessions": 94,
+      "avg_session_duration_sec": 37.5,
+      "scroll_events": 66,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -898,11 +898,11 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 20,
-        "sessions": 19,
-        "engaged_sessions": 15,
-        "average_session_duration": 75.97,
-        "scroll_events": 17,
+        "screen_page_views": 24,
+        "sessions": 22,
+        "engaged_sessions": 18,
+        "average_session_duration": 84.3,
+        "scroll_events": 21,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 4,
@@ -911,10 +911,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 38,
-        "sessions": 34,
+        "screen_page_views": 39,
+        "sessions": 35,
         "engaged_sessions": 7,
-        "average_session_duration": 34.12,
+        "average_session_duration": 33.15,
         "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -962,12 +962,12 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
-        "screen_page_views": 4,
-        "sessions": 4,
+        "page_path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+        "screen_page_views": 5,
+        "sessions": 5,
         "engaged_sessions": 2,
-        "average_session_duration": 29.62,
-        "scroll_events": 0,
+        "average_session_duration": 21.29,
+        "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -975,12 +975,12 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+        "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
         "screen_page_views": 4,
         "sessions": 4,
         "engaged_sessions": 2,
-        "average_session_duration": 26.61,
-        "scroll_events": 2,
+        "average_session_duration": 29.62,
+        "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1041,10 +1041,10 @@
         "alerts_state_changes": 0
       },
       "fb_usfd": {
-        "sessions": 14,
+        "sessions": 15,
         "engaged_sessions": 6,
-        "avg_duration_sec": 19.44,
-        "event_count": 58,
+        "avg_duration_sec": 18.14,
+        "event_count": 61,
         "conversions": 0,
         "custom_conversions": 4,
         "elesurvivor_clicks": 0,
@@ -1152,7 +1152,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 40,
+        "sessions": 42,
         "engaged_sessions": 10
       },
       {
@@ -1167,8 +1167,13 @@
       },
       {
         "state": "Texas",
-        "sessions": 9,
-        "engaged_sessions": 1
+        "sessions": 10,
+        "engaged_sessions": 2
+      },
+      {
+        "state": "New York",
+        "sessions": 7,
+        "engaged_sessions": 5
       },
       {
         "state": "Illinois",
@@ -1181,9 +1186,9 @@
         "engaged_sessions": 0
       },
       {
-        "state": "New York",
-        "sessions": 5,
-        "engaged_sessions": 4
+        "state": "Tennessee",
+        "sessions": 4,
+        "engaged_sessions": 3
       },
       {
         "state": "California",
@@ -1192,11 +1197,6 @@
       },
       {
         "state": "Nebraska",
-        "sessions": 3,
-        "engaged_sessions": 2
-      },
-      {
-        "state": "Tennessee",
         "sessions": 3,
         "engaged_sessions": 2
       },
