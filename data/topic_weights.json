@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T20:34:21+07:00",
+  "updated_at": "2026-12-12T23:34:22+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -92,10 +92,10 @@
     "Innovation"
   ],
   "channel_signals": {
-    "facebook": 123,
+    "facebook": 124,
     "bluesky": 0,
     "youtube": 12,
-    "search": 37
+    "search": 38
   },
   "top_pages": [
     {

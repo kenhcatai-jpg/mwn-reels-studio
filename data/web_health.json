@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-12T22:11:22+07:00",
+  "updated_at": "2026-12-12T23:34:02+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 122,
+    "ttfb_ms": 170,
     "seo_score": 100,
     "published_articles": 348,
     "sitemap_urls": 374,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 122
+        "ms": 170
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 126,
+        "ms": 160,
         "detail": "374 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 113
+        "ms": 159
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 128,
+        "ms": 162,
         "detail": "20 mục"
       },
       {
@@ -120,7 +120,7 @@
     {
       "date": "2026-12-12",
       "status_code": 200,
-      "ttfb_ms": 122,
+      "ttfb_ms": 170,
       "seo_score": 100,
       "published_articles": 348,
       "sitemap_urls": 374
@@ -581,8 +581,8 @@
       },
       {
         "date": "2026-12-12",
-        "visits": 32,
-        "pageviews": 32
+        "visits": 39,
+        "pageviews": 39
       },
       {
         "date": "2026-12-13",
@@ -655,7 +655,7 @@
       },
       {
         "name": "Direct",
-        "visits": 58
+        "visits": 65
       },
       {
         "name": "Referral",
@@ -671,7 +671,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 58
+        "visits": 65
       },
       {
         "source": "Google",
@@ -727,11 +727,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 52
+        "visits": 54
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 199
+        "visits": 204
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -742,7 +742,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 133
+        "visits": 135
       },
       {
         "code": "VN",
@@ -762,7 +762,7 @@
       {
         "code": "CA",
         "name": "Canada",
-        "visits": 7
+        "visits": 8
       },
       {
         "code": "IN",
@@ -770,13 +770,18 @@
         "visits": 4
       },
       {
+        "code": "DE",
+        "name": "Germany",
+        "visits": 3
+      },
+      {
         "code": "PH",
         "name": "Philippines",
         "visits": 3
       },
       {
-        "code": "DE",
-        "name": "Germany",
+        "code": "AT",
+        "name": "Austria",
         "visits": 2
       },
       {
@@ -790,11 +795,6 @@
         "visits": 2
       },
       {
-        "code": "AT",
-        "name": "Austria",
-        "visits": 1
-      },
-      {
         "code": "CZ",
         "name": "Czechia",
         "visits": 1
@@ -804,7 +804,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 60,
+        "views": 66,
         "url": "https://mwnwire.live/"
       },
       {
@@ -879,12 +879,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-12T22:11:40+07:00",
+    "updated_at": "2026-12-12T23:34:21+07:00",
     "summary": {
       "total_views": 252,
-      "total_sessions": 226,
+      "total_sessions": 227,
       "total_engaged_sessions": 106,
-      "avg_session_duration_sec": 39.28,
+      "avg_session_duration_sec": 39.1,
       "scroll_events": 76,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -912,9 +912,9 @@
       {
         "page_path": "/",
         "screen_page_views": 55,
-        "sessions": 39,
+        "sessions": 40,
         "engaged_sessions": 11,
-        "average_session_duration": 46.98,
+        "average_session_duration": 45.8,
         "scroll_events": 4,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
