@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12T08:11:36+07:00",
+  "updated_at": "2026-12-12T10:11:38+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 219,
-    "total_sessions": 204,
-    "total_engaged_sessions": 94,
-    "avg_session_duration_sec": 37.5,
-    "scroll_events": 66,
+    "total_views": 238,
+    "total_sessions": 213,
+    "total_engaged_sessions": 97,
+    "avg_session_duration_sec": 38.74,
+    "scroll_events": 67,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 24,
-      "sessions": 22,
+      "screen_page_views": 26,
+      "sessions": 25,
       "engaged_sessions": 18,
-      "average_session_duration": 84.3,
+      "average_session_duration": 74.19,
       "scroll_events": 21,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -35,11 +35,11 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 39,
-      "sessions": 35,
-      "engaged_sessions": 7,
-      "average_session_duration": 33.15,
-      "scroll_events": 2,
+      "screen_page_views": 53,
+      "sessions": 38,
+      "engaged_sessions": 10,
+      "average_session_duration": 46.37,
+      "scroll_events": 3,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 1,
@@ -645,6 +645,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/appeals-court-sides-with-mark-kelly-in-legal-battle-with-pentago-c364ee.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/democrats-propose-bill-putting-congress-on-record-against-an-a-i-ea6f48.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -750,6 +763,19 @@
     },
     {
       "page_path": "/articles/new-permitting-law-will-lead-to-more-power-lines-and-pipelines-716cde.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/nvidias-stock-erases-gains-since-jensen-huangs-return-b644b0.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
@@ -918,19 +944,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/nvidias-stock-erases-gains-since-jensen-huangs-return-b644b0.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1058,10 +1071,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 19,
+      "sessions": 20,
       "engaged_sessions": 9,
-      "avg_duration_sec": 13.67,
-      "event_count": 80,
+      "avg_duration_sec": 12.98,
+      "event_count": 83,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1082,10 +1095,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 12,
+      "sessions": 13,
       "engaged_sessions": 7,
-      "avg_duration_sec": 16.71,
-      "event_count": 53,
+      "avg_duration_sec": 15.42,
+      "event_count": 56,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -1200,19 +1213,19 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 45,
-      "engaged_sessions": 10,
-      "avg_duration_sec": 77.21,
-      "event_count": 208,
+      "sessions": 50,
+      "engaged_sessions": 13,
+      "avg_duration_sec": 81.53,
+      "event_count": 248,
       "conversions": 0
     },
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 12,
+      "sessions": 13,
       "engaged_sessions": 7,
-      "avg_duration_sec": 16.71,
-      "event_count": 53,
+      "avg_duration_sec": 15.42,
+      "event_count": 56,
       "conversions": 0
     },
     {
@@ -1227,10 +1240,10 @@
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 12,
+      "sessions": 13,
       "engaged_sessions": 6,
-      "avg_duration_sec": 14.12,
-      "event_count": 52,
+      "avg_duration_sec": 13.03,
+      "event_count": 55,
       "conversions": 0
     },
     {
@@ -1263,10 +1276,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 1,
+      "sessions": 2,
       "engaged_sessions": 1,
-      "avg_duration_sec": 21.54,
-      "event_count": 4,
+      "avg_duration_sec": 10.77,
+      "event_count": 6,
       "conversions": 0
     },
     {
@@ -1281,10 +1294,10 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 27,
+      "sessions": 28,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.59,
-      "event_count": 83,
+      "avg_duration_sec": 0.57,
+      "event_count": 86,
       "conversions": 0
     },
     {
@@ -1300,7 +1313,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 42,
+      "sessions": 43,
       "engaged_sessions": 10
     },
     {
@@ -1349,6 +1362,11 @@
       "engaged_sessions": 2
     },
     {
+      "state": "Alabama",
+      "sessions": 3,
+      "engaged_sessions": 0
+    },
+    {
       "state": "Maryland",
       "sessions": 2,
       "engaged_sessions": 2
@@ -1365,11 +1383,6 @@
     },
     {
       "state": "Arizona",
-      "sessions": 1,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "District of Columbia",
       "sessions": 1,
       "engaged_sessions": 1
     }
