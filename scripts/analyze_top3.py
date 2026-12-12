@@ -112,7 +112,7 @@ def _call_gemini_evolution_batch(
     if not keys or not ready_by_ch:
         return None
     primary_model = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview").strip() or "gemini-3-flash-preview"
-    models = list(dict.fromkeys([primary_model, "gemini-2.5-flash"]))
+    models = list(dict.fromkeys([primary_model, "gemini-3.1-flash-lite-preview"]))
 
     def _fmt(rows: list[dict]) -> str:
         lines = []
