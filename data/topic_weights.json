@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T15:18:37+07:00",
+  "updated_at": "2026-12-12T20:13:05+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -8,7 +8,7 @@
     "Business": 1.54,
     "US & Canada": 1.6,
     "Innovation": 1.22,
-    "World": 0.97,
+    "World": 0.99,
     "Culture": 0.93,
     "Sport": 0.9
   },
@@ -60,12 +60,12 @@
     },
     {
       "category": "World",
-      "weight": 0.97,
-      "sessions": 14,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 11.3,
+      "weight": 0.99,
+      "sessions": 15,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 15.7,
       "conversions": 0,
-      "score": 21.86
+      "score": 26.65
     },
     {
       "category": "Culture",
@@ -95,7 +95,7 @@
     "facebook": 123,
     "bluesky": 0,
     "youtube": 12,
-    "search": 36
+    "search": 37
   },
   "top_pages": [
     {

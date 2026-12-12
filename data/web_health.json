@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-12T18:11:18+07:00",
+  "updated_at": "2026-12-12T20:12:44+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 349,
+    "ttfb_ms": 121,
     "seo_score": 100,
     "published_articles": 348,
     "sitemap_urls": 374,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 349
+        "ms": 121
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 260,
+        "ms": 136,
         "detail": "374 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 163
+        "ms": 105
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 192,
+        "ms": 130,
         "detail": "20 mục"
       },
       {
@@ -120,7 +120,7 @@
     {
       "date": "2026-12-12",
       "status_code": 200,
-      "ttfb_ms": 349,
+      "ttfb_ms": 121,
       "seo_score": 100,
       "published_articles": 348,
       "sitemap_urls": 374
@@ -581,8 +581,8 @@
       },
       {
         "date": "2026-12-12",
-        "visits": 25,
-        "pageviews": 25
+        "visits": 29,
+        "pageviews": 29
       },
       {
         "date": "2026-12-13",
@@ -647,7 +647,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 36
+        "visits": 37
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -655,7 +655,7 @@
       },
       {
         "name": "Direct",
-        "visits": 54
+        "visits": 57
       },
       {
         "name": "Referral",
@@ -671,12 +671,12 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 54
+        "visits": 57
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 35
+        "visits": 36
       },
       {
         "source": "YouTube",
@@ -731,7 +731,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 193
+        "visits": 197
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -742,7 +742,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 130
+        "visits": 131
       },
       {
         "code": "VN",
@@ -804,13 +804,13 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 56,
+        "views": 59,
         "url": "https://mwnwire.live/"
       },
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 27,
+        "views": 28,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -879,7 +879,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-12T18:11:36+07:00",
+    "updated_at": "2026-12-12T20:13:04+07:00",
     "summary": {
       "total_views": 252,
       "total_sessions": 226,
@@ -1089,6 +1089,42 @@
         "alerts_state_changes": 0
       },
       "fb_sd": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_am": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_sr": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_ed": {
         "sessions": 0,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
