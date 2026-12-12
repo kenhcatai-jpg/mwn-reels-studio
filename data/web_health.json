@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-12T16:11:22+07:00",
+  "updated_at": "2026-12-12T18:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 175,
+    "ttfb_ms": 349,
     "seo_score": 100,
     "published_articles": 348,
     "sitemap_urls": 374,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 175
+        "ms": 349
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 125,
+        "ms": 260,
         "detail": "374 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 116
+        "ms": 163
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 113,
+        "ms": 192,
         "detail": "20 mục"
       },
       {
@@ -120,7 +120,7 @@
     {
       "date": "2026-12-12",
       "status_code": 200,
-      "ttfb_ms": 175,
+      "ttfb_ms": 349,
       "seo_score": 100,
       "published_articles": 348,
       "sitemap_urls": 374
@@ -879,20 +879,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-12T16:11:41+07:00",
+    "updated_at": "2026-12-12T18:11:36+07:00",
     "summary": {
-      "total_views": 249,
-      "total_sessions": 224,
-      "total_engaged_sessions": 104,
-      "avg_session_duration_sec": 38.97,
-      "scroll_events": 74,
+      "total_views": 252,
+      "total_sessions": 226,
+      "total_engaged_sessions": 106,
+      "avg_session_duration_sec": 39.28,
+      "scroll_events": 76,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 26,
+      "deep_read_pages": 27,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
@@ -911,11 +911,11 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 53,
-        "sessions": 38,
-        "engaged_sessions": 10,
-        "average_session_duration": 46.37,
-        "scroll_events": 3,
+        "screen_page_views": 55,
+        "sessions": 39,
+        "engaged_sessions": 11,
+        "average_session_duration": 46.98,
+        "scroll_events": 4,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 1,
