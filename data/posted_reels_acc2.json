@@ -108,5 +108,42 @@
     "link_skipped_warmup": false,
     "posted_at": "2026-12-12T14:48:18.149440+00:00",
     "composite_id": "1523656500824745_122109524145566276"
+  },
+  {
+    "channel": "ed",
+    "page_id": "1514664931722380",
+    "post_id": "1488992746704879",
+    "account_group": "acc2",
+    "broll_urls": [
+      "https://cdn.pixabay.com/video/2015/12/21/1735-149749903_medium.mp4",
+      "https://cdn.pixabay.com/video/2019/02/01/21117-315137086_medium.mp4",
+      "https://cdn.pixabay.com/video/2020/08/19/47600-451623942_medium.mp4",
+      "https://cdn.pixabay.com/video/2015/11/27/1402-147169798_medium.mp4",
+      "https://cdn.pixabay.com/video/2020/08/19/47601-451623945_medium.mp4",
+      "https://cdn.pixabay.com/video/2022/06/10/119856-719283282_medium.mp4"
+    ],
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/ed_1797099235.mp4",
+    "story_url": "https://www.npr.org/2026/12/08/nx-s1-6051373/with-increased-food-costs-and-snap-cuts-food-banks-see-rise-in-demand",
+    "article_url": "https://mwnwire.live/articles/with-increased-food-costs-and-snap-cuts-food-banks-see-rise-in-d-04f87d.html?utm_source=fb_ed&utm_medium=reel_comment&utm_campaign=ed&utm_content=question_hook",
+    "title": "With increased food costs and SNAP cuts, food banks see rise in demand",
+    "category": "US & Canada",
+    "variant": "timeline_chronicle",
+    "hook": "SNAP Cuts and Grocery Prices Send Millions to Food Banks",
+    "hook_narration": "Millions of American families are losing their federal food benefits just as grocery prices hit a new peak.",
+    "duration_sec": 42.31,
+    "pacing": "standard_news",
+    "outro_style": "missing_detail",
+    "caption_style": "question_hook",
+    "comment_style": "stat_provoke",
+    "video_variant": "timeline_chronicle",
+    "bgm_file": "general_briefing.mp3",
+    "bgm_source": "local",
+    "bgm_mood": "tech_economy",
+    "first_comment_text": "Where do you stand on With increased food costs and SNAP cuts, food banks see rise in demand? Drop your take below.",
+    "linkless_trust_comment": true,
+    "has_link": false,
+    "link_skipped_warmup": true,
+    "posted_at": "2026-12-12T18:16:17.880552+00:00",
+    "composite_id": "1514664931722380_122113812849555376"
   }
 ]
