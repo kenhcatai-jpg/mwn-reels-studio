@@ -784,7 +784,7 @@ def sanitize_first_comment(comment: str, article_url: str, allow_gear: bool) -> 
     return cleaned
 
 
-def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False, avoid_hooks: list | None = None, top_pacing: str | None = None, top_outro: str | None = None, top_first_comments: list | None = None, avoid_first_comments: list | None = None) -> dict | None:
+def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict, article_url: str, cap_style: str, com_style: str, top_hooks: list | None = None, allow_gear_promo: bool = False, avoid_hooks: list | None = None, top_pacing: str | None = None, top_outro: str | None = None, top_first_comments: list | None = None, avoid_first_comments: list | None = None, evolution_memory: dict | None = None) -> dict | None:
     """Uses Gemini with multi-key rotation to write a fresh, channel-unique 4-scene Reel script + caption + first comment."""
     if not GEMINI_KEYS or all(KEY_IDX.get(m, 0) >= len(GEMINI_KEYS) for m in GEMINI_MODELS):
         return None
@@ -843,6 +843,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
         + (f"Recent Top-Performing First Comments on this channel (learn the conversational tone & hook rhythm, NEVER copy verbatim): {top_first_comments[:3]}\n" if top_first_comments else "")
         + (f"Low-Engagement First Comments to AVOID repeating: {avoid_first_comments[:2]}\n" if avoid_first_comments else "")
+        + format_evolution_prompt_block(evolution_memory, channel_key)
         + ("MAIN STREET PULSE CREATOR RULE: Open hook_narration within the first 5 words with a concrete dollar figure, price, rate, or American household wallet impact (e.g., 'Your grocery bill just shifted...', 'A $X billion move just hit...'). Set kicker to one of 'MONEY PULSE', 'MARKET CHECK', or 'COST OF LIVING' (NEVER 'BREAKING', NEVER 'MWN' or 'mwnwire.live'), and include \"bottom_line\": \"<= 52 char wallet takeaway\" in JSON.\n" if channel_key == "msp" else "")
         + ("First-Comment Gear Rule: Since this story is about weather/outages/readiness, you may add ONE brief natural mention of https://elesurvivor.com/ AFTER the exact article URL.\n" if allow_gear_promo else "First-Comment Gear Rule: Do NOT promote elesurvivor.com in this comment—link ONLY the exact article URL plus a natural reader debate question.\n")
         + "STRICT RULES:\n"
@@ -1081,7 +1082,7 @@ def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dic
     return script
 
 
-def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list | None = None, reports: dict | None = None) -> dict | str | None:
+def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list | None = None, reports: dict | None = None, winning_topics: list[str] | None = None) -> dict | str | None:
     """Uses Gemini as a strict editorial gatekeeper (PASS/FAIL) to pick the best genuine niche story."""
     rule = ch.get("niche_rule", "")
     if not rule or not candidates or not GEMINI_KEYS:
@@ -1101,6 +1102,7 @@ def ai_pick_niche_story(ch: dict, candidates: list[dict], top_categories: list |
         f"You are the strict editorial gatekeeper for '{ch['name']}'.\n"
         f"CHANNEL NICHE RULE: {rule}\n"
         + (f"RETENTION TIE-BREAKER: If multiple candidates strictly pass the niche rule, slightly prefer categories that recently achieved high viewer retention on this channel: {top_categories}.\n" if top_categories else "")
+        + (f"EVOLUTION TOPIC TIE-BREAKER: Among candidates that strictly pass the niche rule, give a light preference to topics matching: {winning_topics[:5]}.\n" if winning_topics else "")
         + "Evaluate the numbered news candidates below. Pick the SINGLE best index that genuinely PASSES the niche rule.\n"
         "Never fall for wordplay (e.g., a politician named 'Waters' is NOT about water; 'powerful committee' is NOT about power grids).\n"
         "Reject (-1) any candidate involving graphic violence, executions, shootings, kidnappings, terrorism, suicide, or generic stub headlines.\n"
@@ -1482,6 +1484,74 @@ def _load_json_safe(path: Path, default):
         return default
 
 
+def load_evolution_memory(channel_key: str, path: Path = Path("data/evolution_memory.json")) -> dict:
+    """Return active evolution memory for channel_key, or {} if missing / collecting_data."""
+    data = _load_json_safe(path, {})
+    if not isinstance(data, dict):
+        return {}
+    entry = (data.get("channels") or {}).get(channel_key)
+    if isinstance(entry, dict) and entry.get("status") == "active":
+        return entry
+    return {}
+
+
+def format_evolution_prompt_block(evo_mem: dict | None, channel_key: str) -> str:
+    """Format a <=180-word self-learning prompt block from active evolution memory."""
+    if not isinstance(evo_mem, dict) or evo_mem.get("status") != "active":
+        return ""
+    hygiene = OPS_RULES.get("brand_hygiene") or {}
+    flagship = str(hygiene.get("flagship_channel") or "mwn").strip().lower()
+    forbidden_terms = [str(t).strip() for t in (hygiene.get("satellite_forbidden_terms") or []) if str(t).strip()]
+    is_sat = str(channel_key or "").strip().lower() != flagship
+
+    def _clean(items: list) -> list[str]:
+        out = []
+        for x in items[:3]:
+            s = str(x or "").strip()
+            if is_sat and forbidden_terms:
+                for term in forbidden_terms:
+                    s = re.sub(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", " ", s, flags=re.IGNORECASE)
+                s = re.sub(r"\s+", " ", s).strip()
+            if s:
+                out.append(s[:140])
+        return out
+
+    hooks = _clean(evo_mem.get("winning_hooks") or [])
+    flops = _clean(evo_mem.get("losing_patterns") or [])
+    if not hooks and not flops:
+        return ""
+
+    parts = ["EVOLUTION MEMORY (14d channel performance — obey all brand & ops_rules):"]
+    if hooks:
+        parts.append("Winning hook rhythms to emulate: " + " | ".join(hooks))
+    if flops:
+        parts.append("Flop patterns to avoid: " + " | ".join(flops))
+    block = "\n".join(parts)
+    words = block.split()
+    if len(words) > 180:
+        block = " ".join(words[:180])
+    return block + "\n"
+
+
+def compute_evolution_topic_bonus(story: dict, winning_topics: list[str]) -> float:
+    """Soft topic boost (0.0..3.0) for 80% Exploit mode after hard filters."""
+    if not winning_topics:
+        return 0.0
+    haystack = f"{story.get('title', '')} {story.get('summary', '')} {story.get('category', '')}".lower()
+    bonus = 0.0
+    for tp in winning_topics:
+        t = str(tp or "").strip().lower()
+        if not t:
+            continue
+        if t in haystack:
+            bonus += 1.5
+        else:
+            tokens = [tok for tok in re.findall(r"[a-z0-9]{4,}", t)]
+            if tokens and all(tok in haystack for tok in tokens):
+                bonus += 1.0
+    return min(3.0, bonus)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--account-group", choices=["all", "acc1", "acc2"], default="all")
@@ -1717,6 +1787,14 @@ def main():
                     continue
                 pref_cats = ch.get("preferred_categories") or []
                 top_cats = ch_strat.get("top_categories") or []
+                evo_mem = load_evolution_memory(ck)
+                evo_topics: list[str] = []
+                if evo_mem and evo_mem.get("winning_topics"):
+                    if random.random() < 0.20:
+                        print(f"[{ck.upper()}] [EVOLUTION] Explore 20% — skipping winning_topics boost")
+                    else:
+                        evo_topics = [str(t).strip() for t in evo_mem.get("winning_topics", []) if str(t).strip()]
+                        print(f"[{ck.upper()}] [EVOLUTION] Exploit 80% — active winning_topics={evo_topics}")
                 try:
                     from fetch_ga4_metrics import load_dual_web_signals, compute_dual_web_bonus
                     _wh, _ga4 = load_dual_web_signals()
@@ -1733,19 +1811,19 @@ def main():
                         )
                         if reasons:
                             print(f"[LEARN][PWA-BOOST] {(a.get('title') or '')[:60]}: {'; '.join(reasons)}")
-                        return sc
+                        return sc + compute_evolution_topic_bonus(a, evo_topics)
 
                     _sort_bucket = lambda items: sorted(items, key=_score_item, reverse=True)
                     print(f"[LEARN] Dual-signal: GoatCounter={bool(_wh.get('analytics_connected'))}, GA4={_ga4.get('status', 'none')}")
                 except Exception:
-                    _sort_bucket = lambda items: items
+                    _sort_bucket = (lambda items: sorted(items, key=lambda a: compute_evolution_topic_bonus(a, evo_topics), reverse=True)) if evo_topics else (lambda items: items)
                 cat_top = _sort_bucket([a for a in filtered_pool if a.get("category") in pref_cats and a.get("category") in top_cats])
                 cat_rest = _sort_bucket([a for a in filtered_pool if a.get("category") in pref_cats and a.get("category") not in top_cats])
                 other_top = _sort_bucket([a for a in filtered_pool if a.get("category") not in pref_cats and a.get("category") in top_cats])
                 rest_pool = _sort_bucket([a for a in filtered_pool if a.get("category") not in pref_cats and a.get("category") not in top_cats])
                 cat_first = cat_top + cat_rest
                 ranked_candidates = (cat_first + other_top + rest_pool)[:18]
-                story = ai_pick_niche_story(ch, ranked_candidates, top_cats, reports=reports) if ch.get("niche_rule") else None
+                story = ai_pick_niche_story(ch, ranked_candidates, top_cats, reports=reports, winning_topics=evo_topics) if ch.get("niche_rule") else None
                 if story == "REJECTED":
                     print(f"[{ck.upper()}] [SKIP] No story passed strict niche_rule — skipping channel")
                     continue
@@ -1773,6 +1851,7 @@ def main():
                     top_outro=ch_strat.get("top_outro_style"),
                     top_first_comments=ch_strat.get("top_first_comments"),
                     avoid_first_comments=ch_strat.get("avoid_first_comments"),
+                    evolution_memory=evo_mem,
                 )
                 if ai_pkg:
                     script, caption, first_comment = ai_pkg["script"], ai_pkg["caption"], ai_pkg["first_comment"]

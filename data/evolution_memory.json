@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-12T14:35:50.165034+00:00",
+  "window_days": 14,
+  "min_age_hours": 24,
+  "min_samples": 8,
+  "channels": {
+    "agw": {
+      "status": "active",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 22,
+      "avg_top3_score": 225.3,
+      "avg_bottom3_score": 9.7,
+      "winning_hooks": [
+        "Texas regulators just greenlit a five hundred million dollar gas plant built exclusively for a Meta data center",
+        "A destructive storm system swept across the South on Sunday, leaving more than 25,000 homes and businesses without power in Texas, Arkansas",
+        "Texas is moving to become the national hub for next-generation nuclear power to save its struggling grid"
+      ],
+      "losing_patterns": [
+        "Avoid weak angle: Virginia just became the first state to force utilities to release granular grid data once kept strictly secret",
+        "Avoid weak angle: Internal dispatch data shows federal fire crews are hitting a point across the American West",
+        "Avoid weak angle: Extreme El Niño heat is turning our forests from carbon sponges into major emitters"
+      ],
+      "winning_topics": [
+        "Readiness",
+        "Texas Approves Plant",
+        "US & Canada",
+        "Multiple tornadoes storm",
+        "Earth"
+      ]
+    },
+    "am": {
+      "status": "collecting_data",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 0,
+      "avg_top3_score": 0.0,
+      "avg_bottom3_score": 0.0,
+      "winning_hooks": [],
+      "losing_patterns": [],
+      "winning_topics": []
+    },
+    "atw": {
+      "status": "active",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 20,
+      "avg_top3_score": 339.0,
+      "avg_bottom3_score": 10.3,
+      "winning_hooks": [
+        "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
+        "Senator Josh Hawley just introduced a bill to freeze all new data center construction across the country",
+        "Elon Musk’s plan to combine his automotive and aerospace empires into one massive corporate giant just officially collapsed"
+      ],
+      "losing_patterns": [
+        "Avoid weak angle: Nvidia CEO Jensen Huang is back on Capitol Hill for a high-stakes closed-door intelligence briefing",
+        "Avoid weak angle: Washington and Beijing are locking down the world’s most powerful AI chips and code",
+        "Avoid weak angle: Did a massive TikTok legal settlement just bankroll a brand new Washington D.C. ballroom?"
+      ],
+      "winning_topics": [
+        "Trump defends Jensen",
+        "Innovation",
+        "Senator Hawley introduces",
+        "US & Canada",
+        "Tesla SpaceX call"
+      ]
+    },
+    "ed": {
+      "status": "collecting_data",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 0,
+      "avg_top3_score": 0.0,
+      "avg_bottom3_score": 0.0,
+      "winning_hooks": [],
+      "losing_patterns": [],
+      "winning_topics": []
+    },
+    "msp": {
+      "status": "collecting_data",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 0,
+      "avg_top3_score": 0.0,
+      "avg_bottom3_score": 0.0,
+      "winning_hooks": [],
+      "losing_patterns": [],
+      "winning_topics": []
+    },
+    "mwn": {
+      "status": "active",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 22,
+      "avg_top3_score": 587.0,
+      "avg_bottom3_score": 65.0,
+      "winning_hooks": [
+        "Three foreigners among eight killed in militant attack on Pakistan mine",
+        "A secret U.S. government flight to Moscow has just been confirmed as an unannounced visit by FBI Director Kash Patel.",
+        "Senate Majority Leader Chuck Schumer has officially confirmed he will step down in 2028, ending a half-century political career."
+      ],
+      "losing_patterns": [
+        "Avoid weak angle: A psychological breaking point is sweeping Cuba as the U.S. maximum pressure campaign triggers a total energy collapse.",
+        "Avoid weak angle: Don McLean, the voice behind the legendary anthem American Pie, has died at 81.",
+        "Avoid weak angle: Australia just became the first nation to fine TikTok under its new social media ban."
+      ],
+      "winning_topics": [
+        "Three foreigners among",
+        "World",
+        "Director Kash Patel",
+        "US & Canada",
+        "Chuck Schumer Senate"
+      ]
+    },
+    "sd": {
+      "status": "collecting_data",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 0,
+      "avg_top3_score": 0.0,
+      "avg_bottom3_score": 0.0,
+      "winning_hooks": [],
+      "losing_patterns": [],
+      "winning_topics": []
+    },
+    "sr": {
+      "status": "collecting_data",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 0,
+      "avg_top3_score": 0.0,
+      "avg_bottom3_score": 0.0,
+      "winning_hooks": [],
+      "losing_patterns": [],
+      "winning_topics": []
+    },
+    "usfd": {
+      "status": "active",
+      "updated_at": "2026-12-12T14:35:50.165034+00:00",
+      "sample_size": 21,
+      "avg_top3_score": 4082.7,
+      "avg_bottom3_score": 10.7,
+      "winning_hooks": [
+        "A Navy sailor killed during the 1941 Pearl Harbor attack has finally been identified and returned home",
+        "Eric Trump is entering the venture capital world with Perigon, a new fund promising exclusive access to private deals",
+        "One of President Trump’s most aggressive and loyal West Wing defenders is officially stepping down from power"
+      ],
+      "losing_patterns": [
+        "Avoid weak angle: The Business Secretary is sounding a massive alarm that aggressive AI laws will backfire on the economy",
+        "Avoid weak angle: Millions of Americans are losing federal food benefits just as grocery prices hit a record- winter peak",
+        "Avoid weak angle: Lawmakers are launching a pre-emptive strike to legally block any future taxpayer-funded bailouts for the artificial int"
+      ],
+      "winning_topics": [
+        "US & Canada",
+        "Fallen Pearl Harbor",
+        "Eric Trump Venture",
+        "Steven Cheung Trump"
+      ]
+    }
+  }
+}
