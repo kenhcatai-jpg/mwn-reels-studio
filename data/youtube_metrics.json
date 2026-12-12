@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T19:02:00+07:00",
+  "updated_at": "2026-12-12T20:34:38+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -9,8 +9,8 @@
   "window_days": 28,
   "sources": {
     "youtube_analytics": {
-      "connected": false,
-      "status": "not_configured"
+      "connected": true,
+      "status": "ok"
     },
     "youtube_data_api": {
       "connected": true,
@@ -18,8 +18,8 @@
       "auth_mode": "oauth"
     },
     "ga4": {
-      "connected": false,
-      "status": "not_configured"
+      "connected": true,
+      "status": "ok"
     }
   },
   "impressions_api_available": false,
@@ -28,7 +28,7 @@
     "subscribers_total": 1,
     "subscribers_gained_28d": 1,
     "subscribers_lost_28d": 0,
-    "views_28d": 498,
+    "views_28d": 499,
     "watch_hours_28d": 0.1,
     "watch_minutes_28d": 6,
     "avg_view_duration_sec_28d": 131,
@@ -217,7 +217,7 @@
       "utm_campaign": "sh001_ep002_blackout_rule",
       "impressions": null,
       "ctr_pct": null,
-      "views": 495,
+      "views": 496,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
