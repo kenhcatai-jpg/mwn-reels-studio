@@ -493,5 +493,16 @@
     "style": "wire_sharp",
     "text": "Jensen Huang told lawmakers he is uncertain if he holds an active security clearance, raising questions about how Nvidia manages sensitive national security protocols. The ambiguity creates a potential friction point as export controls tighten on AI chips.",
     "posted_at": "2026-12-12T03:40:44.784697+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4hvz3xyiq2d",
+    "cid": "bafyreicaxnq2llz6d3i3mi6ysclna7vmb65mcpzqws7moir3o4i7a5vmqu",
+    "story_url": "https://www.nytimes.com/2026/12/11/world/africa/border-control-hack-passports-harry-meghan-bill-gates.html",
+    "article_url": "https://mwnwire.live/articles/hack-exposes-passport-details-of-prince-harry-bill-gates-and-mor-3c64be.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Hack Exposes Passport Details of Prince Harry, Bill Gates and More Leaders",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Bill Gates, Prince Harry, and Emmanuel Macron are among several world leaders whose passport data was exposed after a researcher breached border systems in six nations. The hack creates a massive liability for the private firms managing state biometric data.",
+    "posted_at": "2026-12-12T12:31:50.246760+00:00"
   }
 ]
