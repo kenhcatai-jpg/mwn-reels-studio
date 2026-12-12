@@ -187,34 +187,115 @@ def fetch_public_rss_videos(session: requests.Session) -> dict[str, dict[str, An
     return out
 
 
+def _extract_google_error_reason(body: Any) -> str:
+    if not isinstance(body, dict):
+        return ""
+    err = body.get("error")
+    if isinstance(err, dict):
+        errs = err.get("errors")
+        if isinstance(errs, list) and errs and isinstance(errs[0], dict):
+            reason = str(errs[0].get("reason") or "").strip()
+            msg = str(errs[0].get("message") or err.get("message") or "").strip()
+            if reason and msg:
+                return f"{reason}: {msg[:140]}"
+            return reason or msg[:140]
+        msg = str(err.get("message") or "").strip()
+        if msg:
+            return msg[:140]
+    return ""
+
+
+def get_youtube_oauth_access_token(session: requests.Session) -> tuple[str | None, str | None]:
+    cid = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+    csec = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+    rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
+    if not (cid and csec and rtok):
+        return None, "not_configured"
+    try:
+        r = session.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "client_id": cid,
+                "client_secret": csec,
+                "refresh_token": rtok,
+                "grant_type": "refresh_token",
+            },
+            timeout=20,
+        )
+        if r.status_code != 200:
+            return None, f"oauth_refresh_http_{r.status_code}"
+        tok = str(r.json().get("access_token") or "").strip()
+        if not tok:
+            return None, "oauth_no_access_token"
+        return tok, None
+    except Exception as exc:
+        return None, f"oauth_error:{type(exc).__name__}"
+
+
 def fetch_data_api_videos(
     session: requests.Session,
     comp_key: str,
     yt_api_key: str,
-) -> tuple[bool, int | None, dict[str, dict[str, Any]], str]:
-    """Try YouTube Data API v3 for channel subscribers and uploads list."""
+    extra_video_ids: set[str] | None = None,
+) -> tuple[bool, int | None, dict[str, dict[str, Any]], str, str]:
+    """Try YouTube Data API v3 for channel subscribers and uploads list.
+
+    Priority: direct YouTube OAuth -> YOUTUBE_API_KEY -> Composio proxy.
+    """
     subs_total: int | None = None
     videos: dict[str, dict[str, Any]] = {}
 
-    def _get(endpoint: str) -> tuple[int, dict[str, Any]]:
-        if yt_api_key:
-            sep = "&" if "?" in endpoint else "?"
-            url = f"{endpoint}{sep}key={urllib.parse.quote(yt_api_key)}"
+    oauth_token, oauth_err = get_youtube_oauth_access_token(session)
+    if oauth_err and oauth_err != "not_configured":
+        print(f"[YT] Direct YouTube OAuth refresh failed: {oauth_err}")
+
+    backends: list[tuple[str, Any]] = []
+    if oauth_token:
+        def _get_oauth(ep: str) -> tuple[int, dict[str, Any]]:
+            r = session.get(ep, headers={"Authorization": f"Bearer {oauth_token}"}, timeout=20)
+            try:
+                return r.status_code, r.json()
+            except Exception:
+                return r.status_code, {}
+        backends.append(("oauth", _get_oauth))
+    if yt_api_key:
+        def _get_apikey(ep: str) -> tuple[int, dict[str, Any]]:
+            sep = "&" if "?" in ep else "?"
+            url = f"{ep}{sep}key={urllib.parse.quote(yt_api_key)}"
             r = session.get(url, timeout=20)
             try:
                 return r.status_code, r.json()
             except Exception:
                 return r.status_code, {}
-        return composio_proxy_get(session, comp_key, endpoint)
+        backends.append(("api_key", _get_apikey))
+    if comp_key:
+        backends.append(("composio", lambda ep: composio_proxy_get(session, comp_key, ep)))
 
-    ch_ep = (
-        f"https://www.googleapis.com/youtube/v3/channels?part=statistics&id={CHANNEL_ID}"
-        if yt_api_key
-        else "https://www.googleapis.com/youtube/v3/channels?part=statistics&mine=true"
-    )
-    st, ch_body = _get(ch_ep)
-    if st != 200:
-        return False, None, {}, f"http_{st}"
+    if not backends:
+        return False, None, {}, "not_configured", "none"
+
+    active_mode = "none"
+    _get = None
+    ch_body: dict[str, Any] = {}
+    last_err_status = "not_configured"
+    for mode, getter in backends:
+        ch_ep = (
+            f"https://www.googleapis.com/youtube/v3/channels?part=statistics&id={CHANNEL_ID}"
+            if mode == "api_key"
+            else "https://www.googleapis.com/youtube/v3/channels?part=statistics&mine=true"
+        )
+        st, body = getter(ch_ep)
+        if st == 200:
+            active_mode = mode
+            _get = getter
+            ch_body = body
+            break
+        reason = _extract_google_error_reason(body)
+        last_err_status = f"http_{st}:{reason.split(':', 1)[0]}" if reason else f"http_{st}"
+        print(f"[YT] Data API ({mode}) /channels HTTP {st}" + (f" -> {reason}" if reason else ""))
+
+    if _get is None:
+        return False, None, {}, last_err_status, "none"
 
     items = ch_body.get("items") or []
     if items and isinstance(items[0], dict):
@@ -231,8 +312,10 @@ def fetch_data_api_videos(
             pl_ep += f"&pageToken={urllib.parse.quote(page_token)}"
         pl_st, pl_body = _get(pl_ep)
         if pl_st != 200:
-            if not vid_ids:
-                return True, subs_total, videos, f"playlist_http_{pl_st}"
+            reason = _extract_google_error_reason(pl_body)
+            print(f"[YT] Data API ({active_mode}) /playlistItems HTTP {pl_st}" + (f" -> {reason}" if reason else ""))
+            if not vid_ids and not extra_video_ids:
+                return True, subs_total, videos, f"playlist_http_{pl_st}", active_mode
             break
         for it in (pl_body.get("items") or []):
             if not isinstance(it, dict):
@@ -246,8 +329,13 @@ def fetch_data_api_videos(
             break
         page_token = next_tok
 
+    for extra_vid in sorted(extra_video_ids or ()):
+        if extra_vid and extra_vid not in seen_vids:
+            seen_vids.add(extra_vid)
+            vid_ids.append(extra_vid)
+
     if not vid_ids:
-        return True, subs_total, videos, "ok"
+        return True, subs_total, videos, "ok", active_mode
 
     for i in range(0, len(vid_ids), 50):
         batch = ",".join(vid_ids[i : i + 50])
@@ -255,6 +343,8 @@ def fetch_data_api_videos(
             f"https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics,status&id={batch}"
         )
         if vst != 200:
+            reason = _extract_google_error_reason(vbody)
+            print(f"[YT] Data API ({active_mode}) /videos HTTP {vst}" + (f" -> {reason}" if reason else ""))
             break
         for it in vbody.get("items") or []:
             vid = str(it.get("id") or "").strip()
@@ -276,7 +366,7 @@ def fetch_data_api_videos(
                 "comments": int(stat.get("commentCount") or 0),
                 "watch_url": f"https://youtu.be/{vid}",
             }
-    return True, subs_total, videos, "ok"
+    return True, subs_total, videos, "ok", active_mode
 
 
 def _ya_rows_to_dicts(body: dict[str, Any]) -> list[dict[str, Any]]:
@@ -575,10 +665,19 @@ def main() -> int:
     ga4_prop = os.environ.get("GA4_PROPERTY_ID", "").strip()
     ga4_sa = os.environ.get("GA4_SERVICE_ACCOUNT_JSON", "").strip()
 
+    reg_by_vid = {
+        e["video_id"]: e
+        for e in (episodes_reg.get("episodes") or [])
+        if isinstance(e, dict) and e.get("video_id")
+    }
+
     session = requests.Session()
 
     # 1. YouTube Data API v3 (or RSS/public fallback)
-    data_ok, subs_total, data_videos, data_status = fetch_data_api_videos(session, comp_key, yt_api_key)
+    extra_vids = set(reg_by_vid.keys()) | set(prev_videos.keys())
+    data_ok, subs_total, data_videos, data_status, data_auth_mode = fetch_data_api_videos(
+        session, comp_key, yt_api_key, extra_video_ids=extra_vids
+    )
     if subs_total is None:
         subs_total = fetch_public_subscriber_count(session)
     if subs_total is None:
@@ -619,12 +718,6 @@ def main() -> int:
         ga4_campaigns = ga4["campaign_list"]
         ga4_camp_map = ga4["campaigns"]
 
-    # 4. Merge all videos by video_id
-    reg_by_vid = {
-        e["video_id"]: e
-        for e in (episodes_reg.get("episodes") or [])
-        if isinstance(e, dict) and e.get("video_id")
-    }
     all_vids = set(reg_by_vid.keys()) | set(ya["by_video"].keys()) | set(data_videos.keys()) | set(rss_videos.keys()) | set(prev_videos.keys())
 
     merged_videos: list[dict[str, Any]] = []
@@ -666,7 +759,10 @@ def main() -> int:
         impressions = ov.get("impressions") if ov.get("impressions") is not None else pv.get("impressions")
         ctr_pct = ov.get("ctr_pct") if ov.get("ctr_pct") is not None else pv.get("ctr_pct")
 
-        views = yv.get("views") if yv else (dv.get("views") if dv.get("views") is not None else (pv.get("views") or 0))
+        ya_views = int(yv.get("views") or 0) if yv else 0
+        da_views = int(dv.get("views") or 0) if dv.get("views") is not None else 0
+        pv_views = int(pv.get("views") or 0) if (not yv and dv.get("views") is None) else 0
+        views = max(ya_views, da_views, pv_views)
         retention_30s = ov.get("retention_30s_pct")
         if retention_30s is None and ya["connected"] and views > 0 and dur is not None and dur >= 30.0 and retention_calls < 20:
             time.sleep(1.2)
@@ -705,8 +801,16 @@ def main() -> int:
             "avg_view_duration_sec": int(yv.get("avg_view_duration_sec") if yv else (pv.get("avg_view_duration_sec") or 0)),
             "avg_view_percentage": float(yv.get("avg_view_percentage") if yv else (pv.get("avg_view_percentage") or 0.0)),
             "retention_30s_pct": retention_30s,
-            "likes": int(yv.get("likes") if yv else (dv.get("likes") if dv.get("likes") is not None else (pv.get("likes") or 0))),
-            "comments": int(yv.get("comments") if yv else (dv.get("comments") if dv.get("comments") is not None else (pv.get("comments") or 0))),
+            "likes": max(
+                int(yv.get("likes") or 0) if yv else 0,
+                int(dv.get("likes") or 0) if dv.get("likes") is not None else 0,
+                int(pv.get("likes") or 0) if (not yv and dv.get("likes") is None) else 0,
+            ),
+            "comments": max(
+                int(yv.get("comments") or 0) if yv else 0,
+                int(dv.get("comments") or 0) if dv.get("comments") is not None else 0,
+                int(pv.get("comments") or 0) if (not yv and dv.get("comments") is None) else 0,
+            ),
             "subscribers_gained": int(yv.get("subscribers_gained") if yv else (pv.get("subscribers_gained") or 0)),
             "web_visits": int(camp_stats.get("sessions") or 0),
             "web_users": int(camp_stats.get("users") or 0),
@@ -714,6 +818,22 @@ def main() -> int:
         })
 
     merged_videos.sort(key=lambda x: x.get("published_at") or "", reverse=True)
+
+    recent_28d_views = sum(
+        int(v.get("views") or 0)
+        for v in merged_videos
+        if (v.get("published_at") or "")[:10] >= start_28d
+    )
+    recent_28d_likes = sum(
+        int(v.get("likes") or 0)
+        for v in merged_videos
+        if (v.get("published_at") or "")[:10] >= start_28d
+    )
+    recent_28d_comments = sum(
+        int(v.get("comments") or 0)
+        for v in merged_videos
+        if (v.get("published_at") or "")[:10] >= start_28d
+    )
 
     payload = {
         "updated_at": now_vn.isoformat(timespec="seconds"),
@@ -726,7 +846,7 @@ def main() -> int:
         "window_days": 28,
         "sources": {
             "youtube_analytics": {"connected": ya["connected"], "status": ya["status"]},
-            "youtube_data_api": {"connected": data_ok, "status": data_status},
+            "youtube_data_api": {"connected": data_ok, "status": data_status, "auth_mode": data_auth_mode},
             "ga4": {"connected": ga4["connected"], "status": ga4["status"]},
         },
         "impressions_api_available": False,
@@ -735,13 +855,13 @@ def main() -> int:
             "subscribers_total": subs_total,
             "subscribers_gained_28d": int(ya_overview.get("subscribers_gained_28d") or 0),
             "subscribers_lost_28d": int(ya_overview.get("subscribers_lost_28d") or 0),
-            "views_28d": int(ya_overview.get("views_28d") or 0),
+            "views_28d": max(int(ya_overview.get("views_28d") or 0), recent_28d_views),
             "watch_hours_28d": float(ya_overview.get("watch_hours_28d") or 0.0),
             "watch_minutes_28d": int(ya_overview.get("watch_minutes_28d") or 0),
             "avg_view_duration_sec_28d": int(ya_overview.get("avg_view_duration_sec_28d") or 0),
             "avg_view_percentage_28d": float(ya_overview.get("avg_view_percentage_28d") or 0.0),
-            "likes_28d": int(ya_overview.get("likes_28d") or 0),
-            "comments_28d": int(ya_overview.get("comments_28d") or 0),
+            "likes_28d": max(int(ya_overview.get("likes_28d") or 0), recent_28d_likes),
+            "comments_28d": max(int(ya_overview.get("comments_28d") or 0), recent_28d_comments),
             "web_visits_28d": int(ga4_overview.get("web_visits_28d") or 0),
             "web_users_28d": int(ga4_overview.get("web_users_28d") or 0),
             "web_engaged_28d": int(ga4_overview.get("web_engaged_28d") or 0),

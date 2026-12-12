@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T08:25:19+07:00",
+  "updated_at": "2026-12-12T19:02:00+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -9,16 +9,17 @@
   "window_days": 28,
   "sources": {
     "youtube_analytics": {
-      "connected": true,
-      "status": "ok"
+      "connected": false,
+      "status": "not_configured"
     },
     "youtube_data_api": {
-      "connected": false,
-      "status": "http_403"
+      "connected": true,
+      "status": "ok",
+      "auth_mode": "oauth"
     },
     "ga4": {
-      "connected": true,
-      "status": "ok"
+      "connected": false,
+      "status": "not_configured"
     }
   },
   "impressions_api_available": false,
@@ -27,12 +28,12 @@
     "subscribers_total": 1,
     "subscribers_gained_28d": 1,
     "subscribers_lost_28d": 0,
-    "views_28d": 3,
+    "views_28d": 498,
     "watch_hours_28d": 0.1,
     "watch_minutes_28d": 6,
     "avg_view_duration_sec_28d": 131,
     "avg_view_percentage_28d": 87.0,
-    "likes_28d": 0,
+    "likes_28d": 3,
     "comments_28d": 0,
     "web_visits_28d": 0,
     "web_users_28d": 0,
@@ -216,12 +217,12 @@
       "utm_campaign": "sh001_ep002_blackout_rule",
       "impressions": null,
       "ctr_pct": null,
-      "views": 0,
+      "views": 495,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
       "retention_30s_pct": null,
-      "likes": 0,
+      "likes": 3,
       "comments": 0,
       "subscribers_gained": 0,
       "web_visits": 0,
@@ -244,7 +245,7 @@
       "utm_campaign": "ep002_weather_grid",
       "impressions": null,
       "ctr_pct": null,
-      "views": 2,
+      "views": 3,
       "watch_hours": 0.07,
       "avg_view_duration_sec": 122,
       "avg_view_percentage": 80.96,

@@ -23,6 +23,9 @@ jobs:
         run: pip install --no-cache-dir requests google-analytics-data
       - name: Collect YouTube (@mwnwire) & GA4 metrics
         env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           YOUTUBE_COMPOSIO_API_KEY: ${{ secrets.YOUTUBE_COMPOSIO_API_KEY }}
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
