@@ -2809,5 +2809,41 @@
     "link_skipped_warmup": false,
     "posted_at": "2026-12-12T15:21:59.774548+00:00",
     "composite_id": "1484406524758332_122106997659571766"
+  },
+  {
+    "channel": "sd",
+    "page_id": "1494306517102766",
+    "post_id": "1456351063190405",
+    "account_group": "acc1",
+    "broll_urls": [
+      "https://cdn.pixabay.com/video/2024/12/26/248842_medium.mp4",
+      "https://cdn.pixabay.com/video/2019/08/21/26192-357512350_medium.mp4",
+      "https://cdn.pixabay.com/video/2026/07/18/364783_medium.mp4",
+      "https://cdn.pixabay.com/video/2023/08/20/176991-856259248_medium.mp4",
+      "https://cdn.pixabay.com/video/2015/08/08/32-135714191_medium.mp4"
+    ],
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/sd_1797093063.mp4",
+    "story_url": "https://www.noaa.gov/news/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-pacific-ext",
+    "article_url": "https://mwnwire.live/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html?utm_source=fb_sd&utm_medium=reel_comment&utm_campaign=sd&utm_content=question_hook",
+    "title": "As El Nino menaces, NOAA debuts ocean forecast for northeast Pacific",
+    "category": "Earth",
+    "variant": "stat_flash",
+    "hook": "NOAA Launches New Ocean Forecast To Track Pacific Heatwaves",
+    "hook_narration": "A massive stretch of the Pacific is warming up, and NOAA just launched a new tool to track the danger.",
+    "duration_sec": 39.82,
+    "pacing": "standard_news",
+    "outro_style": "first_comment_pointer",
+    "caption_style": "question_hook",
+    "comment_style": "binary_debate",
+    "video_variant": "stat_flash",
+    "bgm_file": "mwn_yt_bgm_12_grid_readiness.mp3",
+    "bgm_source": "gdrive",
+    "bgm_mood": "tension_weather",
+    "first_comment_text": "With marine heatwaves threatening the power grid and supply chains, do you think local governments are doing enough to prepare? See the full breakdown here: https://mwnwire.live/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html?utm_source=fb_sd&utm_medium=reel_comment&utm_campaign=sd&utm_content=question_hook",
+    "linkless_trust_comment": false,
+    "has_link": true,
+    "link_skipped_warmup": false,
+    "posted_at": "2026-12-12T16:33:55.397463+00:00",
+    "composite_id": "1494306517102766_122102933343576497"
   }
 ]
