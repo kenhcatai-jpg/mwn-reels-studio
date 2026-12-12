@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T17:44:03+07:00",
+  "updated_at": "2026-12-12T18:51:00+07:00",
   "metric_mode": "daily_delta",
   "pages": [
     {
@@ -89,8 +89,8 @@
       "lifetime_views": 249,
       "lifetime_engagement": 0,
       "followers": 1,
-      "posts_recent": 3,
-      "posts_tracked": 3
+      "posts_recent": 5,
+      "posts_tracked": 5
     },
     {
       "channel": "sd",

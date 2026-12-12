@@ -89,8 +89,26 @@ def parse_vn_date(ts: str) -> str:
         return ""
 
 
-def fetch_page_posts(comp_key: str, pid: str, page_name: str, existing_latest: dict) -> list[tuple[str, str]]:
-    for lim in (30, 25, 15, 10):
+def fetch_page_posts(
+    comp_key: str,
+    pid: str,
+    page_name: str,
+    existing_latest: dict,
+    posted_reels: list | None = None,
+    channel_key: str = "",
+) -> list[tuple[str, str]]:
+    merged: list[tuple[str, str]] = []
+    seen_ids: set[str] = set()
+    seen_suffixes: set[str] = set()
+
+    def _add_item(oid: str, cdate: str) -> None:
+        if not oid or oid in seen_ids:
+            return
+        seen_ids.add(oid)
+        seen_suffixes.add(oid.split("_")[-1])
+        merged.append((oid, cdate))
+
+    for lim in (25, 15, 10):
         try:
             posts = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {
                 "page_id": pid,
@@ -101,13 +119,11 @@ def fetch_page_posts(comp_key: str, pid: str, page_name: str, existing_latest: d
             resp = res.get("response") or {}
             pdata = (resp.get("data") or {}).get("data") if isinstance(resp.get("data"), dict) else None
             if isinstance(pdata, list) and len(pdata) > 0:
-                items = [
-                    (str(p["id"]), parse_vn_date(p.get("created_time", "")))
-                    for p in pdata
-                    if isinstance(p, dict) and p.get("id")
-                ]
-                if items:
-                    return items[:30]
+                for p in pdata:
+                    if isinstance(p, dict) and p.get("id"):
+                        _add_item(str(p["id"]), parse_vn_date(p.get("created_time", "")))
+                if merged:
+                    break
             print(
                 f"[WARN] {page_name} ({pid}) FACEBOOK_GET_PAGE_POSTS limit={lim} returned no full data "
                 f"(keys={list(resp.keys()) if isinstance(resp, dict) else type(resp).__name__}, err={res.get('error')})"
@@ -115,7 +131,8 @@ def fetch_page_posts(comp_key: str, pid: str, page_name: str, existing_latest: d
         except Exception as e:
             print(f"[WARN] {page_name} ({pid}) FACEBOOK_GET_PAGE_POSTS limit={lim} failed: {type(e).__name__}: {e}")
 
-    if existing_latest:
+    api_count = len(merged)
+    if len(merged) < 30 and existing_latest:
         sorted_oids = sorted(
             existing_latest.keys(),
             key=lambda oid: (
@@ -123,12 +140,38 @@ def fetch_page_posts(comp_key: str, pid: str, page_name: str, existing_latest: d
                 str((existing_latest[oid] or {}).get("created_date", "")),
             ),
             reverse=True,
-        )[:30]
-        fallback = [(oid, str((existing_latest[oid] or {}).get("created_date", ""))) for oid in sorted_oids]
-        if fallback:
-            print(f"[WARN] {page_name} ({pid}): falling back to {len(fallback)} cached post_ids from post_snapshots.json")
-            return fallback
-    return []
+        )
+        added_snap = 0
+        for oid in sorted_oids:
+            if len(merged) >= 30:
+                break
+            if oid not in seen_ids:
+                _add_item(oid, str((existing_latest[oid] or {}).get("created_date", "")))
+                added_snap += 1
+        if api_count == 0 and added_snap > 0:
+            print(f"[WARN] {page_name} ({pid}): falling back to {added_snap} cached post_ids from post_snapshots.json")
+
+    if len(merged) < 10 and posted_reels:
+        matching = [
+            r for r in posted_reels
+            if isinstance(r, dict) and (str(r.get("page_id") or "") == str(pid) or (channel_key and r.get("channel") == channel_key))
+        ]
+        matching.sort(key=lambda r: str(r.get("posted_at") or ""), reverse=True)
+        added_reels = 0
+        for r in matching:
+            if len(merged) >= 30:
+                break
+            raw_id = str(r.get("post_id") or "").strip()
+            if not raw_id or raw_id in seen_suffixes:
+                continue
+            oid = raw_id if "_" in raw_id else f"{pid}_{raw_id}"
+            if oid not in seen_ids:
+                _add_item(oid, parse_vn_date(r.get("posted_at", "")))
+                added_reels += 1
+        if added_reels > 0:
+            print(f"[WARN] {page_name} ({pid}): supplemented {added_reels} post_ids from posted_reels.json")
+
+    return merged[:30]
 
 
 def main():
@@ -191,6 +234,9 @@ def main():
 
     prev_today = next((d for d in hist.get("daily", []) if d.get("date") == today_str), None)
     prev_today_by_page = (prev_today.get("by_page") or {}) if prev_today else {}
+    prev_pages_by_pid = {
+        str(p.get("page_id")): p for p in hist.get("pages", []) if isinstance(p, dict) and p.get("page_id")
+    }
 
     monitored_pages = dict(channels)
     for ek, ev in EXTRA_DASHBOARD_PAGES.items():
@@ -211,8 +257,8 @@ def main():
             det = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_DETAILS", {"page_id": pid})
             ddata = det["data"]["results"][0]["response"]["data"]
             followers = max(followers, int(ddata.get("followers_count") or ddata.get("fan_count") or 0))
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[WARN] {ch['name']} ({pid}) FACEBOOK_GET_PAGE_DETAILS failed: {type(e).__name__}: {e}")
 
         # 2. Page-level Insights using exact comma-separated `metrics` string
         try:
@@ -225,8 +271,8 @@ def main():
             followers = max(followers, imap.get("page_follows", 0))
             views = max(views, imap.get("page_media_view", 0), imap.get("page_video_views", 0))
             eng = max(eng, imap.get("page_post_engagements", 0))
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[WARN] {ch['name']} ({pid}) FACEBOOK_GET_PAGE_INSIGHTS failed: {type(e).__name__}: {e}")
 
         # 3. Per-post/Reel real views, unique reach, reactions & comments (works even on brand-new Pages!)
         pstate = snap.setdefault("pages", {}).setdefault(pid, {
@@ -240,7 +286,10 @@ def main():
         prev_map = pstate.setdefault("prev_day_lifetime", {})
         latest_map = pstate.setdefault("latest_lifetime", {})
 
-        post_items = fetch_page_posts(comp_key, pid, ch["name"], latest_map)
+        post_items = fetch_page_posts(
+            comp_key, pid, ch["name"], latest_map,
+            posted_reels=posted_reels, channel_key=ck,
+        )
 
         state_file = ch.get("state_file")
         if state_file and Path(state_file).exists():
@@ -348,13 +397,16 @@ def main():
             lifetime_eng = sum(int((latest_map.get(oid) or {}).get("engagement", 0)) for oid in active_oids)
             lifetime_views = max(lifetime_views, lifetime_reach)
         else:
-            prev_p = prev_today_by_page.get(pid) or {}
+            prev_p = prev_today_by_page.get(pid) or prev_pages_by_pid.get(pid) or {}
             lifetime_reach = int(prev_p.get("lifetime_reach", prev_p.get("reach", 0)))
             lifetime_views = int(prev_p.get("lifetime_views", prev_p.get("views", 0)))
             lifetime_eng = int(prev_p.get("lifetime_engagement", prev_p.get("engagement", 0)))
             lifetime_views = max(lifetime_views, lifetime_reach)
 
-        prev_page_fol = int((prev_today_by_page.get(pid) or {}).get("followers", 0))
+        prev_page_fol = max(
+            int((prev_today_by_page.get(pid) or {}).get("followers", 0)),
+            int((prev_pages_by_pid.get(pid) or {}).get("followers", 0)),
+        )
         followers = max(followers, prev_page_fol)
 
         pages_out.append({
