@@ -15,7 +15,7 @@
       "composio_key_env": "COMPOSIO_API_KEY",
       "dedup_group": "cluster1",
       "posted_log_path": "data/posted_reels.json",
-      "channels": ["mwn", "usfd", "agw", "atw", "msp", "sd"]
+      "channels": ["mwn", "atw", "msp", "sd"]
     },
     "acc2": {
       "composio_key_env": "COMPOSIO_API_KEY_ACC2",
@@ -29,7 +29,7 @@
     "satellite_forbidden_terms": ["MWN", "Meridian World News", "mwnwire", "BREAKING", "NEWS FLASH", "LIVE ALERT"],
     "allow_urls_in_reel_caption": false,
     "allow_elesurvivor_only_on_readiness": true,
-    "readiness_allowed_channels": ["mwn", "usfd", "agw", "sd", "sr"]
+    "readiness_allowed_channels": ["mwn", "sd", "sr"]
   },
   "seo_rules": {
     "internal_links_per_article": 2,

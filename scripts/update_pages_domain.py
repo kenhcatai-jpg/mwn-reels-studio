@@ -20,20 +20,6 @@ PAGES = [
         "description": "Meridian World News delivers fast, clear U.S. and global news briefings across geopolitics, business, tech, and climate. Full reports: https://mwnwire.live/ | Preparedness gear partner: https://elesurvivor.com/",
     },
     {
-        "page_id": "1484406524758332",
-        "name": "US Frontline Dispatch",
-        "website": "https://mwnwire.live/",
-        "about": "Breaking U.S. severe weather, infrastructure, national security & emergency readiness briefings — mwnwire.live.",
-        "description": "US Frontline Dispatch tracks extreme weather, grid & security alerts, and practical 72-hour readiness across America. Full briefings: https://mwnwire.live/ | Official gear store: https://elesurvivor.com/",
-    },
-    {
-        "page_id": "1375529128986682",
-        "name": "American Grid Watch",
-        "website": "https://mwnwire.live/",
-        "about": "US power grid, energy prices, severe weather & outage readiness briefings — mwnwire.live.",
-        "description": "American Grid Watch tracks U.S. grid reliability, utility costs, outages, and practical resilience. Full briefings: https://mwnwire.live/ | Preparedness gear: https://elesurvivor.com/",
-    },
-    {
         "page_id": "1489084377623417",
         "name": "American Tech Wire",
         "website": "https://mwnwire.live/",

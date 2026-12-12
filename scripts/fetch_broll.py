@@ -17,8 +17,6 @@ GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
 
 VERIFIED_FALLBACKS = {
     "mwn": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
-    "usfd": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
-    "agw": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
     "sd": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
     "atw": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "msp": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
@@ -44,7 +42,7 @@ def build_queries(headline: str, channel: str) -> tuple[str, str]:
         return "stadium football racing", "earth night stadium"
     if any(k in h for k in ("dolphin", "ocean", "climate", "nepal", "scotland", "wildlife")):
         return "ocean waves nature", "ocean earth climate"
-    if channel in ("usfd", "agw", "sd"):
+    if channel in ("sd", "sr"):
         return "power lines storm weather", "storm clouds lightning"
     if channel == "atw":
         return "data center server technology", "futuristic circuit microchip"
@@ -279,7 +277,7 @@ def _is_military_rescue_topic(headline: str, channel: str) -> bool:
 
 
 def _is_us_gov_topic(headline: str, channel: str) -> bool:
-    return channel == "usfd" or bool(re.search(
+    return bool(re.search(
         r"\b(white house|congress|senate|capitol|president|trump|biden|federal|supreme court|doj|fbi|agency|nasa|faa|usda|energy|policy|military|defense|fema)\b",
         (headline or "").lower(),
     ))
@@ -503,7 +501,7 @@ def download_broll(
             if c["url"] not in {u for u, _ in ordered_urls}:
                 ordered_urls.append((c["url"], c["source"]))
     if len(saved) + len(ordered_urls) < count:
-        sec_q = "city aerial traffic night" if channel not in ("usfd", "agw", "sd", "sr") else "storm clouds lightning dark"
+        sec_q = "city aerial traffic night" if channel not in ("sd", "sr") else "storm clouds lightning dark"
         sec_cands = search_pexels_candidates(sec_q) + search_pixabay_candidates(sec_q) + search_coverr_candidates(sec_q)
         random.shuffle(sec_cands)
         for c in sec_cands:
@@ -560,7 +558,7 @@ def download_broll(
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd", "am", "sr", "ed"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed"])
     ap.add_argument("--headline", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--count", type=int, default=1)

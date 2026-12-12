@@ -90,6 +90,17 @@ _UNSAFE_TOPIC_RES = [
     re.compile(r"\b(tortur\w*|mutilat\w*|corpse|dead bodies|bodies found|brutal murder|homicide|manslaughter|serial killer)\b", re.I),
 ]
 
+_REELS_SENSITIVE_BLOCK_RE = re.compile(
+    r"\b("
+    r"church(?:es)?|pastor|priest|clergy|prayer|praying|bible|biblical|quran|koran|mosque|synagogue|sermon|"
+    r"christian(?:ity|s)?|catholic(?:s|ism)?|evangelical(?:s)?|muslim(?:s)?|islam(?:ic)?|judaism|hindu(?:ism)?|"
+    r"religious\s+(?:freedom|liberty|exemption|dispute|ruling|rights?)|ten commandments|"
+    r"abortion|pro-life|pro-choice|white supremac\w*|neo-nazi|extremist\s+militia|"
+    r"stolen election|rigged election|election fraud|insurrection|qanon|antifa|proud boys|culture war"
+    r")\b",
+    re.I,
+)
+
 
 def normalize_title(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
@@ -104,6 +115,9 @@ def is_safe_story(story: dict, report: dict | None = None) -> tuple[bool, str]:
         m = rx.search(blob)
         if m:
             return False, f"unsafe/violent topic ({m.group(0)})"
+    m_rel = _REELS_SENSITIVE_BLOCK_RE.search(blob)
+    if m_rel:
+        return False, f"reels_sensitive_policy ({m_rel.group(0)})"
     return True, ""
 
 
@@ -183,7 +197,6 @@ PACING_OPTIONS = {
     "fast_flash": ("FAST FLASH (24-28s, 5 scenes)", "Hook 8-12 words; Context/Evidence/Points 11-14 words each; Outro 10-13 words.", [3.5, 5.2, 5.2, 5.8, 4.5]),
     "standard_news": ("STANDARD NEWS (28-32s, 6 scenes)", "Hook 8-12 words; Context/Evidence/Points/Angle 12-15 words each; Outro 10-14 words.", [3.8, 5.2, 5.2, 5.8, 4.8, 4.5]),
     "deep_teaser": ("DEEP TEASER (31-35s, 6 scenes)", "Hook 9-13 words; Context/Evidence/Points/Angle 13-17 words each; Outro 11-15 words.", [4.0, 5.5, 5.5, 6.0, 5.2, 4.8]),
-    "agw_rapid_20s": ("AGW RAPID B2C (18-24s, 4 scenes)", "Hook 6-9 words; Context/Stakes 9-12 words; Actionable Home Impact/Tips 10-13 words; Outro Save/Share/State CTA 7-10 words. TOTAL spoken words across all 4 scenes MUST be 34-46 words so total audio is 18-24 seconds.", [3.2, 5.5, 6.5, 4.2]),
 }
 
 OUTRO_OPTIONS = {
@@ -256,19 +269,6 @@ US_GEO_RE = re.compile(
     re.IGNORECASE,
 )
 
-AGW_TOPIC_RE = re.compile(
-    r"\b("
-    r"storms?|floods?|flooding|blackouts?|power grid|grid|outages?|hurricanes?|"
-    r"wildfires?|winter storm|blizzards?|heatwave|heat wave|deep freeze|ice storm|"
-    r"tornado(?:es)?|earthquakes?|emergency|readiness|preparedness|"
-    r"backup power|substation|utility|utility bill|power lines|generator|"
-    r"nuclear|solar|wind power|transmission|transformer|electricity|"
-    r"water main|pipeline|dam|evacuation|drought|severe weather|"
-    r"weather watch|weather warning"
-    r")\b",
-    re.IGNORECASE,
-)
-
 NON_CORE_URL_RE = re.compile(
     r"/(sports?|entertainment|celebrity|culture|lifestyle|mlb|nfl|nba|nhl)/",
     re.IGNORECASE,
@@ -300,22 +300,8 @@ FOREIGN_LOCAL_RE = re.compile(
 
 BBC_UK_VIDEO_RE = re.compile(r"bbc\.(co\.uk|com)/news/(uk|videos)/", re.IGNORECASE)
 
-AGW_WILDLIFE_RE = re.compile(
+WILDLIFE_NON_WEATHER_RE = re.compile(
     r"\b(otter|otters|wildlife return|bird species|zoo|conservation|fossil|dinosaur|penguin|whale|dolphin|panda|beaver|reintroduced)\b",
-    re.IGNORECASE,
-)
-
-AGW_B2B_REJECT_RE = re.compile(
-    r"\b(data transparency|planning bottleneck|accelerate planning|pipeline construction|permitting reform|"
-    r"carbon sinks?|retail choice|partners with|commercialize|moratorium|venture fund|data center|"
-    r"rate case filing|regulatory filing|ferc order|pilot plan|pilot program|wholesale market|interconnection queue)\b",
-    re.IGNORECASE,
-)
-
-AGW_URGENT_B2C_OVERRIDE_RE = re.compile(
-    r"\b(tornado(?:es)?|hurricane|flash flood|blizzard|ice storm|wildfire|blackout|power outage|outages?|"
-    r"pipes?\s+freez|deep freeze|evacuat\w*|severe weather|weather warning|weather watch|"
-    r"bill spike|power bill|electricity bill|utility bill|rate hike|72-hour)\b",
     re.IGNORECASE,
 )
 
@@ -337,7 +323,9 @@ SD_TOPIC_RE = re.compile(
     r"\b("
     r"extreme weather|severe weather|storms?|hurricanes?|tornado(?:es)?|floods?|flooding|"
     r"blizzards?|heatwave|heat wave|deep freeze|ice storm|wildfires?|power outages?|outages?|"
-    r"blackouts?|power grid|grid|utility|emergency alerts?|fema|nws|noaa|evacuat\w*|"
+    r"blackouts?|power grid|grid|utility|utility bills?|electric(?:ity)? bills?|power bills?|"
+    r"power lines?|ercot|pjm|transformers?|electric rates?|rate hikes?|substation\w*|"
+    r"emergency alerts?|fema|nws|noaa|evacuat\w*|"
     r"family safety|survival|preparedness|readiness|backup power|generators?|"
     r"carbon monoxide|shelters?|winter storm|water outage|heating outage|first aid"
     r")\b",
@@ -376,40 +364,14 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
     title_summary = f"{story.get('title', '')} {story.get('summary', '')}".strip()
     full_blob = " ".join([title_summary, " ".join((report or {}).get("paragraphs", [])[:2])])
 
-    if ck in ("agw", "atw", "msp", "usfd", "sd", "am", "sr", "ed"):
+    if ck in ("atw", "msp", "sd", "am", "sr", "ed"):
         if cat in {"Sport", "Sports", "Culture", "Entertainment", "Lifestyle"}:
             return False, "excluded_category"
         if NON_CORE_URL_RE.search(url) or NON_CORE_RE.search(title_summary):
             return False, "non_core_topic"
 
-    if ck == "agw":
-        if AGW_WILDLIFE_RE.search(title_summary) and not re.search(
-            r"\b(blackout|outage|power grid|hurricane|tornado|wildfire)\b", title_summary, re.IGNORECASE
-        ):
-            return False, "agw_wildlife_non_grid"
-        if AGW_B2B_REJECT_RE.search(title_summary) and not AGW_URGENT_B2C_OVERRIDE_RE.search(title_summary):
-            return False, "agw_dry_b2b_policy"
-        has_us_geo = bool(US_GEO_RE.search(full_blob))
-        has_title_us_geo = bool(US_GEO_RE.search(title_summary))
-        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url)) and not has_title_us_geo:
-            return False, "agw_foreign_local"
-        if not has_us_geo and cat != "Readiness":
-            return False, "agw_missing_us_geo"
-        if not US_STATE_SPECIFIC_RE.search(full_blob) and cat != "Readiness":
-            return False, "agw_missing_us_state_b2c"
-        if not AGW_TOPIC_RE.search(title_summary) and cat != "Readiness":
-            return False, "agw_missing_grid_weather_topic"
-
-    if ck == "usfd":
-        has_us_geo = bool(US_GEO_RE.search(full_blob))
-        has_title_us_geo = bool(US_GEO_RE.search(title_summary))
-        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url) or re.search(r"£\s*\d", title_summary)) and not has_title_us_geo:
-            return False, "usfd_foreign_local"
-        if not has_us_geo and cat != "Readiness":
-            return False, "usfd_missing_us_geo"
-
     if ck == "sd":
-        if AGW_WILDLIFE_RE.search(title_summary) and not re.search(
+        if WILDLIFE_NON_WEATHER_RE.search(title_summary) and not re.search(
             r"\b(blackout|outage|power grid|hurricane|tornado|wildfire|emergency|evacuat)\b", title_summary, re.IGNORECASE
         ):
             return False, "sd_wildlife_non_readiness"
@@ -457,7 +419,7 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
             return False, "sr_foreign_local"
         if re.search(r"\b(geopolitic\w*|sanction\w*|nato|diplomacy|red sea|hormuz|central bank|imf|world bank|tariff\w*)\b", title_summary, re.I) and not SR_TOPIC_RE.search(title_summary):
             return False, "sr_foreign_geopolitics_yield_am"
-        if AGW_WILDLIFE_RE.search(title_summary) and not re.search(
+        if WILDLIFE_NON_WEATHER_RE.search(title_summary) and not re.search(
             r"\b(blackout|outage|power grid|hurricane|tornado|wildfire|emergency|evacuat)\b", title_summary, re.I
         ):
             return False, "sr_wildlife_non_weather"
@@ -537,8 +499,6 @@ _EMERGENCY_BREAKING_RE = re.compile(
 )
 
 _SATELLITE_DEFAULT_TAGS = {
-    "agw": ("#GridWatch", "#StormPrep"),
-    "usfd": ("#USExplained", "#DailyBrief"),
     "atw": ("#GlobalBrief", "#TechExplained"),
     "msp": ("#MoneyPulse", "#CostOfLiving"),
     "sd": ("#DailyStory", "#USReadiness"),
@@ -552,7 +512,7 @@ AM_TOPIC_RE = re.compile(
     re.I,
 )
 SR_TOPIC_RE = re.compile(
-    r"\b(storm|hurricane|tornado|blizzard|flood|wildfire|heatwave|freeze|power outage|grid|blackout|noaa|nws|fema|evacuat\w*|emergency|severe weather|wind advisory|ice storm|thunderstorm)\b",
+    r"\b(storm|hurricane|tornado|blizzard|flood|wildfire|heatwave|freeze|power outage|outages?|grid|blackout|blackouts?|utility bill\w*|electric(?:ity)? bill\w*|power bill\w*|power line\w*|ercot|pjm|transformer\w*|electric rate\w*|rate hike\w*|substation\w*|noaa|nws|fema|evacuat\w*|emergency|severe weather|wind advisory|ice storm|thunderstorm)\b",
     re.I,
 )
 ED_TOPIC_RE = re.compile(
@@ -717,7 +677,7 @@ def should_use_linkless_trust_comment(story: dict, channel_key: str, outro_key: 
         return False
     title = (story.get("title") or "").strip()
     ctx = f"{title} {story.get('summary', '')}".lower()
-    if ck != "agw" and re.search(r"\b(alert|storm|hurricane|tornado|wildfire|blackout|outage|emergency|warning|evacuat|flood|grid)\b", ctx):
+    if re.search(r"\b(alert|storm|hurricane|tornado|wildfire|blackout|outage|emergency|warning|evacuat|flood|grid)\b", ctx):
         return False
     h = zlib.crc32(f"{ck}:{title}".encode("utf-8")) % 100
     is_debate = (
@@ -789,18 +749,14 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
     if not GEMINI_KEYS or all(KEY_IDX.get(m, 0) >= len(GEMINI_KEYS) for m in GEMINI_MODELS):
         return None
 
-    if channel_key == "agw":
-        pacing_key = "agw_rapid_20s"
-        outro_key = "short_punchy_stop"
+    if top_pacing in PACING_OPTIONS and random.random() < 0.70:
+        pacing_key = top_pacing
     else:
-        if top_pacing in PACING_OPTIONS and random.random() < 0.70:
-            pacing_key = top_pacing
-        else:
-            pacing_key = random.choice(list(PACING_OPTIONS.keys()))
-        if top_outro in OUTRO_OPTIONS and random.random() < 0.70:
-            outro_key = top_outro
-        else:
-            outro_key = random.choice(list(OUTRO_OPTIONS.keys()))
+        pacing_key = random.choice(list(PACING_OPTIONS.keys()))
+    if top_outro in OUTRO_OPTIONS and random.random() < 0.70:
+        outro_key = top_outro
+    else:
+        outro_key = random.choice(list(OUTRO_OPTIONS.keys()))
     pacing_name, pacing_rule, scene_durs = PACING_OPTIONS[pacing_key]
     outro_style = OUTRO_OPTIONS[outro_key]
 
@@ -836,9 +792,7 @@ def ai_write_reel_package(ch: dict, channel_key: str, story: dict, report: dict,
         "- STRICTLY FORBIDDEN in caption: any URL (http://, https://, www.), any domain name (.com, .live, .net, .org, mwnwire.live, elesurvivor.com). Facebook throttles reach when captions contain URLs or domains.\n"
         "- ALL links (article_url, and elesurvivor.com ONLY when explicitly allowed by First-Comment Gear Rule) go ONLY in first_comment.\n"
         f"First-Comment Style ({com_label}): {com_rule} Keep it 1-2 short natural lines that spotlight ONE missing detail or direct impact on U.S. households to drive clicks—NEVER repeat the Reel's hook_narration or headline verbatim, and NEVER use stiff robotic phrases like 'Read the full report & join the reader debate here'.\n"
-        + ("USFD FIRST-COMMENT CTR RULE: Lead with the specific unanswered detail or direct impact on U.S. households, communities, or national security (never repeating the Reel's opening line), followed by the exact article URL.\n" if channel_key == "usfd" else "")
         + ("STATESIDE DISPATCH RULE: NEVER mention 'MWN', 'Meridian World News', 'mwnwire.live', or 'elesurvivor.com' in caption or narration; focus on practical U.S. family safety and emergency survival takeaways.\n" if channel_key == "sd" else "")
-        + ("AGW B2C REELS RULE: Total spoken narration across all 4 scenes MUST stay 34-46 words (18-24 seconds total). Open in the first 1.5 seconds with immediate U.S. household stakes (state name, storm/blackout danger, electric bill hit, or home/pipe protection). NEVER mention 'mwnwire.live', 'elesurvivor.com', or 'read the full report' in narration, cta_prompt, or caption. outro_narration and cta_prompt MUST ask viewers to Save, Share, or Comment their U.S. state (e.g. 'Save this before the freeze — drop your state below!').\n" if channel_key == "agw" else "")
         + (f"Recent Top-Performing 3s Hooks to learn rhythm from: {top_hooks[:3]}\n" if top_hooks else "")
         + (f"Low-Retention Hooks to AVOID repeating: {avoid_hooks[:2]}\n" if avoid_hooks else "")
         + (f"Recent Top-Performing First Comments on this channel (learn the conversational tone & hook rhythm, NEVER copy verbatim): {top_first_comments[:3]}\n" if top_first_comments else "")
@@ -952,9 +906,6 @@ def build_channel_script(channel_key: str, story: dict, report: dict, is_emergen
         kicker = "BREAKING BRIEFING" if is_emergency else "WORLD BRIEFING"
         heading, callout = "3 KEY TAKEAWAYS", "Why It Matters Globally"
         outro = "Read the full report at Meridian World News."
-    elif channel_key == "agw":
-        kicker, heading, callout = "STORM PREP", "HOW TO PREPARE NOW", "Power & Weather Impact"
-        outro = "Save this guide and follow American Grid Watch for practical updates."
     elif channel_key == "atw":
         kicker, heading, callout = "GLOBAL BRIEF", "WHAT CHANGES NEXT", "Impact on Jobs & Tech"
         outro = "Follow American Tech Wire for daily AI and tech explainers."
@@ -966,8 +917,8 @@ def build_channel_script(channel_key: str, story: dict, report: dict, is_emergen
         kicker, heading, callout = "DAILY STORY", "FAMILY ACTION PLAN", "Practical Readiness Steps"
         outro = "Save this guide and follow Stateside Dispatch for daily stories."
     else:
-        kicker, heading, callout = "U.S. EXPLAINED", "3 THINGS TO WATCH NOW", "Readiness & Infrastructure Impact"
-        outro = "Follow US Frontline Dispatch for daily U.S. explainers."
+        kicker, heading, callout = "DAILY BRIEF", "3 THINGS TO WATCH NOW", "Key Takeaways"
+        outro = "Follow for daily explainers and practical updates."
 
     return {
         "channel": channel_key,
@@ -1005,8 +956,6 @@ def pick_video_variant(story: dict, last_variant: str = "") -> str:
 
 def adapt_script_to_variant(variant: str, script: dict, story: dict, report: dict) -> dict:
     """Transforms the 4-6 scene structure into one of 4 distinct visual formats so consecutive Reels never look identical."""
-    if script.get("channel") == "agw" and len(script.get("scenes", [])) <= 4:
-        return {**script, "variant": variant}
     scenes = script.get("scenes", [])
     by_type = {sc.get("type"): sc for sc in scenes}
     s0 = by_type.get("hook") or scenes[0]
@@ -1456,12 +1405,12 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     }
 
 
-NICHE_PRIORITY_CHANNELS = ("agw", "atw", "msp", "sd", "am", "sr", "ed")
-GENERAL_CHANNELS = ("mwn", "usfd")
+NICHE_PRIORITY_CHANNELS = ("atw", "msp", "sd", "am", "sr", "ed")
+GENERAL_CHANNELS = ("mwn",)
 
 
 def order_channels_niche_first(ch_list: list[str], rng=None) -> list[str]:
-    """Order channels so strict niche pages (agw, atw, msp, sd) pick stories before broad pages (mwn, usfd).
+    """Order channels so strict niche pages (atw, msp, sd, am, sr, ed) pick stories before broad pages (mwn).
     Shuffles within each tier to preserve natural posting cadence without letting broad pages steal niche stories.
     """
     r = rng if rng is not None else random
@@ -1555,7 +1504,7 @@ def compute_evolution_topic_bonus(story: dict, winning_topics: list[str]) -> flo
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--account-group", choices=["all", "acc1", "acc2"], default="all")
-    ap.add_argument("--channels", default="mwn,usfd,agw,atw,msp,sd")
+    ap.add_argument("--channels", default="mwn,atw,msp,sd")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jitter-max-sec", type=int, default=0)
     ap.add_argument("--page-stagger-min-sec", type=int, default=900)
@@ -1719,7 +1668,7 @@ def main():
                     "summary": q_item.get("caption", ""),
                     "category": story.get("category", ""),
                 })
-                allow_gear = ck in ("usfd", "agw") and is_readiness
+                allow_gear = ck in ("sr", "sd") and is_readiness
                 used_urls_this_run.add(story["url"])
                 used_titles_this_run.add(normalize_title(story.get("title", "")))
                 used_variants_this_run.add(variant)
@@ -1846,7 +1795,7 @@ def main():
                 com_name, com_tpl = pick_comment_style(ch_strat)
                 article_url = with_utm(article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
                 is_readiness = is_readiness_story(story)
-                allow_gear = (ck == "usfd" and is_readiness and random.random() < 0.35)
+                allow_gear = (ck in ("sr", "sd") and is_readiness and random.random() < 0.35)
                 ai_pkg = ai_write_reel_package(
                     ch, ck, story, report, article_url, cap_name, com_name,
                     ch_strat.get("top_hook_narrations") or ch_strat.get("top_hooks"),
@@ -1991,7 +1940,7 @@ def main():
                     else:
                         delay_s = resolve_comment_delay_sec(ch)
                     if link_prob <= 0.0:
-                        if ck in ("agw", "sd", "msp", "am", "sr", "ed"):
+                        if ck in ("sd", "msp", "am", "sr", "ed"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             target_ts = time.time() + delay_s
                             pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
@@ -2011,7 +1960,7 @@ def main():
                         comment_body = first_comment
                         use_alerts_tool = (
                             ck == "sr"
-                            or (ck in ("agw", "sd", "usfd") and (allow_gear or is_readiness))
+                            or (ck == "sd" and (allow_gear or is_readiness))
                         )
                         if use_alerts_tool and random.random() < 0.50:
                             alerts_url = f"https://mwnwire.live/alerts.html?utm_source=fb_{ck}&utm_medium=reel_comment&utm_campaign={ck}"
@@ -2032,7 +1981,7 @@ def main():
                         has_link = True
                         print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
-                        if ck in ("agw", "sd", "msp", "am", "sr", "ed"):
+                        if ck in ("sd", "msp", "am", "sr", "ed"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             target_ts = time.time() + delay_s
                             pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))

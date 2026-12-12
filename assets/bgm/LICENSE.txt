@@ -11,18 +11,6 @@ Each channel has its own strictly disjoint pool of 4 tracks (normalized to -16 L
 - mwn_brief_03.mp3      : Mixkit #623
 - mwn_pulse_04.mp3      : Mixkit #51
 
-[usfd] Breaking News / Broadcast Urgency
-- breaking_news_alt.mp3 : "Welcome to The Games" (Mixkit #54)
-- usfd_flash_02.mp3     : Mixkit #677
-- usfd_dispatch_03.mp3  : Mixkit #371
-- usfd_alert_04.mp3     : Mixkit #706
-
-[agw] Tension / Severe Weather / Grid Alert
-- tension_weather.mp3   : Mixkit #112
-- agw_storm_02.mp3      : Mixkit #871
-- agw_grid_03.mp3       : Mixkit #671
-- agw_watch_04.mp3      : Mixkit #188
-
 [atw] Investigative / Documentary / Tech Briefing
 - tech_economy.mp3      : "Close Up" (Mixkit #1167)
 - atw_doc_02.mp3        : Mixkit #587

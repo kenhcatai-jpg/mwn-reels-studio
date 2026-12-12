@@ -566,6 +566,8 @@ def maybe_update_day7_profile(
     vn_date: str,
     dry_run: bool,
 ) -> None:
+    # OPSEC: Disabled to avoid linking Stateside Dispatch's Page Intro (website/email) to mwnwire.live.
+    return
     meta = state.setdefault("meta", {})
     if day_num < 7 or meta.get("day7_profile_updated"):
         return
@@ -1392,7 +1394,7 @@ def main() -> int:
     print(f"[SD] Connected via Composio: {page_info['name']} | graph_page_id={page_info['id']} | profile_url_id={PROFILE_URL_ID}")
     print(f"[SD] VN Date={vn_date} | Day {day_num} | max_posts={plan['max_posts']} | max_links={plan['max_links']} | auto_reply={plan['auto_reply']}")
 
-    maybe_update_day7_profile(state, comp_key, page_token, day_num, vn_date, args.dry_run)
+    # OPSEC: Day 7 website/email intro auto-update disabled.
 
     if args.mode in ("full", "metrics"):
         synced = sync_metrics_and_learning(state, page_token, day_num, args.dry_run)

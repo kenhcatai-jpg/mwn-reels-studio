@@ -45,7 +45,7 @@ KEY_IDX = {m: 0 for m in GEMINI_MODELS}
 OWN_PAGE_IDS = (
     {str(v.get("page_id", "")) for v in json.loads(Path("channels.json").read_text(encoding="utf-8")).values() if v.get("page_id")}
     if Path("channels.json").exists()
-    else {"1531460410046280", "1484406524758332", "1375529128986682", "1489084377623417", "1460361837166267"}
+    else {"1531460410046280", "1489084377623417", "1460361837166267", "1494306517102766"}
 )
 MAX_REPLIES_PER_RUN = 6
 

@@ -32,7 +32,7 @@ Before editing any script, workflow, template, or data schema in `kenhcatai-jpg/
 
 5. **Hard Niche Filters & Brand Hygiene**:
 
-   * Every satellite channel (`agw`, `usfd`, `sd`, `msp`, `am`, `sr`, `ed`) must enforce its hard niche filter inside `passes_channel_hard_filter()` (covering both `ai_queue.json` and `news.json`).
+   * Every satellite channel (`sd`, `msp`, `am`, `sr`, `ed`) must enforce its hard niche filter inside `passes_channel_hard_filter()` (covering both `ai_queue.json` and `news.json`).
 
    * Satellite channels (`ck != "mwn"`) must never leak `MWN`, `Meridian World News`, `mwnwire`, or `BREAKING` in scripts, lower-thirds, captions, or replies.
 

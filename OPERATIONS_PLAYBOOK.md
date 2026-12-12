@@ -14,19 +14,17 @@
   - **Newsletter / Retention**: Beehiiv email capture + welcome sequence.
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
 - **Distribution Channels**:
-  - **Facebook Reels & Photo Posts**: 10 Fanpages split across 2 isolated account clusters (`acc1` and `acc2`).
+  - **Facebook Reels & Photo Posts**: 8 Fanpages split across 2 isolated account clusters (`acc1`: `mwn, atw, msp, sd`; `acc2`: `am, sr, ed, mwnd`).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts; 70% Weather/Grid/Incidents + 30% US Breaking/Policy & Tech/Economy; 50-track `BGM_Library` on Drive).
   - **Bluesky**: `@mwnwire.live` (`data/bsky_strategy.json`).
 
 ---
 
-## 2. Channel Matrix & Brand Isolation (10 Fanpages, 2 Clusters)
+## 2. Channel Matrix & Brand Isolation (8 Fanpages, 2 Clusters)
 
 | Key | Fanpage Name | Cluster | Auth Secret Env | Dedup Group | Kokoro Voice | Badge | Niche Focus |
 |---|---|---|---|---|---|---|---|
 | `mwn` | Meridian World News | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `bm_george` | `M \| W \| N` | Flagship U.S. & World newsroom |
-| `usfd` | US Frontline Dispatch | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `am_michael` | `U.S. EXPLAINED` | U.S. domestic policy, infrastructure, national events |
-| `agw` | American Grid Watch | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `bm_lewis` | `GRID WATCH` | U.S. state-specific power grid, blackouts, severe weather |
 | `atw` | American Tech Wire | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `af_bella` | `GLOBAL BRIEF` | Tech, AI, energy & global industry impact |
 | `msp` | Main Street Pulse | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `af_heart` | `MSP` | Business, markets, economy, consumer finance |
 | `sd` | Stateside Dispatch | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `am_adam` | `DAILY STORY` | U.S. daily readiness & photo-post CTR testbed |
@@ -88,7 +86,7 @@ Any code change violating these rules is an automatic **P0 FAIL**:
 3. **Separated Cluster State**: `acc1` writes exclusively to `data/posted_reels.json`; `acc2` writes exclusively to `data/posted_reels_acc2.json`. Shared readers (`followup_comment2.py`, `auto_reply.py`) must NEVER write back into `posted_reels*.json`.
 4. **Snapshot Schema Consistency**: `data/post_snapshots.json` stores per-page post stats under `"latest_lifetime"` and `"prev_day_lifetime"` (each item containing `reach`, `views`, `engagement`, `created_date`, `last_seen`). `_compute_7d_avg_reach()` must read `"latest_lifetime"` first.
 5. **Zero-Overwrite Protection**: `update_dashboard.py` must use `25 -> 15 -> 10` post-fetch limit fallback and NEVER overwrite positive historical `lifetime_reach`, `lifetime_views`, `lifetime_engagement`, or `followers` with `0` on transient API failure.
-6. **Hard Filters for All Channels**: Every satellite channel (`agw`, `usfd`, `sd`, `msp`, `am`, `sr`, `ed`) must enforce its deterministic niche filter inside `passes_channel_hard_filter()` so both `ai_queue.json` and `news.json` paths are protected.
+6. **Hard Filters for All Channels**: Every satellite channel (`sd`, `msp`, `am`, `sr`, `ed`) must enforce its deterministic niche filter inside `passes_channel_hard_filter()` so both `ai_queue.json` and `news.json` paths are protected.
 7. **Git Concurrency Safety**: Every workflow pushing to `main` must use a retry loop with `git pull --rebase --autostash origin main`.
 8. **Syntax Gate**: Always run `py_compile` across all `scripts/*.py` before committing.
 
@@ -98,6 +96,6 @@ Any code change violating these rules is an automatic **P0 FAIL**:
 
 At 09:00 Asia/Ho_Chi_Minh daily, Gemini reviews live data (`metrics_history.json`, `post_snapshots.json`, `web_history.json`, `news.json`, and latest workflow logs) against Section 3 and outputs a concise 4-point executive brief:
 1. **Web & SEO Health**: 7d GSC clicks/impressions/CTR, GA4 visits, indexing trend.
-2. **10-Fanpage Health (Cluster 1 & 2)**: `7d_avg_reach`, `posts_tracked`, any `0`-tracking or unresolved `page_id` alerts.
-3. **Content Supply Check**: Live qualifying story counts per niche (`am`, `sr`, `ed`, `agw`, `sd`).
+2. **8-Fanpage Health (Cluster 1 & 2)**: `7d_avg_reach`, `posts_tracked`, any `0`-tracking or unresolved `page_id` alerts.
+3. **Content Supply Check**: Live qualifying story counts per niche (`am`, `sr`, `ed`, `sd`).
 4. **Throttle / Ramp Recommendation**: Explicit `HOLD` / `RAMP +30%` / `THROTTLE DOWN` call with exact numbers — never auto-changing web volume without user approval.

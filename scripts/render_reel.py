@@ -93,7 +93,7 @@ EMERGENCY_BREAKING_RE = re.compile(
     r"explosion|plane crash|fema|nws warning|severe weather warning|blizzard warning|ice storm warning)\b",
     re.I,
 )
-_TV_BREAKING_LABEL_RE = re.compile(r"\b(BREAKING(?:\s+NEWS|\s+BRIEFING)?|ALERT\s+DESK|NEWS\s+FLASH|LIVE\s+ALERT|URGENT\s+ALERT)\b", re.I)
+_TV_BREAKING_LABEL_RE = re.compile(r"\b(BREAKING(?:\s+NEWS|\s+BRIEFING)?|ALERT\s+DESK|NEWS\s+FLASH|LIVE(?:\s+ALERT|\s+NOW|\s+UPDATE|\s+BRIEF)?|60S\s+LIVE|URGENT\s+ALERT)\b", re.I)
 
 
 def is_true_emergency_text(text: str) -> bool:
@@ -117,14 +117,7 @@ def resolve_scene_kicker(ch: dict, scene: dict, channel_key: str, title: str = "
     ck = (channel_key or "").strip().lower()
     fallback = (default_fallback or ch.get("default_kicker") or ch.get("badge") or "DAILY BRIEF").upper()
     raw = strip_mwn_branding(str(scene.get("kicker") or ""), ch, ck).strip().upper()
-    is_emg = is_true_emergency_text(f"{title} {scene.get('headline', '')} {scene.get('narration', '')}")
-    if ck != "mwn":
-        if not raw or _TV_BREAKING_LABEL_RE.search(raw):
-            return fallback
-        return raw
-    if not raw:
-        return "BREAKING BRIEFING" if is_emg else fallback
-    if "BREAKING" in raw and not is_emg:
+    if not raw or _TV_BREAKING_LABEL_RE.search(raw):
         return fallback
     return raw
 
@@ -132,10 +125,7 @@ def resolve_scene_kicker(ch: dict, scene: dict, channel_key: str, title: str = "
 def resolve_stat_label(ch: dict, scene: dict, channel_key: str, title: str = "") -> str:
     ck = (channel_key or "").strip().lower()
     raw = strip_mwn_branding(str(scene.get("stat") or ""), ch, ck).strip().upper()
-    is_emg = is_true_emergency_text(f"{title} {scene.get('headline', '')} {scene.get('narration', '')}")
-    if not raw or "BREAKING" in raw:
-        if ck == "mwn" and is_emg:
-            return "BREAKING"
+    if not raw or _TV_BREAKING_LABEL_RE.search(raw):
         return (ch.get("default_kicker") or "KEY STAT").upper() if ck != "mwn" else "KEY STAT"
     return raw
 
@@ -366,7 +356,7 @@ def build_background(ch: dict, t_sec: float, blurred_photo: Image.Image, video_f
 
 
 def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
-    """Draws signature broadcast frame overlays for specialized channels (AGW power-grid & ATW AI/tech)."""
+    """Draws signature broadcast frame overlays for specialized channels (ATW AI/tech, MSP finance, etc.)."""
     mode = ch["theme"].get("mode", "")
     acc = hex_rgb(ch["theme"]["accent"])
     hi = hex_rgb(ch["theme"]["highlight"])
@@ -683,10 +673,8 @@ def pick_outro_cta(ch: dict, scene: dict, outro_style: str = "", title: str = ""
             ctx,
         )
     )
-    if ck == "agw":
-        return ("SAVE & SHARE THIS GUIDE", "Drop your state in the comments & follow American Grid Watch")
     if style == "alerts_tool" or ck == "sd" or is_alert_ctx:
-        return ("LIVE STATE ALERTS IN COMMENTS ↓", "Check your state's 72-hour readiness tool below")
+        return ("STATE ALERTS IN COMMENTS ↓", "Check your state's 72-hour readiness tool below")
     if style in ("debate_cliffhanger", "short_punchy_stop"):
         return ("WHAT'S YOUR TAKE? ↓", "Drop your opinion below — full report in comments")
     if style == "follow_daily":
@@ -1358,18 +1346,6 @@ CHANNEL_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
         ("mwn_brief_03.mp3", ("general_briefing", "tech_economy")),
         ("mwn_pulse_04.mp3", ("investigative", "breaking_news")),
     ),
-    "usfd": (
-        ("breaking_news_alt.mp3", ("breaking_news",)),
-        ("usfd_flash_02.mp3", ("breaking_news", "tech_economy")),
-        ("usfd_dispatch_03.mp3", ("general_briefing", "investigative")),
-        ("usfd_alert_04.mp3", ("tension_weather", "breaking_news")),
-    ),
-    "agw": (
-        ("tension_weather.mp3", ("tension_weather",)),
-        ("agw_storm_02.mp3", ("tension_weather", "breaking_news")),
-        ("agw_grid_03.mp3", ("breaking_news", "tech_economy")),
-        ("agw_watch_04.mp3", ("general_briefing", "investigative")),
-    ),
     "atw": (
         ("tech_economy.mp3", ("tech_economy",)),
         ("atw_doc_02.mp3", ("investigative", "general_briefing")),
@@ -1406,7 +1382,7 @@ _validate_disjoint_bgm_pools()
 def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
     txt = (seed_text or "").lower()
     ck = (channel_key or "").strip().lower()
-    if ck in ("agw", "sd", "sr") or re.search(
+    if ck in ("sd", "sr") or re.search(
         r"\b(storm|hurricane|tornado|wildfire|blackout|outage|power grid|ercot|fema|earthquake|flood|blizzard|heatwave|emergency|evacuat|warning|alert|disaster|crisis|grid)\b",
         txt,
     ):
@@ -1416,7 +1392,7 @@ def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
         txt,
     ):
         return "tech_economy"
-    if ck == "usfd" or re.search(
+    if re.search(
         r"\b(breaking|urgent|alert|pentagon|military|war|missile|strike|sanction|border|white house|trump|biden|iran|china|russia|nato|crash|surge|flash)\b",
         txt,
     ):
@@ -1626,7 +1602,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "usfd", "agw", "atw", "msp", "sd", "am", "sr", "ed"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)
