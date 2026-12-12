@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Automated Instagram Reels Publisher (@mwnwire) via Composio MCP for MWN.
-Selects top-quality rendered 9:16 Reels from mwn / agw / usfd channels hosted on
+Selects top-quality rendered 9:16 Reels strictly from the mwn (Meridian World News) channel hosted on
 GitHub Release (reels-media), applies natural random jitter (1-12 min),
 deduplicates via data/ig_posted.json, and handles IG API rate limits safely.
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 IG_MAX_PER_DAY = 2
 TARGET_IG_USERNAME = "mwnwire"
 TARGET_IG_USER_ID = "29548820724745424"
-ALLOWED_CHANNELS = ("mwn", "agw", "usfd")
+ALLOWED_CHANNELS = ("mwn",)
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -42,7 +42,7 @@ CATEGORY_HASHTAGS = {
     "World": ["#WorldNews", "#GlobalAlert", "#BreakingNews"],
 }
 
-ASSET_RE = re.compile(r"^(mwn|agw|usfd)_(\d+)\.mp4$", re.IGNORECASE)
+ASSET_RE = re.compile(r"^(mwn)_(\d+)\.mp4$", re.IGNORECASE)
 URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
 
 
@@ -240,6 +240,8 @@ def fetch_release_assets() -> list[dict]:
 def match_reel_record(asset: dict, channel: str, epoch_s: int, posted_reels: list[dict]) -> dict | None:
     dl_url = asset.get("browser_download_url") or ""
     for rec in reversed(posted_reels):
+        if (rec.get("channel") or "").lower() != channel:
+            continue
         if rec.get("video_url") and rec["video_url"] == dl_url:
             return rec
 
@@ -305,7 +307,6 @@ def select_candidates(ig_posted: list[dict], posted_reels: list[dict], assets: l
     posted_fb_ids = {str(p.get("fb_post_id")) for p in ig_posted if p.get("fb_post_id")}
     posted_story_urls = {p.get("story_url") for p in ig_posted if p.get("story_url")}
     posted_titles = {normalize_title(p.get("title", "")) for p in ig_posted if p.get("title")}
-    last_channel = (ig_posted[-1].get("channel") or "").lower() if ig_posted else ""
 
     now_ts = time.time()
     candidates = []
@@ -315,6 +316,8 @@ def select_candidates(ig_posted: list[dict], posted_reels: list[dict], assets: l
         if not m:
             continue
         channel = m.group(1).lower()
+        if channel not in ALLOWED_CHANNELS:
+            continue
         epoch_s = int(m.group(2))
         size = int(asset.get("size") or 0)
         video_url = asset.get("browser_download_url") or ""
@@ -324,7 +327,7 @@ def select_candidates(ig_posted: list[dict], posted_reels: list[dict], assets: l
             continue
 
         rec = match_reel_record(asset, channel, epoch_s, posted_reels)
-        if not rec:
+        if not rec or (rec.get("channel") or "").lower() not in ALLOWED_CHANNELS:
             continue
 
         fb_post_id = str(rec.get("post_id") or "")
@@ -342,8 +345,6 @@ def select_candidates(ig_posted: list[dict], posted_reels: list[dict], assets: l
         cat = rec.get("category") or ""
 
         score = 100.0 - min(age_hours, 72.0) * 1.2
-        if channel != last_channel:
-            score += 12.0
         if rec.get("hook") or rec.get("hook_narration"):
             score += 10.0
         if 20.0 <= dur <= 50.0:
@@ -473,7 +474,7 @@ def main():
     assets = fetch_release_assets()
     candidates = select_candidates(ig_posted, posted_reels, assets)
     if not candidates:
-        print("[IG] No eligible new Reels found from mwn/agw/usfd.")
+        print("[IG] No eligible new Reels found from mwn.")
         return
 
     target_count = min(max(1, args.max_per_run), remaining if remaining > 0 else 1, len(candidates))
