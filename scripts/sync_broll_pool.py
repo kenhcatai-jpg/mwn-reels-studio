@@ -117,14 +117,13 @@ CATEGORY_QUERIES = {
         "highway traffic night",
     ],
     "us_figures_gov": [
-        "President Donald Trump White House",
-        "Donald Trump podium remarks",
-        "United States Capitol Washington",
-        "White House Washington DC",
-        "Pentagon press briefing Washington",
-        "U.S. Congress hearing Capitol Hill",
+        "President Donald Trump",
+        "Donald Trump",
+        "White House",
+        "U.S. Capitol",
+        "Pentagon press briefing",
         "Supreme Court Washington",
-        "Federal Reserve Washington",
+        "Federal Reserve",
     ],
     "noaa_nasa_live": [
         "Earth at Night",
@@ -142,6 +141,36 @@ REJECT_KEYWORDS = {
     "rainbow", "kids", "puppy", "kitten",
 }
 
+POLITICAL_CATEGORIES = {"us_policy_city", "us_figures_gov"}
+
+POLITICAL_REQUIRED_KEYWORDS = (
+    "trump", "white house", "capitol", "congress", "senate", "house",
+    "federal reserve", "supreme court", "tariff", "economy", "washington",
+    "president", "briefing", "hearing",
+)
+
+POLITICAL_OFFTOPIC_KEYWORDS = (
+    "nasa", "eclipse", "moon", "exoplanet", "three gorges",
+    "italian", "italy", "football", "baseball", "pitcher",
+)
+
+LOC_US_FIGURES_QUERIES = [
+    ("White House Washington", ("white house",)),
+    ("United States Capitol", ("capitol",)),
+    ("Supreme Court Building Washington", ("supreme court",)),
+    ("Federal Reserve Building Washington", ("federal reserve",)),
+]
+
+DVIDS_US_FIGURES_QUERY_RULES: dict[str, tuple[str, ...]] = {
+    "president donald trump": ("trump", "potus"),
+    "donald trump": ("trump", "potus"),
+    "white house": ("white house",),
+    "u.s. capitol": ("capitol",),
+    "pentagon press briefing": ("pentagon",),
+    "supreme court washington": ("supreme court",),
+    "federal reserve": ("federal reserve",),
+}
+
 BOOST_KEYWORDS = {
     "dark", "night", "storm", "rain", "lightning", "clouds", "dramatic",
     "thunder", "fog", "dusk", "twilight", "moody", "heavy", "blackout",
@@ -152,7 +181,7 @@ BOOST_KEYWORDS = {
 
 NOAA_LATEST_FILENAME = "noaa_goes19_conus_latest.jpg"
 FILENAME_RE = re.compile(
-    r"^(pixabay|coverr|pexels|dvids|archive|nasa)_(video|image)_([A-Za-z0-9_-]+)_("
+    r"^(pixabay|coverr|pexels|dvids|archive|nasa|loc)_(video|image)_([A-Za-z0-9_-]+)_("
     + "|".join(CATEGORIES)
     + r")\.(mp4|jpg|jpeg|png)$",
     re.IGNORECASE,
@@ -684,6 +713,22 @@ def _score_editorial_text(text: str) -> tuple[bool, int]:
     return True, score
 
 
+def _normalize_title_key(title: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+    return re.sub(r"\s+", " ", cleaned)
+
+
+def _contains_term(text_low: str, term: str) -> bool:
+    return bool(re.search(r"\b" + re.escape(term.lower()) + r"\b", text_low))
+
+
+def _is_valid_political_archive_text(text: str) -> bool:
+    low = (text or "").lower()
+    if any(_contains_term(low, bad) for bad in POLITICAL_OFFTOPIC_KEYWORDS):
+        return False
+    return any(_contains_term(low, good) for good in POLITICAL_REQUIRED_KEYWORDS)
+
+
 def _probe_video_meta(file_path: str) -> tuple[int, int, float]:
     if not shutil.which("ffprobe"):
         return 0, 0, 0.0
@@ -981,29 +1026,47 @@ def fetch_dvids_candidates(session: requests.Session, category: str) -> list[dic
     if not key:
         return []
     seen_ids: set[str] = set()
+    title_counts: dict[str, int] = {}
     candidates: list[dict[str, Any]] = []
+    is_figures = category == "us_figures_gov"
     for query in CATEGORY_QUERIES[category]:
         if len(candidates) >= 24:
             break
         try:
+            max_res = 20 if is_figures else 10
             url = (
                 f"https://api.dvidshub.net/search?type=video"
-                f"&q={urllib.parse.quote(query)}&max_results=10&api_key={urllib.parse.quote(key)}"
+                f"&q={urllib.parse.quote(query)}&max_results={max_res}&api_key={urllib.parse.quote(key)}"
             )
             resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
             if resp.status_code != 200:
                 continue
             results = resp.json().get("results") or []
             results.sort(key=lambda r: (0 if 0 < float(r.get("duration") or 0) <= 120 else 1, float(r.get("duration") or 9999)))
-            for it in results[:6]:
+            added_for_query = 0
+            required_terms = DVIDS_US_FIGURES_QUERY_RULES.get(query.lower(), ()) if is_figures else ()
+            for it in results[: (16 if is_figures else 6)]:
+                if is_figures and added_for_query >= 3:
+                    break
                 raw_id = str(it.get("id") or "").strip()
                 mid = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
                 if not mid or mid in seen_ids:
                     continue
                 title = str(it.get("title") or query).strip()
-                ok, score = _score_editorial_text(f"{title} {query}")
+                desc = str(it.get("short_description") or "").strip()
+                blob = f"{title} {desc}"
+                ok, score = _score_editorial_text(blob if is_figures else f"{title} {query}")
                 if not ok:
                     continue
+                if is_figures:
+                    low_blob = blob.lower()
+                    if any(_contains_term(low_blob, bad) for bad in POLITICAL_OFFTOPIC_KEYWORDS):
+                        continue
+                    if required_terms and not any(_contains_term(low_blob, req) for req in required_terms):
+                        continue
+                    tkey = _normalize_title_key(title)
+                    if tkey and title_counts.get(tkey, 0) >= 1:
+                        continue
                 files = it.get("files") if isinstance(it.get("files"), list) else []
                 if not files and raw_id:
                     try:
@@ -1028,6 +1091,11 @@ def fetch_dvids_candidates(session: requests.Session, category: str) -> list[dic
                 valid_files.sort(key=lambda x: (-x[0], -x[1]))
                 _, chosen_w, chosen_url, chosen_h = valid_files[0]
                 seen_ids.add(mid)
+                if is_figures:
+                    tkey = _normalize_title_key(title)
+                    if tkey:
+                        title_counts[tkey] = title_counts.get(tkey, 0) + 1
+                    added_for_query += 1
                 candidates.append({
                     "source": "dvids",
                     "media_type": "video",
@@ -1052,28 +1120,46 @@ def fetch_dvids_image_candidates(session: requests.Session, category: str) -> li
     if not key:
         return []
     seen_ids: set[str] = set()
+    title_counts: dict[str, int] = {}
     candidates: list[dict[str, Any]] = []
+    is_figures = category == "us_figures_gov"
     for query in CATEGORY_QUERIES[category]:
         if len(candidates) >= 24:
             break
         try:
+            max_res = 20 if is_figures else 6
             url = (
                 f"https://api.dvidshub.net/search?type=image"
-                f"&q={urllib.parse.quote(query)}&max_results=6&api_key={urllib.parse.quote(key)}"
+                f"&q={urllib.parse.quote(query)}&max_results={max_res}&api_key={urllib.parse.quote(key)}"
             )
             resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
             if resp.status_code != 200:
                 continue
             results = resp.json().get("results") or []
-            for it in results[:4]:
+            added_for_query = 0
+            required_terms = DVIDS_US_FIGURES_QUERY_RULES.get(query.lower(), ()) if is_figures else ()
+            for it in results[: (16 if is_figures else 4)]:
+                if is_figures and added_for_query >= 3:
+                    break
                 raw_id = str(it.get("id") or "").strip()
                 mid = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
                 if not mid or mid in seen_ids:
                     continue
                 title = str(it.get("title") or query).strip()
-                ok, score = _score_editorial_text(f"{title} {query}")
+                desc = str(it.get("short_description") or "").strip()
+                blob = f"{title} {desc}"
+                ok, score = _score_editorial_text(blob if is_figures else f"{title} {query}")
                 if not ok:
                     continue
+                if is_figures:
+                    low_blob = blob.lower()
+                    if any(_contains_term(low_blob, bad) for bad in POLITICAL_OFFTOPIC_KEYWORDS):
+                        continue
+                    if required_terms and not any(_contains_term(low_blob, req) for req in required_terms):
+                        continue
+                    tkey = _normalize_title_key(title)
+                    if tkey and title_counts.get(tkey, 0) >= 1:
+                        continue
                 img_url = ""
                 w = int(it.get("width") or 0)
                 h = int(it.get("height") or 0)
@@ -1094,6 +1180,11 @@ def fetch_dvids_image_candidates(session: requests.Session, category: str) -> li
                 if not img_url:
                     continue
                 seen_ids.add(mid)
+                if is_figures:
+                    tkey = _normalize_title_key(title)
+                    if tkey:
+                        title_counts[tkey] = title_counts.get(tkey, 0) + 1
+                    added_for_query += 1
                 candidates.append({
                     "source": "dvids",
                     "media_type": "image",
@@ -1115,23 +1206,37 @@ def fetch_dvids_image_candidates(session: requests.Session, category: str) -> li
 
 def fetch_internet_archive_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
     seen_ids: set[str] = set()
+    seen_titles: set[str] = set()
     candidates: list[dict[str, Any]] = []
+    is_political = category in POLITICAL_CATEGORIES
+    col_clause = "collection:(cspan OR whitehouse OR uscongress OR fedflix OR FedFlix) AND mediatype:movies"
+    pol_title_clause = (
+        '(title:(trump OR "white house" OR capitol OR congress OR senate OR house '
+        'OR "federal reserve" OR "supreme court" OR tariff OR economy OR washington '
+        'OR president OR briefing OR hearing))'
+    )
     for query in CATEGORY_QUERIES[category]:
         if len(candidates) >= 16:
             break
         terms = [w for w in re.findall(r"[A-Za-z0-9]{3,}", query or "")][:4]
         if not terms:
             terms = ["america", "government"]
-        q_variants = [
-            f'mediatype:movies AND format:"MPEG4" AND (collection:FedFlix OR collection:usnationalarchives OR collection:nasa OR collection:noaa) AND ({" OR ".join(terms)})',
-            f'mediatype:movies AND format:"MPEG4" AND (subject:"United States" OR subject:government OR subject:Washington) AND year:[2015 TO 2030] AND ({" OR ".join(terms)})',
-        ]
+        if is_political:
+            q_variants = [
+                f'{col_clause} AND format:"MPEG4" AND {pol_title_clause} AND ({" OR ".join(terms)})',
+                f'{col_clause} AND format:"MPEG4" AND {pol_title_clause}',
+            ]
+        else:
+            q_variants = [
+                f'mediatype:movies AND format:"MPEG4" AND (collection:FedFlix OR collection:usnationalarchives OR collection:nasa OR collection:noaa) AND ({" OR ".join(terms)})',
+                f'mediatype:movies AND format:"MPEG4" AND (subject:"United States" OR subject:government OR subject:Washington) AND year:[2015 TO 2030] AND ({" OR ".join(terms)})',
+            ]
         try:
             docs: list[dict[str, Any]] = []
             for q_expr in q_variants:
                 url = (
                     "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(q_expr)
-                    + "&fl[]=identifier&fl[]=title&fl[]=year&rows=10&output=json"
+                    + "&fl[]=identifier&fl[]=title&fl[]=description&fl[]=year&rows=15&sort[]=downloads+desc&output=json"
                 )
                 resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
                 if resp.status_code != 200:
@@ -1139,13 +1244,25 @@ def fetch_internet_archive_candidates(session: requests.Session, category: str) 
                 docs = (resp.json().get("response") or {}).get("docs") or []
                 if docs:
                     break
-            for d in docs[:5]:
+            for d in docs[:10]:
                 ident = str(d.get("identifier") or "").strip()
                 mid = re.sub(r"[^A-Za-z0-9_-]", "", ident)[:64]
                 if not ident or not mid or mid in seen_ids:
                     continue
-                title = str(d.get("title") or query).strip()
-                ok, score = _score_editorial_text(f"{title} {query}")
+                title = str(d.get("title") or "").strip()
+                raw_desc = d.get("description") or ""
+                if isinstance(raw_desc, list):
+                    desc = " ".join(str(x) for x in raw_desc)
+                else:
+                    desc = str(raw_desc)
+                meta_text = f"{title} {desc}".strip()
+                if is_political:
+                    if not _is_valid_political_archive_text(meta_text):
+                        continue
+                    tkey = _normalize_title_key(title)
+                    if tkey and tkey in seen_titles:
+                        continue
+                ok, score = _score_editorial_text(meta_text if is_political else f"{title} {query}")
                 if not ok:
                     continue
                 try:
@@ -1171,6 +1288,10 @@ def fetch_internet_archive_candidates(session: requests.Session, category: str) 
                     mp4_choices.sort(key=lambda x: (-x[0], x[1]))
                     _, _, best_name, w, h, dur = mp4_choices[0]
                     seen_ids.add(mid)
+                    if is_political:
+                        tkey = _normalize_title_key(title)
+                        if tkey:
+                            seen_titles.add(tkey)
                     candidates.append({
                         "source": "archive",
                         "media_type": "video",
@@ -1181,12 +1302,83 @@ def fetch_internet_archive_candidates(session: requests.Session, category: str) 
                         "width": w,
                         "height": h,
                         "duration": dur,
-                        "title": title[:140],
+                        "title": (title or query)[:140],
                         "score": score,
                     })
         except Exception as exc:
             print(f"[WARN] Internet Archive query '{query}' failed: {type(exc).__name__}")
     candidates.sort(key=lambda c: (-c["score"], -c["width"]))
+    return candidates
+
+
+def fetch_loc_image_candidates(session: requests.Session) -> list[dict[str, Any]]:
+    seen_ids: set[str] = set()
+    seen_titles: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    for query, req_terms in LOC_US_FIGURES_QUERIES:
+        try:
+            resp = session.get(
+                "https://www.loc.gov/photos/",
+                params={"fo": "json", "q": query, "c": 12},
+                headers={"User-Agent": UA, "Accept": "application/json"},
+                timeout=20,
+            )
+            if resp.status_code != 200:
+                print(f"[WARN] LoC query '{query}' returned HTTP {resp.status_code}")
+                continue
+            results = resp.json().get("results") or []
+            for item in results:
+                raw_url_id = str(item.get("id") or "").strip().rstrip("/")
+                raw_id = raw_url_id.split("/")[-1] if raw_url_id else ""
+                safe_id = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)[:48]
+                if not safe_id or safe_id in seen_ids:
+                    continue
+                title = str(item.get("title") or "").strip()
+                low_title = title.lower()
+                if any(_contains_term(low_title, bad) for bad in POLITICAL_OFFTOPIC_KEYWORDS):
+                    continue
+                if not any(_contains_term(low_title, req) for req in req_terms):
+                    continue
+                ok, score = _score_editorial_text(title)
+                if not ok:
+                    continue
+                tkey = _normalize_title_key(title)
+                if tkey and tkey in seen_titles:
+                    continue
+                img_urls = item.get("image_url") or []
+                if isinstance(img_urls, str):
+                    img_urls = [img_urls]
+                best_url = ""
+                for u in reversed(img_urls):
+                    us = str(u or "").strip()
+                    if not us or "_150px" in us:
+                        continue
+                    if us.startswith("//"):
+                        us = "https:" + us
+                    if ".jpg" in us.lower() or ".jpeg" in us.lower() or "pct:100" in us or "full/full" in us:
+                        best_url = us
+                        break
+                if not best_url:
+                    continue
+                seen_ids.add(safe_id)
+                if tkey:
+                    seen_titles.add(tkey)
+                candidates.append({
+                    "source": "loc",
+                    "media_type": "image",
+                    "media_id": safe_id,
+                    "ext": "jpg",
+                    "mime_type": "image/jpeg",
+                    "url": best_url,
+                    "width": 0,
+                    "height": 0,
+                    "duration": 0,
+                    "title": title[:140],
+                    "score": score + 1,
+                })
+        except Exception as exc:
+            print(f"[WARN] LoC query '{query}' failed: {type(exc).__name__}")
+    candidates.sort(key=lambda c: -c["score"])
     return candidates
 
 
@@ -1311,13 +1503,15 @@ def build_category_candidates(session: requests.Session, category: str) -> Any:
     if category == "noaa_nasa_live":
         return fetch_nasa_candidates(session)
     if category == "us_figures_gov":
+        loc_img = fetch_loc_image_candidates(session)
         d_img = fetch_dvids_image_candidates(session, category)
         d_vid = fetch_dvids_candidates(session, category)
         arch = fetch_internet_archive_candidates(session, category)
         print(
-            f"[CANDIDATES] {category}: dvids_image={len(d_img)} dvids_video={len(d_vid)} archive={len(arch)}"
+            f"[CANDIDATES] {category}: dvids_image={len(d_img)} dvids_video={len(d_vid)} "
+            f"loc_image={len(loc_img)} archive={len(arch)}"
         )
-        pools = [p for p in (d_img, d_vid, d_img, arch) if p]
+        pools = [p for p in (loc_img, d_img, d_vid, arch) if p]
         interleaved: list[dict[str, Any]] = []
         seen_keys: set[str] = set()
         max_len = max((len(p) for p in pools), default=0)
@@ -1388,6 +1582,7 @@ def main() -> int:
 
     deleted_files: list[str] = []
     deleted_oversized_files: list[str] = []
+    deleted_offtopic_archive_files: list[str] = []
     surviving_by_cat: dict[str, list[dict[str, Any]]] = {cat: [] for cat in CATEGORIES}
     existing_keys: set[str] = set()
     noaa_existing_files: list[dict[str, Any]] = []
@@ -1418,6 +1613,14 @@ def main() -> int:
                 deleted_files.append(fname)
                 print(f"[CLEANUP] Deleted blocked clip: {fname} ({fid})")
                 continue
+            if cat in POLITICAL_CATEGORIES and src == "archive":
+                check_text = f"{fname} {old_meta.get('title') or ''}"
+                if not _is_valid_political_archive_text(check_text):
+                    drive_delete_file(session, drive_auth, fid)
+                    deleted_files.append(fname)
+                    deleted_offtopic_archive_files.append(fname)
+                    print(f"[CLEANUP] Deleted off-topic archive clip: {fname} (title={old_meta.get('title')!r}, {fid})")
+                    continue
 
             surviving_by_cat[cat].append({
                 "file_id": fid,
@@ -1442,6 +1645,11 @@ def main() -> int:
 
     # Balanced round-robin replenishment
     candidate_cache: dict[str, Any] = {}
+    us_figures_title_counts: dict[str, int] = {}
+    for item in surviving_by_cat["us_figures_gov"]:
+        tkey = _normalize_title_key(str(item.get("title") or ""))
+        if tkey:
+            us_figures_title_counts[tkey] = us_figures_title_counts.get(tkey, 0) + 1
     added_by_cat: dict[str, int] = {cat: 0 for cat in CATEGORIES}
     added_by_source: dict[str, int] = {}
     total_added = 0
@@ -1496,6 +1704,10 @@ def main() -> int:
                     continue
                 if mid.lower() in blocked_tokens or key_pair in blocked_tokens:
                     continue
+                if cat == "us_figures_gov":
+                    tkey = _normalize_title_key(str(cand.get("title") or ""))
+                    if tkey and us_figures_title_counts.get(tkey, 0) >= 2:
+                        continue
 
                 min_b = MIN_IMAGE_BYTES if cand["ext"] == "jpg" else MIN_VIDEO_BYTES
                 data_bytes = _download_capped(session, cand["url"], RAW_DOWNLOAD_MAX_BYTES, min_b)
@@ -1544,6 +1756,10 @@ def main() -> int:
                     "updated_at": str(uploaded.get("modifiedTime") or utc_now_iso()),
                 }
                 surviving_by_cat[cat].append(entry)
+                if cat == "us_figures_gov":
+                    tkey = _normalize_title_key(str(cand.get("title") or ""))
+                    if tkey:
+                        us_figures_title_counts[tkey] = us_figures_title_counts.get(tkey, 0) + 1
                 existing_keys.add(fname.lower())
                 existing_keys.add(key_pair)
                 added_by_cat[cat] += 1
@@ -1601,6 +1817,7 @@ def main() -> int:
         "subfolders": subfolder_ids,
         "deleted_count": len(deleted_files),
         "deleted_oversized_count": len(deleted_oversized_files),
+        "deleted_offtopic_archive_count": len(deleted_offtopic_archive_files),
         "deleted_files": deleted_files,
         "noaa_latest_refreshed": bool(noaa_latest_entry),
         "added_by_category": added_by_cat,
