@@ -31,6 +31,11 @@ on:
           - unlisted
           - private
         required: false
+      test_thumbnail:
+        description: "Test updating 9:16 thumbnail on latest published episode"
+        type: boolean
+        default: false
+        required: false
 
 concurrency:
   group: mwn-folded-world-queue
@@ -65,14 +70,18 @@ jobs:
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID: ${{ vars.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID || secrets.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID }}
         run: |
-          ARGS="--platform ${{ inputs.platform || 'both' }} --privacy-status ${{ inputs.privacy_status || 'public' }}"
-          if [ "${{ inputs.skip_jitter }}" = "true" ]; then
-            ARGS="$ARGS --skip-jitter"
+          if [ "${{ inputs.test_thumbnail }}" = "true" ]; then
+            python3 scripts/folded_world_queue_publisher.py --test-thumbnail-latest
+          else
+            ARGS="--platform ${{ inputs.platform || 'both' }} --privacy-status ${{ inputs.privacy_status || 'public' }}"
+            if [ "${{ inputs.skip_jitter }}" = "true" ]; then
+              ARGS="$ARGS --skip-jitter"
+            fi
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              ARGS="$ARGS --dry-run"
+            fi
+            python3 scripts/folded_world_queue_publisher.py $ARGS
           fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
-          fi
-          python3 scripts/folded_world_queue_publisher.py $ARGS
       - name: Commit updated Folded World episode logs
         if: always()
         run: |

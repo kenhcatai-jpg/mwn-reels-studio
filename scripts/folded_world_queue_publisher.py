@@ -22,6 +22,7 @@ import json
 import os
 import random
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -43,6 +44,7 @@ from fb_graphicnovel_queue_publisher import (  # noqa: E402
     append_json_record,
     check_url_http_200,
     cleanup_old_release_assets,
+    composio_mcp_call,
     drive_delete_folder,
     drive_download_bytes,
     drive_stream_to_file,
@@ -60,6 +62,7 @@ from fb_graphicnovel_queue_publisher import (  # noqa: E402
 )
 from followup_comment2 import is_channel_in_nolink_warmup  # noqa: E402
 from youtube_queue_publisher import (  # noqa: E402
+    MAX_THUMBNAIL_BYTES,
     post_youtube_first_comment,
     select_thumbnail_file,
     upload_youtube_thumbnail_resumable,
@@ -290,6 +293,158 @@ def build_yt_meta(
     }
 
 
+def upload_fb_reel_thumbnail(
+    session: requests.Session,
+    comp_key: str,
+    page_id: str,
+    post_id: str,
+    thumb_path: Path,
+    thumb_mime: str = "image/jpeg",
+) -> dict[str, Any]:
+    """Attempt to set a custom thumbnail on a Facebook Reel via Graph API."""
+    thumb_bytes = thumb_path.read_bytes()
+    attempts: list[dict[str, Any]] = []
+
+    # 1. Try extracting Page Access Token via Composio Proxy GET /me/accounts
+    page_token = ""
+    try:
+        acc_resp = composio_mcp_call(
+            session,
+            comp_key,
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "facebook",
+                "method": "GET",
+                "endpoint": "https://graph.facebook.com/v22.0/me/accounts?fields=id,name,access_token",
+            },
+        )
+        pdata = (acc_resp.get("data") or {}).get("data") or acc_resp.get("data") or {}
+        if isinstance(pdata, dict):
+            rows = pdata.get("data") or []
+        elif isinstance(pdata, list):
+            rows = pdata
+        else:
+            rows = []
+        for row in rows:
+            if isinstance(row, dict) and str(row.get("id") or "") == str(page_id):
+                page_token = str(row.get("access_token") or "").strip()
+                break
+        if page_token:
+            resp = session.post(
+                f"https://graph.facebook.com/v22.0/{post_id}/thumbnails",
+                data={"is_preferred": "true", "access_token": page_token},
+                files={"source": (thumb_path.name, thumb_bytes, thumb_mime)},
+                timeout=60,
+            )
+            if 200 <= resp.status_code < 300:
+                return {"ok": True, "method": "graph_multipart", "status": resp.status_code, "detail": resp.text[:400]}
+            attempts.append({"method": "graph_multipart", "status": resp.status_code, "detail": resp.text[:500]})
+        else:
+            attempts.append({"method": "graph_multipart", "detail": "page_access_token not returned by /me/accounts"})
+    except Exception as exc:
+        attempts.append({"method": "graph_multipart", "detail": str(exc)[:400]})
+
+    # 2. Fallback: direct COMPOSIO_PROXY_EXECUTE POST /{post_id}/thumbnails
+    try:
+        proxy_resp = composio_mcp_call(
+            session,
+            comp_key,
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "facebook",
+                "method": "POST",
+                "endpoint": f"https://graph.facebook.com/v22.0/{post_id}/thumbnails",
+                "parameters": [{"name": "is_preferred", "type": "query", "value": "true"}],
+            },
+        )
+        p_status = (proxy_resp.get("data") or {}).get("status")
+        if isinstance(p_status, int) and 200 <= p_status < 300:
+            return {"ok": True, "method": "composio_proxy", "status": p_status, "detail": json.dumps(proxy_resp, ensure_ascii=False)[:400]}
+        attempts.append({"method": "composio_proxy", "status": p_status, "detail": json.dumps(proxy_resp, ensure_ascii=False)[:500]})
+    except Exception as exc:
+        attempts.append({"method": "composio_proxy", "detail": str(exc)[:400]})
+
+    return {"ok": False, "attempts": attempts}
+
+
+def inspect_fb_reel_schema_thumb_params(session: requests.Session, comp_key: str) -> dict[str, Any]:
+    try:
+        res = composio_mcp_call(
+            session,
+            comp_key,
+            "COMPOSIO_GET_TOOL_SCHEMAS",
+            {"tool_slugs": ["FACEBOOK_PUBLISH_PAGE_REEL"]},
+        )
+        raw = json.dumps(res, ensure_ascii=False)
+        hits = sorted(set(re.findall(r'"([A-Za-z0-9_]*(?:thumb|cover|image)[A-Za-z0-9_]*)"', raw, flags=re.IGNORECASE)))
+        return {"thumb_like_keys": hits, "raw_preview": raw[:600]}
+    except Exception as exc:
+        return {"error": str(exc)[:300]}
+
+
+def run_test_thumbnail_latest(session: requests.Session) -> int:
+    episodes = load_episodes_log(EPISODES_LOG_PATH)
+    if not episodes:
+        raise RuntimeError("No episodes found in data/folded_world_episodes.json")
+    latest = episodes[-1]
+    yt_video_id = str(latest.get("yt_video_id") or "").strip()
+    fb_post_id = str(latest.get("fb_post_id") or "").strip()
+    fb_video_url = str(latest.get("fb_video_url") or "").strip()
+
+    channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(prefix="fw_thumb_test_") as tmpdir:
+        thumb_path = Path(tmpdir) / "thumb_9x16.jpg"
+        ff_ok = False
+        if fb_video_url:
+            try:
+                proc = subprocess.run(
+                    ["ffmpeg", "-y", "-ss", "2", "-i", fb_video_url, "-vframes", "1", "-q:v", "3", str(thumb_path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                )
+                ff_ok = proc.returncode == 0 and thumb_path.exists() and thumb_path.stat().st_size > 1000
+            except Exception:
+                ff_ok = False
+        if not ff_ok:
+            thumb_path.write_bytes(
+                bytes.fromhex(
+                    "ffd8ffe000104a46494600010101004800480000ffdb0043000302020302020303030304030304050805050404050a070706080c0a0c0c0b0a0b0b0d0e12100d0e110e0b0b1016101113141515150c0f171816141812141514ffc0000b080001000101011100ffc40014000100000000000000000000000000000009ffc40014100100000000000000000000000000000000ffda0008010100003f00d2cf20ffd9"
+                )
+            )
+        thumb_bytes_len = thumb_path.stat().st_size
+        print(f"[TEST THUMB] Generated {thumb_path.name} ({thumb_bytes_len} bytes, ffmpeg={ff_ok})")
+
+        yt_result: dict[str, Any] = {"ok": False}
+        try:
+            yt_auth, yt_info = get_fw_youtube_auth(session)
+            upload_youtube_thumbnail_resumable(session, yt_auth, yt_video_id, thumb_path, "image/jpeg")
+            yt_result = {"ok": True, "video_id": yt_video_id, "channel_id": yt_info.get("channel_id")}
+        except Exception as exc:
+            yt_result = {"ok": False, "video_id": yt_video_id, "error": str(exc)[:800]}
+
+        fb_result: dict[str, Any] = {"ok": False}
+        try:
+            fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
+            schema_info = inspect_fb_reel_schema_thumb_params(session, fb_comp_key)
+            up_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, fb_post_id, thumb_path, "image/jpeg")
+            fb_result = {**up_res, "page_id": fb_page_id, "post_id": fb_post_id, "reel_schema": schema_info}
+        except Exception as exc:
+            fb_result = {"ok": False, "post_id": fb_post_id, "error": str(exc)[:800]}
+
+        out = {
+            "episode": latest.get("episode"),
+            "thumb_bytes": thumb_bytes_len,
+            "ffmpeg_used": ff_ok,
+            "youtube": yt_result,
+            "facebook": fb_result,
+        }
+        print("=== FOLDED_WORLD_THUMBNAIL_TEST_JSON ===")
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        print("=== END_THUMBNAIL_TEST_JSON ===")
+        return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dual-platform Folded World Queue Publisher (FB Reels + YT Shorts).")
     ap.add_argument("--queue-folder-name", default="FoldedWorld_Queue")
@@ -298,9 +453,12 @@ def main() -> int:
     ap.add_argument("--privacy-status", choices=["public", "unlisted", "private"], default="public")
     ap.add_argument("--skip-jitter", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--test-thumbnail-latest", action="store_true", help="Test 9:16 thumbnail update on latest EP01")
     args = ap.parse_args()
 
     session = requests.Session()
+    if args.test_thumbnail_latest:
+        return run_test_thumbnail_latest(session)
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
 
     # Pre-flight auth checks
@@ -425,6 +583,22 @@ def main() -> int:
         rec["sha256"] = actual_sha256
         rec["bytes"] = total_bytes
 
+        thumb_path: Path | None = None
+        thumb_mime = "image/jpeg"
+        thumb_file = select_thumbnail_file(files)
+        if thumb_file:
+            try:
+                t_bytes = drive_download_bytes(session, drive_auth, thumb_file["id"])
+                if 0 < len(t_bytes) <= MAX_THUMBNAIL_BYTES:
+                    thumb_path = tmp_path / thumb_file["name"]
+                    thumb_path.write_bytes(t_bytes)
+                    thumb_mime = "image/png" if thumb_file["name"].lower().endswith(".png") else "image/jpeg"
+                    print(f"[THUMBNAIL] Staged {thumb_file['name']} ({len(t_bytes)} bytes)")
+                else:
+                    print(f"[THUMBNAIL WARN] Skipping '{thumb_file['name']}': size {len(t_bytes)} exceeds {MAX_THUMBNAIL_BYTES}")
+            except Exception as exc:
+                print(f"[THUMBNAIL WARN] Could not download thumbnail: {exc}")
+
         if args.dry_run:
             payload = {
                 "status": "dry_run_ok",
@@ -461,6 +635,19 @@ def main() -> int:
             print(f"[FB UPLOAD] Release asset URL: {video_url}")
             post_id = publish_reel_via_composio(session, fb_comp_key, fb_page_id, video_url, fb_title, fb_caption)
             print(f"[FB PUBLISHED] post_id={post_id}")
+
+            fb_thumb_ok = False
+            if thumb_path and thumb_path.exists():
+                try:
+                    fb_t_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, post_id, thumb_path, thumb_mime)
+                    fb_thumb_ok = bool(fb_t_res.get("ok"))
+                    if fb_thumb_ok:
+                        print(f"[FB THUMBNAIL] Uploaded {thumb_path.name}")
+                    else:
+                        print(f"[FB THUMBNAIL WARN] Non-fatal thumbnail error: {fb_t_res}")
+                except Exception as exc:
+                    print(f"[FB THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
+            rec["fb_thumbnail_ok"] = fb_thumb_ok
 
             comment_id = ""
             if fb_comment:
@@ -504,16 +691,15 @@ def main() -> int:
             )
             print(f"[YT PUBLISHED] video_id={yt_video_id} (https://youtu.be/{yt_video_id})")
 
-            thumb_file = select_thumbnail_file(files)
-            if thumb_file:
+            yt_thumb_ok = False
+            if thumb_path and thumb_path.exists():
                 try:
-                    t_path = tmp_path / thumb_file["name"]
-                    t_path.write_bytes(drive_download_bytes(session, drive_auth, thumb_file["id"]))
-                    t_mime = "image/png" if thumb_file["name"].lower().endswith(".png") else "image/jpeg"
-                    upload_youtube_thumbnail_resumable(session, yt_auth, yt_video_id, t_path, t_mime)
-                    print(f"[YT THUMBNAIL] Uploaded {thumb_file['name']}")
+                    upload_youtube_thumbnail_resumable(session, yt_auth, yt_video_id, thumb_path, thumb_mime)
+                    yt_thumb_ok = True
+                    print(f"[YT THUMBNAIL] Uploaded {thumb_path.name}")
                 except Exception as exc:
                     print(f"[YT THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
+            rec["yt_thumbnail_ok"] = yt_thumb_ok
 
             yt_comment_id = ""
             if yt_meta.get("first_comment"):
