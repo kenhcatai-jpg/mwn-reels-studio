@@ -304,8 +304,8 @@ def main() -> int:
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
 
     # Pre-flight auth checks
-    comp_acc2 = resolve_composio_key(channels.get("fw") or {"account_group": "acc2"})
-    drive_auth = get_gdrive_client(session, comp_acc2)
+    comp_drive = os.environ.get("COMPOSIO_API_KEY", "").strip()
+    drive_auth = get_gdrive_client(session, comp_drive)
     verify_drive_account(session, drive_auth)
 
     fb_page_id = ""
