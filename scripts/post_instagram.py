@@ -33,6 +33,8 @@ VN_TZ = timezone(timedelta(hours=7))
 
 CTA_LINE = "Full report & live U.S. alerts -> Link in bio (mwnwire.live)"
 
+IG_CAPTION_STYLES = ("question_hook", "stat_shock", "debate_split", "urgent_alert")
+
 ASSET_RE = re.compile(r"^(mwn|am|sr|ed)_(\d+)\.mp4$", re.IGNORECASE)
 URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
@@ -272,25 +274,86 @@ def select_ig_hashtags(candidate: dict) -> list[str]:
     return ["#USNews", "#BreakingNews", "#AmericaToday", "#PublicSafety", "#USAlerts"]
 
 
-def build_caption(candidate: dict) -> str:
+def load_ig_learning_context() -> dict:
+    ctx = {
+        "top_caption_style": "question_hook",
+        "top_categories": [],
+        "winning_topics": [],
+        "losing_patterns": [],
+    }
+    strat_path = Path("data/winning_strategy.json")
+    if strat_path.exists():
+        try:
+            strat = json.loads(strat_path.read_text(encoding="utf-8-sig"))
+            ig_ch = (strat.get("by_channel") or {}).get("instagram") or {}
+            glob = strat.get("global") or strat
+            top_cap = ig_ch.get("top_caption_style") or glob.get("top_caption_style")
+            if top_cap in IG_CAPTION_STYLES:
+                ctx["top_caption_style"] = top_cap
+            cats = ig_ch.get("top_categories") or glob.get("top_categories") or []
+            if isinstance(cats, list):
+                ctx["top_categories"] = [str(c).strip().lower() for c in cats if str(c).strip()]
+        except Exception:
+            pass
+    evo_path = Path("data/evolution_memory.json")
+    if evo_path.exists():
+        try:
+            evo = json.loads(evo_path.read_text(encoding="utf-8-sig"))
+            ig_evo = (evo.get("channels") or {}).get("instagram") or {}
+            if isinstance(ig_evo.get("winning_topics"), list):
+                ctx["winning_topics"] = [str(t).strip().lower() for t in ig_evo["winning_topics"] if len(str(t).strip()) >= 4]
+            if isinstance(ig_evo.get("losing_patterns"), list):
+                ctx["losing_patterns"] = [str(t).strip().lower() for t in ig_evo["losing_patterns"] if len(str(t).strip()) >= 4]
+        except Exception:
+            pass
+    return ctx
+
+
+def pick_ig_caption_style(learning_ctx: dict) -> str:
+    top = learning_ctx.get("top_caption_style")
+    if top in IG_CAPTION_STYLES and random.random() < 0.70:
+        return top
+    pool = [s for s in IG_CAPTION_STYLES if s != top] or list(IG_CAPTION_STYLES)
+    return random.choice(pool)
+
+
+def build_caption(candidate: dict, caption_style: str = "question_hook") -> str:
     title = clean_text(candidate.get("title") or "")
     hook = clean_text(candidate.get("hook") or "")
     narration = clean_text(candidate.get("hook_narration") or "")
 
-    lines = []
     lead = hook if len(hook) >= 20 else title
-    if lead:
-        lines.append(lead)
+    if not lead:
+        lead = "Breaking U.S. grid & public safety update."
+    detail = ""
     if narration and normalize_title(narration) != normalize_title(lead):
-        lines.append(narration)
+        detail = narration
     elif title and normalize_title(title) != normalize_title(lead):
-        lines.append(title)
+        detail = title
 
-    if not lines:
-        lines.append("Breaking U.S. grid & public safety update.")
+    if caption_style == "stat_shock":
+        body = [f"BREAKING: {lead}"]
+        if detail:
+            body.append(detail)
+        body.append("What stands out most to you here?")
+    elif caption_style == "debate_split":
+        body = [f"{lead} — Smart move or major mistake?"]
+        if detail:
+            body.append(detail)
+        body.append("Drop your take below.")
+    elif caption_style == "urgent_alert":
+        body = [f"⚠️ ALERT: {lead}"]
+        if detail:
+            body.append(detail)
+        body.append("Here is what U.S. households should watch next.")
+    else:  # question_hook
+        body = [lead]
+        if detail:
+            body.append(detail)
+        body.append("Most people missed the key detail here. What is your honest take?")
 
     tags = select_ig_hashtags(candidate)[:5]
-    caption = "\n".join(lines[:3]) + f"\n\n{CTA_LINE}\n\n" + " ".join(tags)
+    caption = "\n\n".join(body[:3]) + f"\n\n{CTA_LINE}\n\n" + " ".join(tags)
     return caption[:2100]
 
 
@@ -309,6 +372,7 @@ def select_candidates(
     posted_reels: list[dict],
     assets: list[dict],
     ig_source_queue: list[dict] | None = None,
+    learning_ctx: dict | None = None,
 ) -> list[dict]:
     posted_video_urls = set()
     posted_assets = set()
@@ -413,6 +477,15 @@ def select_candidates(
             score += 10.0
         elif cat == "Business":
             score += 5.0
+
+        if learning_ctx:
+            hay = f"{title} {rec.get('hook') or ''} {rec.get('hook_narration') or ''}".lower()
+            if cat and cat.lower() in (learning_ctx.get("top_categories") or []):
+                score += 8.0
+            if any(t in hay for t in (learning_ctx.get("winning_topics") or [])):
+                score += 6.0
+            if any(p in hay for p in (learning_ctx.get("losing_patterns") or [])):
+                score -= 4.0
 
         priority2.append({
             "priority": 2,
@@ -685,8 +758,9 @@ def main():
     else:
         print("[IG DRY-RUN] COMPOSIO_API_KEY not set; skipping Composio auth check.")
 
+    learning_ctx = load_ig_learning_context()
     assets = fetch_release_assets()
-    candidates = select_candidates(ig_posted, posted_reels, assets, ig_source_queue)
+    candidates = select_candidates(ig_posted, posted_reels, assets, ig_source_queue, learning_ctx=learning_ctx)
     if not candidates:
         print("[IG] No eligible new Reels found from Priority 1 (ig_source_queue) or Priority 2 (mwn/am/sr/ed).")
         return
@@ -707,8 +781,9 @@ def main():
 
     if args.dry_run:
         for idx, cand in enumerate(selected, 1):
-            caption = build_caption(cand)
-            print(f"\n[IG DRY-RUN #{idx}] priority={cand.get('priority')} | channel={cand['channel']} | score={cand['score']} | asset={cand['asset_name']}")
+            cap_style = pick_ig_caption_style(learning_ctx)
+            caption = build_caption(cand, caption_style=cap_style)
+            print(f"\n[IG DRY-RUN #{idx}] priority={cand.get('priority')} | channel={cand['channel']} | score={cand['score']} | caption_style={cap_style} | asset={cand['asset_name']}")
             print(f"[IG DRY-RUN #{idx}] video_url={cand['video_url']}")
             print(f"[IG DRY-RUN #{idx}] title={cand['title']}")
             with tempfile.TemporaryDirectory(prefix="ig_dryrun_") as tmpdir:
@@ -734,8 +809,9 @@ def main():
 
     published_any = False
     for cand in selected:
-        caption = build_caption(cand)
-        print(f"[IG] Publishing P{cand.get('priority')} {cand['asset_name']} ({cand['channel'].upper()}) -> @{username}")
+        cap_style = pick_ig_caption_style(learning_ctx)
+        caption = build_caption(cand, caption_style=cap_style)
+        print(f"[IG] Publishing P{cand.get('priority')} {cand['asset_name']} ({cand['channel'].upper()}, style={cap_style}) -> @{username}")
         try:
             with tempfile.TemporaryDirectory(prefix="ig_clean_") as tmpdir:
                 cleaned = prepare_clean_instagram_video(cand["video_url"], cand["asset_name"], Path(tmpdir))
@@ -772,6 +848,10 @@ def main():
                 "story_url": cand["story_url"],
                 "title": cand["title"],
                 "category": cand["category"],
+                "caption_style": cap_style,
+                "hook": cand.get("hook") or "",
+                "hook_narration": cand.get("hook_narration") or "",
+                "duration_sec": round(float(cleaned.get("clean_duration") or cand.get("duration_sec") or 0.0), 2),
                 "caption": caption,
                 "posted_at": datetime.now(timezone.utc).isoformat(),
             })

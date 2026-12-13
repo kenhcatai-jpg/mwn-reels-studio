@@ -15,6 +15,8 @@ from ops_rules import load_ops_rules
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
+TARGET_IG_USERNAME = "mwnwire"
+TARGET_IG_USER_ID = "29548820724745424"
 
 VALID_VARS = {"breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash", "daily_60s_brief"}
 VALID_PACINGS = {"fast_flash", "standard_news", "deep_teaser"}
@@ -93,7 +95,7 @@ def sanitize_evolution_entry(ck: str, entry: dict, ops_rules: dict) -> dict:
         for t in (hygiene.get("satellite_forbidden_terms") or ["MWN", "Meridian World News", "mwnwire", "BREAKING", "NEWS FLASH", "LIVE ALERT"])
         if str(t).strip()
     ]
-    is_sat = ck.strip().lower() != flagship
+    is_sat = ck.strip().lower() not in (flagship, "instagram")
     return {
         **entry,
         "winning_hooks": _clean_string_list(entry.get("winning_hooks") or [], 3, 140, is_sat, forbidden_terms),
@@ -228,6 +230,7 @@ def build_evolution_memory(
     ops_rules: dict | None = None,
     dry_run: bool = False,
     no_write: bool = False,
+    ig_scored_14d: list[dict] | None = None,
 ) -> dict:
     now_dt = datetime.now(timezone.utc)
     now_iso = now_dt.isoformat()
@@ -274,43 +277,46 @@ def build_evolution_memory(
             snap_by_channel[ck] = latest_map
 
     posted = load_all_posted_reels(data_dir)
-    all_chs = sorted(set(channels_cfg.keys()) | set(snap_by_channel.keys()))
+    all_chs = sorted(set(channels_cfg.keys()) | set(snap_by_channel.keys()) | ({"instagram"} if ig_scored_14d is not None else set()))
     out_channels: dict[str, dict] = {}
     ready_by_ch: dict[str, dict] = {}
 
     for ck in all_chs:
-        snap_map = snap_by_channel.get(ck) or {}
-        qualified: list[dict] = []
-        for p in posted:
-            if str(p.get("channel") or "").strip() != ck:
-                continue
-            pa = str(p.get("posted_at") or "").strip()
-            ts = _parse_iso_ts(pa)
-            if not ts:
-                continue
-            age_h = (now_ts - ts) / 3600.0
-            if not (EVOLUTION_MIN_AGE_HOURS <= age_h <= EVOLUTION_MAX_AGE_HOURS):
-                continue
-            cid = str(p.get("composite_id") or "").strip()
-            pid = str(p.get("post_id") or "").strip()
-            page_id = str(p.get("page_id") or "").strip()
-            snap = snap_map.get(cid) or snap_map.get(pid) or (snap_map.get(f"{page_id}_{pid}") if page_id and pid else None)
-            if not isinstance(snap, dict):
-                continue
-            reach = int(snap.get("reach") or 0)
-            views = int(snap.get("views") or 0)
-            engagement = int(snap.get("engagement") or 0)
-            score = round(views + 20.0 * engagement, 2)
-            qualified.append({
-                "title": p.get("title") or "",
-                "hook": p.get("hook") or "",
-                "hook_narration": p.get("hook_narration") or "",
-                "category": p.get("category") or "",
-                "reach": reach,
-                "views": views,
-                "engagement": engagement,
-                "score": score,
-            })
+        if ck == "instagram":
+            qualified = list(ig_scored_14d or [])
+        else:
+            snap_map = snap_by_channel.get(ck) or {}
+            qualified = []
+            for p in posted:
+                if str(p.get("channel") or "").strip() != ck:
+                    continue
+                pa = str(p.get("posted_at") or "").strip()
+                ts = _parse_iso_ts(pa)
+                if not ts:
+                    continue
+                age_h = (now_ts - ts) / 3600.0
+                if not (EVOLUTION_MIN_AGE_HOURS <= age_h <= EVOLUTION_MAX_AGE_HOURS):
+                    continue
+                cid = str(p.get("composite_id") or "").strip()
+                pid = str(p.get("post_id") or "").strip()
+                page_id = str(p.get("page_id") or "").strip()
+                snap = snap_map.get(cid) or snap_map.get(pid) or (snap_map.get(f"{page_id}_{pid}") if page_id and pid else None)
+                if not isinstance(snap, dict):
+                    continue
+                reach = int(snap.get("reach") or 0)
+                views = int(snap.get("views") or 0)
+                engagement = int(snap.get("engagement") or 0)
+                score = round(views + 20.0 * engagement, 2)
+                qualified.append({
+                    "title": p.get("title") or "",
+                    "hook": p.get("hook") or "",
+                    "hook_narration": p.get("hook_narration") or "",
+                    "category": p.get("category") or "",
+                    "reach": reach,
+                    "views": views,
+                    "engagement": engagement,
+                    "score": score,
+                })
 
         if len(qualified) < EVOLUTION_MIN_SAMPLES:
             prev_ch = prev_channels.get(ck)
@@ -944,6 +950,225 @@ def summarize_replies(reply_records: list[dict], default_style: str = "flip_ques
     }
 
 
+def _unwrap_mcp_text(resp: dict) -> dict:
+    if not isinstance(resp, dict):
+        return {}
+    try:
+        txt = resp.get("result", {}).get("content", [{}])[0].get("text")
+        if isinstance(txt, str) and txt.strip():
+            return json.loads(txt)
+    except Exception:
+        pass
+    return resp
+
+
+def mcp_exec_account(comp_key: str, tool_slug: str, arguments: dict, account: str = "", timeout: int = 60) -> dict:
+    item = {"tool_slug": tool_slug, "arguments": arguments}
+    if account:
+        item["account"] = account
+    return _post_mcp(
+        comp_key,
+        "COMPOSIO_MULTI_EXECUTE_TOOL",
+        {"sync_response_to_workbench": False, "tools": [item]},
+    )
+
+
+def _extract_composio_result(resp: dict) -> tuple[bool, dict, str]:
+    inner = _unwrap_mcp_text(resp)
+    results = inner.get("data", {}).get("results") or []
+    first = results[0] if results else {}
+    tool_resp = first.get("response") or {}
+    ok = bool(
+        tool_resp.get("successful") is True
+        or (first.get("successful") is True and not first.get("error"))
+        or (inner.get("successful") is True and not inner.get("error") and tool_resp.get("data"))
+    )
+    err = (
+        tool_resp.get("error")
+        or first.get("error")
+        or inner.get("error")
+        or json.dumps(inner)[:400]
+    )
+    return ok, (tool_resp.get("data") or {}), str(err)
+
+
+def resolve_instagram_account(comp_key: str) -> tuple[str, str, str]:
+    resp = _post_mcp(
+        comp_key,
+        "COMPOSIO_MANAGE_CONNECTIONS",
+        {"toolkits": [{"name": "instagram", "action": "list"}]},
+    )
+    inner = _unwrap_mcp_text(resp)
+    accounts = (
+        inner.get("data", {})
+        .get("results", {})
+        .get("instagram", {})
+        .get("accounts", [])
+    )
+    active = [a for a in accounts if isinstance(a, dict) and str(a.get("status", "")).lower() == "active"]
+    if not active:
+        raise RuntimeError(f"No active Instagram connection in Composio: {json.dumps(inner)[:300]}")
+
+    chosen = None
+    for acc in active:
+        u = acc.get("user_info") or {}
+        if (
+            (u.get("username") or "").lower() == TARGET_IG_USERNAME.lower()
+            or str(u.get("id") or "") == TARGET_IG_USER_ID
+        ):
+            chosen = acc
+            break
+    if not chosen:
+        chosen = next((a for a in active if a.get("is_default")), active[0])
+
+    account_id = str(chosen["id"])
+    uinfo = chosen.get("user_info") or {}
+    ig_user_id = str(uinfo.get("id") or TARGET_IG_USER_ID)
+    username = str(uinfo.get("username") or TARGET_IG_USERNAME)
+
+    info_resp = mcp_exec_account(comp_key, "INSTAGRAM_GET_USER_INFO", {"ig_user_id": "me"}, account=account_id)
+    ok, data, _ = _extract_composio_result(info_resp)
+    if ok and isinstance(data, dict):
+        ig_user_id = str(data.get("id") or data.get("user_id") or ig_user_id)
+        username = str(data.get("username") or username)
+    return account_id, ig_user_id, username
+
+
+def fetch_ig_reel_metrics(comp_key: str, account_id: str, item: dict) -> dict:
+    media_id = str(item.get("ig_media_id") or "").strip()
+    duration_sec = float(item.get("duration_sec") or 0.0)
+    metrics = {
+        "views": 0,
+        "unique_views": 0,
+        "initial_plays": 0,
+        "replays": 0,
+        "views_3s": 0,
+        "views_15s": 0,
+        "avg_watch_ms": 0,
+        "total_watch_ms": 0,
+        "clicks": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "duration_sec": duration_sec,
+    }
+    if not comp_key or not account_id or not media_id:
+        return metrics
+
+    for metric_list in (
+        ["views", "reach", "likes", "comments", "shares", "saved", "ig_reels_avg_watch_time", "ig_reels_video_view_total_time"],
+        ["views", "reach", "likes", "comments", "shares", "saved"],
+    ):
+        try:
+            resp = mcp_exec_account(
+                comp_key,
+                "INSTAGRAM_GET_IG_MEDIA_INSIGHTS",
+                {"ig_media_id": media_id, "metric": metric_list},
+                account=account_id,
+            )
+            ok, data, _ = _extract_composio_result(resp)
+            if not ok:
+                continue
+            imap = {}
+            for row in (data.get("data") or []):
+                name = row.get("name")
+                vals = row.get("values") or []
+                if name and vals:
+                    imap[name] = int(vals[-1].get("value") or 0)
+            metrics["views"] = imap.get("views", 0)
+            metrics["unique_views"] = imap.get("reach", 0)
+            metrics["initial_plays"] = metrics["views"]
+            metrics["likes"] = imap.get("likes", 0)
+            metrics["comments"] = imap.get("comments", 0)
+            metrics["shares"] = imap.get("shares", 0)
+            metrics["saved"] = imap.get("saved", 0)
+            metrics["clicks"] = metrics["shares"] + metrics["saved"]
+            metrics["avg_watch_ms"] = imap.get("ig_reels_avg_watch_time", 0)
+            metrics["total_watch_ms"] = imap.get("ig_reels_video_view_total_time", 0)
+            break
+        except Exception:
+            continue
+    return metrics
+
+
+def fetch_ig_reply_performance(
+    comp_key: str,
+    account_id: str,
+    own_username: str,
+    replied_items: list,
+    dry_run: bool = False,
+    max_age_hours: float = 168.0,
+    max_items: int = 60,
+) -> list[dict]:
+    now_ts = datetime.now(timezone.utc).timestamp()
+    recent = []
+    for item in replied_items:
+        if not isinstance(item, dict):
+            continue
+        cid = str(item.get("comment_id") or "")
+        if item.get("platform") != "instagram" and not cid.startswith("ig:"):
+            continue
+        r_style = item.get("reply_style", "")
+        if r_style not in VALID_REPLY_STYLES:
+            continue
+        r_ts = _parse_iso_ts(item.get("replied_at", ""))
+        if r_ts and (now_ts - r_ts) / 3600.0 > max_age_hours:
+            continue
+        recent.append((item, r_ts))
+
+    results = []
+    for item, r_ts in recent[-max_items:]:
+        comment_id = str(item.get("comment_id") or "")
+        raw_cid = comment_id[3:] if comment_id.startswith("ig:") else comment_id
+        reply_id = str(item.get("reply_id") or "")
+        reactions = 0
+        reply_backs = 0
+        seen_sub_ids: set[str] = set()
+
+        if not dry_run and comp_key and account_id and raw_cid:
+            try:
+                resp = mcp_exec_account(
+                    comp_key,
+                    "INSTAGRAM_GET_IG_COMMENT_REPLIES",
+                    {"ig_comment_id": raw_cid, "fields": "id,text,username,timestamp,like_count,from", "limit": 25},
+                    account=account_id,
+                )
+                ok, data, _ = _extract_composio_result(resp)
+                if ok:
+                    for sc in (data.get("data") or []):
+                        sid = str(sc.get("id") or "")
+                        if not sid:
+                            continue
+                        if sid == reply_id:
+                            reactions += int(sc.get("like_count") or 0)
+                            continue
+                        uname = str(sc.get("username") or (sc.get("from") or {}).get("username") or "").strip().lower()
+                        sc_ts = _parse_iso_ts(sc.get("timestamp", ""))
+                        if (
+                            sid not in seen_sub_ids
+                            and (not uname or uname != own_username.lower())
+                            and (not r_ts or not sc_ts or sc_ts >= r_ts)
+                        ):
+                            seen_sub_ids.add(sid)
+                            reply_backs += 1
+            except Exception as exc:
+                print(f"[TOP3][IG REPLY WARN] cid={raw_cid}: {str(exc)[:140]}")
+
+        reply_score = round(reply_backs * 5.0 + reactions * 2.0, 2)
+        results.append({
+            "channel": "instagram",
+            "reply_style": item.get("reply_style", ""),
+            "reply_text": (item.get("reply_text") or "").strip(),
+            "reply_id": reply_id,
+            "comment_id": comment_id,
+            "reactions": reactions,
+            "reply_backs": reply_backs,
+            "reply_score": reply_score,
+        })
+    return results
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -996,7 +1221,14 @@ def main():
 
     if not candidates:
         print("No active-channel posted Reels in the 6h-7d evaluation window.")
-        build_evolution_memory(Path("data"), channels_cfg=channels_cfg, ops_rules=ops_rules, dry_run=args.dry_run, no_write=args.no_write)
+        build_evolution_memory(
+        Path("data"),
+        channels_cfg=channels_cfg,
+        ops_rules=ops_rules,
+        dry_run=args.dry_run,
+        no_write=args.no_write,
+        ig_scored_14d=ig_scored_14d,
+    )
         return
 
     try:
@@ -1064,6 +1296,78 @@ def main():
     default_reply_style = strat.get("top_reply_style") if strat.get("top_reply_style") in VALID_REPLY_STYLES else "flip_question"
     global_reply_sum = summarize_replies(reply_records, default_reply_style)
 
+    # Instagram (@mwnwire) isolated metrics & reply learning (never affects FB global)
+    ig_scored: list[dict] = []
+    ig_scored_14d: list[dict] = []
+    ig_reply_records: list[dict] = []
+    ig_posted_path = Path("data/ig_posted.json")
+    ig_posted_items: list[dict] = []
+    if ig_posted_path.exists():
+        try:
+            loaded_ig = json.loads(ig_posted_path.read_text(encoding="utf-8-sig"))
+            if isinstance(loaded_ig, list):
+                ig_posted_items = [x for x in loaded_ig if isinstance(x, dict)]
+        except Exception:
+            ig_posted_items = []
+
+    ig_comp_key = (os.environ.get("IG_COMPOSIO_API_KEY") or comp_key).strip()
+    ig_account_id, ig_own_username = "", TARGET_IG_USERNAME
+    if ig_comp_key and not args.dry_run:
+        try:
+            ig_account_id, _, ig_own_username = resolve_instagram_account(ig_comp_key)
+        except Exception as exc:
+            print(f"[TOP3][IG WARN] Could not resolve @mwnwire account: {str(exc)[:180]}")
+
+    ig_metrics_cache: dict[str, dict] = {}
+    for item in ig_posted_items[-60:]:
+        mid = str(item.get("ig_media_id") or "").strip()
+        if not mid:
+            continue
+        age_h = (now_ts - _parse_iso_ts(item.get("posted_at") or "")) / 3600.0
+        if age_h <= 0 or age_h > EVOLUTION_MAX_AGE_HOURS:
+            continue
+        if args.dry_run or not ig_comp_key or not ig_account_id:
+            m_ig = {
+                "views": 0, "unique_views": 0, "initial_plays": 0, "replays": 0,
+                "views_3s": 0, "views_15s": 0, "avg_watch_ms": 0, "total_watch_ms": 0,
+                "clicks": 0, "likes": 0, "comments": 0, "shares": 0, "saved": 0,
+                "duration_sec": float(item.get("duration_sec") or 0.0),
+            }
+        else:
+            m_ig = fetch_ig_reel_metrics(ig_comp_key, ig_account_id, item)
+        ig_metrics_cache[mid] = m_ig
+        sc_ig = compute_scores(m_ig)
+        if 6.0 <= age_h <= 168.0:
+            ig_scored.append({
+                **item,
+                **m_ig,
+                **sc_ig,
+                "channel": "instagram",
+                "hook": item.get("hook") or "",
+                "hook_narration": item.get("hook_narration") or "",
+                "caption_style": item.get("caption_style") or "",
+                "age_hours": round(age_h, 1),
+            })
+        if EVOLUTION_MIN_AGE_HOURS <= age_h <= EVOLUTION_MAX_AGE_HOURS:
+            eng = int(m_ig["likes"] + m_ig["comments"] + m_ig["shares"] + m_ig["saved"])
+            ig_scored_14d.append({
+                "title": item.get("title") or "",
+                "hook": item.get("hook") or "",
+                "hook_narration": item.get("hook_narration") or "",
+                "category": item.get("category") or "",
+                "reach": int(m_ig["unique_views"]),
+                "views": int(m_ig["views"]),
+                "engagement": eng,
+                "score": round(m_ig["views"] + 20.0 * eng, 2),
+            })
+
+    try:
+        ig_reply_records = fetch_ig_reply_performance(
+            ig_comp_key, ig_account_id, ig_own_username, replied_items, dry_run=args.dry_run
+        )
+    except Exception as exc:
+        print(f"[TOP3][IG REPLY WARN] {str(exc)[:180]}")
+
     global_summary = {**summarize_group(scored, valid_caps, valid_coms, defaults), **global_reply_sum}
     by_channel = {}
     all_chs = sorted({x["channel"] for x in scored} | {r["channel"] for r in reply_records if r.get("channel")})
@@ -1073,6 +1377,12 @@ def main():
         ch_base = summarize_group(ch_items, valid_caps, valid_coms, defaults) if ch_items else {"sample_size": 0}
         ch_rep = summarize_replies(ch_replies, global_reply_sum["top_reply_style"])
         by_channel[ck] = {**ch_base, **ch_rep}
+
+    if ig_scored or ig_reply_records:
+        prev_ig_style = ((strat.get("by_channel") or {}).get("instagram") or {}).get("top_reply_style") or default_reply_style
+        ig_base = summarize_group(ig_scored, valid_caps, valid_coms, defaults) if ig_scored else {"sample_size": 0}
+        ig_rep = summarize_replies(ig_reply_records, prev_ig_style)
+        by_channel["instagram"] = {**ig_base, **ig_rep}
 
     strat["updated_at"] = datetime.now(timezone.utc).isoformat()
     strat["window_hours"] = [18, 168]
@@ -1128,6 +1438,22 @@ def main():
             f"| {i} | `{t['channel'].upper()}` | {t['title'][:60]} | {t['views']} | {ret_pct} | {avg_s} | {watch_pct} | {t['likes']} | {t['comments']} | **{t['score']}** |"
         )
 
+    if ig_scored:
+        ig_top3 = sorted(ig_scored, key=lambda x: x["score"], reverse=True)[:3]
+        lines += [
+            "",
+            "## Instagram (@mwnwire) Top 3 Reels",
+            "",
+            "| # | Title | Views | Reach | Avg Watch | Likes | Comments | Shares+Saved | Score |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for i, t in enumerate(ig_top3, 1):
+            avg_s = f"{t['avg_watch_s']:.1f}s" if t.get("avg_watch_s") else "-"
+            lines.append(
+                f"| {i} | {(t.get('title') or '')[:60]} | {t.get('views', 0)} | {t.get('unique_views', 0)} | {avg_s} | "
+                f"{t.get('likes', 0)} | {t.get('comments', 0)} | {t.get('clicks', 0)} | **{t.get('score', 0)}** |"
+            )
+
     lines += ["", "## Per-Channel Strategy Breakdown", ""]
     for ck, ch_sum in by_channel.items():
         lines.append(
@@ -1159,7 +1485,7 @@ def main():
     ]
     for ck in sorted(by_channel.keys()):
         ch_sum = by_channel[ck]
-        ch_items = [x for x in scored if x["channel"] == ck]
+        ch_items = ig_scored if ck == "instagram" else [x for x in scored if x["channel"] == ck]
         n_items = len(ch_items)
         avg_views = round(sum(int(x.get("views") or 0) for x in ch_items) / n_items, 1) if n_items else 0.0
         if n_items == 0:
@@ -1190,7 +1516,14 @@ def main():
         Path("reports").mkdir(exist_ok=True)
         Path("reports/top3_latest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    build_evolution_memory(Path("data"), channels_cfg=channels_cfg, ops_rules=ops_rules, dry_run=args.dry_run, no_write=args.no_write)
+    build_evolution_memory(
+        Path("data"),
+        channels_cfg=channels_cfg,
+        ops_rules=ops_rules,
+        dry_run=args.dry_run,
+        no_write=args.no_write,
+        ig_scored_14d=ig_scored_14d,
+    )
 
     print(
         f"Top-3 analysis done (n={len(scored)}, window={window_note}). "

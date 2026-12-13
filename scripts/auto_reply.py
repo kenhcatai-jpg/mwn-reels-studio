@@ -44,7 +44,7 @@ COMP_URL = "https://connect.composio.dev/mcp"
 BSKY_PDS = "https://bsky.social/xrpc"
 GEMINI_KEYS = list(dict.fromkeys(k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()))
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.1-flash-lite-preview", "gemini-2.5-flash"]))
 KEY_IDX = {m: 0 for m in GEMINI_MODELS}
 
 OWN_PAGE_IDS = (
@@ -97,7 +97,7 @@ FORBIDDEN_URL_TOKENS = ("http://", "https://", "www.", "mwnwire.live", "elesurvi
 TARGET_IG_USERNAME = "mwnwire"
 TARGET_IG_USER_ID = "29548820724745424"
 IG_MAX_REELS_SCAN = 10
-IG_MAX_REPLIES_PER_DAY = 4
+IG_MAX_REPLIES_PER_DAY = 8
 IG_MAX_REPLIES_PER_RUN = 3
 IG_URL_DOMAIN_RE = re.compile(
     r"(https?://|www\.|\b[a-z0-9-]+\.(?:com|net|org|live|io|gov|edu|co|us|me|ly)\b)",
@@ -833,6 +833,8 @@ def ai_write_ig_reply(
     reader_comment: str,
     reply_style: str = "flip_question",
     story_context: str = "",
+    top_replies: list | None = None,
+    avoid_replies: list | None = None,
 ) -> str | None:
     if not GEMINI_KEYS:
         print("[AI WARN] No Gemini API keys configured.")
@@ -844,7 +846,9 @@ def ai_write_ig_reply(
         + (f"Reply Voice Directive: {REPLY_VOICE_DIRECTIVE}\n" if REPLY_VOICE_DIRECTIVE else "")
         + "Write a brief, natural reply directly answering a reader's comment under our Instagram Reel.\n"
         + f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"
-        "STRICT RULES:\n"
+        + (f"Recent Instagram replies that sparked viewer reply-backs/likes (match this natural energy, NEVER copy verbatim): {top_replies[:3]}\n" if top_replies else "")
+        + (f"Instagram replies that got ZERO engagement (AVOID this tone): {avoid_replies[:2]}\n" if avoid_replies else "")
+        + "STRICT RULES:\n"
         "- 1 to 2 short English sentences maximum (<= 200 characters total; <= 120 chars for Short Human).\n"
         "- Directly address the reader's question or point.\n"
         "- Sound like a real human journalist—NEVER use AI clichés ('Thanks for sharing!', 'Great point!', 'Interesting perspective!', 'Well said!').\n"
@@ -1066,6 +1070,8 @@ def process_instagram(comp_key: str, seen: set[str], seen_list: list, mark_seen,
                 msg,
                 reply_style=r_style,
                 story_context=cand.get("story_context", ""),
+                top_replies=ch_strat.get("top_replies"),
+                avoid_replies=ch_strat.get("avoid_replies"),
             )
             if not reply_txt:
                 print(f"[IG AI SKIP] {msg[:60]}")
