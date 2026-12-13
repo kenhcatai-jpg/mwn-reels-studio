@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-14T01:41:34+07:00",
+  "updated_at": "2026-12-14T02:11:35+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 178,
+    "ttfb_ms": 233,
     "seo_score": 100,
     "published_articles": 366,
     "sitemap_urls": 362,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 178
+        "ms": 233
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 219,
+        "ms": 251,
         "detail": "362 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 116
+        "ms": 234
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 121,
+        "ms": 252,
         "detail": "20 mục"
       },
       {
@@ -136,7 +136,7 @@
     {
       "date": "2026-12-14",
       "status_code": 200,
-      "ttfb_ms": 178,
+      "ttfb_ms": 233,
       "seo_score": 100,
       "published_articles": 366,
       "sitemap_urls": 362
@@ -602,8 +602,8 @@
       },
       {
         "date": "2026-12-14",
-        "visits": 1,
-        "pageviews": 1
+        "visits": 6,
+        "pageviews": 6
       }
     ],
     "fb_daily": [
@@ -661,7 +661,7 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 4
+        "visits": 6
       }
     ],
     "channels": [
@@ -671,11 +671,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 155
+        "visits": 159
       },
       {
         "name": "Direct",
-        "visits": 71
+        "visits": 72
       },
       {
         "name": "Referral",
@@ -691,7 +691,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 71
+        "visits": 72
       },
       {
         "source": "Google",
@@ -701,7 +701,7 @@
       {
         "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
-        "visits": 17
+        "visits": 19
       },
       {
         "source": "fb_agw",
@@ -739,19 +739,19 @@
         "visits": 2
       },
       {
-        "source": "bing.com",
-        "channel": "Organic Search",
-        "visits": 1
+        "source": "fb_fw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 2
       }
     ],
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 56
+        "visits": 57
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 230
+        "visits": 234
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -762,12 +762,12 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 146
+        "visits": 147
       },
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 63
+        "visits": 67
       },
       {
         "code": "SE",
@@ -830,7 +830,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 31,
+        "views": 32,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -844,6 +844,12 @@
         "title": "Lawsuit Challenges Extra Testing Time for Disabled Students in Law School — MWN",
         "views": 5,
         "url": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html"
+      },
+      {
+        "path": "/articles/why-the-spacex-tesla-merger-fell-apart-8a0b86.html",
+        "title": "Why the SpaceX-Tesla merger fell apart — MWN",
+        "views": 4,
+        "url": "https://mwnwire.live/articles/why-the-spacex-tesla-merger-fell-apart-8a0b86.html"
       },
       {
         "path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
@@ -886,12 +892,6 @@
         "title": "One of the biggest meteor showers of the year peaks Sunday. Here's how to see it — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/one-of-the-biggest-meteor-showers-of-the-year-peaks-sunday-here-3cec52.html"
-      },
-      {
-        "path": "/articles/most-data-centers-planned-in-texas-have-no-end-use-customer-unde-b1f9e2.html",
-        "title": "Most data centers planned in Texas ‘have no end-use customer under contract’ — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/most-data-centers-planned-in-texas-have-no-end-use-customer-unde-b1f9e2.html"
       }
     ]
   },
@@ -899,12 +899,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-14T01:41:53+07:00",
+    "updated_at": "2026-12-14T02:11:51+07:00",
     "summary": {
-      "total_views": 301,
-      "total_sessions": 274,
+      "total_views": 302,
+      "total_sessions": 275,
       "total_engaged_sessions": 118,
-      "avg_session_duration_sec": 34.86,
+      "avg_session_duration_sec": 34.77,
       "scroll_events": 92,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -1256,7 +1256,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 56,
+        "sessions": 57,
         "engaged_sessions": 13
       },
       {

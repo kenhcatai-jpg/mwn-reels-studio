@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-14T01:41:53+07:00",
+  "updated_at": "2026-12-14T02:11:51+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 301,
-    "total_sessions": 274,
+    "total_views": 302,
+    "total_sessions": 275,
     "total_engaged_sessions": 118,
-    "avg_session_duration_sec": 34.86,
+    "avg_session_duration_sec": 34.77,
     "scroll_events": 92,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -1126,6 +1126,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/one-of-the-biggest-meteor-showers-of-the-year-peaks-sunday-here-3cec52.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 9.28,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1496,10 +1509,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 37,
+      "sessions": 38,
       "engaged_sessions": 27,
-      "avg_duration_sec": 22.06,
-      "event_count": 172,
+      "avg_duration_sec": 21.73,
+      "event_count": 177,
       "conversions": 0
     },
     {
@@ -1641,7 +1654,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 56,
+      "sessions": 57,
       "engaged_sessions": 13
     },
     {
