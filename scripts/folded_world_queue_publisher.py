@@ -47,6 +47,7 @@ from fb_graphicnovel_queue_publisher import (  # noqa: E402
     composio_mcp_call,
     drive_delete_folder,
     drive_download_bytes,
+    drive_list_files,
     drive_stream_to_file,
     find_queue_folder_id,
     get_gdrive_client,
@@ -453,11 +454,34 @@ def run_apply_drive_thumbnail(
     yt_video_id: str,
     fb_post_id: str,
     delete_on_both_ok: bool = True,
+    queue_folder_id: str = "",
 ) -> int:
     """Download a cover image from Google Drive, apply to YouTube + Facebook, and delete from Drive on dual success."""
     comp_drive = os.environ.get("COMPOSIO_API_KEY", "").strip()
     drive_auth = get_gdrive_client(session, comp_drive)
     verify_drive_account(session, drive_auth)
+
+    if "." in file_id:
+        orig_name = file_id
+        safe_name = orig_name.replace("'", "\\'")
+        folder_id = queue_folder_id or os.environ.get("GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID") or DEFAULT_QUEUE_FOLDER_ID
+        found = drive_list_files(
+            session,
+            drive_auth,
+            f"'{folder_id}' in parents and name = '{safe_name}' and trashed = false",
+            order_by="modifiedTime desc",
+        )
+        if not found:
+            found = drive_list_files(
+                session,
+                drive_auth,
+                f"name = '{safe_name}' and trashed = false",
+                order_by="modifiedTime desc",
+            )
+        if not found:
+            raise RuntimeError(f"Drive thumbnail file '{orig_name}' not found in FoldedWorld_Queue ({folder_id})")
+        file_id = str(found[0]["id"])
+        print(f"[APPLY THUMB] Resolved '{orig_name}' -> file_id={file_id}")
 
     thumb_bytes = drive_download_bytes(session, drive_auth, file_id)
     if not thumb_bytes or len(thumb_bytes) > MAX_THUMBNAIL_BYTES:
@@ -708,6 +732,7 @@ def main() -> int:
             yt_id,
             fb_id,
             delete_on_both_ok=not args.keep_drive_thumb,
+            queue_folder_id=args.queue_folder_id,
         )
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
 
