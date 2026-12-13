@@ -227,6 +227,8 @@ def build_fb_comment(
         if nolink_custom:
             return sanitize_caption(nolink_custom), "", False
         stripped = sanitize_caption(raw_comment)
+        if not stripped or stripped.endswith(":"):
+            return "", "", False
         return stripped, "", False
 
     if not raw_url:
@@ -539,6 +541,131 @@ def run_apply_drive_thumbnail(
     return 0 if (yt_result.get("ok") and fb_result.get("ok") and (not delete_on_both_ok or drive_deleted)) else 1
 
 
+def run_fix_fb_comment(session: requests.Session, target_post_id: str) -> int:
+    channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    fw_cfg = channels.get("fw") or {}
+    comp_key = resolve_composio_key("fw", channels)
+    page_id = str(fw_cfg.get("page_id") or "").strip()
+    if not comp_key or not page_id:
+        raise RuntimeError("Missing Composio key or page_id for fw in channels.json")
+
+    episodes = load_episodes_log(EPISODES_LOG_PATH)
+    if not episodes:
+        raise RuntimeError("No episodes found in data/folded_world_episodes.json")
+    if target_post_id.lower() in {"", "latest"}:
+        ep = episodes[-1]
+    else:
+        matches = [item for item in episodes if str(item.get("fb_post_id") or "").strip() == target_post_id]
+        if not matches:
+            raise RuntimeError(f"Episode with fb_post_id={target_post_id} not found in data/folded_world_episodes.json")
+        ep = matches[-1]
+
+    post_id = str(ep.get("fb_post_id") or "").strip()
+    old_comment_id = str(ep.get("fb_comment_id") or "").strip()
+    raw_url = str(ep.get("article_url") or "").strip()
+    if not post_id or not raw_url:
+        raise RuntimeError(f"Episode {ep.get('episode')} missing fb_post_id or article_url")
+
+    utm_url = ensure_utm(raw_url, source="fb_fw", medium="social", campaign="fb_fw")
+    if not check_url_http_200(session, utm_url):
+        raise RuntimeError(f"Article URL did not return HTTP 200: {utm_url}")
+
+    posted_log_path = get_posted_log_path("acc2", Path("data"))
+    posted_records = json.loads(posted_log_path.read_text(encoding="utf-8")) if posted_log_path.exists() else []
+    matched_record = None
+    for rec in posted_records:
+        if isinstance(rec, dict) and str(rec.get("post_id") or "").strip() == post_id:
+            matched_record = rec
+
+    existing_text = str(
+        (matched_record or {}).get("first_comment_text") or "Full financial breakdown and reporting context here:"
+    ).strip()
+    if utm_url in existing_text:
+        new_message = existing_text
+    elif existing_text.endswith(":"):
+        new_message = f"{existing_text} {utm_url}"
+    else:
+        new_message = f"{existing_text}\n\n{utm_url}"
+
+    pages_res = composio_mcp_call(session, comp_key, "FACEBOOK_LIST_MANAGED_PAGES", {})
+    raw_pages = (((pages_res.get("data") or {}).get("results") or [{}])[0].get("response") or {}).get("data") or {}
+    pages = raw_pages.get("data") or [] if isinstance(raw_pages, dict) else (raw_pages if isinstance(raw_pages, list) else [])
+    page_token = ""
+    for p in pages:
+        if str(p.get("id") or "").strip() == page_id:
+            page_token = str(p.get("access_token") or "").strip()
+            break
+    if not page_token:
+        raise RuntimeError(f"Could not resolve Page Access Token for page_id={page_id}")
+
+    mode = "reposted"
+    final_comment_id = ""
+    if old_comment_id:
+        edit_resp = session.post(
+            f"https://graph.facebook.com/v22.0/{old_comment_id}",
+            data={"message": new_message, "access_token": page_token},
+            timeout=30,
+        )
+        if edit_resp.status_code == 200:
+            mode = "edited"
+            final_comment_id = old_comment_id
+        else:
+            session.delete(
+                f"https://graph.facebook.com/v22.0/{old_comment_id}",
+                params={"access_token": page_token},
+                timeout=30,
+            )
+
+    if not final_comment_id:
+        post_resp = session.post(
+            f"https://graph.facebook.com/v22.0/{post_id}/comments",
+            data={"message": new_message, "access_token": page_token},
+            timeout=30,
+        )
+        if post_resp.status_code != 200:
+            raise RuntimeError(f"Facebook comment repost failed ({post_resp.status_code}): {post_resp.text[:300]}")
+        final_comment_id = str(post_resp.json().get("id") or "").strip()
+
+    verify_resp = session.get(
+        f"https://graph.facebook.com/v22.0/{final_comment_id}",
+        params={"fields": "id,message", "access_token": page_token},
+        timeout=30,
+    )
+    if verify_resp.status_code != 200:
+        raise RuntimeError(f"Facebook comment verify failed ({verify_resp.status_code}): {verify_resp.text[:300]}")
+    verified_message = str(verify_resp.json().get("message") or "")
+    if utm_url not in verified_message:
+        raise RuntimeError(f"Verified comment missing UTM URL: {verified_message}")
+
+    ep["fb_comment_id"] = final_comment_id
+    ep["article_url"] = utm_url
+    save_episode_record(ep, EPISODES_LOG_PATH)
+
+    if matched_record is not None:
+        matched_record["article_url"] = utm_url
+        matched_record["first_comment_text"] = new_message
+        matched_record["has_link"] = True
+        posted_log_path.write_text(json.dumps(posted_records, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    out = {
+        "status": "ok",
+        "mode": mode,
+        "post_id": post_id,
+        "comment_id": final_comment_id,
+        "verified_message": verified_message,
+        "timestamp": utc_now_iso(),
+    }
+    emit_json_result(out)
+    write_step_summary(
+        f"### Folded World — Fix Facebook Comment #1\n"
+        f"- **Mode:** `{mode}`\n"
+        f"- **Post ID:** `{post_id}`\n"
+        f"- **Comment ID:** `{final_comment_id}`\n"
+        f"- **Verified Message:** {verified_message}"
+    )
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dual-platform Folded World Queue Publisher (FB Reels + YT Shorts).")
     ap.add_argument("--queue-folder-name", default="FoldedWorld_Queue")
@@ -552,9 +679,12 @@ def main() -> int:
     ap.add_argument("--thumb-yt-video-id", default="", help="Target YouTube video ID for --apply-drive-thumb-file-id")
     ap.add_argument("--thumb-fb-post-id", default="", help="Target Facebook post ID for --apply-drive-thumb-file-id")
     ap.add_argument("--keep-drive-thumb", action="store_true", help="Do not delete Drive thumbnail file after success")
+    ap.add_argument("--fix-fb-comment-post-id", default="", help="Fix/update FB Comment #1 with article link for post_id (or 'latest')")
     args = ap.parse_args()
 
     session = requests.Session()
+    if args.fix_fb_comment_post_id.strip():
+        return run_fix_fb_comment(session, args.fix_fb_comment_post_id.strip())
     if args.test_thumbnail_latest:
         return run_test_thumbnail_latest(session)
     if args.apply_drive_thumb_file_id.strip():

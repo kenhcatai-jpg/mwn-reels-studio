@@ -51,6 +51,11 @@ on:
         type: string
         default: ""
         required: false
+      fix_fb_comment_post_id:
+        description: "Fix/update FB Comment #1 with article link for given post_id (or 'latest')"
+        type: string
+        default: ""
+        required: false
 
 concurrency:
   group: mwn-folded-world-queue
@@ -85,7 +90,10 @@ jobs:
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID: ${{ vars.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID || secrets.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID }}
         run: |
-          if [ -n "${{ inputs.thumb_file_id }}" ]; then
+          if [ -n "${{ inputs.fix_fb_comment_post_id }}" ]; then
+            python3 scripts/folded_world_queue_publisher.py \
+              --fix-fb-comment-post-id "${{ inputs.fix_fb_comment_post_id }}"
+          elif [ -n "${{ inputs.thumb_file_id }}" ]; then
             python3 scripts/folded_world_queue_publisher.py \
               --apply-drive-thumb-file-id "${{ inputs.thumb_file_id }}" \
               --thumb-yt-video-id "${{ inputs.thumb_yt_video_id }}" \

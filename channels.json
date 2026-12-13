@@ -373,7 +373,7 @@
     "cta_line": "Follow Folded World for daily 60-second paper explainers",
     "ramp_schedule": {
       "start_date": "2026-12-13",
-      "nolink_warmup_days": 7
+      "nolink_warmup_days": 0
     }
   },
   "ss": {
