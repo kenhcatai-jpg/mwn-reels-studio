@@ -544,7 +544,7 @@ def run_apply_drive_thumbnail(
 def run_fix_fb_comment(session: requests.Session, target_post_id: str) -> int:
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     fw_cfg = channels.get("fw") or {}
-    comp_key = resolve_composio_key("fw", channels)
+    comp_key = resolve_composio_key(fw_cfg)
     page_id = str(fw_cfg.get("page_id") or "").strip()
     if not comp_key or not page_id:
         raise RuntimeError("Missing Composio key or page_id for fw in channels.json")
