@@ -1,0 +1,954 @@
+#!/usr/bin/env python3
+"""
+Automated Rolling B-Roll Pool Sync for MWN Reels Studio.
+
+Maintains a clean, pre-vetted B-roll pool on Google Drive inside
+MWN_YouTube_Queue/BROLL_Pool with 5 subfolders:
+  - weather (target 20)
+  - grid_blackout (target 20)
+  - tech_ai (target 15)
+  - us_policy_city (target 15)
+  - noaa_nasa_live (1 daily NOAA GOES-19 CONUS GeoColor + up to 8 NASA assets)
+
+Steps per run:
+1. Authenticate to Google Drive using GDRIVE_* OAuth2 credentials.
+2. Locate or create BROLL_Pool and its 5 category subfolders.
+3. Read briefing_state.json (for used_media_files / rejected_broll_clips) and
+   existing pool_manifest.json (to preserve metadata).
+4. Delete any files in BROLL_Pool whose ID or media_id/name appears in
+   used_media_files or rejected_broll_clips.
+5. Refresh noaa_goes19_conus_latest.jpg and replenish deficits round-robin
+   up to --max-new-clips (default 20).
+6. Write/overwrite pool_manifest.json in BROLL_Pool and emit structured summary.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+import os
+import re
+import sys
+import urllib.parse
+from datetime import datetime, timezone
+from typing import Any
+
+import requests
+from PIL import Image
+
+GDRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
+GDRIVE_UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
+GDRIVE_ABOUT_URL = "https://www.googleapis.com/drive/v3/about"
+OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+FOLDER_MIME = "application/vnd.google-apps.folder"
+
+UA = "Mozilla/5.0 (compatible; MWN-Broll-Pool-Sync/1.0)"
+MAX_FILE_BYTES = 15 * 1024 * 1024  # 15 MB
+MIN_VIDEO_BYTES = 50 * 1024        # 50 KB
+MIN_IMAGE_BYTES = 20 * 1024        # 20 KB
+MIN_WIDTH_PX = 1080
+
+CATEGORIES = [
+    "weather",
+    "grid_blackout",
+    "tech_ai",
+    "us_policy_city",
+    "noaa_nasa_live",
+]
+
+CATEGORY_TARGETS = {
+    "weather": 20,
+    "grid_blackout": 20,
+    "tech_ai": 15,
+    "us_policy_city": 15,
+    "noaa_nasa_live": 8,  # NASA assets (excludes daily noaa_goes19_conus_latest.jpg)
+}
+
+CATEGORY_QUERIES = {
+    "weather": [
+        "dark storm clouds",
+        "lightning storm night",
+        "heavy rain street night",
+        "flood water storm",
+        "blizzard snow storm",
+        "hurricane dark sky",
+    ],
+    "grid_blackout": [
+        "power lines sunset dark",
+        "electrical substation",
+        "city skyline night",
+        "flashlight dark candle",
+        "power plant night",
+        "electric tower storm",
+    ],
+    "tech_ai": [
+        "server room dark",
+        "data center",
+        "network cables server",
+        "microchip circuit closeup",
+        "fiber optic telecom",
+        "computer hardware dark",
+    ],
+    "us_policy_city": [
+        "american city skyline night",
+        "highway traffic night",
+        "bridge infrastructure city",
+        "washington capitol building",
+        "shipping port cargo night",
+        "downtown skyscrapers dusk",
+    ],
+    "noaa_nasa_live": [
+        "Earth at Night",
+        "hurricane from ISS",
+        "storm from space ISS",
+        "El Nino climate",
+        "North America city lights night",
+    ],
+}
+
+REJECT_KEYWORDS = {
+    "cartoon", "animation", "animated", "anime", "illustration", "clipart",
+    "drawing", "comic", "vector", "beach", "vacation", "sunny", "sunshine",
+    "bikini", "tropical", "resort", "party", "wedding", "flower", "butterfly",
+    "rainbow", "kids", "puppy", "kitten",
+}
+
+BOOST_KEYWORDS = {
+    "dark", "night", "storm", "rain", "lightning", "clouds", "dramatic",
+    "thunder", "fog", "dusk", "twilight", "moody", "heavy", "blackout",
+    "server", "skyline", "highway", "aerial", "urban",
+}
+
+NOAA_LATEST_FILENAME = "noaa_goes19_conus_latest.jpg"
+FILENAME_RE = re.compile(
+    r"^(pixabay|coverr|nasa)_(video|image)_([A-Za-z0-9_-]+)_("
+    + "|".join(CATEGORIES)
+    + r")\.(mp4|jpg|jpeg|png)$",
+    re.IGNORECASE,
+)
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def write_step_summary(markdown_text: str) -> None:
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if not summary_path:
+        return
+    try:
+        with open(summary_path, "a", encoding="utf-8") as f:
+            f.write(markdown_text.rstrip() + "\n\n")
+    except Exception as exc:
+        print(f"[WARN] Could not write GITHUB_STEP_SUMMARY: {exc}", file=sys.stderr)
+
+
+# ---------------------------------------------------------------------------
+# Google Drive OAuth2 + API v3 Helpers (aligned with youtube_queue_publisher.py)
+# ---------------------------------------------------------------------------
+
+def _parse_token_json(raw: str) -> dict[str, Any]:
+    raw = raw.strip()
+    if not raw:
+        return {}
+    if not raw.startswith("{"):
+        try:
+            raw = base64.b64decode(raw).decode("utf-8")
+        except Exception:
+            pass
+    return json.loads(raw)
+
+
+def get_gdrive_access_token(session: requests.Session) -> str:
+    token_json_raw = os.environ.get("GDRIVE_TOKEN_JSON", "").strip()
+    client_id = os.environ.get("GDRIVE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("GDRIVE_CLIENT_SECRET", "").strip()
+    refresh_token = os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
+    token_uri = OAUTH_TOKEN_URL
+
+    if token_json_raw:
+        data = _parse_token_json(token_json_raw)
+        refresh_token = str(data.get("refresh_token") or refresh_token).strip()
+        client_id = str(data.get("client_id") or client_id).strip()
+        client_secret = str(data.get("client_secret") or client_secret).strip()
+        token_uri = str(data.get("token_uri") or token_uri).strip()
+
+    if not (refresh_token and client_id and client_secret):
+        raise RuntimeError(
+            "Missing Google Drive OAuth2 credentials. Configure GDRIVE_TOKEN_JSON "
+            "or GDRIVE_CLIENT_ID / GDRIVE_CLIENT_SECRET / GDRIVE_REFRESH_TOKEN."
+        )
+
+    resp = session.post(
+        token_uri,
+        data={
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+        },
+        timeout=30,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"Google OAuth2 token refresh failed ({resp.status_code}): {resp.text[:500]}")
+    tok = resp.json().get("access_token")
+    if not tok:
+        raise RuntimeError(f"Google OAuth2 response missing access_token: {resp.text[:500]}")
+    return str(tok)
+
+
+def drive_headers(access_token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {access_token}"}
+
+
+def verify_drive_account(session: requests.Session, access_token: str) -> str:
+    resp = session.get(
+        GDRIVE_ABOUT_URL,
+        params={"fields": "user(emailAddress,displayName)"},
+        headers=drive_headers(access_token),
+        timeout=30,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"Drive about.get failed ({resp.status_code}): {resp.text[:400]}")
+    user = resp.json().get("user") or {}
+    email = str(user.get("emailAddress") or "").strip()
+    expected = os.environ.get("GDRIVE_EXPECTED_EMAIL", "").strip()
+    if expected and email.lower() != expected.lower():
+        raise RuntimeError(f"Drive account mismatch: expected {expected}, got {email}")
+    print(f"[DRIVE] Authenticated as: {email or user.get('displayName', 'unknown')}")
+    return email
+
+
+def drive_list_files(
+    session: requests.Session,
+    access_token: str,
+    q: str,
+    fields: str = "nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime)",
+    order_by: str | None = None,
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    page_token: str | None = None
+    while True:
+        params: dict[str, Any] = {
+            "q": q,
+            "fields": fields,
+            "pageSize": 1000,
+            "supportsAllDrives": "true",
+            "includeItemsFromAllDrives": "true",
+        }
+        if order_by:
+            params["orderBy"] = order_by
+        if page_token:
+            params["pageToken"] = page_token
+        resp = session.get(
+            GDRIVE_FILES_URL,
+            params=params,
+            headers=drive_headers(access_token),
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"Drive files.list failed ({resp.status_code}): {resp.text[:500]}")
+        data = resp.json()
+        items.extend(data.get("files") or [])
+        page_token = data.get("nextPageToken")
+        if not page_token:
+            break
+    return items
+
+
+def find_queue_folder_id(session: requests.Session, access_token: str) -> str:
+    folder_id = os.environ.get("GDRIVE_QUEUE_FOLDER_ID", "").strip()
+    if folder_id:
+        return folder_id
+    q = f"name = 'MWN_YouTube_Queue' and mimeType = '{FOLDER_MIME}' and trashed = false"
+    matches = drive_list_files(session, access_token, q=q, order_by="createdTime asc")
+    if not matches:
+        raise RuntimeError("Google Drive folder 'MWN_YouTube_Queue' not found.")
+    return str(matches[0]["id"])
+
+
+def drive_find_or_create_folder(
+    session: requests.Session,
+    access_token: str,
+    name: str,
+    parent_id: str,
+) -> str:
+    safe_name = name.replace("'", "\\'")
+    q = (
+        f"name = '{safe_name}' and '{parent_id}' in parents "
+        f"and mimeType = '{FOLDER_MIME}' and trashed = false"
+    )
+    matches = drive_list_files(session, access_token, q=q, order_by="createdTime asc")
+    if matches:
+        return str(matches[0]["id"])
+
+    resp = session.post(
+        GDRIVE_FILES_URL,
+        params={"supportsAllDrives": "true", "fields": "id,name"},
+        headers={**drive_headers(access_token), "Content-Type": "application/json"},
+        json={"name": name, "mimeType": FOLDER_MIME, "parents": [parent_id]},
+        timeout=30,
+    )
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(f"Drive create folder '{name}' failed ({resp.status_code}): {resp.text[:400]}")
+    created = resp.json()
+    print(f"[DRIVE] Created folder '{name}' ({created['id']})")
+    return str(created["id"])
+
+
+def drive_download_bytes(session: requests.Session, access_token: str, file_id: str) -> bytes:
+    resp = session.get(
+        f"{GDRIVE_FILES_URL}/{file_id}",
+        params={"alt": "media", "supportsAllDrives": "true"},
+        headers=drive_headers(access_token),
+        timeout=60,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"Drive download failed for {file_id} ({resp.status_code}): {resp.text[:400]}")
+    return resp.content
+
+
+def drive_delete_file(session: requests.Session, access_token: str, file_id: str) -> None:
+    resp = session.delete(
+        f"{GDRIVE_FILES_URL}/{file_id}",
+        params={"supportsAllDrives": "true"},
+        headers=drive_headers(access_token),
+        timeout=30,
+    )
+    if resp.status_code not in (200, 204, 404):
+        raise RuntimeError(f"Drive delete failed for {file_id} ({resp.status_code}): {resp.text[:400]}")
+
+
+def drive_upload_file(
+    session: requests.Session,
+    access_token: str,
+    name: str,
+    parent_id: str,
+    data_bytes: bytes,
+    mime_type: str,
+    existing_file_id: str | None = None,
+) -> dict[str, Any]:
+    boundary = "===MWN_BROLL_BOUNDARY_948271==="
+    metadata: dict[str, Any] = {"name": name}
+    if not existing_file_id:
+        metadata["parents"] = [parent_id]
+
+    meta_part = json.dumps(metadata, ensure_ascii=False).encode("utf-8")
+    body = (
+        f"--{boundary}\r\n"
+        f"Content-Type: application/json; charset=UTF-8\r\n\r\n"
+    ).encode("utf-8") + meta_part + (
+        f"\r\n--{boundary}\r\n"
+        f"Content-Type: {mime_type}\r\n\r\n"
+    ).encode("utf-8") + data_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+
+    headers = {
+        **drive_headers(access_token),
+        "Content-Type": f"multipart/related; boundary={boundary}",
+    }
+    params = {
+        "uploadType": "multipart",
+        "supportsAllDrives": "true",
+        "fields": "id,name,size,modifiedTime",
+    }
+
+    if existing_file_id:
+        url = f"{GDRIVE_UPLOAD_URL}/{existing_file_id}"
+        resp = session.patch(url, params=params, headers=headers, data=body, timeout=180)
+    else:
+        resp = session.post(GDRIVE_UPLOAD_URL, params=params, headers=headers, data=body, timeout=180)
+
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(f"Drive upload '{name}' failed ({resp.status_code}): {resp.text[:400]}")
+    return resp.json()
+
+
+# ---------------------------------------------------------------------------
+# State, Manifest & Cleanup Helpers
+# ---------------------------------------------------------------------------
+
+def _extract_blocked_tokens(state: dict[str, Any]) -> set[str]:
+    tokens: set[str] = set()
+    for field in ("used_media_files", "rejected_broll_clips"):
+        entries = state.get(field) or []
+        if not isinstance(entries, list):
+            continue
+        for item in entries:
+            if isinstance(item, str):
+                val = item.strip().lower()
+                if val:
+                    tokens.add(val)
+                    tokens.add(val.rsplit(".", 1)[0])
+            elif isinstance(item, dict):
+                for key in ("file_id", "id", "media_id", "name", "filename"):
+                    val = str(item.get(key) or "").strip().lower()
+                    if val:
+                        tokens.add(val)
+                        if key in ("name", "filename"):
+                            tokens.add(val.rsplit(".", 1)[0])
+                src = str(item.get("source") or "").strip().lower()
+                mid = str(item.get("media_id") or "").strip().lower()
+                if src and mid:
+                    tokens.add(f"{src}_{mid}")
+    return tokens
+
+
+def load_briefing_state(session: requests.Session, access_token: str, queue_folder_id: str) -> set[str]:
+    q = f"name = 'briefing_state.json' and '{queue_folder_id}' in parents and trashed = false"
+    files = drive_list_files(session, access_token, q=q, order_by="modifiedTime desc")
+    if not files:
+        print("[STATE] briefing_state.json not found; starting with empty blocklist.")
+        return set()
+    try:
+        raw = drive_download_bytes(session, access_token, str(files[0]["id"]))
+        state = json.loads(raw.decode("utf-8"))
+        tokens = _extract_blocked_tokens(state if isinstance(state, dict) else {})
+        print(f"[STATE] Loaded briefing_state.json ({len(tokens)} blocked tokens).")
+        return tokens
+    except Exception as exc:
+        print(f"[WARN] Could not parse briefing_state.json: {exc}")
+        return set()
+
+
+def load_existing_manifest(
+    session: requests.Session,
+    access_token: str,
+    pool_folder_id: str,
+) -> tuple[str | None, dict[str, dict[str, Any]]]:
+    q = f"name = 'pool_manifest.json' and '{pool_folder_id}' in parents and trashed = false"
+    files = drive_list_files(session, access_token, q=q, order_by="modifiedTime desc")
+    if not files:
+        return None, {}
+    manifest_id = str(files[0]["id"])
+    try:
+        raw = drive_download_bytes(session, access_token, manifest_id)
+        data = json.loads(raw.decode("utf-8"))
+        by_file_id: dict[str, dict[str, Any]] = {}
+        for entry in data.get("files") or []:
+            if isinstance(entry, dict) and entry.get("file_id"):
+                by_file_id[str(entry["file_id"])] = entry
+        return manifest_id, by_file_id
+    except Exception as exc:
+        print(f"[WARN] Could not parse existing pool_manifest.json: {exc}")
+        return manifest_id, {}
+
+
+def parse_broll_filename(name: str, fallback_category: str) -> tuple[str, str, str]:
+    low = name.strip()
+    if low.lower() == NOAA_LATEST_FILENAME:
+        return "noaa", "goes19_conus_latest", "noaa_nasa_live"
+    m = FILENAME_RE.match(low)
+    if m:
+        return m.group(1).lower(), m.group(3), m.group(4).lower()
+    stem = low.rsplit(".", 1)[0]
+    parts = stem.split("_")
+    src = parts[0].lower() if parts else "unknown"
+    mid = parts[2] if len(parts) >= 3 else stem
+    return src, mid, fallback_category
+
+
+def is_blocked_file(file_obj: dict[str, Any], source: str, media_id: str, blocked_tokens: set[str]) -> bool:
+    if not blocked_tokens:
+        return False
+    fid = str(file_obj.get("id") or "").strip().lower()
+    name = str(file_obj.get("name") or "").strip().lower()
+    stem = name.rsplit(".", 1)[0]
+    checks = {fid, name, stem, media_id.lower(), f"{source}_{media_id}".lower()}
+    return any(c and c in blocked_tokens for c in checks)
+
+
+# ---------------------------------------------------------------------------
+# Media Source Fetchers & Editorial Filters
+# ---------------------------------------------------------------------------
+
+def _score_editorial_text(text: str) -> tuple[bool, int]:
+    words = set(re.findall(r"[a-z0-9]+", (text or "").lower()))
+    if words & REJECT_KEYWORDS:
+        return False, -100
+    score = len(words & BOOST_KEYWORDS)
+    return True, score
+
+
+def _download_capped(
+    session: requests.Session,
+    url: str,
+    max_bytes: int = MAX_FILE_BYTES,
+    min_bytes: int = MIN_VIDEO_BYTES,
+) -> bytes | None:
+    try:
+        with session.get(url, headers={"User-Agent": UA}, stream=True, timeout=45) as resp:
+            if resp.status_code != 200:
+                return None
+            clen = resp.headers.get("Content-Length")
+            if clen and clen.isdigit() and int(clen) > max_bytes:
+                return None
+            chunks: list[bytes] = []
+            total = 0
+            for chunk in resp.iter_content(chunk_size=131072):
+                if not chunk:
+                    continue
+                total += len(chunk)
+                if total > max_bytes:
+                    return None
+                chunks.append(chunk)
+            if total < min_bytes:
+                return None
+            return b"".join(chunks)
+    except Exception:
+        return None
+
+
+def fetch_pixabay_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not key:
+        return []
+    seen_ids: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    for query in CATEGORY_QUERIES[category]:
+        try:
+            url = (
+                f"https://pixabay.com/api/videos/?key={urllib.parse.quote(key)}"
+                f"&q={urllib.parse.quote(query)}&per_page=15&safesearch=true"
+            )
+            resp = session.get(url, headers={"User-Agent": UA}, timeout=20)
+            if resp.status_code != 200:
+                continue
+            hits = resp.json().get("hits") or []
+            for h in hits:
+                mid = str(h.get("id") or "").strip()
+                if not mid or mid in seen_ids:
+                    continue
+                tags = str(h.get("tags") or "")
+                ok, score = _score_editorial_text(tags)
+                if not ok:
+                    continue
+                videos = h.get("videos") or {}
+                chosen = None
+                for tier in ("large", "medium"):
+                    v = videos.get(tier) or {}
+                    w = int(v.get("width") or 0)
+                    sz = int(v.get("size") or 0)
+                    if v.get("url") and w >= MIN_WIDTH_PX and (sz == 0 or sz <= MAX_FILE_BYTES):
+                        chosen = v
+                        break
+                if not chosen:
+                    continue
+                seen_ids.add(mid)
+                candidates.append({
+                    "source": "pixabay",
+                    "media_id": mid,
+                    "ext": "mp4",
+                    "mime_type": "video/mp4",
+                    "url": chosen["url"],
+                    "width": int(chosen.get("width") or 0),
+                    "height": int(chosen.get("height") or 0),
+                    "duration": int(h.get("duration") or 0),
+                    "title": tags[:140] or query,
+                    "score": score,
+                })
+        except Exception as exc:
+            print(f"[WARN] Pixabay query '{query}' failed: {exc}")
+    candidates.sort(key=lambda c: (-c["score"], -c["width"]))
+    return candidates
+
+
+def fetch_coverr_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
+    key = os.environ.get("COVERR_API_KEY", "").strip()
+    if not key:
+        return []
+    seen_ids: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    for query in CATEGORY_QUERIES[category]:
+        try:
+            url = (
+                f"https://api.coverr.co/videos?api_key={urllib.parse.quote(key)}"
+                f"&query={urllib.parse.quote(query)}&urls=true&page_size=15"
+            )
+            resp = session.get(url, headers={"User-Agent": UA}, timeout=20)
+            if resp.status_code != 200:
+                continue
+            data = resp.json()
+            hits = data.get("hits") or data.get("videos") or []
+            for h in hits:
+                mid = str(h.get("id") or "").strip()
+                if not mid or mid in seen_ids:
+                    continue
+                urls = h.get("urls") or {}
+                mp4 = urls.get("mp4") or urls.get("mp4_download") or ""
+                if not mp4:
+                    continue
+                w = int(h.get("max_width") or h.get("width") or 0)
+                ht = int(h.get("max_height") or h.get("height") or 0)
+                if w and w < MIN_WIDTH_PX:
+                    continue
+                raw_tags = h.get("tags")
+                tags_str = ", ".join(str(t) for t in raw_tags) if isinstance(raw_tags, list) else str(raw_tags or "")
+                title = str(h.get("title") or tags_str or query).strip()
+                ok, score = _score_editorial_text(f"{title} {tags_str}")
+                if not ok:
+                    continue
+                seen_ids.add(mid)
+                candidates.append({
+                    "source": "coverr",
+                    "media_id": mid,
+                    "ext": "mp4",
+                    "mime_type": "video/mp4",
+                    "url": mp4,
+                    "width": w,
+                    "height": ht,
+                    "duration": int(h.get("duration") or 0),
+                    "title": title[:140],
+                    "score": score,
+                })
+        except Exception as exc:
+            print(f"[WARN] Coverr query '{query}' failed: {type(exc).__name__}")
+    candidates.sort(key=lambda c: (-c["score"], -c["width"]))
+    return candidates
+
+
+def fetch_nasa_candidates(session: requests.Session) -> list[dict[str, Any]]:
+    seen_ids: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    for query in CATEGORY_QUERIES["noaa_nasa_live"]:
+        for media_type in ("image", "video"):
+            try:
+                url = (
+                    "https://images-api.nasa.gov/search"
+                    f"?media_type={media_type}&q={urllib.parse.quote(query)}"
+                )
+                resp = session.get(url, headers={"User-Agent": UA}, timeout=20)
+                if resp.status_code != 200:
+                    continue
+                items = (resp.json().get("collection") or {}).get("items") or []
+                for it in items[:8]:
+                    data_list = it.get("data") or []
+                    meta = data_list[0] if data_list else {}
+                    raw_id = str(meta.get("nasa_id") or "").strip()
+                    safe_id = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
+                    if not safe_id or safe_id in seen_ids:
+                        continue
+                    href = it.get("href")
+                    if not href:
+                        continue
+                    aresp = session.get(href, headers={"User-Agent": UA}, timeout=15)
+                    if aresp.status_code != 200:
+                        continue
+                    assets = aresp.json()
+                    if not isinstance(assets, list):
+                        continue
+                    chosen_url = ""
+                    if media_type == "image":
+                        for suffix in ("~large.jpg", "~orig.jpg", "~medium.jpg"):
+                            chosen_url = next((u for u in assets if isinstance(u, str) and u.lower().endswith(suffix)), "")
+                            if chosen_url:
+                                break
+                    else:
+                        for suffix in ("~medium.mp4", "~small.mp4", "~orig.mp4"):
+                            chosen_url = next((u for u in assets if isinstance(u, str) and u.lower().endswith(suffix)), "")
+                            if chosen_url:
+                                break
+                    if not chosen_url:
+                        continue
+                    seen_ids.add(safe_id)
+                    candidates.append({
+                        "source": "nasa",
+                        "media_type": media_type,
+                        "media_id": safe_id,
+                        "ext": "jpg" if media_type == "image" else "mp4",
+                        "mime_type": "image/jpeg" if media_type == "image" else "video/mp4",
+                        "url": chosen_url.replace("http://", "https://"),
+                        "width": 0,
+                        "height": 0,
+                        "duration": 0,
+                        "title": str(meta.get("title") or query).strip()[:140],
+                        "score": 1,
+                    })
+            except Exception as exc:
+                print(f"[WARN] NASA query '{query}' ({media_type}) failed: {exc}")
+    return candidates
+
+
+def refresh_noaa_goes19_latest(
+    session: requests.Session,
+    access_token: str,
+    folder_id: str,
+    existing_files: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    raw_bytes: bytes | None = None
+    used_sat = ""
+    for sat in ("GOES19", "GOES16"):
+        url = f"https://cdn.star.nesdis.noaa.gov/{sat}/ABI/CONUS/GEOCOLOR/latest.jpg"
+        raw_bytes = _download_capped(session, url, max_bytes=MAX_FILE_BYTES, min_bytes=MIN_IMAGE_BYTES)
+        if raw_bytes:
+            used_sat = sat
+            break
+    if not raw_bytes:
+        print("[WARN] Could not download NOAA GOES-19/16 CONUS GeoColor latest.jpg")
+        return None
+
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            width, height = img.size
+    except Exception as exc:
+        print(f"[WARN] Invalid NOAA GOES image: {exc}")
+        return None
+
+    matches = [f for f in existing_files if str(f.get("name") or "").lower() == NOAA_LATEST_FILENAME]
+    existing_id = str(matches[0]["id"]) if matches else None
+    for dup in matches[1:]:
+        drive_delete_file(session, access_token, str(dup["id"]))
+
+    uploaded = drive_upload_file(
+        session,
+        access_token,
+        name=NOAA_LATEST_FILENAME,
+        parent_id=folder_id,
+        data_bytes=raw_bytes,
+        mime_type="image/jpeg",
+        existing_file_id=existing_id,
+    )
+    print(f"[NOAA] Refreshed {NOAA_LATEST_FILENAME} ({used_sat}, {width}x{height}, {len(raw_bytes)} bytes)")
+    return {
+        "file_id": str(uploaded["id"]),
+        "name": NOAA_LATEST_FILENAME,
+        "category": "noaa_nasa_live",
+        "source": "noaa",
+        "media_id": "goes19_conus_latest",
+        "size_bytes": len(raw_bytes),
+        "width": width,
+        "height": height,
+        "duration": 0,
+        "title": f"NOAA {used_sat} CONUS GeoColor Latest",
+        "updated_at": utc_now_iso(),
+    }
+
+
+def build_category_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
+    if category == "noaa_nasa_live":
+        return fetch_nasa_candidates(session)
+    pix = fetch_pixabay_candidates(session, category)
+    cov = fetch_coverr_candidates(session, category)
+    interleaved: list[dict[str, Any]] = []
+    for i in range(max(len(pix), len(cov))):
+        if i < len(pix):
+            interleaved.append(pix[i])
+        if i < len(cov):
+            interleaved.append(cov[i])
+    return interleaved
+
+
+# ---------------------------------------------------------------------------
+# Main Sync Orchestration
+# ---------------------------------------------------------------------------
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Sync Rolling B-Roll Pool on Google Drive")
+    parser.add_argument("--max-new-clips", type=int, default=20, help="Max new clips to upload per run (default: 20)")
+    args = parser.parse_args()
+    max_new_clips = max(0, args.max_new_clips)
+
+    session = requests.Session()
+    access_token = get_gdrive_access_token(session)
+    verify_drive_account(session, access_token)
+    queue_folder_id = find_queue_folder_id(session, access_token)
+
+    pool_folder_id = drive_find_or_create_folder(session, access_token, "BROLL_Pool", queue_folder_id)
+    subfolder_ids = {
+        cat: drive_find_or_create_folder(session, access_token, cat, pool_folder_id)
+        for cat in CATEGORIES
+    }
+
+    blocked_tokens = load_briefing_state(session, access_token, queue_folder_id)
+    manifest_id, old_manifest_by_id = load_existing_manifest(session, access_token, pool_folder_id)
+
+    deleted_files: list[str] = []
+    surviving_by_cat: dict[str, list[dict[str, Any]]] = {cat: [] for cat in CATEGORIES}
+    existing_keys: set[str] = set()
+    noaa_existing_files: list[dict[str, Any]] = []
+
+    for cat in CATEGORIES:
+        files = drive_list_files(
+            session,
+            access_token,
+            q=f"'{subfolder_ids[cat]}' in parents and mimeType != '{FOLDER_MIME}' and trashed = false",
+        )
+        for f in files:
+            fid = str(f["id"])
+            fname = str(f.get("name") or "")
+            if cat == "noaa_nasa_live" and fname.lower() == NOAA_LATEST_FILENAME:
+                noaa_existing_files.append(f)
+                continue
+            src, mid, parsed_cat = parse_broll_filename(fname, cat)
+            if is_blocked_file(f, src, mid, blocked_tokens):
+                drive_delete_file(session, access_token, fid)
+                deleted_files.append(fname)
+                print(f"[CLEANUP] Deleted blocked clip: {fname} ({fid})")
+                continue
+
+            old_meta = old_manifest_by_id.get(fid) or {}
+            surviving_by_cat[cat].append({
+                "file_id": fid,
+                "name": fname,
+                "category": parsed_cat,
+                "source": src,
+                "media_id": mid,
+                "size_bytes": int(f.get("size") or old_meta.get("size_bytes") or 0),
+                "width": int(old_meta.get("width") or 0),
+                "height": int(old_meta.get("height") or 0),
+                "duration": int(old_meta.get("duration") or 0),
+                "title": str(old_meta.get("title") or ""),
+                "updated_at": str(f.get("modifiedTime") or old_meta.get("updated_at") or utc_now_iso()),
+            })
+            existing_keys.add(fname.lower())
+            existing_keys.add(f"{src}_{mid}".lower())
+
+    noaa_latest_entry = refresh_noaa_goes19_latest(
+        session, access_token, subfolder_ids["noaa_nasa_live"], noaa_existing_files
+    )
+
+    # Balanced round-robin replenishment
+    candidate_cache: dict[str, list[dict[str, Any]]] = {}
+    added_by_cat: dict[str, int] = {cat: 0 for cat in CATEGORIES}
+    total_added = 0
+
+    def _deficit(cat: str) -> int:
+        return max(0, CATEGORY_TARGETS[cat] - len(surviving_by_cat[cat]))
+
+    while total_added < max_new_clips:
+        progressed = False
+        for cat in CATEGORIES:
+            if total_added >= max_new_clips:
+                break
+            if _deficit(cat) <= 0:
+                continue
+            if cat not in candidate_cache:
+                candidate_cache[cat] = build_category_candidates(session, cat)
+            pool = candidate_cache[cat]
+
+            while pool:
+                cand = pool.pop(0)
+                src = cand["source"]
+                mid = cand["media_id"]
+                mtype = cand.get("media_type") or "video"
+                fname = f"{src}_{mtype}_{mid}_{cat}.{cand['ext']}"
+                key_pair = f"{src}_{mid}".lower()
+                if fname.lower() in existing_keys or key_pair in existing_keys:
+                    continue
+                if mid.lower() in blocked_tokens or key_pair in blocked_tokens:
+                    continue
+
+                min_b = MIN_IMAGE_BYTES if cand["ext"] == "jpg" else MIN_VIDEO_BYTES
+                data_bytes = _download_capped(session, cand["url"], MAX_FILE_BYTES, min_b)
+                if not data_bytes:
+                    continue
+
+                w = int(cand.get("width") or 0)
+                h = int(cand.get("height") or 0)
+                if cand["ext"] == "jpg":
+                    try:
+                        with Image.open(io.BytesIO(data_bytes)) as img:
+                            w, h = img.size
+                    except Exception:
+                        continue
+                    if w < MIN_WIDTH_PX:
+                        continue
+
+                uploaded = drive_upload_file(
+                    session,
+                    access_token,
+                    name=fname,
+                    parent_id=subfolder_ids[cat],
+                    data_bytes=data_bytes,
+                    mime_type=cand["mime_type"],
+                )
+                entry = {
+                    "file_id": str(uploaded["id"]),
+                    "name": fname,
+                    "category": cat,
+                    "source": src,
+                    "media_id": mid,
+                    "size_bytes": len(data_bytes),
+                    "width": w,
+                    "height": h,
+                    "duration": int(cand.get("duration") or 0),
+                    "title": str(cand.get("title") or ""),
+                    "updated_at": str(uploaded.get("modifiedTime") or utc_now_iso()),
+                }
+                surviving_by_cat[cat].append(entry)
+                existing_keys.add(fname.lower())
+                existing_keys.add(key_pair)
+                added_by_cat[cat] += 1
+                total_added += 1
+                progressed = True
+                print(f"[ADDED] {cat}/{fname} ({len(data_bytes)} bytes)")
+                break
+        if not progressed:
+            break
+
+    all_files: list[dict[str, Any]] = []
+    for cat in CATEGORIES:
+        all_files.extend(surviving_by_cat[cat])
+    if noaa_latest_entry:
+        all_files.append(noaa_latest_entry)
+
+    counts_by_cat = {
+        cat: len(surviving_by_cat[cat]) + (1 if (cat == "noaa_nasa_live" and noaa_latest_entry) else 0)
+        for cat in CATEGORIES
+    }
+
+    manifest_payload = {
+        "updated_at": utc_now_iso(),
+        "pool_folder_id": pool_folder_id,
+        "subfolders": subfolder_ids,
+        "counts_by_category": counts_by_cat,
+        "total_files": len(all_files),
+        "files": all_files,
+    }
+    manifest_bytes = json.dumps(manifest_payload, indent=2, ensure_ascii=False).encode("utf-8")
+    drive_upload_file(
+        session,
+        access_token,
+        name="pool_manifest.json",
+        parent_id=pool_folder_id,
+        data_bytes=manifest_bytes,
+        mime_type="application/json",
+        existing_file_id=manifest_id,
+    )
+
+    result = {
+        "pool_folder_id": pool_folder_id,
+        "subfolders": subfolder_ids,
+        "deleted_count": len(deleted_files),
+        "deleted_files": deleted_files,
+        "noaa_latest_refreshed": bool(noaa_latest_entry),
+        "added_by_category": added_by_cat,
+        "total_added": total_added,
+        "counts_by_category": counts_by_cat,
+        "total_files": len(all_files),
+        "timestamp": utc_now_iso(),
+    }
+
+    print("=== SYNC_BROLL_POOL_RESULT_JSON ===")
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    print("=== END_RESULT_JSON ===")
+
+    md_lines = [
+        "### Rolling B-Roll Pool Sync",
+        f"- **BROLL_Pool Folder ID:** `{pool_folder_id}`",
+        f"- **New Clips Added:** `{total_added}` (NOAA latest refreshed: `{bool(noaa_latest_entry)}`)",
+        f"- **Blocked Clips Deleted:** `{len(deleted_files)}`",
+        f"- **Total Pool Files:** `{len(all_files)}`",
+        "",
+        "| Category | Added | Total |",
+        "| --- | ---: | ---: |",
+    ]
+    for cat in CATEGORIES:
+        md_lines.append(f"| `{cat}` | {added_by_cat[cat]} | {counts_by_cat[cat]} |")
+    write_step_summary("\n".join(md_lines))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

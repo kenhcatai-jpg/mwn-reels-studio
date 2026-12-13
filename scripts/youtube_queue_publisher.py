@@ -40,7 +40,7 @@ OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
 YOUTUBE_OAUTH_TOKEN_URL = "https://www.googleapis.com/oauth2/v4/token"
 COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
 
-IGNORED_QUEUE_NAMES = {"secrets.json", "briefing_state.json"}
+IGNORED_QUEUE_NAMES = {"secrets.json", "briefing_state.json", "BROLL_Pool", "BGM_Library"}
 PART_RE = re.compile(r"\.part(\d+)$", re.IGNORECASE)
 UPLOAD_CHUNK_SIZE = 8 * 1024 * 1024  # 8 MiB
 DRIVE_CHUNK_SIZE = 4 * 1024 * 1024   # 4 MiB
@@ -310,9 +310,10 @@ def scan_ready_episodes(
         q=f"'{queue_folder_id}' in parents and trashed = false",
         order_by="createdTime asc",
     )
+    ignored_names_lower = {name.lower() for name in IGNORED_QUEUE_NAMES}
     subfolders = [
         item for item in children
-        if item.get("name", "").lower() not in IGNORED_QUEUE_NAMES
+        if item.get("name", "").lower() not in ignored_names_lower
         and item.get("mimeType") == "application/vnd.google-apps.folder"
     ]
     subfolders.sort(key=lambda x: (x.get("createdTime") or "", x.get("name") or ""))
