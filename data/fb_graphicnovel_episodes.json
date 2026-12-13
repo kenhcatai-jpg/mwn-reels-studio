@@ -12,5 +12,19 @@
     "sha256": "f57e8032ece5250bd521cd4de456c8d3c1f6c2b85630438251a20a3617790c59",
     "bytes": 25749033,
     "published_at": "2026-12-12T22:31:24.321184+00:00"
+  },
+  {
+    "episode": "GN_2026-12-13_Slot1",
+    "channel": "mwnd",
+    "page_id": "1655842717605731",
+    "post_id": "1933889101354421",
+    "comment_id": "1933889101354421_1200946656198604",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GN_2026-12-13_Slot1.mp4",
+    "article_url": "https://mwnwire.live/articles/how-to-prepare-for-a-power-outage-1e5f7f.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=mwnd",
+    "caption": "Across 13 American states, the nation's largest power grid is flashing a warning light this winter.\n\nAging transmission lines + surging data center load + peak winter heating demand mean rolling outages can arrive with almost no warning. Three practical steps to stay ahead of a blackout:\n• Keep a surge-protected battery pack charged for phones, lights, and medical gear\n• Pre-pack an insulated cooler with frozen gel packs for any refrigerated prescriptions\n• Keep a battery-powered NOAA weather radio on the counter in case cell towers go dark\n\nRead the full Power Outage Guide in the first comment below. 👇\n\n#PowerGrid #PowerOutage #WinterReadiness #EmergencyPreparedness #MWNWire",
+    "first_comment": "Have you noticed more power flickers or higher winter electric bills in your state lately? Share what your household keeps ready for an outage.\n\nRead the full PJM Grid & Home Power Outage Readiness Guide: https://mwnwire.live/articles/how-to-prepare-for-a-power-outage-1e5f7f.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=mwnd",
+    "sha256": "bc6d650059a067ca774631581476091cdfc8ef87e56aebb0ee9a7cfe73651b50",
+    "bytes": 24619810,
+    "published_at": "2026-12-13T11:22:50.161387+00:00"
   }
 ]
