@@ -158,5 +158,15 @@
     "category": "Earth",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-12T21:36:34.498531+00:00"
+  },
+  {
+    "message_id": 20,
+    "telegram_url": "https://t.me/mwnwire/20",
+    "story_url": "https://www.nytimes.com/2026/12/12/business/the-electrical-grid-that-couldnt-stay-current.html",
+    "article_url": "https://mwnwire.live/articles/the-electrical-grid-that-couldnt-stay-current-7eb9d0.html",
+    "title": "The Electrical Grid That Couldn’t Stay Current",
+    "category": "Business",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-13T00:43:15.762159+00:00"
   }
 ]

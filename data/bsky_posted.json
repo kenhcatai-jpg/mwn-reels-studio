@@ -537,5 +537,16 @@
     "style": "household_impact",
     "text": "The Commerce Department slowed investigations into Nvidia because of the CEO’s influence with Donald Trump, shielding a company that makes up 10% of the S&P 500 from federal oversight. The move prioritized stock market stability over standard probes.",
     "posted_at": "2026-12-12T21:36:32.846818+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4j6uimnei2w",
+    "cid": "bafyreihqxkgvixgf7qv2z5uc6nu37wmz3hh3y37d44lu7y57mmrlmrqsqu",
+    "story_url": "https://www.nytimes.com/2026/12/11/us/american-bar-association-accreditation-trump-administration.html",
+    "article_url": "https://mwnwire.live/articles/how-trumps-move-against-bar-association-accreditation-could-affe-70dd42.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_us_canada&utm_content=household_impact",
+    "title": "How Trump’s Move Against Bar Association Accreditation Could Affect Law Education",
+    "category": "US & Canada",
+    "style": "household_impact",
+    "text": "Donald Trump is moving to strip the American Bar Association of its power to accredit law schools, a shift that could lower tuition for future students but leave new graduates unable to sit for state bar exams. How will states rewrite their licensing rules?",
+    "posted_at": "2026-12-13T00:43:14.540556+00:00"
   }
 ]
