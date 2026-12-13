@@ -581,5 +581,16 @@
     "style": "wire_sharp",
     "text": "Google has paused its commercial relationship with Mercor, freezing the startup’s role in providing specialized human labor for AI data labeling. The sudden halt highlights growing friction in the opaque supply chains used to train large language models.",
     "posted_at": "2026-12-13T15:42:18.212939+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4l3b5y76m2q",
+    "cid": "bafyreid2hmel5txrhfoio26aa3kj4kgqo7b5ip3piof3garaui3wufeebi",
+    "story_url": "https://www.nytimes.com/2026/12/10/business/nvidia-europe-asml-us.html",
+    "article_url": "https://mwnwire.live/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Nvidia Saga Is a ‘Game Changer’ for Europe’s Ties to the U.S. and China",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Nvidia is facing a regulatory crackdown in Europe as officials move to shield local tech from the hardware war between Washington and Beijing. The shift forces Brussels to choose between aligning with U.S. export controls or risking its own AI infrastructure.",
+    "posted_at": "2026-12-13T18:43:48.631411+00:00"
   }
 ]
