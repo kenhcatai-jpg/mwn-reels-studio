@@ -27,6 +27,7 @@ TRACKED_UTM_CHANNELS = (
     "fb_sr",
     "fb_ed",
     "fb_mwnd",
+    "fb_fw",
     "fb_ss",
     "fb_cc",
     "fb_hg",
@@ -118,6 +119,8 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         return "fb_ed"
     if "mwndispatch" in s or "mwn_dispatch" in s or "mwn dispatch" in s or ("facebook" in s and "mwnd" in m):
         return "fb_mwnd"
+    if "foldedworld" in s or "folded_world" in s or "folded world" in s or ("facebook" in s and "folded" in m):
+        return "fb_fw"
     if "silicon" in s or ("facebook" in s and "silicon" in m):
         return "fb_ss"
     if "clearcents" in s or "clear cents" in s or ("facebook" in s and "clear" in m):

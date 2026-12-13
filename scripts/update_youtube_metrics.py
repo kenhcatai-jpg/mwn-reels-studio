@@ -127,10 +127,10 @@ def composio_proxy_get(
     return 429, {"error": "rate_limit_exhausted"}
 
 
-def fetch_public_subscriber_count(session: requests.Session) -> int | None:
+def fetch_public_subscriber_count(session: requests.Session, channel_url: str = CHANNEL_URL) -> int | None:
     try:
         r = session.get(
-            CHANNEL_URL,
+            channel_url,
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
             timeout=15,
         )
@@ -152,11 +152,11 @@ def fetch_public_subscriber_count(session: requests.Session) -> int | None:
         return None
 
 
-def fetch_public_rss_videos(session: requests.Session) -> dict[str, dict[str, Any]]:
+def fetch_public_rss_videos(session: requests.Session, channel_id: str = CHANNEL_ID) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     try:
         r = session.get(
-            f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}",
+            f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}",
             headers={"User-Agent": "MWN-YouTube-Metrics/1.0"},
             timeout=15,
         )
@@ -205,10 +205,13 @@ def _extract_google_error_reason(body: Any) -> str:
     return ""
 
 
-def get_youtube_oauth_access_token(session: requests.Session) -> tuple[str | None, str | None]:
+def get_youtube_oauth_access_token(
+    session: requests.Session,
+    refresh_token_env: str = "YOUTUBE_REFRESH_TOKEN",
+) -> tuple[str | None, str | None]:
     cid = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
     csec = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
-    rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
+    rtok = os.environ.get(refresh_token_env, "").strip()
     if not (cid and csec and rtok):
         return None, "not_configured"
     try:
@@ -237,6 +240,9 @@ def fetch_data_api_videos(
     comp_key: str,
     yt_api_key: str,
     extra_video_ids: set[str] | None = None,
+    channel_id: str = CHANNEL_ID,
+    uploads_playlist_id: str = UPLOADS_PLAYLIST_ID,
+    refresh_token_env: str = "YOUTUBE_REFRESH_TOKEN",
 ) -> tuple[bool, int | None, dict[str, dict[str, Any]], str, str]:
     """Try YouTube Data API v3 for channel subscribers and uploads list.
 
@@ -245,7 +251,7 @@ def fetch_data_api_videos(
     subs_total: int | None = None
     videos: dict[str, dict[str, Any]] = {}
 
-    oauth_token, oauth_err = get_youtube_oauth_access_token(session)
+    oauth_token, oauth_err = get_youtube_oauth_access_token(session, refresh_token_env=refresh_token_env)
     if oauth_err and oauth_err != "not_configured":
         print(f"[YT] Direct YouTube OAuth refresh failed: {oauth_err}")
 
@@ -280,7 +286,7 @@ def fetch_data_api_videos(
     last_err_status = "not_configured"
     for mode, getter in backends:
         ch_ep = (
-            f"https://www.googleapis.com/youtube/v3/channels?part=statistics&id={CHANNEL_ID}"
+            f"https://www.googleapis.com/youtube/v3/channels?part=statistics&id={channel_id}"
             if mode == "api_key"
             else "https://www.googleapis.com/youtube/v3/channels?part=statistics&mine=true"
         )
@@ -307,7 +313,7 @@ def fetch_data_api_videos(
     seen_vids: set[str] = set()
     page_token: str | None = None
     for _ in range(20):  # up to 1,000 uploads
-        pl_ep = f"https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId={UPLOADS_PLAYLIST_ID}&maxResults=50"
+        pl_ep = f"https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId={uploads_playlist_id}&maxResults=50"
         if page_token:
             pl_ep += f"&pageToken={urllib.parse.quote(page_token)}"
         pl_st, pl_body = _get(pl_ep)
@@ -835,6 +841,146 @@ def main() -> int:
         if (v.get("published_at") or "")[:10] >= start_28d
     )
 
+def _load_fw_episodes_as_registry(path: Path) -> dict[str, dict[str, Any]]:
+    raw = load_json_safe(path, [])
+    reg: dict[str, dict[str, Any]] = {}
+    if not isinstance(raw, list):
+        return reg
+    for it in raw:
+        if not isinstance(it, dict):
+            continue
+        vid = str(it.get("yt_video_id") or "").strip()
+        if not vid:
+            continue
+        reg[vid] = {
+            "video_id": vid,
+            "episode": str(it.get("episode") or "").strip(),
+            "format": str(it.get("format") or "9:16"),
+            "published_at": str(it.get("published_at") or ""),
+            "title": str(it.get("yt_title") or it.get("episode") or ""),
+            "watch_url": str(it.get("yt_watch_url") or f"https://youtu.be/{vid}"),
+            "privacy_status": "public",
+            "utm_campaign": str(it.get("utm_campaign") or "folded_world"),
+        }
+    return reg
+
+
+def collect_folded_world_channel(
+    session: requests.Session,
+    prev_fw: dict[str, Any],
+    ga4: dict[str, Any],
+    start_28d: str,
+    yt_api_key: str,
+) -> dict[str, Any]:
+    fw_id = "UCNnfExCxLPsuV4cZ_C5Emog"
+    fw_uploads = "UUNnfExCxLPsuV4cZ_C5Emog"
+    fw_handle = "@FoldedWorldv1"
+    fw_title = "Folded World"
+    fw_url = f"https://www.youtube.com/channel/{fw_id}"
+
+    reg_by_vid = _load_fw_episodes_as_registry(Path("data/folded_world_episodes.json"))
+    prev_videos = {
+        v.get("video_id"): v
+        for v in (prev_fw.get("videos") or [])
+        if isinstance(v, dict) and v.get("video_id")
+    }
+    extra_vids = set(reg_by_vid.keys()) | set(prev_videos.keys())
+
+    data_ok, subs_total, data_videos, data_status, data_auth_mode = fetch_data_api_videos(
+        session,
+        comp_key="",
+        yt_api_key=yt_api_key,
+        extra_video_ids=extra_vids,
+        channel_id=fw_id,
+        uploads_playlist_id=fw_uploads,
+        refresh_token_env="YOUTUBE_REFRESH_TOKEN_FW",
+    )
+    if subs_total is None:
+        subs_total = fetch_public_subscriber_count(session, channel_url=fw_url)
+    if subs_total is None:
+        subs_total = int((prev_fw.get("overview") or {}).get("subscribers_total") or 0)
+
+    rss_videos = {} if data_videos else fetch_public_rss_videos(session, channel_id=fw_id)
+
+    ga4_camp_map = ga4.get("campaigns") or {}
+    fw_campaigns = [
+        c for c in (ga4.get("campaign_list") or [])
+        if isinstance(c, dict) and str(c.get("campaign") or "").lower().startswith("folded_world")
+    ]
+    fw_web_visits = sum(int(c.get("sessions") or 0) for c in fw_campaigns)
+    fw_web_users = sum(int(c.get("users") or 0) for c in fw_campaigns)
+    fw_alerts_visits = sum(int(c.get("alerts_sessions") or 0) for c in fw_campaigns)
+
+    all_vids = set(reg_by_vid.keys()) | set(data_videos.keys()) | set(rss_videos.keys()) | set(prev_videos.keys())
+    merged_videos: list[dict[str, Any]] = []
+    for vid in all_vids:
+        reg = reg_by_vid.get(vid) or {}
+        dv = data_videos.get(vid) or rss_videos.get(vid) or {}
+        pv = prev_videos.get(vid) or {}
+        utm_camp = reg.get("utm_campaign") or pv.get("utm_campaign") or "folded_world"
+        camp_stats = ga4_camp_map.get(utm_camp.lower(), {})
+        merged_videos.append({
+            "video_id": vid,
+            "episode": reg.get("episode") or pv.get("episode") or "",
+            "format": reg.get("format") or pv.get("format") or "9:16",
+            "published_at": reg.get("published_at") or dv.get("published_at") or pv.get("published_at") or "",
+            "title": reg.get("title") or dv.get("title") or pv.get("title") or "",
+            "watch_url": reg.get("watch_url") or dv.get("watch_url") or f"https://youtu.be/{vid}",
+            "privacy_status": dv.get("privacy_status") or reg.get("privacy_status") or pv.get("privacy_status") or "public",
+            "duration_seconds": dv.get("duration_seconds") or pv.get("duration_seconds"),
+            "utm_campaign": utm_camp,
+            "views": int(dv.get("views") if dv.get("views") is not None else (pv.get("views") or 0)),
+            "likes": int(dv.get("likes") if dv.get("likes") is not None else (pv.get("likes") or 0)),
+            "comments": int(dv.get("comments") if dv.get("comments") is not None else (pv.get("comments") or 0)),
+            "web_visits": int(camp_stats.get("sessions") or 0),
+            "web_users": int(camp_stats.get("users") or 0),
+            "alerts_visits": int(camp_stats.get("alerts_sessions") or 0),
+        })
+    merged_videos.sort(key=lambda x: x.get("published_at") or "", reverse=True)
+
+    views_28d = sum(int(v.get("views") or 0) for v in merged_videos if (v.get("published_at") or "")[:10] >= start_28d)
+    likes_28d = sum(int(v.get("likes") or 0) for v in merged_videos if (v.get("published_at") or "")[:10] >= start_28d)
+    comments_28d = sum(int(v.get("comments") or 0) for v in merged_videos if (v.get("published_at") or "")[:10] >= start_28d)
+
+    return {
+        "channel": {
+            "id": fw_id,
+            "handle": fw_handle,
+            "title": fw_title,
+            "url": fw_url,
+        },
+        "sources": {
+            "youtube_analytics": {"connected": False, "status": "data_api_only"},
+            "youtube_data_api": {"connected": data_ok, "status": data_status, "auth_mode": data_auth_mode},
+            "ga4": {"connected": ga4["connected"], "status": ga4["status"]},
+        },
+        "overview": {
+            "subscribers_total": subs_total,
+            "subscribers_gained_28d": 0,
+            "subscribers_lost_28d": 0,
+            "views_28d": views_28d,
+            "watch_hours_28d": 0.0,
+            "watch_minutes_28d": 0,
+            "avg_view_duration_sec_28d": 0,
+            "avg_view_percentage_28d": 0.0,
+            "likes_28d": likes_28d,
+            "comments_28d": comments_28d,
+            "web_visits_28d": fw_web_visits,
+            "web_users_28d": fw_web_users,
+            "web_engaged_28d": fw_web_visits,
+            "alerts_visits_28d": fw_alerts_visits,
+            "alerts_users_28d": 0,
+            "alerts_pageviews_28d": 0,
+        },
+        "daily_28d": [],
+        "videos": merged_videos,
+        "ga4_youtube_campaigns": fw_campaigns,
+    }
+
+
+    prev_fw = (prev.get("channels") or {}).get("folded_world") or {}
+    fw_payload = collect_folded_world_channel(session, prev_fw, ga4, start_28d, yt_api_key)
+
     payload = {
         "updated_at": now_vn.isoformat(timespec="seconds"),
         "channel": {
@@ -872,6 +1018,43 @@ def main() -> int:
         "daily_28d": daily_28d,
         "videos": merged_videos,
         "ga4_youtube_campaigns": ga4_campaigns,
+        "channels": {
+            "mwnwire": {
+                "channel": {
+                    "id": CHANNEL_ID,
+                    "handle": CHANNEL_HANDLE,
+                    "title": CHANNEL_TITLE,
+                    "url": CHANNEL_URL,
+                },
+                "sources": {
+                    "youtube_analytics": {"connected": ya["connected"], "status": ya["status"]},
+                    "youtube_data_api": {"connected": data_ok, "status": data_status, "auth_mode": data_auth_mode},
+                    "ga4": {"connected": ga4["connected"], "status": ga4["status"]},
+                },
+                "overview": {
+                    "subscribers_total": subs_total,
+                    "subscribers_gained_28d": int(ya_overview.get("subscribers_gained_28d") or 0),
+                    "subscribers_lost_28d": int(ya_overview.get("subscribers_lost_28d") or 0),
+                    "views_28d": max(int(ya_overview.get("views_28d") or 0), recent_28d_views),
+                    "watch_hours_28d": float(ya_overview.get("watch_hours_28d") or 0.0),
+                    "watch_minutes_28d": int(ya_overview.get("watch_minutes_28d") or 0),
+                    "avg_view_duration_sec_28d": int(ya_overview.get("avg_view_duration_sec_28d") or 0),
+                    "avg_view_percentage_28d": float(ya_overview.get("avg_view_percentage_28d") or 0.0),
+                    "likes_28d": max(int(ya_overview.get("likes_28d") or 0), recent_28d_likes),
+                    "comments_28d": max(int(ya_overview.get("comments_28d") or 0), recent_28d_comments),
+                    "web_visits_28d": int(ga4_overview.get("web_visits_28d") or 0),
+                    "web_users_28d": int(ga4_overview.get("web_users_28d") or 0),
+                    "web_engaged_28d": int(ga4_overview.get("web_engaged_28d") or 0),
+                    "alerts_visits_28d": int(ga4_overview.get("alerts_visits_28d") or 0),
+                    "alerts_users_28d": int(ga4_overview.get("alerts_users_28d") or 0),
+                    "alerts_pageviews_28d": int(ga4_overview.get("alerts_pageviews_28d") or 0),
+                },
+                "daily_28d": daily_28d,
+                "videos": merged_videos,
+                "ga4_youtube_campaigns": ga4_campaigns,
+            },
+            "folded_world": fw_payload,
+        },
     }
 
     print(

@@ -1,0 +1,578 @@
+#!/usr/bin/env python3
+"""
+Dual-Platform Queue Publisher for Folded World (Google Drive FoldedWorld_Queue ->
+Facebook Reels [fw / acc2 / COMPOSIO_API_KEY_ACC2] + YouTube Shorts [@FoldedWorldv1]).
+
+Features:
+- Pre-flight verification of Google Drive, Facebook Folded World page_id (acc2), and
+  YouTube channel_id == UCNnfExCxLPsuV4cZ_C5Emog (via YOUTUBE_REFRESH_TOKEN_FW).
+- FIFO scan of FoldedWorld_Queue subfolders containing _READY.txt.
+- Binary merge of *.part001, *.part002... (or single .mp4) with strict SHA-256 &
+  total_bytes verification against manifest.json (fallback metadata.json / meta.json).
+- Idempotent dual-platform publishing with state persisted in data/folded_world_episodes.json
+  and data/posted_reels_acc2.json.
+- Deletes Drive episode subfolder ONLY when both Facebook and YouTube succeed (for --platform both).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import random
+import re
+import sys
+import tempfile
+import time
+import traceback
+import urllib.parse
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from composio_auth import (  # noqa: E402
+    get_posted_log_path,
+    resolve_composio_key,
+    resolve_live_page_id,
+)
+from fb_graphicnovel_queue_publisher import (  # noqa: E402
+    append_json_record,
+    check_url_http_200,
+    cleanup_old_release_assets,
+    drive_delete_folder,
+    drive_download_bytes,
+    drive_stream_to_file,
+    find_queue_folder_id,
+    get_gdrive_client,
+    post_first_comment,
+    publish_reel_via_composio,
+    sanitize_caption,
+    scan_ready_episodes,
+    sort_part_files,
+    upload_mp4_to_release,
+    utc_now_iso,
+    verify_drive_account,
+    write_step_summary,
+)
+from followup_comment2 import is_channel_in_nolink_warmup  # noqa: E402
+from youtube_queue_publisher import (  # noqa: E402
+    post_youtube_first_comment,
+    select_thumbnail_file,
+    upload_youtube_thumbnail_resumable,
+    upload_youtube_video_resumable,
+)
+
+DEFAULT_QUEUE_FOLDER_ID = "1Q0Bdk3myxe9DgOc2H-gR86SMsfuEGHxg"
+EXPECTED_YT_CHANNEL_ID = "UCNnfExCxLPsuV4cZ_C5Emog"
+EPISODES_LOG_PATH = Path("data/folded_world_episodes.json")
+URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
+YOUTUBE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+
+def emit_json_result(payload: dict[str, Any]) -> None:
+    print("=== FOLDED_WORLD_QUEUE_RESULT_JSON ===")
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    print("=== END_RESULT_JSON ===")
+
+
+def get_fw_youtube_auth(session: requests.Session) -> tuple[dict[str, str], dict[str, str]]:
+    client_id = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+    refresh_token = os.environ.get("YOUTUBE_REFRESH_TOKEN_FW", "").strip()
+    if not (client_id and client_secret and refresh_token):
+        raise RuntimeError(
+            "Missing YouTube OAuth2 credentials for Folded World "
+            "(YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN_FW)."
+        )
+    resp = session.post(
+        YOUTUBE_OAUTH_TOKEN_URL,
+        data={
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+        },
+        timeout=30,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"YouTube OAuth2 token refresh failed ({resp.status_code}): {resp.text[:500]}")
+    tok = str(resp.json().get("access_token") or "").strip()
+    if not tok:
+        raise RuntimeError("YouTube OAuth2 response missing access_token")
+
+    ch_resp = session.get(
+        "https://www.googleapis.com/youtube/v3/channels",
+        params={"part": "snippet", "mine": "true"},
+        headers={"Authorization": f"Bearer {tok}", "Accept": "application/json"},
+        timeout=30,
+    )
+    if ch_resp.status_code != 200:
+        raise RuntimeError(f"YouTube channels.list failed ({ch_resp.status_code}): {ch_resp.text[:500]}")
+    items = ch_resp.json().get("items") or []
+    if not items:
+        raise RuntimeError("No YouTube channel found for YOUTUBE_REFRESH_TOKEN_FW.")
+    ch = items[0]
+    ch_id = str(ch.get("id") or "").strip()
+    snippet = ch.get("snippet") or {}
+    ch_title = str(snippet.get("title") or "").strip()
+    custom_url = str(snippet.get("customUrl") or "").strip()
+    if ch_id != EXPECTED_YT_CHANNEL_ID:
+        raise RuntimeError(
+            f"YouTube channel mismatch! Expected {EXPECTED_YT_CHANNEL_ID} (@FoldedWorldv1), "
+            f"got {ch_id} ({ch_title} / {custom_url}). Aborting to prevent cross-posting."
+        )
+    print(f"[YT] Verified channel: {ch_title} ({ch_id} / {custom_url})")
+    return {"mode": "oauth", "token": tok}, {
+        "channel_id": ch_id,
+        "channel_title": ch_title,
+        "custom_url": custom_url,
+    }
+
+
+def resolve_fw_facebook(channels: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
+    ch_cfg = channels.get("fw") or {}
+    if not ch_cfg:
+        raise RuntimeError("Missing 'fw' channel configuration in channels.json")
+    comp_key = resolve_composio_key(ch_cfg)
+    if not comp_key:
+        raise RuntimeError(f"Missing Composio key for 'fw' ({ch_cfg.get('composio_key_env', 'COMPOSIO_API_KEY_ACC2')})")
+    page_id = resolve_live_page_id(comp_key, ch_cfg)
+    if not page_id:
+        raise RuntimeError("Could not resolve Facebook page_id for Folded World ('fw') via COMPOSIO_API_KEY_ACC2")
+    print(f"[FB] Verified Folded World page_id={page_id}")
+    return page_id, comp_key, ch_cfg
+
+
+def load_episodes_log(path: Path = EPISODES_LOG_PATH) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+        return [x for x in loaded if isinstance(x, dict)] if isinstance(loaded, list) else []
+    except Exception:
+        return []
+
+
+def save_episode_record(record: dict[str, Any], path: Path = EPISODES_LOG_PATH) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    items = load_episodes_log(path)
+    ep_name = record.get("episode")
+    folder_id = record.get("episode_folder_id")
+    idx = next(
+        (
+            i
+            for i, it in enumerate(items)
+            if (ep_name and it.get("episode") == ep_name)
+            or (folder_id and it.get("episode_folder_id") == folder_id)
+        ),
+        None,
+    )
+    if idx is not None:
+        items[idx] = record
+    else:
+        items.append(record)
+    items = items[-1000:]
+    path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def find_existing_episode(items: list[dict[str, Any]], ep_name: str, folder_id: str) -> dict[str, Any] | None:
+    for it in items:
+        if (folder_id and it.get("episode_folder_id") == folder_id) or (ep_name and it.get("episode") == ep_name):
+            return dict(it)
+    return None
+
+
+def ensure_utm(url: str, source: str, medium: str, campaign: str) -> str:
+    clean = re.sub(r"[.,!?;:]+$", "", (url or "").strip())
+    if not clean:
+        return ""
+    if "utm_source=" in clean.lower():
+        return clean
+    parsed = urllib.parse.urlparse(clean)
+    q = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+    q["utm_source"] = [source]
+    q["utm_medium"] = [medium]
+    q["utm_campaign"] = [campaign]
+    return urllib.parse.urlunparse(parsed._replace(query=urllib.parse.urlencode(q, doseq=True)))
+
+
+def extract_first_url(text: str) -> str:
+    m = URL_RE.search(text or "")
+    return re.sub(r"[.,!?;:]+$", "", m.group(0)) if m else ""
+
+
+def build_fb_comment(
+    fb_meta: dict[str, Any],
+    root_meta: dict[str, Any],
+    in_warmup: bool,
+) -> tuple[str, str, bool]:
+    raw_comment = str(
+        fb_meta.get("first_comment")
+        or fb_meta.get("pinned_comment")
+        or root_meta.get("first_comment")
+        or root_meta.get("pinned_comment")
+        or ""
+    ).strip()
+    raw_url = str(fb_meta.get("article_url") or root_meta.get("article_url") or extract_first_url(raw_comment)).strip()
+
+    if in_warmup:
+        nolink_custom = str(fb_meta.get("nolink_comment") or root_meta.get("nolink_comment") or "").strip()
+        if nolink_custom:
+            return sanitize_caption(nolink_custom), "", False
+        stripped = sanitize_caption(raw_comment)
+        return stripped, "", False
+
+    if not raw_url:
+        return sanitize_caption(raw_comment), "", False
+
+    utm_url = ensure_utm(raw_url, source="fb_fw", medium="social", campaign="fb_fw")
+    if raw_comment and raw_url in raw_comment:
+        comment_text = raw_comment.replace(raw_url, utm_url)
+    elif raw_comment:
+        comment_text = f"{raw_comment}\n\n{utm_url}"
+    else:
+        comment_text = f"Read the full breakdown: {utm_url}"
+    return comment_text.strip(), utm_url, True
+
+
+def build_yt_meta(
+    yt_meta: dict[str, Any],
+    root_meta: dict[str, Any],
+    ep_name: str,
+    article_url: str,
+) -> dict[str, Any]:
+    title = str(yt_meta.get("title") or root_meta.get("title") or ep_name).strip()
+    if "#shorts" not in title.lower() and len(title) <= 92:
+        title = f"{title} #Shorts"
+    title = title[:100]
+
+    desc = str(yt_meta.get("description") or root_meta.get("description") or "").strip()
+    if "#shorts" not in desc.lower():
+        desc = f"{desc}\n\n#Shorts".strip()
+    if article_url:
+        yt_url = ensure_utm(article_url, source="youtube", medium="shorts", campaign="folded_world")
+        if article_url in desc:
+            desc = desc.replace(article_url, yt_url)
+        elif yt_url not in desc:
+            desc = f"{desc}\n\nFull breakdown: {yt_url}".strip()
+
+    raw_tags = yt_meta.get("tags") or root_meta.get("tags") or ["FoldedWorld", "Shorts", "PaperExplainer"]
+    if isinstance(raw_tags, str):
+        tags = [t.strip() for t in raw_tags.split(",") if t.strip()]
+    elif isinstance(raw_tags, list):
+        tags = [str(t).strip() for t in raw_tags if str(t).strip()]
+    else:
+        tags = []
+
+    raw_synth = yt_meta.get("contains_synthetic_media", root_meta.get("contains_synthetic_media", True))
+    contains_synth = raw_synth if isinstance(raw_synth, bool) else str(raw_synth).lower() in ("true", "1", "yes")
+
+    first_comment = str(yt_meta.get("first_comment") or yt_meta.get("pinned_comment") or "").strip()
+    if first_comment and article_url:
+        yt_url = ensure_utm(article_url, source="youtube", medium="shorts", campaign="folded_world")
+        if article_url in first_comment:
+            first_comment = first_comment.replace(article_url, yt_url)
+
+    return {
+        "title": title,
+        "description": desc[:5000],
+        "tags": tags,
+        "category_id": str(yt_meta.get("category_id") or yt_meta.get("categoryId") or "25"),
+        "default_language": str(yt_meta.get("default_language") or "en-US"),
+        "default_audio_language": str(yt_meta.get("default_audio_language") or "en-US"),
+        "contains_synthetic_media": contains_synth,
+        "scheduled_publish_at": str(yt_meta.get("scheduled_publish_at") or root_meta.get("scheduled_publish_at") or ""),
+        "first_comment": first_comment,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Dual-platform Folded World Queue Publisher (FB Reels + YT Shorts).")
+    ap.add_argument("--queue-folder-name", default="FoldedWorld_Queue")
+    ap.add_argument("--queue-folder-id", default=os.environ.get("GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID") or DEFAULT_QUEUE_FOLDER_ID)
+    ap.add_argument("--platform", choices=["both", "fb", "yt"], default="both")
+    ap.add_argument("--privacy-status", choices=["public", "unlisted", "private"], default="public")
+    ap.add_argument("--skip-jitter", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    session = requests.Session()
+    channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+
+    # Pre-flight auth checks
+    comp_acc2 = resolve_composio_key(channels.get("fw") or {"account_group": "acc2"})
+    drive_auth = get_gdrive_client(session, comp_acc2)
+    verify_drive_account(session, drive_auth)
+
+    fb_page_id = ""
+    fb_comp_key = ""
+    if args.platform in ("both", "fb"):
+        fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
+
+    yt_auth: dict[str, str] = {}
+    yt_info: dict[str, str] = {}
+    if args.platform in ("both", "yt"):
+        yt_auth, yt_info = get_fw_youtube_auth(session)
+
+    q_folder_id = find_queue_folder_id(session, drive_auth, args.queue_folder_name, args.queue_folder_id)
+    if not q_folder_id:
+        payload = {
+            "status": "idle",
+            "reason": f"Queue folder '{args.queue_folder_name}' not found on Drive.",
+            "verified_fb_page_id": fb_page_id or None,
+            "verified_yt_channel_id": yt_info.get("channel_id") if yt_info else None,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(payload)
+        write_step_summary("### Folded World Queue — Idle\n- Queue folder not found on Drive.")
+        return 0
+
+    ready_list, pending_without_ready = scan_ready_episodes(session, drive_auth, q_folder_id)
+    if not ready_list:
+        payload = {
+            "status": "idle",
+            "reason": "No _READY.txt episodes found.",
+            "pending_without_ready": pending_without_ready,
+            "verified_fb_page_id": fb_page_id or None,
+            "verified_yt_channel_id": yt_info.get("channel_id") if yt_info else None,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(payload)
+        write_step_summary(
+            "### Folded World Queue — Idle\n"
+            f"- **Verified FB `page_id`:** `{fb_page_id or 'skipped'}`\n"
+            f"- **Verified YT `channel_id`:** `{yt_info.get('channel_id', 'skipped')}`\n"
+            f"- **Pending without `_READY.txt`:** {', '.join(pending_without_ready) if pending_without_ready else 'none'}"
+        )
+        return 0
+
+    folder, files = ready_list[0]
+    ep_name = str(folder.get("name") or folder["id"])
+    folder_id = str(folder["id"])
+    print(f"[QUEUE] Processing episode: {ep_name} ({folder_id})")
+
+    manifest_file = next((f for f in files if (f.get("name") or "").lower() == "manifest.json"), None)
+    manifest = (
+        json.loads(drive_download_bytes(session, drive_auth, manifest_file["id"]).decode("utf-8-sig"))
+        if manifest_file
+        else {}
+    )
+    meta_file = next((f for f in files if (f.get("name") or "").lower() in ("metadata.json", "meta.json")), None)
+    if not meta_file:
+        raise RuntimeError(f"Episode '{ep_name}' is missing metadata.json / meta.json")
+    meta = json.loads(drive_download_bytes(session, drive_auth, meta_file["id"]).decode("utf-8-sig"))
+
+    expected_sha256 = str(manifest.get("sha256") or meta.get("sha256") or "").strip().lower()
+    if not expected_sha256:
+        raise RuntimeError(f"Episode '{ep_name}' missing 'sha256' in manifest.json / metadata.json")
+    expected_bytes = manifest.get("total_bytes") or meta.get("total_bytes")
+
+    parts = sort_part_files(files)
+    single_mp4 = next((f for f in files if (f.get("name") or "").lower().endswith(".mp4")), None)
+    if not parts and not single_mp4:
+        raise RuntimeError(f"Episode '{ep_name}' has no *.partNNN or .mp4 files")
+
+    fb_meta = meta.get("facebook") if isinstance(meta.get("facebook"), dict) else meta
+    yt_raw_meta = meta.get("youtube") if isinstance(meta.get("youtube"), dict) else meta
+
+    in_warmup = is_channel_in_nolink_warmup("fw", {}, channels, datetime.now(timezone.utc))
+    fb_caption = sanitize_caption(str(fb_meta.get("caption") or meta.get("caption") or ""))
+    fb_title = str(fb_meta.get("title") or meta.get("title") or ep_name).strip()
+    fb_comment, fb_article_url, fb_has_link = build_fb_comment(fb_meta, meta, in_warmup)
+    yt_article_url = str(yt_raw_meta.get("article_url") or meta.get("article_url") or fb_article_url).strip()
+    yt_meta = build_yt_meta(yt_raw_meta, meta, ep_name, yt_article_url)
+
+    episodes = load_episodes_log(EPISODES_LOG_PATH)
+    rec = find_existing_episode(episodes, ep_name, folder_id) or {
+        "episode": ep_name,
+        "episode_folder_id": folder_id,
+        "fb_published": False,
+        "yt_published": False,
+        "fb_post_id": None,
+        "fb_comment_id": None,
+        "yt_video_id": None,
+        "yt_comment_id": None,
+        "article_url": yt_article_url or fb_article_url,
+        "sha256": expected_sha256,
+        "bytes": 0,
+        "published_at": None,
+    }
+
+    with tempfile.TemporaryDirectory(prefix="fw_queue_") as tmpdir:
+        tmp_path = Path(tmpdir)
+        out_mp4 = tmp_path / f"{re.sub(r'[^A-Za-z0-9_.-]+', '_', ep_name)}.mp4"
+        hasher = hashlib.sha256()
+        total_bytes = 0
+        with open(out_mp4, "wb") as fh:
+            if parts:
+                print(f"[MERGE] Downloading & merging {len(parts)} part(s)...")
+                for pf in parts:
+                    total_bytes += drive_stream_to_file(session, drive_auth, pf["id"], fh, hasher=hasher)
+            else:
+                print(f"[DOWNLOAD] Streaming single mp4: {single_mp4['name']}")
+                total_bytes += drive_stream_to_file(session, drive_auth, single_mp4["id"], fh, hasher=hasher)
+
+        actual_sha256 = hasher.hexdigest().lower()
+        if actual_sha256 != expected_sha256:
+            raise RuntimeError(f"SHA-256 mismatch for '{ep_name}': expected {expected_sha256}, got {actual_sha256}")
+        if expected_bytes is not None and int(expected_bytes) != total_bytes:
+            raise RuntimeError(f"Byte-size mismatch for '{ep_name}': expected {expected_bytes}, got {total_bytes}")
+        print(f"[VERIFY] SHA-256 OK ({total_bytes} bytes): {actual_sha256}")
+        rec["sha256"] = actual_sha256
+        rec["bytes"] = total_bytes
+
+        if args.dry_run:
+            payload = {
+                "status": "dry_run_ok",
+                "episode": ep_name,
+                "bytes": total_bytes,
+                "sha256": actual_sha256,
+                "verified_fb_page_id": fb_page_id or None,
+                "verified_yt_channel_id": yt_info.get("channel_id") if yt_info else None,
+                "fb_in_warmup": in_warmup,
+                "fb_already_published": bool(rec.get("fb_published")),
+                "yt_already_published": bool(rec.get("yt_published")),
+                "timestamp": utc_now_iso(),
+            }
+            emit_json_result(payload)
+            write_step_summary(
+                f"### Folded World Queue — Dry Run OK\n"
+                f"- **Episode:** `{ep_name}` ({total_bytes} bytes)\n"
+                f"- **SHA-256:** `{actual_sha256}`\n"
+                f"- **FB `page_id`:** `{fb_page_id or 'skipped'}` | **YT `channel_id`:** `{yt_info.get('channel_id', 'skipped')}`"
+            )
+            return 0
+
+        jitter_sec = 0 if args.skip_jitter else random.randint(60, 180)
+        if jitter_sec > 0:
+            print(f"[JITTER] Sleeping {jitter_sec}s before publishing...")
+            time.sleep(jitter_sec)
+
+        # 1. Facebook Reels (fw / acc2)
+        if args.platform in ("both", "fb") and not rec.get("fb_published"):
+            if fb_has_link and fb_article_url:
+                check_url_http_200(session, fb_article_url)
+            cleanup_old_release_assets(max_age_hours=24)
+            video_url = upload_mp4_to_release(out_mp4)
+            print(f"[FB UPLOAD] Release asset URL: {video_url}")
+            post_id = publish_reel_via_composio(session, fb_comp_key, fb_page_id, video_url, fb_title, fb_caption)
+            print(f"[FB PUBLISHED] post_id={post_id}")
+
+            comment_id = ""
+            if fb_comment:
+                comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
+                print(f"[FB COMMENT] Waiting {comment_delay}s (warmup={in_warmup}, has_link={fb_has_link})...")
+                time.sleep(comment_delay)
+                comment_id = post_first_comment(session, fb_comp_key, fb_page_id, post_id, fb_comment)
+                print(f"[FB COMMENT] Posted comment_id={comment_id or 'unknown'}")
+
+            now_iso = utc_now_iso()
+            rec["fb_published"] = True
+            rec["fb_post_id"] = post_id
+            rec["fb_comment_id"] = comment_id or None
+            rec["fb_video_url"] = video_url
+            rec["published_at"] = rec.get("published_at") or now_iso
+            save_episode_record(rec, EPISODES_LOG_PATH)
+
+            append_json_record(
+                get_posted_log_path("acc2", Path("data")),
+                {
+                    "channel": "fw",
+                    "page_id": fb_page_id,
+                    "post_id": post_id,
+                    "account_group": "acc2",
+                    "video_url": video_url,
+                    "article_url": fb_article_url,
+                    "title": fb_title,
+                    "first_comment_text": fb_comment,
+                    "has_link": fb_has_link,
+                    "source": "folded_world_queue",
+                    "posted_at": now_iso,
+                },
+            )
+        elif args.platform in ("both", "fb"):
+            print(f"[FB SKIP] Already published in prior run (post_id={rec.get('fb_post_id')})")
+
+        # 2. YouTube Shorts (@FoldedWorldv1)
+        if args.platform in ("both", "yt") and not rec.get("yt_published"):
+            yt_video_id = upload_youtube_video_resumable(
+                session, yt_auth, out_mp4, yt_meta, privacy_status=args.privacy_status
+            )
+            print(f"[YT PUBLISHED] video_id={yt_video_id} (https://youtu.be/{yt_video_id})")
+
+            thumb_file = select_thumbnail_file(files)
+            if thumb_file:
+                try:
+                    t_path = tmp_path / thumb_file["name"]
+                    t_path.write_bytes(drive_download_bytes(session, drive_auth, thumb_file["id"]))
+                    t_mime = "image/png" if thumb_file["name"].lower().endswith(".png") else "image/jpeg"
+                    upload_youtube_thumbnail_resumable(session, yt_auth, yt_video_id, t_path, t_mime)
+                    print(f"[YT THUMBNAIL] Uploaded {thumb_file['name']}")
+                except Exception as exc:
+                    print(f"[YT THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
+
+            yt_comment_id = ""
+            if yt_meta.get("first_comment"):
+                try:
+                    yt_comment_id = post_youtube_first_comment(session, yt_auth, yt_video_id, yt_meta["first_comment"])
+                    print(f"[YT COMMENT] Posted comment_id={yt_comment_id or 'unknown'}")
+                except Exception as exc:
+                    print(f"[YT COMMENT WARN] Non-fatal comment error: {exc}")
+
+            now_iso = utc_now_iso()
+            rec["yt_published"] = True
+            rec["yt_video_id"] = yt_video_id
+            rec["yt_watch_url"] = f"https://youtu.be/{yt_video_id}"
+            rec["yt_comment_id"] = yt_comment_id or None
+            rec["yt_title"] = yt_meta["title"]
+            rec["utm_campaign"] = "folded_world"
+            rec["format"] = "9:16"
+            rec["published_at"] = rec.get("published_at") or now_iso
+            save_episode_record(rec, EPISODES_LOG_PATH)
+        elif args.platform in ("both", "yt"):
+            print(f"[YT SKIP] Already published in prior run (video_id={rec.get('yt_video_id')})")
+
+        drive_deleted = False
+        if args.platform == "both" and rec.get("fb_published") and rec.get("yt_published"):
+            drive_delete_folder(session, drive_auth, folder_id)
+            drive_deleted = True
+            print(f"[DRIVE] Deleted episode folder '{ep_name}' ({folder_id})")
+
+        payload = {
+            "status": "published",
+            "episode": ep_name,
+            "fb_published": bool(rec.get("fb_published")),
+            "fb_post_id": rec.get("fb_post_id"),
+            "yt_published": bool(rec.get("yt_published")),
+            "yt_video_id": rec.get("yt_video_id"),
+            "drive_deleted": drive_deleted,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(payload)
+        write_step_summary(
+            f"### Folded World Queue — Published\n"
+            f"- **Episode:** `{ep_name}`\n"
+            f"- **Facebook (`fw`):** `post_id={rec.get('fb_post_id')}`\n"
+            f"- **YouTube (`@FoldedWorldv1`):** `video_id={rec.get('yt_video_id')}`\n"
+            f"- **Drive Deleted:** `{drive_deleted}`"
+        )
+        return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        err_payload = {
+            "status": "failed",
+            "error_message": str(exc),
+            "traceback": traceback.format_exc(),
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(err_payload)
+        write_step_summary(f"### Folded World Queue — Failed\n- **Error:** `{exc}`")
+        sys.exit(1)

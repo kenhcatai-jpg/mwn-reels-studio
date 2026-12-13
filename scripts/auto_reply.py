@@ -329,8 +329,13 @@ def ai_write_reply(
         if (channel_key and channel_key.lower() != FLAGSHIP_CHANNEL and SATELLITE_FORBIDDEN_TERMS)
         else ""
     )
+    persona_line = (
+        f"You are a concise, friendly creator at {brand_name}, a 60-second U.S. politics, tech, and economy paper-explainer channel on {platform}.\n"
+        if channel_key and channel_key.lower() == "fw"
+        else f"You are a calm, sharp social media editor at {brand_name}, an independent American digital newsroom on {platform}.\n"
+    )
     sys_prompt = (
-        f"You are a calm, sharp social media editor at {brand_name}, an independent American digital newsroom on {platform}.\n"
+        persona_line
         + (f"Reply Voice Directive: {REPLY_VOICE_DIRECTIVE}\n" if REPLY_VOICE_DIRECTIVE else "")
         + "Write a brief, natural reply directly answering a reader's comment under our news post.\n"
         + f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"

@@ -356,7 +356,19 @@ def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
 
 def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc: datetime) -> bool:
     ch = channels_cfg.get(ck) or {}
-    if ch.get("ramp_schedule"):
+    ramp = ch.get("ramp_schedule")
+    if isinstance(ramp, dict):
+        start_raw = str(ramp.get("start_date") or "").strip()
+        warmup_days = int(ramp.get("nolink_warmup_days") or 0)
+        if start_raw and warmup_days > 0:
+            try:
+                start_dt = datetime.strptime(start_raw, "%Y-%m-%d").date()
+                today_vn_dt = now_utc.astimezone(timezone(timedelta(hours=7))).date()
+                return (today_vn_dt - start_dt).days < warmup_days
+            except Exception:
+                pass
+        return False
+    if ramp:
         return False
     today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
     no_link_until = str(ch.get("warmup_no_link_until") or "").strip()

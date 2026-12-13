@@ -1690,8 +1690,8 @@ def main():
         if channels[ck].get("enabled", True) is False:
             print(f"[{ck.upper()}] [DISABLED] Skipping {ck.upper()} (enabled=false in channels.json)")
             continue
-        if channels[ck].get("pipeline_mode") == "graphic_novel_queue":
-            print(f"[{ck.upper()}] [SKIP] Skipping {ck.upper()} (pipeline_mode=graphic_novel_queue; handled by fb_graphicnovel_queue_publisher.py)")
+        if channels[ck].get("pipeline_mode") in ("graphic_novel_queue", "folded_world_queue"):
+            print(f"[{ck.upper()}] [SKIP] Skipping {ck.upper()} (pipeline_mode={channels[ck].get('pipeline_mode')}; handled by dedicated queue publisher)")
             continue
         ch_list.append(ck)
     ch_list = order_channels_niche_first(ch_list)

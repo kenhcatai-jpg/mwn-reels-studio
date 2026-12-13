@@ -25,7 +25,7 @@
       "composio_key_env": "COMPOSIO_API_KEY_ACC2",
       "dedup_group": "cluster2",
       "posted_log_path": "data/posted_reels_acc2.json",
-      "channels": ["am", "sr", "ed", "mwnd"]
+      "channels": ["am", "sr", "ed", "mwnd", "fw"]
     },
     "acc3": {
       "status": "active",

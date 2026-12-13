@@ -1,0 +1,95 @@
+name: Folded World Dual-Platform Queue Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_jitter:
+        description: "Skip random 1-3 min natural jitter (set true for manual testing)"
+        type: boolean
+        default: false
+        required: false
+      dry_run:
+        description: "Verify connections, download, merge & check SHA-256 without publishing or deleting Drive"
+        type: boolean
+        default: false
+        required: false
+      platform:
+        description: "Target platform(s) to publish"
+        type: choice
+        default: "both"
+        options:
+          - both
+          - fb
+          - yt
+        required: false
+      privacy_status:
+        description: "YouTube privacy status"
+        type: choice
+        default: "public"
+        options:
+          - public
+          - unlisted
+          - private
+        required: false
+
+concurrency:
+  group: mwn-folded-world-queue
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-folded-world-queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install --quiet requests
+      - name: Publish ready Folded World episode (FB Reels + YT Shorts)
+        env:
+          COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN_FW: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FW }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
+          GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID: ${{ vars.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID || secrets.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID }}
+        run: |
+          ARGS="--platform ${{ inputs.platform || 'both' }} --privacy-status ${{ inputs.privacy_status || 'public' }}"
+          if [ "${{ inputs.skip_jitter }}" = "true" ]; then
+            ARGS="$ARGS --skip-jitter"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python3 scripts/folded_world_queue_publisher.py $ARGS
+      - name: Commit updated Folded World episode logs
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f data/folded_world_episodes.json ]; then git add data/folded_world_episodes.json; fi
+          if [ -f data/posted_reels_acc2.json ]; then git add data/posted_reels_acc2.json; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(folded-world): record published episode $(date -u +'%Y-%m-%d %H:%M UTC')"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" -eq 5 ]; then
+                echo "Failed to rebase/push after 5 attempts" >&2
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
+          fi

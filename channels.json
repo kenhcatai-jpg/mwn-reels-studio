@@ -356,6 +356,26 @@
     "url": "https://www.facebook.com/MWNDispatch/",
     "cta_line": "Follow MWN Dispatch for daily visual stories"
   },
+  "fw": {
+    "enabled": true,
+    "account_group": "acc2",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC2",
+    "dedup_group": "cluster2",
+    "pipeline_mode": "folded_world_queue",
+    "name": "Folded World",
+    "badge": "FOLDED WORLD",
+    "default_kicker": "PAPER EXPLAINER",
+    "page_id": "",
+    "page_id_verified": false,
+    "url": "https://www.facebook.com/FoldedWorld/",
+    "utm_source": "fb_fw",
+    "writing_style": "Concise, warm, curious U.S. politics, tech, and economy explainer creator using handcrafted 2.5D papercraft visuals — explains complex stories in 60 seconds in plain English with zero mention of MWN.",
+    "cta_line": "Follow Folded World for daily 60-second paper explainers",
+    "ramp_schedule": {
+      "start_date": "2026-12-13",
+      "nolink_warmup_days": 7
+    }
+  },
   "ss": {
     "enabled": true,
     "account_group": "acc3",
