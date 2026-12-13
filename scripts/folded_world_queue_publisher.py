@@ -567,7 +567,7 @@ def run_fix_fb_comment(session: requests.Session, target_post_id: str) -> int:
         raise RuntimeError(f"Episode {ep.get('episode')} missing fb_post_id or article_url")
 
     utm_url = ensure_utm(raw_url, source="fb_fw", medium="social", campaign="fb_fw")
-    if not check_url_http_200(session, utm_url):
+    if session.get(utm_url, timeout=20, allow_redirects=True).status_code != 200:
         raise RuntimeError(f"Article URL did not return HTTP 200: {utm_url}")
 
     posted_log_path = get_posted_log_path("acc2", Path("data"))
