@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-14T04:11:43+07:00",
+  "updated_at": "2026-12-14T06:11:35+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 304,
-    "total_sessions": 277,
-    "total_engaged_sessions": 118,
-    "avg_session_duration_sec": 34.56,
-    "scroll_events": 93,
+    "total_views": 313,
+    "total_sessions": 286,
+    "total_engaged_sessions": 123,
+    "avg_session_duration_sec": 35.86,
+    "scroll_events": 98,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -17,16 +17,16 @@
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
     "deep_read_pages": 28,
-    "quick_bounce_pages": 2
+    "quick_bounce_pages": 3
   },
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 36,
-      "sessions": 35,
-      "engaged_sessions": 25,
-      "average_session_duration": 75.3,
-      "scroll_events": 30,
+      "screen_page_views": 43,
+      "sessions": 42,
+      "engaged_sessions": 30,
+      "average_session_duration": 78.95,
+      "scroll_events": 35,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 4,
@@ -710,6 +710,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/ryanair-reports-",
+      "screen_page_views": 4,
+      "sessions": 4,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/ai-may-have-become-dangerously-radioactive-microsoft-president-w-b3e567.html",
       "screen_page_views": 3,
       "sessions": 3,
@@ -984,19 +997,6 @@
     },
     {
       "page_path": "/articles/robloxs-ai-game-making-tool-is-rolling-out-in-the-us-1a5852.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/ryanair-reports-",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
@@ -1500,10 +1500,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 33,
+      "sessions": 34,
       "engaged_sessions": 28,
-      "avg_duration_sec": 88.8,
-      "event_count": 207,
+      "avg_duration_sec": 86.33,
+      "event_count": 211,
       "conversions": 0
     },
     {
@@ -1518,10 +1518,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 75,
-      "engaged_sessions": 17,
-      "avg_duration_sec": 60.4,
-      "event_count": 350,
+      "sessions": 82,
+      "engaged_sessions": 21,
+      "avg_duration_sec": 63.31,
+      "event_count": 386,
       "conversions": 0
     },
     {
@@ -1597,6 +1597,15 @@
       "conversions": 0
     },
     {
+      "source": "(direct)",
+      "medium": "(none)",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 14.08,
+      "event_count": 6,
+      "conversions": 0
+    },
+    {
       "source": "bsky",
       "medium": "referral",
       "sessions": 1,
@@ -1664,7 +1673,7 @@
     },
     {
       "state": "Virginia",
-      "sessions": 16,
+      "sessions": 17,
       "engaged_sessions": 1
     },
     {
@@ -1674,18 +1683,23 @@
     },
     {
       "state": "New York",
-      "sessions": 7,
+      "sessions": 8,
       "engaged_sessions": 5
     },
     {
       "state": "Illinois",
-      "sessions": 7,
-      "engaged_sessions": 0
+      "sessions": 8,
+      "engaged_sessions": 1
     },
     {
       "state": "Iowa",
       "sessions": 7,
       "engaged_sessions": 0
+    },
+    {
+      "state": "Tennessee",
+      "sessions": 6,
+      "engaged_sessions": 5
     },
     {
       "state": "Alabama",
@@ -1698,9 +1712,9 @@
       "engaged_sessions": 2
     },
     {
-      "state": "Tennessee",
+      "state": "Georgia",
       "sessions": 4,
-      "engaged_sessions": 3
+      "engaged_sessions": 2
     },
     {
       "state": "Nebraska",
@@ -1719,11 +1733,6 @@
     },
     {
       "state": "District of Columbia",
-      "sessions": 2,
-      "engaged_sessions": 2
-    },
-    {
-      "state": "Maryland",
       "sessions": 2,
       "engaged_sessions": 2
     }
