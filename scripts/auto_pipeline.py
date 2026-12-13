@@ -4,7 +4,7 @@ End-to-End 3-Channel US News Reels Auto-Publisher (AI-Written + Kokoro 3 Voices 
 Supports multi-key Gemini rotation via GEMINI_API_KEYS (comma-separated) or GEMINI_API_KEY
 to write completely distinct scripts, captions & first comments per channel.
 """
-import argparse, json, os, random, re, subprocess, time, urllib.error, urllib.parse, urllib.request, zlib
+import argparse, json, os, random, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, zlib
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -180,7 +180,11 @@ def _extract_publish_result(pub) -> tuple[str, str]:
     try:
         results = inner.get("data", {}).get("results", [])
         if isinstance(results, list) and results:
-            err_obj = results[0].get("error") or results[0].get("response") or results[0]
+            r0 = results[0]
+            if isinstance(r0, dict):
+                err_obj = {"error": r0.get("error"), "response": r0.get("response")}
+            else:
+                err_obj = r0
     except Exception:
         pass
     if not err_obj:
@@ -189,7 +193,7 @@ def _extract_publish_result(pub) -> tuple[str, str]:
         err_detail = json.dumps(err_obj, ensure_ascii=False)
     except Exception:
         err_detail = str(err_obj)
-    return "", err_detail[:1200]
+    return "", err_detail[:1600]
 
 
 def upload_mp4_to_release(mp4_path: Path) -> str:
@@ -1608,6 +1612,7 @@ def main():
     ap.add_argument("--page-stagger-min-sec", type=int, default=900)
     ap.add_argument("--page-stagger-max-sec", type=int, default=1500)
     ap.add_argument("--min-gap-hours", type=float, default=0.0)
+    ap.add_argument("--schedule-delay-min", type=int, default=0, help="If > 0, publish Reels as SCHEDULED N minutes ahead (min 15 enforced)")
     args = ap.parse_args()
 
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
@@ -2022,6 +2027,7 @@ def main():
                 video_url = upload_mp4_to_release(mp4_path)
                 print(f"  [UPLOADED] {video_url}")
                 publish_attempts += 1
+                sched_delay_min = max(15, int(args.schedule_delay_min)) if args.schedule_delay_min and args.schedule_delay_min > 0 else 0
                 fb_payload = {
                     "page_id": live_pid,
                     "file_url": video_url,
@@ -2029,13 +2035,19 @@ def main():
                     "description": caption,
                     "video_state": "PUBLISHED",
                 }
+                sched_ts = None
+                if sched_delay_min > 0:
+                    sched_ts = int(time.time()) + sched_delay_min * 60 + random.randint(0, 180)
+                    fb_payload["video_state"] = "SCHEDULED"
+                    fb_payload["scheduled_publish_time"] = sched_ts
+                    print(f"  [PUBLISH MODE] {ck.upper()} SCHEDULED for {datetime.fromtimestamp(sched_ts, timezone.utc).isoformat()} (+~{sched_delay_min}m)")
                 post_id = ""
                 err_detail = ""
                 try:
                     pub = mcp_exec(ch_comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", fb_payload)
                     post_id, err_detail = _extract_publish_result(pub)
                 except Exception as pub_exc:
-                    err_detail = f"{type(pub_exc).__name__}: {pub_exc}"[:1200]
+                    err_detail = f"{type(pub_exc).__name__}: {pub_exc}"[:1600]
 
                 if not post_id:
                     print(f"  [PUBLISH ERROR DETAIL] {ck.upper()}: {err_detail}")
@@ -2047,15 +2059,21 @@ def main():
                     if not any(m in err_detail.lower() for m in perm_markers):
                         print(f"  [PUBLISH RETRY] {ck.upper()} retrying once in 15s...")
                         time.sleep(15)
+                        if sched_delay_min > 0:
+                            sched_ts = int(time.time()) + sched_delay_min * 60 + random.randint(0, 180)
+                            fb_payload["scheduled_publish_time"] = sched_ts
                         try:
                             pub = mcp_exec(ch_comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", fb_payload)
                             post_id, err_detail = _extract_publish_result(pub)
                         except Exception as pub_exc:
-                            err_detail = f"{type(pub_exc).__name__}: {pub_exc}"[:1200]
+                            err_detail = f"{type(pub_exc).__name__}: {pub_exc}"[:1600]
                         if not post_id:
                             print(f"  [PUBLISH ERROR DETAIL] {ck.upper()} (after retry): {err_detail}")
 
-                print(f"  [PUBLISHED REEL] post_id={post_id}")
+                if sched_ts:
+                    print(f"  [SCHEDULED REEL] post_id={post_id} scheduled_at={datetime.fromtimestamp(sched_ts, timezone.utc).isoformat()}")
+                else:
+                    print(f"  [PUBLISHED REEL] post_id={post_id}")
                 if post_id:
                     publish_successes += 1
                     clean_comment = ""
@@ -2069,7 +2087,10 @@ def main():
                         delay_s = random.randint(min(d_lo, d_hi), max(d_lo, d_hi))
                     else:
                         delay_s = resolve_comment_delay_sec(ch)
-                    if link_prob <= 0.0:
+                    if sched_ts is not None:
+                        link_skipped_warmup = True
+                        print(f"  [SCHEDULED] Skipping immediate first-comment for {ck.upper()} (Reel not live yet)")
+                    elif link_prob <= 0.0:
                         if ck in ("sd", "msp", "am", "sr", "ed", "ss", "cc", "hg", "pc"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             target_ts = time.time() + delay_s
@@ -2151,6 +2172,8 @@ def main():
                         "linkless_trust_comment": linkless_trust,
                         "has_link": has_link,
                         "link_skipped_warmup": link_skipped_warmup,
+                        "video_state": fb_payload["video_state"],
+                        "scheduled_publish_time": datetime.fromtimestamp(sched_ts, timezone.utc).isoformat() if sched_ts else "",
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
                     posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
