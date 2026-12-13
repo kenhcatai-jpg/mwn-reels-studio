@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T16:11:19+07:00",
+  "updated_at": "2026-12-13T18:11:19+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 142,
+    "ttfb_ms": 233,
     "seo_score": 100,
-    "published_articles": 364,
-    "sitemap_urls": 360,
+    "published_articles": 366,
+    "sitemap_urls": 362,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 142
+        "ms": 233
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 173,
-        "detail": "360 URL"
+        "ms": 242,
+        "detail": "362 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 76
+        "ms": 47
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 148,
+        "ms": 215,
         "detail": "20 mục"
       },
       {
@@ -128,10 +128,10 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 142,
+      "ttfb_ms": 233,
       "seo_score": 100,
-      "published_articles": 364,
-      "sitemap_urls": 360
+      "published_articles": 366,
+      "sitemap_urls": 362
     }
   ],
   "traffic": {
@@ -891,11 +891,11 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T16:11:35+07:00",
+    "updated_at": "2026-12-13T18:11:35+07:00",
     "summary": {
-      "total_views": 298,
-      "total_sessions": 271,
-      "total_engaged_sessions": 117,
+      "total_views": 299,
+      "total_sessions": 272,
+      "total_engaged_sessions": 118,
       "avg_session_duration_sec": 35.09,
       "scroll_events": 91,
       "outbound_clicks": 0,
@@ -904,7 +904,7 @@
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 27,
+      "deep_read_pages": 28,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [

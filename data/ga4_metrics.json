@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-13T16:11:35+07:00",
+  "updated_at": "2026-12-13T18:11:35+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 298,
-    "total_sessions": 271,
-    "total_engaged_sessions": 117,
+    "total_views": 299,
+    "total_sessions": 272,
+    "total_engaged_sessions": 118,
     "avg_session_duration_sec": 35.09,
     "scroll_events": 91,
     "outbound_clicks": 0,
@@ -16,7 +16,7 @@
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 27,
+    "deep_read_pages": 28,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -598,6 +598,19 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 161.29,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/chinese-chef-s-u-s-death-sparks-outrage-in-china-as-asian-stars-780de6.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 35.09,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1467,10 +1480,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 71,
-      "engaged_sessions": 16,
-      "avg_duration_sec": 63.14,
-      "event_count": 329,
+      "sessions": 72,
+      "engaged_sessions": 17,
+      "avg_duration_sec": 62.75,
+      "event_count": 333,
       "conversions": 0
     },
     {
