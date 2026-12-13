@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-14T00:11:38+07:00",
+  "updated_at": "2026-12-14T01:41:53+07:00",
   "overall_status": "warn",
   "social_counts": {
     "bsky_24h": 6,
-    "bsky_7d": 42,
+    "bsky_7d": 41,
     "instagram_24h": 2,
     "instagram_7d": 8,
     "telegram_members": 2,
@@ -25,7 +25,7 @@
       "file": "web_health.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-14T00:11:24+07:00",
+      "updated_at": "2026-12-14T01:41:34+07:00",
       "age_hours": 0.0,
       "detail": "HTTP 200 · SEO 100%"
     },
@@ -35,7 +35,7 @@
       "file": "ga4_metrics.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-14T00:11:38+07:00",
+      "updated_at": "2026-12-14T01:41:53+07:00",
       "age_hours": 0.0,
       "detail": "ok"
     },
@@ -45,9 +45,9 @@
       "file": "metrics_history.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-13T23:17:25+07:00",
-      "age_hours": 0.9,
-      "detail": "0.9h trước"
+      "updated_at": "2026-12-14T01:32:03+07:00",
+      "age_hours": 0.2,
+      "detail": "0.2h trước"
     },
     {
       "key": "youtube",
@@ -56,8 +56,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-13T20:25:19+07:00",
-      "age_hours": 3.8,
-      "detail": "3.8h trước"
+      "age_hours": 5.3,
+      "detail": "5.3h trước"
     },
     {
       "key": "strategy",
@@ -65,9 +65,9 @@
       "file": "winning_strategy.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-13T10:32:13+07:00",
-      "age_hours": 13.7,
-      "detail": "13.7h trước"
+      "updated_at": "2026-12-14T00:25:13+07:00",
+      "age_hours": 1.3,
+      "detail": "1.3h trước"
     },
     {
       "key": "bluesky",
@@ -76,8 +76,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-13T22:42:18+07:00",
-      "age_hours": 1.5,
-      "detail": "6 bài/24h · 42 bài/7d"
+      "age_hours": 3.0,
+      "detail": "6 bài/24h · 41 bài/7d"
     },
     {
       "key": "instagram",
@@ -86,7 +86,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-13T20:11:58+07:00",
-      "age_hours": 4.0,
+      "age_hours": 5.5,
       "detail": "2 reel/24h · 8 reel/7d"
     },
     {
@@ -96,7 +96,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-13T22:42:19+07:00",
-      "age_hours": 1.5,
+      "age_hours": 3.0,
       "detail": "2 thành viên · 6 bài/24h · 20 bài/7d",
       "members": 2,
       "posts_24h": 6,
@@ -109,7 +109,7 @@
       "status": "warn",
       "critical": false,
       "updated_at": "2026-12-11T12:25:18+07:00",
-      "age_hours": 59.8,
+      "age_hours": 61.3,
       "detail": "6 C2/7d"
     }
   ]

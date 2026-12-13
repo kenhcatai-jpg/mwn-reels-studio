@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-14T00:11:38+07:00",
+  "updated_at": "2026-12-14T01:41:53+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 300,
-    "total_sessions": 273,
+    "total_views": 301,
+    "total_sessions": 274,
     "total_engaged_sessions": 118,
-    "avg_session_duration_sec": 34.98,
-    "scroll_events": 91,
+    "avg_session_duration_sec": 34.86,
+    "scroll_events": 92,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -1165,6 +1165,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 2.79,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/editorial-policy.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1361,6 +1374,18 @@
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
+    "fb_fw": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
     "fb_ss": {
       "sessions": 0,
       "engaged_sessions": 0,
@@ -1480,10 +1505,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 73,
+      "sessions": 74,
       "engaged_sessions": 17,
-      "avg_duration_sec": 61.96,
-      "event_count": 337,
+      "avg_duration_sec": 61.16,
+      "event_count": 345,
       "conversions": 0
     },
     {
@@ -1616,7 +1641,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 55,
+      "sessions": 56,
       "engaged_sessions": 13
     },
     {

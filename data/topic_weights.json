@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T23:27:23+07:00",
+  "updated_at": "2026-12-14T01:41:54+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -25,11 +25,11 @@
     {
       "category": "World",
       "weight": 1.46,
-      "sessions": 53,
+      "sessions": 54,
       "engaged_sessions": 33,
-      "avg_duration_sec": 54.8,
+      "avg_duration_sec": 53.9,
       "conversions": 4,
-      "score": 173.1
+      "score": 174.65
     },
     {
       "category": "Innovation",
@@ -94,7 +94,7 @@
   "channel_signals": {
     "facebook": 131,
     "bluesky": 0,
-    "youtube": 16,
+    "youtube": 17,
     "search": 41
   },
   "top_pages": [

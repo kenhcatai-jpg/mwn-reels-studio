@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-14T00:11:24+07:00",
+  "updated_at": "2026-12-14T01:41:34+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 101,
+    "ttfb_ms": 178,
     "seo_score": 100,
     "published_articles": 366,
     "sitemap_urls": 362,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 101
+        "ms": 178
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 62,
+        "ms": 219,
         "detail": "362 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 43
+        "ms": 116
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 40,
+        "ms": 121,
         "detail": "20 mục"
       },
       {
@@ -136,7 +136,7 @@
     {
       "date": "2026-12-14",
       "status_code": 200,
-      "ttfb_ms": 101,
+      "ttfb_ms": 178,
       "seo_score": 100,
       "published_articles": 366,
       "sitemap_urls": 362
@@ -602,8 +602,8 @@
       },
       {
         "date": "2026-12-14",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 1,
+        "pageviews": 1
       }
     ],
     "fb_daily": [
@@ -671,7 +671,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 154
+        "visits": 155
       },
       {
         "name": "Direct",
@@ -701,7 +701,7 @@
       {
         "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
-        "visits": 16
+        "visits": 17
       },
       {
         "source": "fb_agw",
@@ -751,7 +751,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 229
+        "visits": 230
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -767,7 +767,7 @@
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 62
+        "visits": 63
       },
       {
         "code": "SE",
@@ -824,7 +824,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 73,
+        "views": 74,
         "url": "https://mwnwire.live/"
       },
       {
@@ -899,13 +899,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-14T00:11:38+07:00",
+    "updated_at": "2026-12-14T01:41:53+07:00",
     "summary": {
-      "total_views": 300,
-      "total_sessions": 273,
+      "total_views": 301,
+      "total_sessions": 274,
       "total_engaged_sessions": 118,
-      "avg_session_duration_sec": 34.98,
-      "scroll_events": 91,
+      "avg_session_duration_sec": 34.86,
+      "scroll_events": 92,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -1144,6 +1144,18 @@
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
       },
+      "fb_fw": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
       "fb_ss": {
         "sessions": 0,
         "engaged_sessions": 0,
@@ -1244,7 +1256,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 55,
+        "sessions": 56,
         "engaged_sessions": 13
       },
       {
