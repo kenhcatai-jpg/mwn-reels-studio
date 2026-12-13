@@ -1,9 +1,7 @@
 name: Daily 2x Instagram Reels (@mwnwire)
 
 on:
-  schedule:
-    - cron: "15 13 * * *"
-    - cron: "15 21 * * *"
+  # Scheduled via cron-job.org (MWN 15 - Job 9045388) at 04:00 & 20:00 VN
   workflow_dispatch:
     inputs:
       immediate:

@@ -77,16 +77,39 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/posted_reels_acc2.json data/ai_queue.json
+          FILES="data/posted_reels_acc2.json data/ai_queue.json"
+          MSG="chore(reels-acc2): log published Reels $(date -u +'%Y-%m-%d %H:%M UTC')"
+          BACKUP_DIR="/tmp/local_json_backup"
+          rm -rf "$BACKUP_DIR"
+          mkdir -p "$BACKUP_DIR"
+          for f in $FILES; do
+            if [ -f "$f" ]; then
+              mkdir -p "$BACKUP_DIR/$(dirname "$f")"
+              cp "$f" "$BACKUP_DIR/$f"
+              git add "$f"
+            fi
+          done
           if ! git diff --cached --quiet; then
-            git commit -m "chore(reels-acc2): log published Reels $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "$MSG"
             for i in 1 2 3 4 5; do
               if git pull --rebase --autostash origin main && git push origin main; then
                 break
               fi
               git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --hard origin/main
+              python3 scripts/merge_json_logs.py "$BACKUP_DIR" $FILES
+              for f in $FILES; do
+                if [ -f "$f" ]; then git add "$f"; fi
+              done
+              if ! git diff --cached --quiet; then
+                git commit -m "$MSG"
+              fi
+              if git push origin main; then
+                break
+              fi
               if [ "$i" -eq 5 ]; then
-                echo "Failed to rebase/push after 5 attempts" >&2
+                echo "Failed to merge/push after 5 attempts" >&2
                 exit 1
               fi
               sleep $((i * 5))
