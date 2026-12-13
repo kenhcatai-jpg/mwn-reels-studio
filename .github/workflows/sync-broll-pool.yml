@@ -1,8 +1,6 @@
 name: Sync Rolling B-Roll Pool
 
 on:
-  schedule:
-    - cron: "0 0 * * *"  # 07:00 VN (UTC+7) daily
   workflow_dispatch:
     inputs:
       max_new_clips:
