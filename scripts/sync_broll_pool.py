@@ -30,7 +30,10 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.parse
 from datetime import datetime, timezone
 from typing import Any
@@ -46,7 +49,9 @@ COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 
 UA = "Mozilla/5.0 (compatible; MWN-Broll-Pool-Sync/1.0)"
-MAX_FILE_BYTES = 15 * 1024 * 1024  # 15 MB
+RAW_DOWNLOAD_MAX_BYTES = 60 * 1024 * 1024  # 60 MB
+MAX_UPLOAD_BYTES = 9 * 1024 * 1024         # 9.0 MB
+CLEANUP_MAX_MP4_BYTES = int(9.5 * 1024 * 1024)  # 9.5 MB
 MIN_VIDEO_BYTES = 50 * 1024        # 50 KB
 MIN_IMAGE_BYTES = 20 * 1024        # 20 KB
 MIN_WIDTH_PX = 1080
@@ -56,6 +61,7 @@ CATEGORIES = [
     "grid_blackout",
     "tech_ai",
     "us_policy_city",
+    "us_figures_gov",
     "noaa_nasa_live",
 ]
 
@@ -64,8 +70,12 @@ CATEGORY_TARGETS = {
     "grid_blackout": 20,
     "tech_ai": 15,
     "us_policy_city": 25,
+    "us_figures_gov": 20,
     "noaa_nasa_live": 8,  # NASA assets (excludes daily noaa_goes19_conus_latest.jpg)
 }
+
+US_POLICY_SOURCE_ORDER = ["dvids", "pexels", "coverr", "archive", "pixabay"]
+US_POLICY_MAX_PER_SOURCE = 6
 
 CATEGORY_QUERIES = {
     "weather": [
@@ -105,6 +115,16 @@ CATEGORY_QUERIES = {
         "american flag government building",
         "american city skyline night",
         "highway traffic night",
+    ],
+    "us_figures_gov": [
+        "President Donald Trump White House",
+        "Donald Trump podium remarks",
+        "United States Capitol Washington",
+        "White House Washington DC",
+        "Pentagon press briefing Washington",
+        "U.S. Congress hearing Capitol Hill",
+        "Supreme Court Washington",
+        "Federal Reserve Washington",
     ],
     "noaa_nasa_live": [
         "Earth at Night",
@@ -664,14 +684,113 @@ def _score_editorial_text(text: str) -> tuple[bool, int]:
     return True, score
 
 
+def _probe_video_meta(file_path: str) -> tuple[int, int, float]:
+    if not shutil.which("ffprobe"):
+        return 0, 0, 0.0
+    try:
+        proc = subprocess.run(
+            [
+                "ffprobe", "-v", "error",
+                "-select_streams", "v:0",
+                "-show_entries", "stream=width,height:format=duration",
+                "-of", "json", file_path,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if proc.returncode != 0:
+            return 0, 0, 0.0
+        data = json.loads(proc.stdout or "{}")
+        streams = data.get("streams") or []
+        w = int(streams[0].get("width") or 0) if streams else 0
+        h = int(streams[0].get("height") or 0) if streams else 0
+        dur = float((data.get("format") or {}).get("duration") or 0.0)
+        return w, h, dur
+    except Exception:
+        return 0, 0, 0.0
+
+
+def compress_or_trim_video_to_limit(
+    raw_bytes: bytes,
+    max_bytes: int = MAX_UPLOAD_BYTES,
+    duration_hint: float = 0.0,
+) -> bytes | None:
+    if not raw_bytes:
+        return None
+    with tempfile.TemporaryDirectory() as tmpdir:
+        in_path = os.path.join(tmpdir, "input.mp4")
+        with open(in_path, "wb") as f:
+            f.write(raw_bytes)
+        _, _, probed_dur = _probe_video_meta(in_path)
+        actual_dur = probed_dur if probed_dur > 0 else float(duration_hint or 0.0)
+
+        if len(raw_bytes) <= max_bytes and actual_dur <= 14.0:
+            return raw_bytes
+
+        if not shutil.which("ffmpeg"):
+            return raw_bytes if len(raw_bytes) <= max_bytes else None
+
+        passes = [
+            (12, "scale='trunc(min(1920,iw)/2)*2':-2", "3800k", "4500k", "6000k", "out1.mp4"),
+            (8, "scale='trunc(min(1280,iw)/2)*2':-2", "2600k", "3200k", "4500k", "out2.mp4"),
+        ]
+        for dur_limit, vf_scale, bv, maxrate, bufsize, out_name in passes:
+            out_path = os.path.join(tmpdir, out_name)
+            cmd = [
+                "ffmpeg", "-y", "-i", in_path,
+                "-t", str(dur_limit), "-an",
+                "-vf", vf_scale,
+                "-c:v", "libx264", "-preset", "veryfast",
+                "-b:v", bv, "-maxrate", maxrate, "-bufsize", bufsize,
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                out_path,
+            ]
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            except Exception:
+                continue
+            if proc.returncode == 0 and os.path.exists(out_path):
+                with open(out_path, "rb") as f:
+                    out_bytes = f.read()
+                if MIN_VIDEO_BYTES <= len(out_bytes) <= max_bytes:
+                    return out_bytes
+    return None
+
+
+def _ensure_image_under_limit(
+    raw_bytes: bytes,
+    max_bytes: int = MAX_UPLOAD_BYTES,
+) -> tuple[bytes | None, int, int]:
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            w, h = img.size
+            if len(raw_bytes) <= max_bytes:
+                return raw_bytes, w, h
+            rgb = img.convert("RGB")
+            if w > 2560:
+                new_h = max(1, int(round(h * (2560.0 / w))))
+                rgb = rgb.resize((2560, new_h), Image.Resampling.LANCZOS)
+                w, h = rgb.size
+            for q in (88, 80, 75):
+                buf = io.BytesIO()
+                rgb.save(buf, format="JPEG", quality=q, optimize=True)
+                out = buf.getvalue()
+                if len(out) <= max_bytes:
+                    return out, w, h
+    except Exception:
+        return None, 0, 0
+    return None, 0, 0
+
+
 def _download_capped(
     session: requests.Session,
     url: str,
-    max_bytes: int = MAX_FILE_BYTES,
+    max_bytes: int = RAW_DOWNLOAD_MAX_BYTES,
     min_bytes: int = MIN_VIDEO_BYTES,
 ) -> bytes | None:
     try:
-        with session.get(url, headers={"User-Agent": UA}, stream=True, timeout=45) as resp:
+        with session.get(url, headers={"User-Agent": UA}, stream=True, timeout=90) as resp:
             if resp.status_code != 200:
                 return None
             clen = resp.headers.get("Content-Length")
@@ -723,7 +842,7 @@ def fetch_pixabay_candidates(session: requests.Session, category: str) -> list[d
                     v = videos.get(tier) or {}
                     w = int(v.get("width") or 0)
                     sz = int(v.get("size") or 0)
-                    if v.get("url") and w >= MIN_WIDTH_PX and (sz == 0 or sz <= MAX_FILE_BYTES):
+                    if v.get("url") and w >= MIN_WIDTH_PX and (sz == 0 or sz <= RAW_DOWNLOAD_MAX_BYTES):
                         chosen = v
                         break
                 if not chosen:
@@ -827,7 +946,7 @@ def fetch_pexels_candidates(session: requests.Session, category: str) -> list[di
                     if vf.get("file_type") == "video/mp4"
                     and vf.get("link")
                     and int(vf.get("width") or 0) >= MIN_WIDTH_PX
-                    and (int(vf.get("size") or 0) == 0 or int(vf.get("size") or 0) <= MAX_FILE_BYTES)
+                    and (int(vf.get("size") or 0) == 0 or int(vf.get("size") or 0) <= RAW_DOWNLOAD_MAX_BYTES)
                 ]
                 if not vfiles:
                     continue
@@ -864,18 +983,19 @@ def fetch_dvids_candidates(session: requests.Session, category: str) -> list[dic
     seen_ids: set[str] = set()
     candidates: list[dict[str, Any]] = []
     for query in CATEGORY_QUERIES[category]:
-        if len(candidates) >= 20:
+        if len(candidates) >= 24:
             break
         try:
             url = (
                 f"https://api.dvidshub.net/search?type=video"
-                f"&q={urllib.parse.quote(query)}&max_results=6&api_key={urllib.parse.quote(key)}"
+                f"&q={urllib.parse.quote(query)}&max_results=10&api_key={urllib.parse.quote(key)}"
             )
             resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
             if resp.status_code != 200:
                 continue
             results = resp.json().get("results") or []
-            for it in results[:3]:
+            results.sort(key=lambda r: (0 if 0 < float(r.get("duration") or 0) <= 120 else 1, float(r.get("duration") or 9999)))
+            for it in results[:6]:
                 raw_id = str(it.get("id") or "").strip()
                 mid = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
                 if not mid or mid in seen_ids:
@@ -895,24 +1015,22 @@ def fetch_dvids_candidates(session: requests.Session, category: str) -> list[dic
                                 files = adata["files"]
                     except Exception:
                         files = []
-                chosen_url = ""
-                chosen_w = 0
-                chosen_h = 0
+                valid_files: list[tuple[int, int, str, int]] = []
                 for f in files:
                     u = str(f.get("url") or f.get("src") or "")
                     w = int(f.get("width") or 0)
                     h = int(f.get("height") or 0)
                     sz = int(f.get("size") or 0)
-                    if ".mp4" in u.lower() and (w == 0 or w >= MIN_WIDTH_PX) and (sz == 0 or MIN_VIDEO_BYTES <= sz <= MAX_FILE_BYTES):
-                        chosen_url = u
-                        chosen_w = w
-                        chosen_h = h
-                        break
-                if not chosen_url:
+                    if ".mp4" in u.lower() and (w == 0 or w >= 720) and (sz == 0 or MIN_VIDEO_BYTES <= sz <= RAW_DOWNLOAD_MAX_BYTES):
+                        valid_files.append((1 if w >= MIN_WIDTH_PX else 0, w, u, h))
+                if not valid_files:
                     continue
+                valid_files.sort(key=lambda x: (-x[0], -x[1]))
+                _, chosen_w, chosen_url, chosen_h = valid_files[0]
                 seen_ids.add(mid)
                 candidates.append({
                     "source": "dvids",
+                    "media_type": "video",
                     "media_id": mid,
                     "ext": "mp4",
                     "mime_type": "video/mp4",
@@ -924,7 +1042,73 @@ def fetch_dvids_candidates(session: requests.Session, category: str) -> list[dic
                     "score": score,
                 })
         except Exception as exc:
-            print(f"[WARN] DVIDS query '{query}' failed: {type(exc).__name__}")
+            print(f"[WARN] DVIDS video query '{query}' failed: {type(exc).__name__}")
+    candidates.sort(key=lambda c: (-c["score"], -c["width"]))
+    return candidates
+
+
+def fetch_dvids_image_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
+    key = os.environ.get("DVIDS_API_KEY", "").strip()
+    if not key:
+        return []
+    seen_ids: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    for query in CATEGORY_QUERIES[category]:
+        if len(candidates) >= 24:
+            break
+        try:
+            url = (
+                f"https://api.dvidshub.net/search?type=image"
+                f"&q={urllib.parse.quote(query)}&max_results=6&api_key={urllib.parse.quote(key)}"
+            )
+            resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
+            if resp.status_code != 200:
+                continue
+            results = resp.json().get("results") or []
+            for it in results[:4]:
+                raw_id = str(it.get("id") or "").strip()
+                mid = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
+                if not mid or mid in seen_ids:
+                    continue
+                title = str(it.get("title") or query).strip()
+                ok, score = _score_editorial_text(f"{title} {query}")
+                if not ok:
+                    continue
+                img_url = ""
+                w = int(it.get("width") or 0)
+                h = int(it.get("height") or 0)
+                if raw_id:
+                    try:
+                        aurl = f"https://api.dvidshub.net/asset?id={urllib.parse.quote(raw_id)}&api_key={urllib.parse.quote(key)}"
+                        aresp = session.get(aurl, headers={"User-Agent": UA}, timeout=12)
+                        if aresp.status_code == 200:
+                            adata = aresp.json().get("results") or {}
+                            if isinstance(adata, dict):
+                                img_url = str(adata.get("image") or "").strip()
+                                dims = adata.get("dimensions") or {}
+                                if isinstance(dims, dict):
+                                    w = int(dims.get("width") or w)
+                                    h = int(dims.get("height") or h)
+                    except Exception:
+                        img_url = ""
+                if not img_url:
+                    continue
+                seen_ids.add(mid)
+                candidates.append({
+                    "source": "dvids",
+                    "media_type": "image",
+                    "media_id": mid,
+                    "ext": "jpg",
+                    "mime_type": "image/jpeg",
+                    "url": img_url,
+                    "width": w,
+                    "height": h,
+                    "duration": 0,
+                    "title": title[:140],
+                    "score": score + 1,
+                })
+        except Exception as exc:
+            print(f"[WARN] DVIDS image query '{query}' failed: {type(exc).__name__}")
     candidates.sort(key=lambda c: (-c["score"], -c["width"]))
     return candidates
 
@@ -938,19 +1122,23 @@ def fetch_internet_archive_candidates(session: requests.Session, category: str) 
         terms = [w for w in re.findall(r"[A-Za-z0-9]{3,}", query or "")][:4]
         if not terms:
             terms = ["america", "government"]
-        q_expr = (
-            "mediatype:movies AND (collection:cspan OR collection:usgovernment OR collection:fedflix OR collection:whitehouse) "
-            f"AND year:[2018 TO 2030] AND ({' OR '.join(terms)})"
-        )
+        q_variants = [
+            f'mediatype:movies AND format:"MPEG4" AND (collection:FedFlix OR collection:usnationalarchives OR collection:nasa OR collection:noaa) AND ({" OR ".join(terms)})',
+            f'mediatype:movies AND format:"MPEG4" AND (subject:"United States" OR subject:government OR subject:Washington) AND year:[2015 TO 2030] AND ({" OR ".join(terms)})',
+        ]
         try:
-            url = (
-                "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(q_expr)
-                + "&fl[]=identifier&fl[]=title&fl[]=year&rows=12&output=json"
-            )
-            resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
-            if resp.status_code != 200:
-                continue
-            docs = (resp.json().get("response") or {}).get("docs") or []
+            docs: list[dict[str, Any]] = []
+            for q_expr in q_variants:
+                url = (
+                    "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(q_expr)
+                    + "&fl[]=identifier&fl[]=title&fl[]=year&rows=10&output=json"
+                )
+                resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
+                if resp.status_code != 200:
+                    continue
+                docs = (resp.json().get("response") or {}).get("docs") or []
+                if docs:
+                    break
             for d in docs[:5]:
                 ident = str(d.get("identifier") or "").strip()
                 mid = re.sub(r"[^A-Za-z0-9_-]", "", ident)[:64]
@@ -968,6 +1156,7 @@ def fetch_internet_archive_candidates(session: requests.Session, category: str) 
                     files = mresp.json().get("result") or []
                 except Exception:
                     continue
+                mp4_choices: list[tuple[int, int, str, int, int, int]] = []
                 for f in files:
                     name = str(f.get("name") or "")
                     if not name.lower().endswith(".mp4") or name.lower().endswith("_512kb.mp4"):
@@ -975,21 +1164,26 @@ def fetch_internet_archive_candidates(session: requests.Session, category: str) 
                     w = int(f.get("width") or 0)
                     h = int(f.get("height") or 0)
                     sz = int(f.get("size") or 0)
-                    if w >= MIN_WIDTH_PX and (sz == 0 or MIN_VIDEO_BYTES <= sz <= MAX_FILE_BYTES):
-                        seen_ids.add(mid)
-                        candidates.append({
-                            "source": "archive",
-                            "media_id": mid,
-                            "ext": "mp4",
-                            "mime_type": "video/mp4",
-                            "url": f"https://archive.org/download/{urllib.parse.quote(ident)}/{urllib.parse.quote(name)}",
-                            "width": w,
-                            "height": h,
-                            "duration": int(float(f.get("length") or 0)),
-                            "title": title[:140],
-                            "score": score,
-                        })
-                        break
+                    dur = int(float(f.get("length") or 0))
+                    if (w == 0 or w >= 720) and (sz == 0 or MIN_VIDEO_BYTES <= sz <= RAW_DOWNLOAD_MAX_BYTES):
+                        mp4_choices.append((1 if w >= MIN_WIDTH_PX else 0, sz or 99999999, name, w, h, dur))
+                if mp4_choices:
+                    mp4_choices.sort(key=lambda x: (-x[0], x[1]))
+                    _, _, best_name, w, h, dur = mp4_choices[0]
+                    seen_ids.add(mid)
+                    candidates.append({
+                        "source": "archive",
+                        "media_type": "video",
+                        "media_id": mid,
+                        "ext": "mp4",
+                        "mime_type": "video/mp4",
+                        "url": f"https://archive.org/download/{urllib.parse.quote(ident)}/{urllib.parse.quote(best_name)}",
+                        "width": w,
+                        "height": h,
+                        "duration": dur,
+                        "title": title[:140],
+                        "score": score,
+                    })
         except Exception as exc:
             print(f"[WARN] Internet Archive query '{query}' failed: {type(exc).__name__}")
     candidates.sort(key=lambda c: (-c["score"], -c["width"]))
@@ -1068,7 +1262,7 @@ def refresh_noaa_goes19_latest(
     used_sat = ""
     for sat in ("GOES19", "GOES16"):
         url = f"https://cdn.star.nesdis.noaa.gov/{sat}/ABI/CONUS/GEOCOLOR/latest.jpg"
-        raw_bytes = _download_capped(session, url, max_bytes=MAX_FILE_BYTES, min_bytes=MIN_IMAGE_BYTES)
+        raw_bytes = _download_capped(session, url, max_bytes=RAW_DOWNLOAD_MAX_BYTES, min_bytes=MIN_IMAGE_BYTES)
         if raw_bytes:
             used_sat = sat
             break
@@ -1076,11 +1270,9 @@ def refresh_noaa_goes19_latest(
         print("[WARN] Could not download NOAA GOES-19/16 CONUS GeoColor latest.jpg")
         return None
 
-    try:
-        with Image.open(io.BytesIO(raw_bytes)) as img:
-            width, height = img.size
-    except Exception as exc:
-        print(f"[WARN] Invalid NOAA GOES image: {exc}")
+    raw_bytes, width, height = _ensure_image_under_limit(raw_bytes, MAX_UPLOAD_BYTES)
+    if not raw_bytes:
+        print("[WARN] Invalid or oversized NOAA GOES image")
         return None
 
     matches = [f for f in existing_files if str(f.get("name") or "").lower() == NOAA_LATEST_FILENAME]
@@ -1098,8 +1290,10 @@ def refresh_noaa_goes19_latest(
         existing_file_id=existing_id,
     )
     print(f"[NOAA] Refreshed {NOAA_LATEST_FILENAME} ({used_sat}, {width}x{height}, {len(raw_bytes)} bytes)")
+    fid = str(uploaded["id"])
     return {
-        "file_id": str(uploaded["id"]),
+        "file_id": fid,
+        "drive_id": fid,
         "name": NOAA_LATEST_FILENAME,
         "category": "noaa_nasa_live",
         "source": "noaa",
@@ -1113,20 +1307,53 @@ def refresh_noaa_goes19_latest(
     }
 
 
-def build_category_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
+def build_category_candidates(session: requests.Session, category: str) -> Any:
     if category == "noaa_nasa_live":
         return fetch_nasa_candidates(session)
+    if category == "us_figures_gov":
+        d_img = fetch_dvids_image_candidates(session, category)
+        d_vid = fetch_dvids_candidates(session, category)
+        arch = fetch_internet_archive_candidates(session, category)
+        print(
+            f"[CANDIDATES] {category}: dvids_image={len(d_img)} dvids_video={len(d_vid)} archive={len(arch)}"
+        )
+        pools = [p for p in (d_img, d_vid, d_img, arch) if p]
+        interleaved: list[dict[str, Any]] = []
+        seen_keys: set[str] = set()
+        max_len = max((len(p) for p in pools), default=0)
+        for i in range(max_len):
+            for p in pools:
+                if i < len(p):
+                    c = p[i]
+                    k = f"{c['source']}_{c.get('media_type', 'video')}_{c['media_id']}"
+                    if k not in seen_keys:
+                        seen_keys.add(k)
+                        interleaved.append(c)
+        return interleaved
+
     pex = fetch_pexels_candidates(session, category)
     pix = fetch_pixabay_candidates(session, category)
     cov = fetch_coverr_candidates(session, category)
     dvids = fetch_dvids_candidates(session, category) if category in ("us_policy_city", "weather", "grid_blackout") else []
     arch = fetch_internet_archive_candidates(session, category) if category == "us_policy_city" else []
-    pools = [p for p in (pex, pix, cov, dvids, arch) if p]
     print(
         f"[CANDIDATES] {category}: pexels={len(pex)} pixabay={len(pix)} "
         f"coverr={len(cov)} dvids={len(dvids)} archive={len(arch)}"
     )
-    interleaved: list[dict[str, Any]] = []
+    if category == "us_policy_city":
+        return {
+            "mode": "per_source",
+            "queues": {
+                "dvids": dvids,
+                "pexels": pex,
+                "coverr": cov,
+                "archive": arch,
+                "pixabay": pix,
+            },
+            "cursor": 0,
+        }
+    pools = [p for p in (pex, pix, cov, dvids, arch) if p]
+    interleaved = []
     max_len = max((len(p) for p in pools), default=0)
     for i in range(max_len):
         for p in pools:
@@ -1141,7 +1368,7 @@ def build_category_candidates(session: requests.Session, category: str) -> list[
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync Rolling B-Roll Pool on Google Drive")
-    parser.add_argument("--max-new-clips", type=int, default=20, help="Max new clips to upload per run (default: 20)")
+    parser.add_argument("--max-new-clips", type=int, default=35, help="Max new clips to upload per run (default: 35)")
     args = parser.parse_args()
     max_new_clips = max(0, args.max_new_clips)
 
@@ -1160,6 +1387,7 @@ def main() -> int:
     manifest_id, old_manifest_by_id = load_existing_manifest(session, drive_auth, pool_folder_id)
 
     deleted_files: list[str] = []
+    deleted_oversized_files: list[str] = []
     surviving_by_cat: dict[str, list[dict[str, Any]]] = {cat: [] for cat in CATEGORIES}
     existing_keys: set[str] = set()
     noaa_existing_files: list[dict[str, Any]] = []
@@ -1177,20 +1405,28 @@ def main() -> int:
                 noaa_existing_files.append(f)
                 continue
             src, mid, parsed_cat = parse_broll_filename(fname, cat)
+            old_meta = old_manifest_by_id.get(fid) or {}
+            fsize = int(f.get("size") or old_meta.get("size_bytes") or 0)
+            if fname.lower().endswith(".mp4") and fsize > CLEANUP_MAX_MP4_BYTES:
+                drive_delete_file(session, drive_auth, fid)
+                deleted_files.append(fname)
+                deleted_oversized_files.append(fname)
+                print(f"[CLEANUP] Deleted oversized MP4 (>9.5MB): {fname} ({fsize} bytes, {fid})")
+                continue
             if is_blocked_file(f, src, mid, blocked_tokens):
                 drive_delete_file(session, drive_auth, fid)
                 deleted_files.append(fname)
                 print(f"[CLEANUP] Deleted blocked clip: {fname} ({fid})")
                 continue
 
-            old_meta = old_manifest_by_id.get(fid) or {}
             surviving_by_cat[cat].append({
                 "file_id": fid,
+                "drive_id": fid,
                 "name": fname,
                 "category": parsed_cat,
                 "source": src,
                 "media_id": mid,
-                "size_bytes": int(f.get("size") or old_meta.get("size_bytes") or 0),
+                "size_bytes": fsize,
                 "width": int(old_meta.get("width") or 0),
                 "height": int(old_meta.get("height") or 0),
                 "duration": int(old_meta.get("duration") or 0),
@@ -1205,13 +1441,37 @@ def main() -> int:
     )
 
     # Balanced round-robin replenishment
-    candidate_cache: dict[str, list[dict[str, Any]]] = {}
+    candidate_cache: dict[str, Any] = {}
     added_by_cat: dict[str, int] = {cat: 0 for cat in CATEGORIES}
     added_by_source: dict[str, int] = {}
     total_added = 0
 
     def _deficit(cat: str) -> int:
         return max(0, CATEGORY_TARGETS[cat] - len(surviving_by_cat[cat]))
+
+    def _pop_next_candidate(cat: str) -> dict[str, Any] | None:
+        pool = candidate_cache[cat]
+        if isinstance(pool, list):
+            return pool.pop(0) if pool else None
+        queues: dict[str, list[dict[str, Any]]] = pool["queues"]
+        src_counts: dict[str, int] = {}
+        for item in surviving_by_cat[cat]:
+            s = str(item.get("source") or "").lower()
+            src_counts[s] = src_counts.get(s, 0) + 1
+        n_sources = len(US_POLICY_SOURCE_ORDER)
+        for cap_pass in (US_POLICY_MAX_PER_SOURCE, 10):
+            for offset in range(n_sources):
+                idx = (pool["cursor"] + offset) % n_sources
+                src_name = US_POLICY_SOURCE_ORDER[idx]
+                if cap_pass > US_POLICY_MAX_PER_SOURCE and src_name == "pixabay":
+                    continue
+                if src_counts.get(src_name, 0) >= cap_pass:
+                    continue
+                q = queues.get(src_name) or []
+                if q:
+                    pool["cursor"] = (idx + 1) % n_sources
+                    return q.pop(0)
+        return None
 
     while total_added < max_new_clips:
         progressed = False
@@ -1222,10 +1482,11 @@ def main() -> int:
                 continue
             if cat not in candidate_cache:
                 candidate_cache[cat] = build_category_candidates(session, cat)
-            pool = candidate_cache[cat]
 
-            while pool:
-                cand = pool.pop(0)
+            while True:
+                cand = _pop_next_candidate(cat)
+                if not cand:
+                    break
                 src = cand["source"]
                 mid = cand["media_id"]
                 mtype = cand.get("media_type") or "video"
@@ -1237,19 +1498,26 @@ def main() -> int:
                     continue
 
                 min_b = MIN_IMAGE_BYTES if cand["ext"] == "jpg" else MIN_VIDEO_BYTES
-                data_bytes = _download_capped(session, cand["url"], MAX_FILE_BYTES, min_b)
+                data_bytes = _download_capped(session, cand["url"], RAW_DOWNLOAD_MAX_BYTES, min_b)
                 if not data_bytes:
                     continue
 
                 w = int(cand.get("width") or 0)
                 h = int(cand.get("height") or 0)
                 if cand["ext"] == "jpg":
-                    try:
-                        with Image.open(io.BytesIO(data_bytes)) as img:
-                            w, h = img.size
-                    except Exception:
+                    data_bytes, w, h = _ensure_image_under_limit(data_bytes, MAX_UPLOAD_BYTES)
+                    if not data_bytes:
                         continue
-                    if w < MIN_WIDTH_PX:
+                    dim_ok = max(w, h) >= MIN_WIDTH_PX if cat == "us_figures_gov" else w >= MIN_WIDTH_PX
+                    if not dim_ok:
+                        continue
+                else:
+                    data_bytes = compress_or_trim_video_to_limit(
+                        data_bytes,
+                        max_bytes=MAX_UPLOAD_BYTES,
+                        duration_hint=float(cand.get("duration") or 0),
+                    )
+                    if not data_bytes or len(data_bytes) > MAX_UPLOAD_BYTES:
                         continue
 
                 uploaded = drive_upload_file(
@@ -1260,8 +1528,10 @@ def main() -> int:
                     data_bytes=data_bytes,
                     mime_type=cand["mime_type"],
                 )
+                fid = str(uploaded["id"])
                 entry = {
-                    "file_id": str(uploaded["id"]),
+                    "file_id": fid,
+                    "drive_id": fid,
                     "name": fname,
                     "category": cat,
                     "source": src,
@@ -1315,16 +1585,30 @@ def main() -> int:
         existing_file_id=manifest_id,
     )
 
+    counts_by_cat_and_source: dict[str, dict[str, int]] = {}
+    for cat in CATEGORIES:
+        smap: dict[str, int] = {}
+        for item in surviving_by_cat[cat]:
+            s = str(item.get("source") or "unknown")
+            smap[s] = smap.get(s, 0) + 1
+        if cat == "noaa_nasa_live" and noaa_latest_entry:
+            smap["noaa"] = smap.get("noaa", 0) + 1
+        counts_by_cat_and_source[cat] = smap
+    max_file_size_bytes = max((int(f.get("size_bytes") or 0) for f in all_files), default=0)
+
     result = {
         "pool_folder_id": pool_folder_id,
         "subfolders": subfolder_ids,
         "deleted_count": len(deleted_files),
+        "deleted_oversized_count": len(deleted_oversized_files),
         "deleted_files": deleted_files,
         "noaa_latest_refreshed": bool(noaa_latest_entry),
         "added_by_category": added_by_cat,
         "added_by_source": added_by_source,
         "total_added": total_added,
         "counts_by_category": counts_by_cat,
+        "counts_by_category_and_source": counts_by_cat_and_source,
+        "max_file_size_bytes": max_file_size_bytes,
         "total_files": len(all_files),
         "timestamp": utc_now_iso(),
     }
