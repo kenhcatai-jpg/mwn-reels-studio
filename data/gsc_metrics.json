@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T07:25:43+07:00",
+  "updated_at": "2026-12-13T15:25:45+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,11 +10,32 @@
       "days": 7,
       "start_date": "2026-12-06",
       "end_date": "2026-12-13",
-      "clicks": 16,
-      "impressions": 778,
-      "ctr": 2.06,
-      "position": 7.8,
+      "clicks": 32,
+      "impressions": 1071,
+      "ctr": 2.99,
+      "position": 8.6,
       "top_queries": [
+        {
+          "query": "new york times nantucket stroll",
+          "clicks": 2,
+          "impressions": 2,
+          "ctr": 100.0,
+          "position": 2.0
+        },
+        {
+          "query": "law school accommodations federal lawsuit",
+          "clicks": 1,
+          "impressions": 3,
+          "ctr": 33.33,
+          "position": 15.0
+        },
+        {
+          "query": "of all the trains on the northeast corridor, joe biden walked onto mine",
+          "clicks": 1,
+          "impressions": 3,
+          "ctr": 33.33,
+          "position": 5.7
+        },
         {
           "query": "72 hour blackout",
           "clicks": 0,
@@ -28,37 +49,32 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 133.0
-        },
-        {
-          "query": "australian surfer shark attack",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 46.0
-        },
-        {
-          "query": "charles ridley",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 59.0
-        },
-        {
-          "query": "dubai debtors prison",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 23.0
         }
       ],
       "top_pages": [
         {
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-          "clicks": 11,
-          "impressions": 174,
-          "ctr": 6.32,
-          "position": 3.9
+          "clicks": 21,
+          "impressions": 258,
+          "ctr": 8.14,
+          "position": 4.5
+        },
+        {
+          "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "clicks": 2,
+          "impressions": 6,
+          "ctr": 33.33,
+          "position": 16.7
+        },
+        {
+          "page": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+          "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+          "clicks": 2,
+          "impressions": 65,
+          "ctr": 3.08,
+          "position": 6.2
         },
         {
           "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
@@ -72,25 +88,9 @@
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
-          "impressions": 31,
-          "ctr": 3.23,
-          "position": 9.2
-        },
-        {
-          "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
-          "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
-          "clicks": 1,
-          "impressions": 3,
-          "ctr": 33.33,
-          "position": 5.7
-        },
-        {
-          "page": "https://mwnwire.live/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
-          "path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
-          "clicks": 1,
-          "impressions": 26,
-          "ctr": 3.85,
-          "position": 4.9
+          "impressions": 39,
+          "ctr": 2.56,
+          "position": 8.9
         }
       ]
     },
@@ -98,11 +98,32 @@
       "days": 28,
       "start_date": "2026-11-15",
       "end_date": "2026-12-13",
-      "clicks": 16,
-      "impressions": 785,
-      "ctr": 2.04,
-      "position": 7.8,
+      "clicks": 32,
+      "impressions": 1078,
+      "ctr": 2.97,
+      "position": 8.6,
       "top_queries": [
+        {
+          "query": "new york times nantucket stroll",
+          "clicks": 2,
+          "impressions": 2,
+          "ctr": 100.0,
+          "position": 2.0
+        },
+        {
+          "query": "law school accommodations federal lawsuit",
+          "clicks": 1,
+          "impressions": 3,
+          "ctr": 33.33,
+          "position": 15.0
+        },
+        {
+          "query": "of all the trains on the northeast corridor, joe biden walked onto mine",
+          "clicks": 1,
+          "impressions": 3,
+          "ctr": 33.33,
+          "position": 5.7
+        },
         {
           "query": "72 hour blackout",
           "clicks": 0,
@@ -116,37 +137,32 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 133.0
-        },
-        {
-          "query": "australian surfer shark attack",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 46.0
-        },
-        {
-          "query": "charles ridley",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 59.0
-        },
-        {
-          "query": "dubai debtors prison",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 23.0
         }
       ],
       "top_pages": [
         {
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-          "clicks": 11,
-          "impressions": 174,
-          "ctr": 6.32,
-          "position": 3.9
+          "clicks": 21,
+          "impressions": 258,
+          "ctr": 8.14,
+          "position": 4.5
+        },
+        {
+          "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "clicks": 2,
+          "impressions": 6,
+          "ctr": 33.33,
+          "position": 16.7
+        },
+        {
+          "page": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+          "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+          "clicks": 2,
+          "impressions": 65,
+          "ctr": 3.08,
+          "position": 6.2
         },
         {
           "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
@@ -160,25 +176,9 @@
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
-          "impressions": 31,
-          "ctr": 3.23,
-          "position": 9.2
-        },
-        {
-          "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
-          "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
-          "clicks": 1,
-          "impressions": 3,
-          "ctr": 33.33,
-          "position": 5.7
-        },
-        {
-          "page": "https://mwnwire.live/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
-          "path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
-          "clicks": 1,
-          "impressions": 26,
-          "ctr": 3.85,
-          "position": 4.9
+          "impressions": 39,
+          "ctr": 2.56,
+          "position": 8.9
         }
       ]
     }

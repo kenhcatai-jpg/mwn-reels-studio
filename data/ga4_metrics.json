@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T14:11:37+07:00",
+  "updated_at": "2026-12-13T15:25:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 297,
-    "total_sessions": 270,
+    "total_views": 298,
+    "total_sessions": 271,
     "total_engaged_sessions": 117,
-    "avg_session_duration_sec": 35.22,
+    "avg_session_duration_sec": 35.09,
     "scroll_events": 91,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 69,
-      "sessions": 54,
+      "screen_page_views": 70,
+      "sessions": 55,
       "engaged_sessions": 11,
-      "average_session_duration": 34.59,
+      "average_session_duration": 33.96,
       "scroll_events": 4,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1467,10 +1467,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 70,
+      "sessions": 71,
       "engaged_sessions": 16,
-      "avg_duration_sec": 64.05,
-      "event_count": 326,
+      "avg_duration_sec": 63.14,
+      "event_count": 329,
       "conversions": 0
     },
     {
