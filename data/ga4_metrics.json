@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T12:11:38+07:00",
+  "updated_at": "2026-12-13T14:11:37+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 296,
-    "total_sessions": 269,
-    "total_engaged_sessions": 116,
-    "avg_session_duration_sec": 35.19,
+    "total_views": 297,
+    "total_sessions": 270,
+    "total_engaged_sessions": 117,
+    "avg_session_duration_sec": 35.22,
     "scroll_events": 91,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 35,
-      "sessions": 34,
-      "engaged_sessions": 24,
-      "average_session_duration": 76.25,
+      "screen_page_views": 36,
+      "sessions": 35,
+      "engaged_sessions": 25,
+      "average_session_duration": 75.3,
       "scroll_events": 30,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1467,10 +1467,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 69,
-      "engaged_sessions": 15,
-      "avg_duration_sec": 64.35,
-      "event_count": 322,
+      "sessions": 70,
+      "engaged_sessions": 16,
+      "avg_duration_sec": 64.05,
+      "event_count": 326,
       "conversions": 0
     },
     {

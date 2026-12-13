@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T12:11:18+07:00",
+  "updated_at": "2026-12-13T14:11:19+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 265,
+    "ttfb_ms": 78,
     "seo_score": 100,
-    "published_articles": 360,
-    "sitemap_urls": 356,
+    "published_articles": 362,
+    "sitemap_urls": 358,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 265
+        "ms": 78
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 650,
-        "detail": "356 URL"
+        "ms": 280,
+        "detail": "358 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 124
+        "ms": 238
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 160,
+        "ms": 75,
         "detail": "20 mục"
       },
       {
@@ -128,10 +128,10 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 265,
+      "ttfb_ms": 78,
       "seo_score": 100,
-      "published_articles": 360,
-      "sitemap_urls": 356
+      "published_articles": 362,
+      "sitemap_urls": 358
     }
   ],
   "traffic": {
@@ -589,8 +589,8 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 13,
-        "pageviews": 13
+        "visits": 14,
+        "pageviews": 14
       },
       {
         "date": "2026-12-14",
@@ -667,7 +667,7 @@
       },
       {
         "name": "Direct",
-        "visits": 68
+        "visits": 69
       },
       {
         "name": "Referral",
@@ -683,7 +683,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 68
+        "visits": 69
       },
       {
         "source": "Google",
@@ -747,7 +747,7 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 23
+        "visits": 24
       }
     ],
     "countries": [
@@ -802,21 +802,21 @@
         "visits": 2
       },
       {
-        "code": "SG",
-        "name": "Singapore",
+        "code": "NL",
+        "name": "Netherlands",
         "visits": 2
       },
       {
-        "code": "BR",
-        "name": "Brazil",
-        "visits": 1
+        "code": "SG",
+        "name": "Singapore",
+        "visits": 2
       }
     ],
     "top_pages": [
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 69,
+        "views": 70,
         "url": "https://mwnwire.live/"
       },
       {
@@ -891,12 +891,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T12:11:38+07:00",
+    "updated_at": "2026-12-13T14:11:37+07:00",
     "summary": {
-      "total_views": 296,
-      "total_sessions": 269,
-      "total_engaged_sessions": 116,
-      "avg_session_duration_sec": 35.19,
+      "total_views": 297,
+      "total_sessions": 270,
+      "total_engaged_sessions": 117,
+      "avg_session_duration_sec": 35.22,
       "scroll_events": 91,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -910,10 +910,10 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 35,
-        "sessions": 34,
-        "engaged_sessions": 24,
-        "average_session_duration": 76.25,
+        "screen_page_views": 36,
+        "sessions": 35,
+        "engaged_sessions": 25,
+        "average_session_duration": 75.3,
         "scroll_events": 30,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
