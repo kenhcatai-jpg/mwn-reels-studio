@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T18:04:36.013099+00:00",
+  "updated_at": "2026-12-13T09:16:26.224685+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -40,6 +40,27 @@
       "privacy_status": "public",
       "channel": "@mwnwire",
       "watch_url": "https://youtu.be/yymJrjJFjxg",
+      "first_comment_id": null
+    },
+    {
+      "video_id": "T_ixlwJixQE",
+      "episode": "SH002",
+      "episode_folder_id": "1c5k4jEteWm1x2zpZkw07zmq3woK6X8cN",
+      "format": "9:16",
+      "parent_episode": null,
+      "related_video_id": "wEgjy0H1Cng",
+      "published_at": "2026-12-13T14:43:00Z",
+      "uploaded_at": "2026-12-13T09:16:26.224685+00:00",
+      "title": "Why Your Electric Bill Is Climbing Before Winter Even Peaks #Shorts",
+      "topic_arc": "AI_Data_Center_Load_PJM_ERCOT_Household_Electric_Bills",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh002_ep002_ai_grid_bills",
+      "duration_seconds": 33.8,
+      "resolution": "1080x1920",
+      "privacy_status": "private",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/T_ixlwJixQE",
       "first_comment_id": null
     }
   ]
