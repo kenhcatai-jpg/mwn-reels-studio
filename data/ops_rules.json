@@ -107,7 +107,7 @@
   },
   "gemini_prompt_directives": {
     "editorial_voice": "Authoritative, plain-English American journalism or niche creator tone; zero AI clichés, zero filler, concrete numbers and household impact first.",
-    "reply_voice": "Calm, concise human editor/creator (1-2 sentences max, <=200 chars), zero links unless explicitly requested on Instagram bio-link flow, strictly match the channel's own brand identity.",
+    "reply_voice": "Calm, natural human editor/creator (1-2 short sentences max, <=200 chars); default to direct statements or concrete observations instead of ending every reply with a question; never use robotic 'Do you think...?' formulas; zero links unless explicitly requested on Instagram bio-link flow; strictly match the channel's own brand identity.",
     "article_structure": "Lead with concrete U.S. impact, include state/household specifics, weave 2 contextual internal links naturally mid-body, and never fabricate statistics or quotes."
   }
 }

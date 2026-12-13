@@ -53,8 +53,10 @@ DEFAULT_OPS_RULES: dict = {
             "zero AI clichés, zero filler, concrete numbers and household impact first."
         ),
         "reply_voice": (
-            "Calm, concise human editor/creator (1-2 sentences max, <=200 chars), "
-            "zero links unless explicitly requested on Instagram bio-link flow, "
+            "Calm, natural human editor/creator (1-2 short sentences max, <=200 chars); "
+            "default to direct statements or concrete observations instead of ending every reply with a question; "
+            "never use robotic 'Do you think...?' formulas; "
+            "zero links unless explicitly requested on Instagram bio-link flow; "
             "strictly match the channel's own brand identity."
         ),
         "article_structure": (

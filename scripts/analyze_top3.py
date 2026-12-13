@@ -893,13 +893,13 @@ def fetch_reply_performance(
     return results
 
 
-def summarize_replies(reply_records: list[dict], default_style: str = "flip_question") -> dict:
+def summarize_replies(reply_records: list[dict], default_style: str = "short_human") -> dict:
     if not reply_records:
         return {
             "reply_sample_size": 0,
             "reply_backs_total": 0,
             "reply_reactions_total": 0,
-            "top_reply_style": default_style if default_style in VALID_REPLY_STYLES else "flip_question",
+            "top_reply_style": default_style if default_style in VALID_REPLY_STYLES else "short_human",
             "top_replies": [],
             "avoid_replies": [],
         }
@@ -916,7 +916,7 @@ def summarize_replies(reply_records: list[dict], default_style: str = "flip_ques
             key=lambda k: (sum(style_scores[k]) / len(style_scores[k]), sum(style_scores[k]), len(style_scores[k])),
         )
     else:
-        top_reply_style = default_style if default_style in VALID_REPLY_STYLES else "flip_question"
+        top_reply_style = default_style if default_style in VALID_REPLY_STYLES else "short_human"
 
     ranked = sorted(
         reply_records,
@@ -1293,7 +1293,7 @@ def main():
     except Exception:
         replied_items = []
     reply_records = fetch_reply_performance(comp_key, replied_items, channels_cfg, own_page_ids, page_tok_cache, dry_run=args.dry_run)
-    default_reply_style = strat.get("top_reply_style") if strat.get("top_reply_style") in VALID_REPLY_STYLES else "flip_question"
+    default_reply_style = strat.get("top_reply_style") if strat.get("top_reply_style") in VALID_REPLY_STYLES else "short_human"
     global_reply_sum = summarize_replies(reply_records, default_reply_style)
 
     # Instagram (@mwnwire) isolated metrics & reply learning (never affects FB global)

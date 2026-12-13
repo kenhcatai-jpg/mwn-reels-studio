@@ -55,23 +55,26 @@ OWN_PAGE_IDS = (
 MAX_REPLIES_PER_RUN = 6
 
 REPLY_STYLE_OPTIONS = {
-    "flip_question": (
-        "Flip Question",
-        "Briefly acknowledge the reader's point in a few natural words, then ask ONE crisp follow-up question back so they want to reply again.",
-    ),
-    "two_sides": (
-        "Two Sides",
-        "Lightly raise the opposing or alternative angle in a neutral, non-partisan way, then ask which side they lean toward.",
+    "short_human": (
+        "Short Human",
+        "Write ONE ultra-short, natural declarative sentence (<= 110 characters) like a real American newsroom editor typing a quick reaction—casual, sharp, zero filler, NO question mark.",
     ),
     "fact_nudge": (
         "Fact Nudge",
-        "Add ONE small concrete detail or context from the story (never invent facts); you may subtly mention the full report is in the first comment, but NEVER include any URL, link, or domain name.",
+        "Add ONE small concrete detail, number, or context from the story (never invent facts) in 1-2 plain declarative sentences. NO question mark. You may occasionally note the full report is in the first comment, NEVER any URL, link, or domain name.",
     ),
-    "short_human": (
-        "Short Human",
-        "Write ONE ultra-short, natural sentence (<= 110 characters) like a real American newsroom editor—casual, sharp, zero filler.",
+    "two_sides": (
+        "Two Sides",
+        "Briefly note the core tension or the other side of the story in 1-2 calm, neutral declarative sentences—just a crisp editorial observation, NO question mark and do NOT ask which side they lean toward.",
+    ),
+    "flip_question": (
+        "Flip Question",
+        "React briefly and naturally, then ask ONE casual, specific follow-up question—NEVER use 'Do you think', 'Do you believe', 'What's your take', or the robotic '[Validation]. Do you think [X]?' formula.",
     ),
 }
+
+QUESTION_REPLY_STYLES = {"flip_question"}
+STATEMENT_REPLY_STYLES = ("short_human", "fact_nudge", "two_sides")
 
 BANNED_AI_REPLY_PATTERNS = (
     "thanks for sharing",
@@ -90,6 +93,26 @@ BANNED_AI_REPLY_PATTERNS = (
     "tapestry",
     "pivotal",
     "underscore",
+    "do you think",
+    "do you believe",
+    "do you view this",
+    "do you feel",
+    "does knowing",
+    "what are your thoughts",
+    "what's your take",
+    "whats your take",
+    "curious to hear your thoughts",
+    "let us know what you think",
+    "point of contention",
+    "skepticism is common",
+    "bold prediction",
+    "major shift in how",
+    "web of influence",
+    "it truly is",
+    "common concern",
+    "food for thought",
+    "time will tell",
+    "remains to be seen",
 )
 
 FORBIDDEN_URL_TOKENS = ("http://", "https://", "www.", "mwnwire.live", "elesurvivor.com")
@@ -110,21 +133,21 @@ IG_SPAM_KEYWORDS = (
     "click my profile", "burn in hell", "kill yourself", "aatankwadi", "saale",
 )
 IG_REPLY_STYLE_OPTIONS = {
-    "flip_question": (
-        "Flip Question",
-        "Briefly acknowledge the reader's point in a few natural words, then ask ONE crisp follow-up question back so they want to reply again.",
-    ),
-    "two_sides": (
-        "Two Sides",
-        "Lightly raise the opposing or alternative angle in a neutral, non-partisan way, then ask which side they lean toward.",
+    "short_human": (
+        "Short Human",
+        "Write ONE ultra-short, natural declarative sentence (<= 120 characters) like a real American newsroom editor typing a quick reaction—casual, sharp, zero filler, NO question mark.",
     ),
     "fact_nudge": (
         "Fact Nudge",
-        "Add ONE small concrete detail or context from the story (never invent facts); NEVER include any URL, link, or domain name.",
+        "Add ONE small concrete detail, number, or context from the story (never invent facts) in 1-2 plain declarative sentences. NO question mark. NEVER include any URL, link, or domain name.",
     ),
-    "short_human": (
-        "Short Human",
-        "Write ONE ultra-short, natural sentence (<= 120 characters) like a real American newsroom editor—casual, sharp, zero filler.",
+    "two_sides": (
+        "Two Sides",
+        "Briefly note the core tension or the other side of the story in 1-2 calm, neutral declarative sentences—just a crisp editorial observation, NO question mark and do NOT ask which side they lean toward.",
+    ),
+    "flip_question": (
+        "Flip Question",
+        "React briefly and naturally, then ask ONE casual, specific follow-up question—NEVER use 'Do you think', 'Do you believe', 'What's your take', or the robotic '[Validation]. Do you think [X]?' formula.",
     ),
 }
 
@@ -149,24 +172,60 @@ def get_channel_reply_strategy(strategy: dict, ck: str) -> dict:
     return merged
 
 
-def pick_reply_style(ch_strat: dict) -> str:
-    valid = list(REPLY_STYLE_OPTIONS.keys())
+def extract_recent_reply_history(seen_list: list | None, platform: str, channel: str = "", limit: int = 6) -> tuple[list[str], list[str]]:
+    texts: list[str] = []
+    styles: list[str] = []
+    if not seen_list:
+        return texts, styles
+    for item in seen_list:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("platform") or "").lower() != platform.lower():
+            continue
+        if channel and str(item.get("channel") or "").lower() != channel.lower():
+            continue
+        txt = str(item.get("reply_text") or "").strip()
+        if txt:
+            texts.append(txt)
+        st = str(item.get("reply_style") or "").strip()
+        if st:
+            styles.append(st)
+    return texts[-limit:], styles[-limit:]
+
+
+def pick_reply_style(
+    ch_strat: dict,
+    recent_replies: list[str] | None = None,
+    recent_styles: list[str] | None = None,
+) -> str:
+    recent_texts = [str(r or "") for r in (recent_replies or [])[-2:]]
+    recent_had_question = any("?" in r for r in recent_texts)
+    last_style = (recent_styles or [""])[-1] if recent_styles else ""
+
+    if not recent_had_question and random.random() < 0.18:
+        return "flip_question"
+
     top = ch_strat.get("top_reply_style")
-    if top in REPLY_STYLE_OPTIONS and random.random() < 0.70:
+    non_repeating = [k for k in STATEMENT_REPLY_STYLES if k != last_style] or list(STATEMENT_REPLY_STYLES)
+    if top in STATEMENT_REPLY_STYLES and top != last_style and random.random() < 0.55:
         return top
-    pool = [k for k in valid if k != top] or valid
-    return random.choice(pool)
+    return random.choice(non_repeating)
 
 
-def is_valid_human_reply(txt: str, channel_key: str = "") -> bool:
-    low = (txt or "").lower()
+def is_valid_human_reply(txt: str, channel_key: str = "", reply_style: str = "") -> bool:
+    raw = txt or ""
+    low = raw.lower()
+    if raw.count("?") > 1:
+        return False
+    if reply_style and reply_style not in QUESTION_REPLY_STYLES and "?" in raw:
+        return False
     if any(tok in low for tok in FORBIDDEN_URL_TOKENS):
         return False
     if any(pat in low for pat in BANNED_AI_REPLY_PATTERNS):
         return False
     if channel_key and channel_key.lower() != FLAGSHIP_CHANNEL:
         for term in SATELLITE_FORBIDDEN_TERMS:
-            if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", txt or "", re.IGNORECASE):
+            if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", raw, re.IGNORECASE):
                 return False
     return True
 
@@ -244,7 +303,7 @@ def ai_write_reply(
     brand_name: str,
     story_title: str,
     reader_comment: str,
-    reply_style: str = "flip_question",
+    reply_style: str = "short_human",
     story_context: str = "",
     top_replies: list | None = None,
     avoid_replies: list | None = None,
@@ -253,8 +312,18 @@ def ai_write_reply(
     if not GEMINI_KEYS:
         print("[AI WARN] No Gemini API keys configured.")
         return None
-    style_label, style_rule = REPLY_STYLE_OPTIONS.get(reply_style, REPLY_STYLE_OPTIONS["flip_question"])
+    style_label, style_rule = REPLY_STYLE_OPTIONS.get(reply_style, REPLY_STYLE_OPTIONS["short_human"])
     max_len = 130 if reply_style == "short_human" else 220
+    effective_top_replies = (
+        [r for r in (top_replies or []) if "?" not in str(r)]
+        if reply_style not in QUESTION_REPLY_STYLES
+        else (top_replies or [])
+    )
+    style_enforcement = (
+        "- STATEMENT ONLY: Do NOT ask any question and do NOT include '?' anywhere. End with a period.\n"
+        if reply_style not in QUESTION_REPLY_STYLES
+        else "- Keep any question casual, natural, and specific—NEVER use 'Do you think...?', 'Do you believe...?', 'What's your take?', or '[Generic validation]. Do you think [X]?'.\n"
+    )
     hygiene_rule = (
         f"- BRAND HYGIENE: Strictly match {brand_name}'s identity; NEVER mention any of these forbidden terms: {', '.join(SATELLITE_FORBIDDEN_TERMS)}.\n"
         if (channel_key and channel_key.lower() != FLAGSHIP_CHANNEL and SATELLITE_FORBIDDEN_TERMS)
@@ -265,10 +334,12 @@ def ai_write_reply(
         + (f"Reply Voice Directive: {REPLY_VOICE_DIRECTIVE}\n" if REPLY_VOICE_DIRECTIVE else "")
         + "Write a brief, natural reply directly answering a reader's comment under our news post.\n"
         + f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"
-        + (f"Recent replies on this channel that sparked viewer reply-backs (match this natural energy, NEVER copy verbatim): {top_replies[:3]}\n" if top_replies else "")
+        + (f"Recent replies on this channel that sparked viewer reply-backs (match this natural energy, NEVER copy verbatim): {effective_top_replies[:3]}\n" if effective_top_replies else "")
         + (f"Replies that got ZERO engagement (AVOID this tone): {avoid_replies[:2]}\n" if avoid_replies else "")
         + "STRICT RULES:\n"
         + hygiene_rule
+        + style_enforcement
+        + "- Vary your openings and cadence like a real human—do NOT follow a '[Generic acknowledgment]. [Formal question?]' template; jump straight into the point, fact, or quick reaction.\n"
         + "- 1 to 2 short sentences maximum (<= 175 characters total; <= 110 chars for Short Human).\n"
         "- Sound like a real, thoughtful human journalist—NEVER use AI clichés ('Thanks for sharing!', 'Great point!', 'Interesting perspective!', 'Well said!').\n"
         "- NEVER include URLs, links, domain names, hashtags, or sales pitches.\n"
@@ -277,7 +348,7 @@ def ai_write_reply(
     )
     user_txt = f"Our story: {story_title}\n" + (f"Story context: {story_context[:260]}\n" if story_context else "") + f"Reader comment: {reader_comment[:400]}"
     for model in GEMINI_MODELS:
-        gen_cfg: dict = {"temperature": 0.72, "maxOutputTokens": 512}
+        gen_cfg: dict = {"temperature": 0.82, "maxOutputTokens": 512}
         if "gemini-3-flash" in model:
             gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
         payload = {
@@ -302,7 +373,7 @@ def ai_write_reply(
                     pos = max(txt[:max_len].rfind("."), txt[:max_len].rfind("?"), txt[:max_len].rfind("!"))
                     if pos >= 14:
                         txt = txt[: pos + 1]
-                if 12 <= len(txt) <= max_len and is_valid_human_reply(txt, channel_key=channel_key):
+                if 12 <= len(txt) <= max_len and is_valid_human_reply(txt, channel_key=channel_key, reply_style=reply_style):
                     if txt[-1] not in ".?!":
                         txt += "."
                     return txt
@@ -327,7 +398,7 @@ def adaptive_reply_prob(candidate_count: int) -> float:
     return random.uniform(0.25, 0.45)
 
 
-def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, strategy: dict | None = None) -> int:
+def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, strategy: dict | None = None, seen_list: list | None = None) -> int:
     strategy = strategy or {}
     channels_path = Path("channels.json")
     if not channels_path.exists():
@@ -481,6 +552,7 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
     print(f"[FB SCAN] scanned_reels={scanned_reels} eligible_comments={len(candidates)} reply_rate={int(eff_prob * 100)}%")
 
     replied_cnt = 0
+    ch_recent_cache: dict[str, tuple[list[str], list[str]]] = {}
     for cand in candidates:
         if replied_cnt >= MAX_REPLIES_PER_RUN:
             break
@@ -494,8 +566,11 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
             print(f"[FB SKIP {int(eff_prob * 100)}%] {brand}: {msg[:60]}")
             mark_seen(cid)
             continue
+        if ck not in ch_recent_cache:
+            ch_recent_cache[ck] = extract_recent_reply_history(seen_list, "facebook", channel=ck)
+        recent_texts, recent_styles = ch_recent_cache[ck]
         ch_strat = get_channel_reply_strategy(strategy, ck)
-        r_style = pick_reply_style(ch_strat)
+        r_style = pick_reply_style(ch_strat, recent_replies=recent_texts, recent_styles=recent_styles)
         reply_txt = ai_write_reply(
             "Facebook", brand, cand["title"], msg,
             reply_style=r_style,
@@ -507,6 +582,8 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
         if not reply_txt:
             print(f"[FB AI SKIP] {brand}: {msg[:60]}")
             continue
+        recent_texts.append(reply_txt)
+        recent_styles.append(r_style)
         print(f"[FB REPLY:{r_style}] {brand} -> {reply_txt}")
         ok = dry_run
         reply_id = ""
@@ -556,7 +633,7 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
     return replied_cnt
 
 
-def process_bluesky(handle: str, app_pw: str, seen: set[str], mark_seen, dry_run: bool, strategy: dict | None = None) -> int:
+def process_bluesky(handle: str, app_pw: str, seen: set[str], mark_seen, dry_run: bool, strategy: dict | None = None, seen_list: list | None = None) -> int:
     strategy = strategy or {}
     try:
         sess = http_json(f"{BSKY_PDS}/com.atproto.server.createSession", {"identifier": handle, "password": app_pw})
@@ -591,6 +668,7 @@ def process_bluesky(handle: str, app_pw: str, seen: set[str], mark_seen, dry_run
     print(f"[BSKY SCAN] eligible_comments={len(candidates)} reply_rate={int(eff_prob * 100)}%")
 
     replied_cnt = 0
+    recent_texts, recent_styles = extract_recent_reply_history(seen_list, "bluesky", channel="bluesky")
     for cand in candidates:
         if replied_cnt >= MAX_REPLIES_PER_RUN:
             break
@@ -603,7 +681,7 @@ def process_bluesky(handle: str, app_pw: str, seen: set[str], mark_seen, dry_run
             mark_seen(uri)
             continue
         ch_strat = get_channel_reply_strategy(strategy, "bluesky")
-        r_style = pick_reply_style(ch_strat)
+        r_style = pick_reply_style(ch_strat, recent_replies=recent_texts, recent_styles=recent_styles)
         reply_txt = ai_write_reply(
             "Bluesky", "Meridian World News", "MWN News Story", msg,
             reply_style=r_style,
@@ -613,6 +691,8 @@ def process_bluesky(handle: str, app_pw: str, seen: set[str], mark_seen, dry_run
         if not reply_txt:
             print(f"[BSKY AI SKIP] {msg[:60]}")
             continue
+        recent_texts.append(reply_txt)
+        recent_styles.append(r_style)
         print(f"[BSKY REPLY:{r_style}] -> {reply_txt}")
         reply_id = ""
         if not dry_run:
@@ -803,14 +883,14 @@ def is_worthy_ig_comment(text: str) -> bool:
     return True
 
 
-def is_valid_ig_reply(txt: str) -> bool:
+def is_valid_ig_reply(txt: str, reply_style: str = "") -> bool:
     if not txt or len(txt) < 12 or len(txt) > 280:
         return False
     if txt.isupper():
         return False
     if IG_URL_DOMAIN_RE.search(txt):
         return False
-    return is_valid_human_reply(txt)
+    return is_valid_human_reply(txt, reply_style=reply_style)
 
 
 def count_ig_replies_today(seen_list: list) -> int:
@@ -831,7 +911,7 @@ def count_ig_replies_today(seen_list: list) -> int:
 def ai_write_ig_reply(
     story_title: str,
     reader_comment: str,
-    reply_style: str = "flip_question",
+    reply_style: str = "short_human",
     story_context: str = "",
     top_replies: list | None = None,
     avoid_replies: list | None = None,
@@ -839,17 +919,29 @@ def ai_write_ig_reply(
     if not GEMINI_KEYS:
         print("[AI WARN] No Gemini API keys configured.")
         return None
-    style_label, style_rule = IG_REPLY_STYLE_OPTIONS.get(reply_style, IG_REPLY_STYLE_OPTIONS["flip_question"])
+    style_label, style_rule = IG_REPLY_STYLE_OPTIONS.get(reply_style, IG_REPLY_STYLE_OPTIONS["short_human"])
     max_len = 120 if reply_style == "short_human" else 200
+    effective_top_replies = (
+        [r for r in (top_replies or []) if "?" not in str(r)]
+        if reply_style not in QUESTION_REPLY_STYLES
+        else (top_replies or [])
+    )
+    style_enforcement = (
+        "- STATEMENT ONLY: Do NOT ask any question and do NOT include '?' anywhere. End with a period.\n"
+        if reply_style not in QUESTION_REPLY_STYLES
+        else "- Keep any question casual, natural, and specific—NEVER use 'Do you think...?', 'Do you believe...?', 'What's your take?', or '[Generic validation]. Do you think [X]?'.\n"
+    )
     sys_prompt = (
         "You are a calm, sharp American newsroom editor at Meridian World News (@mwnwire) on Instagram.\n"
         + (f"Reply Voice Directive: {REPLY_VOICE_DIRECTIVE}\n" if REPLY_VOICE_DIRECTIVE else "")
         + "Write a brief, natural reply directly answering a reader's comment under our Instagram Reel.\n"
         + f"REQUIRED REPLY STYLE ({style_label}): {style_rule}\n"
-        + (f"Recent Instagram replies that sparked viewer reply-backs/likes (match this natural energy, NEVER copy verbatim): {top_replies[:3]}\n" if top_replies else "")
+        + (f"Recent Instagram replies that sparked viewer reply-backs/likes (match this natural energy, NEVER copy verbatim): {effective_top_replies[:3]}\n" if effective_top_replies else "")
         + (f"Instagram replies that got ZERO engagement (AVOID this tone): {avoid_replies[:2]}\n" if avoid_replies else "")
         + "STRICT RULES:\n"
-        "- 1 to 2 short English sentences maximum (<= 200 characters total; <= 120 chars for Short Human).\n"
+        + style_enforcement
+        + "- Vary your openings and cadence like a real human—do NOT follow a '[Generic acknowledgment]. [Formal question?]' template; jump straight into the point, fact, or quick reaction.\n"
+        + "- 1 to 2 short English sentences maximum (<= 200 characters total; <= 120 chars for Short Human).\n"
         "- Directly address the reader's question or point.\n"
         "- Sound like a real human journalist—NEVER use AI clichés ('Thanks for sharing!', 'Great point!', 'Interesting perspective!', 'Well said!').\n"
         "- ABSOLUTELY NEVER include any URL, link, domain name, hashtag, or all-caps text.\n"
@@ -862,7 +954,7 @@ def ai_write_ig_reply(
         + f"Reader comment: {reader_comment[:400]}"
     )
     for model in GEMINI_MODELS:
-        gen_cfg: dict = {"temperature": 0.72, "maxOutputTokens": 512}
+        gen_cfg: dict = {"temperature": 0.82, "maxOutputTokens": 512}
         if "gemini-3-flash" in model:
             gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
         payload = {
@@ -888,7 +980,7 @@ def ai_write_ig_reply(
                         txt = txt[: pos + 1]
                 if txt and txt[-1] not in ".?!":
                     txt += "."
-                if is_valid_ig_reply(txt):
+                if is_valid_ig_reply(txt, reply_style=reply_style):
                     return txt
                 print(f"[IG AI WARN] model={model} key#{idx + 1} rejected_output len={len(txt)} preview={txt[:60]!r}")
             except urllib.error.HTTPError as e:
@@ -1053,6 +1145,7 @@ def process_instagram(comp_key: str, seen: set[str], seen_list: list, mark_seen,
         max_this_run = min(IG_MAX_REPLIES_PER_RUN, max(1, remaining_today) if dry_run else remaining_today)
         replied_cnt = 0
         ch_strat = get_channel_reply_strategy(strategy, "instagram")
+        recent_texts, recent_styles = extract_recent_reply_history(seen_list, "instagram", channel="instagram")
         for cand in candidates:
             if replied_cnt >= max_this_run:
                 break
@@ -1064,7 +1157,7 @@ def process_instagram(comp_key: str, seen: set[str], seen_list: list, mark_seen,
                 print(f"[IG SKIP {int(eff_prob * 100)}%] {msg[:60]}")
                 mark_seen(seen_key)
                 continue
-            r_style = pick_reply_style(ch_strat)
+            r_style = pick_reply_style(ch_strat, recent_replies=recent_texts, recent_styles=recent_styles)
             reply_txt = ai_write_ig_reply(
                 cand["title"],
                 msg,
@@ -1076,6 +1169,8 @@ def process_instagram(comp_key: str, seen: set[str], seen_list: list, mark_seen,
             if not reply_txt:
                 print(f"[IG AI SKIP] {msg[:60]}")
                 continue
+            recent_texts.append(reply_txt)
+            recent_styles.append(r_style)
             print(f"[IG REPLY:{r_style}] @{own_username} -> {reply_txt}")
             if dry_run:
                 replied_cnt += 1
@@ -1156,7 +1251,7 @@ def main():
     )
     if has_any_fb_key and args.only in ("all", "fb"):
         try:
-            total += process_facebook(comp_key, seen, mark_seen, args.dry_run, strategy)
+            total += process_facebook(comp_key, seen, mark_seen, args.dry_run, strategy, seen_list=seen_list)
         except Exception as e:
             print(f"[FB WARN] Facebook auto-reply failed: {str(e)[:220]}")
 
@@ -1164,7 +1259,7 @@ def main():
     b_pw = os.environ.get("BSKY_APP_PASSWORD", "").strip()
     if b_handle and b_pw and args.only in ("all", "bsky"):
         try:
-            total += process_bluesky(b_handle, b_pw, seen, mark_seen, args.dry_run, strategy)
+            total += process_bluesky(b_handle, b_pw, seen, mark_seen, args.dry_run, strategy, seen_list=seen_list)
         except Exception as e:
             print(f"[BSKY WARN] Bluesky auto-reply failed: {str(e)[:220]}")
 
