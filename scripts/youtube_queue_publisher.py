@@ -489,6 +489,7 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
         tags = [str(t).strip() for t in raw_tags if str(t).strip()]
     else:
         tags = []
+    category = str(meta.get("category") or "").strip()
     category_id = str(meta.get("category_id") or meta.get("categoryId") or "25").strip() or "25"
     default_language = str(meta.get("default_language") or meta.get("defaultLanguage") or "en-US").strip() or "en-US"
     default_audio_language = (
@@ -547,6 +548,7 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
         "title": title[:100],
         "description": description[:5000],
         "tags": tags,
+        "category": category,
         "category_id": category_id,
         "expected_sha256": expected_sha256,
         "episode": episode,
@@ -1367,6 +1369,99 @@ def post_youtube_first_comment(
     return comment_id or "posted"
 
 
+def sync_short_to_ig_source_queue(
+    session: requests.Session,
+    mp4_path: Path,
+    meta: dict[str, Any],
+    episode_name: str,
+) -> None:
+    """Non-fatally upload a 9:16 Short to GitHub Release 'reels-media' and record metadata for Instagram."""
+    if (meta.get("format") or "") != "9:16":
+        return
+    gh_tok = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    if not gh_tok:
+        print("[IG SYNC WARN] Missing GH_TOKEN/GITHUB_TOKEN; skipping reels-media upload.")
+        return
+
+    try:
+        repo = os.environ.get("GITHUB_REPOSITORY", "kenhcatai-jpg/mwn-reels-studio").strip()
+        ep_code = _derive_episode_code(meta, episode_name)
+        ep_code = re.sub(r"[^A-Za-z0-9_-]+", "_", ep_code).strip("_") or "SH"
+        date_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
+        asset_name = f"yt_sh_{ep_code}_{date_tag}.mp4"
+
+        gh_headers = {
+            "Authorization": f"Bearer {gh_tok}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "MWN-YouTube-Queue-Publisher",
+        }
+        rel_url = f"https://api.github.com/repos/{repo}/releases/tags/reels-media"
+        rel_resp = session.get(rel_url, headers=gh_headers, timeout=30)
+        if rel_resp.status_code == 404:
+            rel_resp = session.post(
+                f"https://api.github.com/repos/{repo}/releases",
+                headers=gh_headers,
+                json={"tag_name": "reels-media", "name": "Reels Media", "body": "Automated Reels media storage"},
+                timeout=30,
+            )
+        if rel_resp.status_code not in (200, 201):
+            raise RuntimeError(f"Release lookup/create failed ({rel_resp.status_code}): {rel_resp.text[:300]}")
+        rel_data = rel_resp.json()
+        release_id = rel_data["id"]
+
+        for existing_asset in rel_data.get("assets") or []:
+            if existing_asset.get("name") == asset_name:
+                del_resp = session.delete(
+                    f"https://api.github.com/repos/{repo}/releases/assets/{existing_asset['id']}",
+                    headers=gh_headers,
+                    timeout=30,
+                )
+                if del_resp.status_code not in (200, 204):
+                    print(f"[IG SYNC WARN] Could not delete existing asset {asset_name} ({del_resp.status_code})")
+
+        upload_url = (
+            f"https://uploads.github.com/repos/{repo}/releases/{release_id}/assets"
+            f"?name={urllib.parse.quote(asset_name)}"
+        )
+        with open(mp4_path, "rb") as fh:
+            up_resp = session.post(
+                upload_url,
+                headers={**gh_headers, "Content-Type": "video/mp4"},
+                data=fh,
+                timeout=300,
+            )
+        if up_resp.status_code not in (200, 201):
+            raise RuntimeError(f"Release asset upload failed ({up_resp.status_code}): {up_resp.text[:300]}")
+
+        queue_path = Path("data/ig_source_queue.json")
+        queue_path.parent.mkdir(parents=True, exist_ok=True)
+        items: list[dict[str, Any]] = []
+        if queue_path.exists():
+            try:
+                loaded = json.loads(queue_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    items = [x for x in loaded if isinstance(x, dict)]
+            except Exception:
+                items = []
+
+        record = {
+            "source": "youtube_shorts",
+            "asset_name": asset_name,
+            "video_url": f"https://github.com/{repo}/releases/download/reels-media/{asset_name}",
+            "title": str(meta.get("title") or episode_name).strip(),
+            "category": str(meta.get("category") or meta.get("topic_arc") or "US & Canada").strip(),
+            "episode": ep_code,
+            "created_at": utc_now_iso(),
+        }
+        items = [x for x in items if x.get("asset_name") != asset_name]
+        items.append(record)
+        items = items[-200:]
+        queue_path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"[IG SYNC] Uploaded {asset_name} to reels-media and updated data/ig_source_queue.json")
+    except Exception as exc:
+        print(f"[IG SYNC WARN] Failed to sync Short to reels-media/ig_source_queue (non-fatal): {exc}")
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -1582,6 +1677,9 @@ def main() -> int:
                         except Exception as cmt_exc:
                             comment_error = str(cmt_exc)
                             print(f"[WARN] First comment failed (non-fatal): {comment_error}")
+
+                if ep_format == "9:16":
+                    sync_short_to_ig_source_queue(session, prepared["mp4_path"], prepared["meta"], episode_name)
 
             current_step = "gdrive_cleanup"
             drive_delete_folder(session, drive_auth, episode_folder_id)

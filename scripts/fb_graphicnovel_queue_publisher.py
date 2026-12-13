@@ -46,6 +46,7 @@ COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
 
 REPO_SLUG = os.environ.get("GITHUB_REPOSITORY", "kenhcatai-jpg/mwn-reels-studio")
 RELEASE_TAG = "auto-reels-media"
+IG_RELEASE_TAG = "reels-media"
 IGNORED_QUEUE_NAMES = {"secrets.json", "briefing_state.json"}
 PART_RE = re.compile(r"\.part(\d+)$", re.IGNORECASE)
 DRIVE_CHUNK_SIZE = 4 * 1024 * 1024  # 4 MiB
@@ -595,6 +596,95 @@ def append_json_record(path: Path, record: dict[str, Any], max_items: int = 1000
     path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def sync_graphicnovel_to_ig_source_queue(
+    session: requests.Session,
+    mp4_path: Path,
+    meta: dict[str, Any],
+    ep_name: str,
+    title: str,
+) -> None:
+    """Non-fatally upload a Graphic Novel Reel copy to GitHub Release 'reels-media' and record metadata for Instagram."""
+    gh_tok = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    if not gh_tok:
+        print("[IG SYNC WARN] Missing GH_TOKEN/GITHUB_TOKEN; skipping reels-media upload.")
+        return
+
+    try:
+        safe_folder = re.sub(r"[^A-Za-z0-9_.-]+", "_", ep_name).strip("_") or "episode"
+        asset_name = f"gn_{safe_folder}.mp4"
+        gh_headers = {
+            "Authorization": f"Bearer {gh_tok}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "MWN-GraphicNovel-Publisher/1.0",
+        }
+        rel_url = f"https://api.github.com/repos/{REPO_SLUG}/releases/tags/{IG_RELEASE_TAG}"
+        rel_resp = session.get(rel_url, headers=gh_headers, timeout=30)
+        if rel_resp.status_code == 404:
+            rel_resp = session.post(
+                f"https://api.github.com/repos/{REPO_SLUG}/releases",
+                headers=gh_headers,
+                json={"tag_name": IG_RELEASE_TAG, "name": "Reels Media", "body": "Automated Reels media storage"},
+                timeout=30,
+            )
+        if rel_resp.status_code not in (200, 201):
+            raise RuntimeError(f"Release lookup/create failed ({rel_resp.status_code}): {rel_resp.text[:300]}")
+        rel_data = rel_resp.json()
+        release_id = rel_data["id"]
+
+        for existing_asset in rel_data.get("assets") or []:
+            if existing_asset.get("name") == asset_name:
+                del_resp = session.delete(
+                    f"https://api.github.com/repos/{REPO_SLUG}/releases/assets/{existing_asset['id']}",
+                    headers=gh_headers,
+                    timeout=30,
+                )
+                if del_resp.status_code not in (200, 204):
+                    print(f"[IG SYNC WARN] Could not delete existing asset {asset_name} ({del_resp.status_code})")
+
+        upload_url = (
+            f"https://uploads.github.com/repos/{REPO_SLUG}/releases/{release_id}/assets"
+            f"?name={urllib.parse.quote(asset_name)}"
+        )
+        with open(mp4_path, "rb") as fh:
+            up_resp = session.post(
+                upload_url,
+                headers={**gh_headers, "Content-Type": "video/mp4"},
+                data=fh,
+                timeout=300,
+            )
+        if up_resp.status_code not in (200, 201):
+            raise RuntimeError(f"Release asset upload failed ({up_resp.status_code}): {up_resp.text[:300]}")
+
+        queue_path = Path("data/ig_source_queue.json")
+        queue_path.parent.mkdir(parents=True, exist_ok=True)
+        items: list[dict[str, Any]] = []
+        if queue_path.exists():
+            try:
+                loaded = json.loads(queue_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    items = [x for x in loaded if isinstance(x, dict)]
+            except Exception:
+                items = []
+
+        record = {
+            "source": "graphic_novel",
+            "asset_name": asset_name,
+            "video_url": f"https://github.com/{REPO_SLUG}/releases/download/{IG_RELEASE_TAG}/{asset_name}",
+            "title": title,
+            "category": str(meta.get("category") or "US & Canada").strip(),
+            "hook": str(meta.get("hook") or "").strip(),
+            "episode": ep_name,
+            "created_at": utc_now_iso(),
+        }
+        items = [x for x in items if x.get("asset_name") != asset_name]
+        items.append(record)
+        items = items[-200:]
+        queue_path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"[IG SYNC] Uploaded {asset_name} to {IG_RELEASE_TAG} and updated data/ig_source_queue.json")
+    except Exception as exc:
+        print(f"[IG SYNC WARN] Failed to sync GraphicNovel to {IG_RELEASE_TAG}/ig_source_queue (non-fatal): {exc}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Publish ready Graphic Novel Reels from Google Drive to Facebook.")
     ap.add_argument("--queue-folder-name", default=os.environ.get("GDRIVE_FB_QUEUE_FOLDER_ID_NAME", "MWN_Facebook_GraphicNovel_Queue"))
@@ -750,6 +840,8 @@ def main() -> int:
         time.sleep(comment_delay)
         comment_id = post_first_comment(session, comp_key, page_id, post_id, first_comment)
         print(f"[COMMENT] Posted comment_id={comment_id or 'unknown'}")
+
+        sync_graphicnovel_to_ig_source_queue(session, out_mp4, meta, ep_name, title)
 
         drive_delete_folder(session, drive_auth, folder["id"])
         print(f"[DRIVE] Deleted episode folder '{ep_name}' ({folder['id']})")

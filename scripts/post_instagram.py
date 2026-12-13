@@ -6,12 +6,16 @@ GitHub Release (reels-media), applies natural random jitter (1-12 min),
 deduplicates via data/ig_posted.json, and handles IG API rate limits safely.
 """
 import argparse
+import hashlib
 import json
 import os
 import random
 import re
+import subprocess
+import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -19,31 +23,18 @@ from pathlib import Path
 IG_MAX_PER_DAY = 2
 TARGET_IG_USERNAME = "mwnwire"
 TARGET_IG_USER_ID = "29548820724745424"
-ALLOWED_CHANNELS = ("mwn",)
+ALLOWED_CHANNELS = ("mwn", "am", "sr", "ed")
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
+IG_SOURCE_QUEUE_PATH = Path("data/ig_source_queue.json")
 COMP_URL = "https://connect.composio.dev/mcp"
 UA = "Mozilla/5.0 (compatible; MWN-IG-Publisher/1.0; +https://mwnwire.live)"
 VN_TZ = timezone(timedelta(hours=7))
 
-CTA_LINE = "Full report & live 50-state outage tracker → Link in bio (mwnwire.live)"
-CORE_HASHTAGS = [
-    "#USNews",
-    "#WeatherAlert",
-    "#PowerOutage",
-    "#GridWatch",
-    "#EmergencyPreparedness",
-]
-CATEGORY_HASHTAGS = {
-    "Readiness": ["#GridResilience", "#StormPrep", "#BreakingNews"],
-    "Earth": ["#USWeather", "#ExtremeWeather", "#ClimateWatch"],
-    "Business": ["#USEconomy", "#EnergyGrid", "#MarketWatch"],
-    "US & Canada": ["#BreakingNews", "#AmericaToday", "#PublicSafety"],
-    "World": ["#WorldNews", "#GlobalAlert", "#BreakingNews"],
-}
+CTA_LINE = "Full report & live U.S. alerts -> Link in bio (mwnwire.live)"
 
-ASSET_RE = re.compile(r"^(mwn)_(\d+)\.mp4$", re.IGNORECASE)
-URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+ASSET_RE = re.compile(r"^(mwn|am|sr|ed)_(\d+)\.mp4$", re.IGNORECASE)
+URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
 
 def normalize_title(title: str) -> str:
@@ -261,6 +252,26 @@ def match_reel_record(asset: dict, channel: str, epoch_s: int, posted_reels: lis
     return best_rec
 
 
+def select_ig_hashtags(candidate: dict) -> list[str]:
+    cat = (candidate.get("category") or "").strip().lower()
+    haystack = f"{candidate.get('title') or ''} {candidate.get('hook') or ''}".lower()
+
+    if cat == "readiness":
+        return ["#EmergencyPreparedness", "#PowerOutage", "#GridWatch", "#StormPrep", "#USNews"]
+    if cat == "earth":
+        return ["#WeatherAlert", "#USWeather", "#ExtremeWeather", "#StormWatch", "#USNews"]
+    if cat in ("business", "economy", "personal finance", "markets"):
+        return ["#USEconomy", "#PersonalFinance", "#CostOfLiving", "#MarketWatch", "#USNews"]
+    if cat in ("innovation", "tech"):
+        return ["#TechNews", "#AINews", "#USEconomy", "#Innovation", "#USNews"]
+    if cat == "world":
+        return ["#WorldNews", "#GlobalMacro", "#Geopolitics", "#GlobalAlert", "#USNews"]
+
+    if any(k in haystack for k in ("storm", "weather", "hurricane", "tornado", "flood", "blackout", "outage", "grid", "wildfire", "freeze")):
+        return ["#WeatherAlert", "#PowerOutage", "#GridWatch", "#PublicSafety", "#USNews"]
+    return ["#USNews", "#BreakingNews", "#AmericaToday", "#PublicSafety", "#USAlerts"]
+
+
 def build_caption(candidate: dict) -> str:
     title = clean_text(candidate.get("title") or "")
     hook = clean_text(candidate.get("hook") or "")
@@ -278,15 +289,7 @@ def build_caption(candidate: dict) -> str:
     if not lines:
         lines.append("Breaking U.S. grid & public safety update.")
 
-    cat = candidate.get("category") or ""
-    extra_tags = CATEGORY_HASHTAGS.get(cat, ["#BreakingNews", "#AmericaToday"])
-    tags = []
-    for t in CORE_HASHTAGS + extra_tags:
-        if t not in tags:
-            tags.append(t)
-        if len(tags) >= 8:
-            break
-
+    tags = select_ig_hashtags(candidate)[:5]
     caption = "\n".join(lines[:3]) + f"\n\n{CTA_LINE}\n\n" + " ".join(tags)
     return caption[:2100]
 
@@ -301,15 +304,72 @@ def count_today_vn(ig_posted: list[dict], now_utc: datetime) -> int:
     return cnt
 
 
-def select_candidates(ig_posted: list[dict], posted_reels: list[dict], assets: list[dict]) -> list[dict]:
-    posted_video_urls = {p.get("video_url") for p in ig_posted if p.get("video_url")}
-    posted_assets = {p.get("asset_name") for p in ig_posted if p.get("asset_name")}
+def select_candidates(
+    ig_posted: list[dict],
+    posted_reels: list[dict],
+    assets: list[dict],
+    ig_source_queue: list[dict] | None = None,
+) -> list[dict]:
+    posted_video_urls = set()
+    posted_assets = set()
+    for p in ig_posted:
+        if p.get("video_url"):
+            posted_video_urls.add(p["video_url"])
+        if p.get("source_video_url"):
+            posted_video_urls.add(p["source_video_url"])
+        if p.get("asset_name"):
+            posted_assets.add(p["asset_name"])
+        if p.get("source_asset_name"):
+            posted_assets.add(p["source_asset_name"])
+
     posted_fb_ids = {str(p.get("fb_post_id")) for p in ig_posted if p.get("fb_post_id")}
     posted_story_urls = {p.get("story_url") for p in ig_posted if p.get("story_url")}
     posted_titles = {normalize_title(p.get("title", "")) for p in ig_posted if p.get("title")}
 
+    assets_by_name = {a.get("name"): a for a in assets if a.get("name")}
+    priority1: list[dict] = []
+
+    for item in reversed(ig_source_queue or []):
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("asset_name") or "").strip()
+        low_name = name.lower()
+        if not (low_name.startswith("yt_sh_") or low_name.startswith("gn_")) or not low_name.endswith(".mp4"):
+            continue
+        asset = assets_by_name.get(name)
+        if not asset:
+            continue
+        size = int(asset.get("size") or 0)
+        video_url = asset.get("browser_download_url") or ""
+        if size < 1_000_000 or not video_url.startswith("http"):
+            continue
+        title = (item.get("title") or "").strip()
+        if name in posted_assets or video_url in posted_video_urls:
+            continue
+        if title and normalize_title(title) in posted_titles:
+            continue
+
+        dt = parse_iso_utc(item.get("created_at")) or parse_iso_utc(asset.get("updated_at"))
+        epoch_s = int(dt.timestamp()) if dt else int(time.time())
+        priority1.append({
+            "priority": 1,
+            "channel": "yt_sh" if low_name.startswith("yt_sh_") else "gn",
+            "asset_name": name,
+            "video_url": video_url,
+            "size": size,
+            "epoch_s": epoch_s,
+            "fb_post_id": "",
+            "story_url": "",
+            "title": title,
+            "category": (item.get("category") or "US & Canada").strip(),
+            "hook": (item.get("hook") or "").strip(),
+            "hook_narration": "",
+            "duration_sec": 0.0,
+            "score": 200.0,
+        })
+
     now_ts = time.time()
-    candidates = []
+    priority2: list[dict] = []
     for asset in assets:
         name = asset.get("name") or ""
         m = ASSET_RE.match(name)
@@ -354,7 +414,8 @@ def select_candidates(ig_posted: list[dict], posted_reels: list[dict], assets: l
         elif cat == "Business":
             score += 5.0
 
-        candidates.append({
+        priority2.append({
+            "priority": 2,
             "channel": channel,
             "asset_name": name,
             "video_url": video_url,
@@ -370,8 +431,141 @@ def select_candidates(ig_posted: list[dict], posted_reels: list[dict], assets: l
             "score": round(score, 2),
         })
 
-    candidates.sort(key=lambda x: (x["score"], x["epoch_s"]), reverse=True)
-    return candidates
+    priority2.sort(key=lambda x: (x["score"], x["epoch_s"]), reverse=True)
+    return priority1 + priority2
+
+
+def compute_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest().lower()
+
+
+def probe_duration_sec(path: Path) -> float | None:
+    try:
+        res = subprocess.run(
+            [
+                "ffprobe",
+                "-v", "error",
+                "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1",
+                str(path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return float(res.stdout.strip())
+    except Exception:
+        pass
+    return None
+
+
+def prepare_clean_instagram_video(source_video_url: str, source_asset_name: str, work_dir: Path) -> dict:
+    src_path = work_dir / "source.mp4"
+    req = urllib.request.Request(source_video_url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=120) as resp, open(src_path, "wb") as out_f:
+        while True:
+            chunk = resp.read(1024 * 1024)
+            if not chunk:
+                break
+            out_f.write(chunk)
+
+    source_sha256 = compute_sha256(src_path)
+    source_size = src_path.stat().st_size
+    src_duration = probe_duration_sec(src_path)
+
+    clean_id = f"{int(time.time())}_{random.randint(1000, 9999)}"
+    clean_name = f"ig_clean_{clean_id}.mp4"
+    clean_path = work_dir / clean_name
+
+    cmd = ["ffmpeg", "-y", "-ss", "0.1", "-i", str(src_path)]
+    if src_duration and src_duration > 1.5:
+        cmd.extend(["-t", f"{src_duration - 0.2:.3f}"])
+    cmd.extend([
+        "-map_metadata", "-1",
+        "-map_chapters", "-1",
+        "-vf", "eq=brightness=0.004:contrast=1.01,scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1",
+        "-c:v", "libx264",
+        "-preset", "veryfast",
+        "-crf", "22",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "aac",
+        "-b:a", "128k",
+        "-ar", "48000",
+        "-ac", "2",
+        "-movflags", "+faststart",
+        str(clean_path),
+    ])
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    if res.returncode != 0:
+        raise RuntimeError(f"FFmpeg originality refresh failed for {source_asset_name}: {res.stderr[-500:]}")
+
+    clean_size = clean_path.stat().st_size
+    if clean_size < 100_000:
+        raise RuntimeError(f"Cleaned MP4 too small ({clean_size} bytes) for {source_asset_name}")
+    clean_sha256 = compute_sha256(clean_path)
+    if clean_sha256 == source_sha256:
+        raise RuntimeError(f"Cleaned MP4 SHA-256 unchanged for {source_asset_name}")
+
+    return {
+        "clean_path": clean_path,
+        "clean_name": clean_name,
+        "source_sha256": source_sha256,
+        "clean_sha256": clean_sha256,
+        "source_size": source_size,
+        "clean_size": clean_size,
+        "src_duration": src_duration,
+        "clean_duration": probe_duration_sec(clean_path),
+    }
+
+
+def _gh_headers(gh_tok: str) -> dict[str, str]:
+    return {
+        "Authorization": f"Bearer {gh_tok}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": UA,
+    }
+
+
+def upload_temp_release_asset(mp4_path: Path, asset_name: str, gh_tok: str) -> tuple[int, str]:
+    rel_url = f"https://api.github.com/repos/{REPO_SLUG}/releases/tags/{RELEASE_TAG}"
+    req = urllib.request.Request(rel_url, headers=_gh_headers(gh_tok))
+    with urllib.request.urlopen(req, timeout=30) as r:
+        rel_data = json.loads(r.read().decode("utf-8"))
+    release_id = int(rel_data["id"])
+
+    upload_url = (
+        f"https://uploads.github.com/repos/{REPO_SLUG}/releases/{release_id}/assets"
+        f"?name={urllib.parse.quote(asset_name)}"
+    )
+    data = mp4_path.read_bytes()
+    up_req = urllib.request.Request(
+        upload_url,
+        data=data,
+        method="POST",
+        headers={
+            **_gh_headers(gh_tok),
+            "Content-Type": "video/mp4",
+            "Content-Length": str(len(data)),
+        },
+    )
+    with urllib.request.urlopen(up_req, timeout=300) as r:
+        up_data = json.loads(r.read().decode("utf-8"))
+    asset_id = int(up_data["id"])
+    dl_url = str(up_data.get("browser_download_url") or f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{asset_name}")
+    return asset_id, dl_url
+
+
+def delete_release_asset(asset_id: int, asset_name: str, gh_tok: str) -> None:
+    del_url = f"https://api.github.com/repos/{REPO_SLUG}/releases/assets/{asset_id}"
+    req = urllib.request.Request(del_url, method="DELETE", headers=_gh_headers(gh_tok))
+    with urllib.request.urlopen(req, timeout=30):
+        pass
+    print(f"[IG] Cleaned up temporary release asset: {asset_name}")
 
 
 def is_rate_limit_error(msg: str) -> bool:
@@ -452,13 +646,29 @@ def main():
     args = ap.parse_args()
 
     comp_key = (os.environ.get("IG_COMPOSIO_API_KEY") or os.environ.get("COMPOSIO_API_KEY") or "").strip()
-    if not comp_key:
+    if not comp_key and not args.dry_run:
         raise RuntimeError("COMPOSIO_API_KEY is missing")
 
     ig_posted_path = Path("data/ig_posted.json")
     ig_posted = json.loads(ig_posted_path.read_text(encoding="utf-8-sig")) if ig_posted_path.exists() else []
-    posted_reels_path = Path("data/posted_reels.json")
-    posted_reels = json.loads(posted_reels_path.read_text(encoding="utf-8-sig")) if posted_reels_path.exists() else []
+    posted_reels: list[dict] = []
+    for rel_path in (Path("data/posted_reels.json"), Path("data/posted_reels_acc2.json")):
+        if rel_path.exists():
+            try:
+                loaded = json.loads(rel_path.read_text(encoding="utf-8-sig"))
+                if isinstance(loaded, list):
+                    posted_reels.extend(x for x in loaded if isinstance(x, dict))
+            except Exception as exc:
+                print(f"[IG WARN] Could not load {rel_path}: {exc}")
+
+    ig_source_queue: list[dict] = []
+    if IG_SOURCE_QUEUE_PATH.exists():
+        try:
+            loaded = json.loads(IG_SOURCE_QUEUE_PATH.read_text(encoding="utf-8-sig"))
+            if isinstance(loaded, list):
+                ig_source_queue = [x for x in loaded if isinstance(x, dict)]
+        except Exception as exc:
+            print(f"[IG WARN] Could not load {IG_SOURCE_QUEUE_PATH}: {exc}")
 
     now_utc = datetime.now(timezone.utc)
     today_count = count_today_vn(ig_posted, now_utc)
@@ -468,13 +678,17 @@ def main():
         print("[IG] Daily cap reached. Exiting cleanly.")
         return
 
-    account_id, ig_user_id, username = resolve_instagram_account(comp_key)
-    print(f"[IG] Composio connected: account={account_id} | username=@{username} | ig_user_id={ig_user_id}")
+    account_id, ig_user_id, username = "", "", TARGET_IG_USERNAME
+    if comp_key:
+        account_id, ig_user_id, username = resolve_instagram_account(comp_key)
+        print(f"[IG] Composio connected: account={account_id} | username=@{username} | ig_user_id={ig_user_id}")
+    else:
+        print("[IG DRY-RUN] COMPOSIO_API_KEY not set; skipping Composio auth check.")
 
     assets = fetch_release_assets()
-    candidates = select_candidates(ig_posted, posted_reels, assets)
+    candidates = select_candidates(ig_posted, posted_reels, assets, ig_source_queue)
     if not candidates:
-        print("[IG] No eligible new Reels found from mwn.")
+        print("[IG] No eligible new Reels found from Priority 1 (ig_source_queue) or Priority 2 (mwn/am/sr/ed).")
         return
 
     target_count = min(max(1, args.max_per_run), remaining if remaining > 0 else 1, len(candidates))
@@ -494,12 +708,24 @@ def main():
     if args.dry_run:
         for idx, cand in enumerate(selected, 1):
             caption = build_caption(cand)
-            print(f"\n[IG DRY-RUN #{idx}] channel={cand['channel']} | score={cand['score']} | asset={cand['asset_name']}")
+            print(f"\n[IG DRY-RUN #{idx}] priority={cand.get('priority')} | channel={cand['channel']} | score={cand['score']} | asset={cand['asset_name']}")
             print(f"[IG DRY-RUN #{idx}] video_url={cand['video_url']}")
             print(f"[IG DRY-RUN #{idx}] title={cand['title']}")
+            with tempfile.TemporaryDirectory(prefix="ig_dryrun_") as tmpdir:
+                cleaned = prepare_clean_instagram_video(cand["video_url"], cand["asset_name"], Path(tmpdir))
+                print(
+                    f"[IG DRY-RUN #{idx}] FFmpeg clean={cleaned['clean_name']} | "
+                    f"src_sha={cleaned['source_sha256'][:12]} -> clean_sha={cleaned['clean_sha256'][:12]} | "
+                    f"size={cleaned['source_size']} -> {cleaned['clean_size']} bytes | "
+                    f"dur={cleaned['src_duration']} -> {cleaned['clean_duration']}s"
+                )
             print(f"[IG DRY-RUN #{idx}] caption ({len(caption)} chars):\n{caption}")
         print("\n[IG] Dry-run complete. Skipping sleep and publish.")
         return
+
+    gh_tok = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    if not gh_tok:
+        raise RuntimeError("GH_TOKEN or GITHUB_TOKEN is required to upload temporary cleaned Reel to GitHub Release.")
 
     if not args.no_jitter:
         wait_s = random.randint(60, 720)
@@ -509,9 +735,26 @@ def main():
     published_any = False
     for cand in selected:
         caption = build_caption(cand)
-        print(f"[IG] Publishing {cand['asset_name']} ({cand['channel'].upper()}) -> @{username}")
+        print(f"[IG] Publishing P{cand.get('priority')} {cand['asset_name']} ({cand['channel'].upper()}) -> @{username}")
         try:
-            creation_id, media_id = publish_reel(comp_key, account_id, ig_user_id, cand["video_url"], caption)
+            with tempfile.TemporaryDirectory(prefix="ig_clean_") as tmpdir:
+                cleaned = prepare_clean_instagram_video(cand["video_url"], cand["asset_name"], Path(tmpdir))
+                print(
+                    f"[IG] FFmpeg clean={cleaned['clean_name']} | "
+                    f"sha={cleaned['source_sha256'][:10]}->{cleaned['clean_sha256'][:10]}"
+                )
+                temp_asset_id, clean_video_url = upload_temp_release_asset(
+                    cleaned["clean_path"], cleaned["clean_name"], gh_tok
+                )
+                print(f"[IG] Uploaded temp asset: {clean_video_url}")
+                try:
+                    creation_id, media_id = publish_reel(comp_key, account_id, ig_user_id, clean_video_url, caption)
+                finally:
+                    try:
+                        delete_release_asset(temp_asset_id, cleaned["clean_name"], gh_tok)
+                    except Exception as del_exc:
+                        print(f"[IG WARN] Could not delete temp asset {cleaned['clean_name']}: {del_exc}")
+
             print(f"[IG] Published Reel! ig_media_id={media_id} | creation_id={creation_id}")
             ig_posted.append({
                 "ig_media_id": media_id,
@@ -519,8 +762,12 @@ def main():
                 "composio_account": account_id,
                 "username": username,
                 "channel": cand["channel"],
+                "source_priority": cand.get("priority", 2),
                 "fb_post_id": cand["fb_post_id"],
                 "asset_name": cand["asset_name"],
+                "clean_asset_name": cleaned["clean_name"],
+                "source_sha256": cleaned["source_sha256"],
+                "clean_sha256": cleaned["clean_sha256"],
                 "video_url": cand["video_url"],
                 "story_url": cand["story_url"],
                 "title": cand["title"],

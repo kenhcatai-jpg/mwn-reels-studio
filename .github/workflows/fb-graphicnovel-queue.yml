@@ -75,6 +75,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -f data/fb_graphicnovel_episodes.json ]; then git add data/fb_graphicnovel_episodes.json; fi
           if [ -f data/posted_reels_acc2.json ]; then git add data/posted_reels_acc2.json; fi
+          if [ -f data/ig_source_queue.json ]; then git add data/ig_source_queue.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "chore(fb-gn): record published GraphicNovel Reel $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do

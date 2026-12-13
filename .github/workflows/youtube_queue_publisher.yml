@@ -58,6 +58,7 @@ jobs:
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_QUEUE_FOLDER_ID: ${{ secrets.GDRIVE_QUEUE_FOLDER_ID }}
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           ARGS=""
           if [ "${{ inputs.skip_jitter }}" = "true" ]; then
@@ -78,6 +79,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -f data/youtube_episodes.json ]; then git add data/youtube_episodes.json; fi
+          if [ -f data/ig_source_queue.json ]; then git add data/ig_source_queue.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "chore(youtube): record published episode metadata $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do
