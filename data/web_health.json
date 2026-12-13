@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T08:11:23+07:00",
+  "updated_at": "2026-12-13T10:11:19+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 471,
+    "ttfb_ms": 183,
     "seo_score": 100,
-    "published_articles": 355,
-    "sitemap_urls": 351,
+    "published_articles": 358,
+    "sitemap_urls": 354,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 471
+        "ms": 183
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 361,
-        "detail": "351 URL"
+        "ms": 193,
+        "detail": "354 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 65
+        "ms": 200
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 234,
+        "ms": 178,
         "detail": "20 mục"
       },
       {
@@ -128,10 +128,10 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 471,
+      "ttfb_ms": 183,
       "seo_score": 100,
-      "published_articles": 355,
-      "sitemap_urls": 351
+      "published_articles": 358,
+      "sitemap_urls": 354
     }
   ],
   "traffic": {
@@ -589,8 +589,8 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 9,
-        "pageviews": 9
+        "visits": 13,
+        "pageviews": 13
       },
       {
         "date": "2026-12-14",
@@ -653,17 +653,17 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 0
+        "visits": 2
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 39
+        "visits": 41
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 146
+        "visits": 148
       },
       {
         "name": "Direct",
@@ -678,7 +678,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 77
+        "visits": 78
       },
       {
         "source": "Direct",
@@ -688,7 +688,7 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 38
+        "visits": 40
       },
       {
         "source": "YouTube",
@@ -739,11 +739,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 55
+        "visits": 56
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 214
+        "visits": 217
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -754,7 +754,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 141
+        "visits": 144
       },
       {
         "code": "VN",
@@ -764,7 +764,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 32
+        "visits": 33
       },
       {
         "code": "IE",
@@ -822,13 +822,13 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 29,
+        "views": 31,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 13,
+        "views": 15,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -891,13 +891,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T08:11:40+07:00",
+    "updated_at": "2026-12-13T10:11:37+07:00",
     "summary": {
-      "total_views": 288,
-      "total_sessions": 261,
-      "total_engaged_sessions": 114,
-      "avg_session_duration_sec": 35.64,
-      "scroll_events": 85,
+      "total_views": 292,
+      "total_sessions": 265,
+      "total_engaged_sessions": 115,
+      "avg_session_duration_sec": 35.23,
+      "scroll_events": 89,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -1089,10 +1089,10 @@
         "alerts_state_changes": 0
       },
       "fb_am": {
-        "sessions": 1,
+        "sessions": 2,
         "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 3,
+        "avg_duration_sec": 2.79,
+        "event_count": 8,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1113,10 +1113,10 @@
         "alerts_state_changes": 0
       },
       "fb_ed": {
-        "sessions": 0,
+        "sessions": 1,
         "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "avg_duration_sec": 8.73,
+        "event_count": 6,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1236,8 +1236,8 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 51,
-        "engaged_sessions": 12
+        "sessions": 54,
+        "engaged_sessions": 13
       },
       {
         "state": "North Carolina",

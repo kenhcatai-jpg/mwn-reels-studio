@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-13T08:11:40+07:00",
+  "updated_at": "2026-12-13T10:11:37+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 288,
-    "total_sessions": 261,
-    "total_engaged_sessions": 114,
-    "avg_session_duration_sec": 35.64,
-    "scroll_events": 85,
+    "total_views": 292,
+    "total_sessions": 265,
+    "total_engaged_sessions": 115,
+    "avg_session_duration_sec": 35.23,
+    "scroll_events": 89,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -567,6 +567,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 9.65,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/trump-administration-escalates-pressure-on-cubas-leadership-to-t-b55c31.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -859,6 +872,19 @@
       "engaged_sessions": 0,
       "average_session_duration": 0.0,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/new-401-k-rule-opens-door-to-investing-in-riskier-assets-3e6a69.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 6.9,
+      "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1275,10 +1301,10 @@
       "alerts_state_changes": 0
     },
     "fb_am": {
-      "sessions": 1,
+      "sessions": 2,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 3,
+      "avg_duration_sec": 2.79,
+      "event_count": 8,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1299,10 +1325,10 @@
       "alerts_state_changes": 0
     },
     "fb_ed": {
-      "sessions": 0,
+      "sessions": 1,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "avg_duration_sec": 8.73,
+      "event_count": 6,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1421,21 +1447,21 @@
   },
   "utm_rows": [
     {
+      "source": "facebook.com",
+      "medium": "referral",
+      "sessions": 36,
+      "engaged_sessions": 27,
+      "avg_duration_sec": 22.68,
+      "event_count": 169,
+      "conversions": 0
+    },
+    {
       "source": "google",
       "medium": "organic",
       "sessions": 31,
       "engaged_sessions": 27,
       "avg_duration_sec": 93.92,
       "event_count": 199,
-      "conversions": 0
-    },
-    {
-      "source": "facebook.com",
-      "medium": "referral",
-      "sessions": 34,
-      "engaged_sessions": 26,
-      "avg_duration_sec": 23.46,
-      "event_count": 158,
       "conversions": 0
     },
     {
@@ -1502,12 +1528,12 @@
       "conversions": 0
     },
     {
-      "source": "(direct)",
-      "medium": "(none)",
-      "sessions": 4,
+      "source": "(not set)",
+      "medium": "(not set)",
+      "sessions": 6,
       "engaged_sessions": 1,
-      "avg_duration_sec": 5.39,
-      "event_count": 10,
+      "avg_duration_sec": 3.66,
+      "event_count": 13,
       "conversions": 0
     },
     {
@@ -1547,29 +1573,29 @@
       "conversions": 0
     },
     {
-      "source": "(not set)",
-      "medium": "(not set)",
+      "source": "fb_am",
+      "medium": "reel_comment",
       "sessions": 2,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.2,
-      "event_count": 3,
+      "avg_duration_sec": 2.79,
+      "event_count": 8,
       "conversions": 0
     },
     {
-      "source": "fb_am",
+      "source": "fb_ed",
       "medium": "reel_comment",
       "sessions": 1,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 3,
+      "avg_duration_sec": 8.73,
+      "event_count": 6,
       "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 51,
-      "engaged_sessions": 12
+      "sessions": 54,
+      "engaged_sessions": 13
     },
     {
       "state": "North Carolina",
