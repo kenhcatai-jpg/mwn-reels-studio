@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-13T22:11:17+07:00",
+  "updated_at": "2026-12-13T23:27:07+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 55,
+    "ttfb_ms": 82,
     "seo_score": 100,
     "published_articles": 366,
     "sitemap_urls": 362,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 55
+        "ms": 82
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 58,
+        "ms": 46,
         "detail": "362 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 102
+        "ms": 57
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 54,
+        "ms": 44,
         "detail": "20 mục"
       },
       {
@@ -128,7 +128,7 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 55,
+      "ttfb_ms": 82,
       "seo_score": 100,
       "published_articles": 366,
       "sitemap_urls": 362
@@ -589,8 +589,8 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 23,
-        "pageviews": 23
+        "visits": 25,
+        "pageviews": 25
       },
       {
         "date": "2026-12-14",
@@ -653,7 +653,7 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 2
+        "visits": 4
       }
     ],
     "channels": [
@@ -663,7 +663,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 152
+        "visits": 154
       },
       {
         "name": "Direct",
@@ -678,7 +678,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 78
+        "visits": 79
       },
       {
         "source": "Direct",
@@ -718,7 +718,7 @@
       {
         "source": "fb_mwnd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 5
+        "visits": 6
       },
       {
         "source": "Facebook",
@@ -743,7 +743,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 227
+        "visits": 229
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -754,7 +754,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 145
+        "visits": 146
       },
       {
         "code": "VN",
@@ -764,7 +764,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 33
+        "visits": 34
       },
       {
         "code": "IE",
@@ -874,16 +874,16 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/one-of-the-biggest-meteor-showers-of-the-year-peaks-sunday-here-3cec52.html",
+        "title": "One of the biggest meteor showers of the year peaks Sunday. Here's how to see it — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/one-of-the-biggest-meteor-showers-of-the-year-peaks-sunday-here-3cec52.html"
+      },
+      {
         "path": "/articles/most-data-centers-planned-in-texas-have-no-end-use-customer-unde-b1f9e2.html",
         "title": "Most data centers planned in Texas ‘have no end-use customer under contract’ — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/most-data-centers-planned-in-texas-have-no-end-use-customer-unde-b1f9e2.html"
-      },
-      {
-        "path": "/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html",
-        "title": "Oil Prices Drop to Lowest Level in Months — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html"
       }
     ]
   },
@@ -891,12 +891,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T22:11:33+07:00",
+    "updated_at": "2026-12-13T23:27:22+07:00",
     "summary": {
-      "total_views": 299,
-      "total_sessions": 272,
+      "total_views": 300,
+      "total_sessions": 273,
       "total_engaged_sessions": 118,
-      "avg_session_duration_sec": 35.09,
+      "avg_session_duration_sec": 34.98,
       "scroll_events": 91,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -923,10 +923,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 70,
-        "sessions": 55,
+        "screen_page_views": 71,
+        "sessions": 56,
         "engaged_sessions": 11,
-        "average_session_duration": 33.96,
+        "average_session_duration": 33.44,
         "scroll_events": 4,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1265,14 +1265,14 @@
         "engaged_sessions": 0
       },
       {
+        "state": "Iowa",
+        "sessions": 7,
+        "engaged_sessions": 0
+      },
+      {
         "state": "Alabama",
         "sessions": 6,
         "engaged_sessions": 1
-      },
-      {
-        "state": "Iowa",
-        "sessions": 6,
-        "engaged_sessions": 0
       },
       {
         "state": "California",
