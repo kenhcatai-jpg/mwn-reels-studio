@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T10:11:19+07:00",
+  "updated_at": "2026-12-13T12:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 183,
+    "ttfb_ms": 265,
     "seo_score": 100,
-    "published_articles": 358,
-    "sitemap_urls": 354,
+    "published_articles": 360,
+    "sitemap_urls": 356,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 183
+        "ms": 265
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 193,
-        "detail": "354 URL"
+        "ms": 650,
+        "detail": "356 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 200
+        "ms": 124
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 178,
+        "ms": 160,
         "detail": "20 mục"
       },
       {
@@ -128,15 +128,20 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 183,
+      "ttfb_ms": 265,
       "seo_score": 100,
-      "published_articles": 358,
-      "sitemap_urls": 354
+      "published_articles": 360,
+      "sitemap_urls": 356
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
+      {
+        "date": "2026-09-14",
+        "visits": 0,
+        "pageviews": 0
+      },
       {
         "date": "2026-09-15",
         "visits": 0,
@@ -886,13 +891,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T10:11:37+07:00",
+    "updated_at": "2026-12-13T12:11:38+07:00",
     "summary": {
-      "total_views": 292,
-      "total_sessions": 265,
-      "total_engaged_sessions": 115,
-      "avg_session_duration_sec": 35.23,
-      "scroll_events": 89,
+      "total_views": 296,
+      "total_sessions": 269,
+      "total_engaged_sessions": 116,
+      "avg_session_duration_sec": 35.19,
+      "scroll_events": 91,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -905,11 +910,11 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 33,
-        "sessions": 32,
-        "engaged_sessions": 23,
-        "average_session_duration": 77.18,
-        "scroll_events": 28,
+        "screen_page_views": 35,
+        "sessions": 34,
+        "engaged_sessions": 24,
+        "average_session_duration": 76.25,
+        "scroll_events": 30,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 4,
@@ -931,10 +936,10 @@
       },
       {
         "page_path": "/alerts.html",
-        "screen_page_views": 13,
-        "sessions": 8,
+        "screen_page_views": 15,
+        "sessions": 10,
         "engaged_sessions": 5,
-        "average_session_duration": 172.73,
+        "average_session_duration": 139.02,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1096,10 +1101,10 @@
         "alerts_state_changes": 0
       },
       "fb_sr": {
-        "sessions": 0,
+        "sessions": 1,
         "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "avg_duration_sec": 8.38,
+        "event_count": 4,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1231,7 +1236,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 54,
+        "sessions": 55,
         "engaged_sessions": 13
       },
       {
@@ -1246,7 +1251,7 @@
       },
       {
         "state": "Texas",
-        "sessions": 12,
+        "sessions": 13,
         "engaged_sessions": 2
       },
       {
@@ -1295,12 +1300,12 @@
         "engaged_sessions": 1
       },
       {
-        "state": "Maryland",
+        "state": "District of Columbia",
         "sessions": 2,
         "engaged_sessions": 2
       },
       {
-        "state": "New Jersey",
+        "state": "Maryland",
         "sessions": 2,
         "engaged_sessions": 2
       }

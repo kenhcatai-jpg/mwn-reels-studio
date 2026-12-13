@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-13T10:11:37+07:00",
+  "updated_at": "2026-12-13T12:11:38+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 292,
-    "total_sessions": 265,
-    "total_engaged_sessions": 115,
-    "avg_session_duration_sec": 35.23,
-    "scroll_events": 89,
+    "total_views": 296,
+    "total_sessions": 269,
+    "total_engaged_sessions": 116,
+    "avg_session_duration_sec": 35.19,
+    "scroll_events": 91,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -22,11 +22,11 @@
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 33,
-      "sessions": 32,
-      "engaged_sessions": 23,
-      "average_session_duration": 77.18,
-      "scroll_events": 28,
+      "screen_page_views": 35,
+      "sessions": 34,
+      "engaged_sessions": 24,
+      "average_session_duration": 76.25,
+      "scroll_events": 30,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 4,
@@ -48,10 +48,10 @@
     },
     {
       "page_path": "/alerts.html",
-      "screen_page_views": 13,
-      "sessions": 8,
+      "screen_page_views": 15,
+      "sessions": 10,
       "engaged_sessions": 5,
-      "average_session_duration": 172.73,
+      "average_session_duration": 139.02,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1313,10 +1313,10 @@
       "alerts_state_changes": 0
     },
     "fb_sr": {
-      "sessions": 0,
+      "sessions": 1,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "avg_duration_sec": 8.38,
+      "event_count": 4,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1447,21 +1447,21 @@
   },
   "utm_rows": [
     {
-      "source": "facebook.com",
-      "medium": "referral",
-      "sessions": 36,
-      "engaged_sessions": 27,
-      "avg_duration_sec": 22.68,
-      "event_count": 169,
+      "source": "google",
+      "medium": "organic",
+      "sessions": 33,
+      "engaged_sessions": 28,
+      "avg_duration_sec": 88.8,
+      "event_count": 207,
       "conversions": 0
     },
     {
-      "source": "google",
-      "medium": "organic",
-      "sessions": 31,
+      "source": "facebook.com",
+      "medium": "referral",
+      "sessions": 37,
       "engaged_sessions": 27,
-      "avg_duration_sec": 93.92,
-      "event_count": 199,
+      "avg_duration_sec": 22.06,
+      "event_count": 172,
       "conversions": 0
     },
     {
@@ -1530,10 +1530,10 @@
     {
       "source": "(not set)",
       "medium": "(not set)",
-      "sessions": 6,
+      "sessions": 8,
       "engaged_sessions": 1,
-      "avg_duration_sec": 3.66,
-      "event_count": 13,
+      "avg_duration_sec": 15.75,
+      "event_count": 17,
       "conversions": 0
     },
     {
@@ -1589,12 +1589,21 @@
       "avg_duration_sec": 8.73,
       "event_count": 6,
       "conversions": 0
+    },
+    {
+      "source": "fb_sr",
+      "medium": "reel_comment",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 8.38,
+      "event_count": 4,
+      "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 54,
+      "sessions": 55,
       "engaged_sessions": 13
     },
     {
@@ -1609,7 +1618,7 @@
     },
     {
       "state": "Texas",
-      "sessions": 12,
+      "sessions": 13,
       "engaged_sessions": 2
     },
     {
@@ -1658,12 +1667,12 @@
       "engaged_sessions": 1
     },
     {
-      "state": "Maryland",
+      "state": "District of Columbia",
       "sessions": 2,
       "engaged_sessions": 2
     },
     {
-      "state": "New Jersey",
+      "state": "Maryland",
       "sessions": 2,
       "engaged_sessions": 2
     }
