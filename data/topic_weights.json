@@ -1,44 +1,53 @@
 {
-  "updated_at": "2026-12-13T00:53:44+07:00",
+  "updated_at": "2026-12-13T07:25:41+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.1,
-    "Earth": 1.03,
-    "Business": 1.55,
+    "Earth": 1.05,
+    "Business": 1.14,
     "US & Canada": 1.6,
     "Innovation": 1.22,
-    "World": 0.99,
+    "World": 1.45,
     "Culture": 0.93,
-    "Sport": 0.9
+    "Sport": 0.91
   },
   "category_breakdown": [
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "sessions": 62,
-      "engaged_sessions": 27,
-      "avg_duration_sec": 24.4,
+      "sessions": 61,
+      "engaged_sessions": 26,
+      "avg_duration_sec": 23.4,
       "conversions": 12,
-      "score": 211.84
+      "score": 211.17
     },
     {
-      "category": "Business",
-      "weight": 1.55,
-      "sessions": 46,
-      "engaged_sessions": 32,
-      "avg_duration_sec": 58.5,
-      "conversions": 8,
-      "score": 197.5
+      "category": "World",
+      "weight": 1.45,
+      "sessions": 50,
+      "engaged_sessions": 31,
+      "avg_duration_sec": 54.8,
+      "conversions": 4,
+      "score": 166.14
     },
     {
       "category": "Innovation",
       "weight": 1.22,
-      "sessions": 32,
+      "sessions": 35,
       "engaged_sessions": 10,
-      "avg_duration_sec": 9.2,
+      "avg_duration_sec": 8.4,
       "conversions": 6,
       "score": 97.36
+    },
+    {
+      "category": "Business",
+      "weight": 1.14,
+      "sessions": 17,
+      "engaged_sessions": 10,
+      "avg_duration_sec": 15.8,
+      "conversions": 4,
+      "score": 71.29
     },
     {
       "category": "Readiness",
@@ -51,21 +60,12 @@
     },
     {
       "category": "Earth",
-      "weight": 1.03,
-      "sessions": 12,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 13.5,
+      "weight": 1.05,
+      "sessions": 16,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 14.0,
       "conversions": 2,
-      "score": 37.91
-    },
-    {
-      "category": "World",
-      "weight": 0.99,
-      "sessions": 15,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 15.7,
-      "conversions": 0,
-      "score": 26.65
+      "score": 45.42
     },
     {
       "category": "Culture",
@@ -78,34 +78,34 @@
     },
     {
       "category": "Sport",
-      "weight": 0.9,
-      "sessions": 0,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
+      "weight": 0.91,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 29.6,
       "conversions": 0,
-      "score": 0.0
+      "score": 4.49
     }
   ],
   "bluesky_priority": [
     "US & Canada",
-    "Business",
+    "World",
     "Innovation"
   ],
   "channel_signals": {
-    "facebook": 125,
+    "facebook": 128,
     "bluesky": 0,
     "youtube": 12,
-    "search": 38
+    "search": 39
   },
   "top_pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "category": "Business",
-      "sessions": 31,
-      "engaged_sessions": 22,
-      "avg_duration_sec": 78.0,
+      "category": "World",
+      "sessions": 32,
+      "engaged_sessions": 23,
+      "avg_duration_sec": 77.2,
       "conversions": 4,
-      "score": 125.8
+      "score": 129.29
     },
     {
       "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",

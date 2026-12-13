@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T00:53:46+07:00",
+  "updated_at": "2026-12-13T07:25:43+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,11 +8,11 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-05",
-      "end_date": "2026-12-12",
+      "start_date": "2026-12-06",
+      "end_date": "2026-12-13",
       "clicks": 16,
-      "impressions": 781,
-      "ctr": 2.05,
+      "impressions": 778,
+      "ctr": 2.06,
       "position": 7.8,
       "top_queries": [
         {
@@ -96,8 +96,8 @@
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-14",
-      "end_date": "2026-12-12",
+      "start_date": "2026-11-15",
+      "end_date": "2026-12-13",
       "clicks": 16,
       "impressions": 785,
       "ctr": 2.04,

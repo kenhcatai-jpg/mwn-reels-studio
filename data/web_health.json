@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-13T06:11:21+07:00",
+  "updated_at": "2026-12-13T07:25:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 144,
+    "ttfb_ms": 370,
     "seo_score": 100,
-    "published_articles": 353,
-    "sitemap_urls": 349,
+    "published_articles": 355,
+    "sitemap_urls": 351,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 144
+        "ms": 370
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 138,
-        "detail": "349 URL"
+        "ms": 150,
+        "detail": "351 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 124
+        "ms": 166
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 116,
+        "ms": 302,
         "detail": "20 mục"
       },
       {
@@ -128,20 +128,15 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 144,
+      "ttfb_ms": 370,
       "seo_score": 100,
-      "published_articles": 353,
-      "sitemap_urls": 349
+      "published_articles": 355,
+      "sitemap_urls": 351
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-13",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-14",
         "visits": 0,
@@ -594,8 +589,13 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 4,
-        "pageviews": 4
+        "visits": 9,
+        "pageviews": 9
+      },
+      {
+        "date": "2026-12-14",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -649,7 +649,11 @@
       },
       {
         "date": "2026-12-12",
-        "visits": 5
+        "visits": 10
+      },
+      {
+        "date": "2026-12-13",
+        "visits": 0
       }
     ],
     "channels": [
@@ -659,7 +663,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 141
+        "visits": 146
       },
       {
         "name": "Direct",
@@ -674,7 +678,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 75
+        "visits": 77
       },
       {
         "source": "Direct",
@@ -714,7 +718,7 @@
       {
         "source": "fb_mwnd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 4
+        "visits": 5
       },
       {
         "source": "Facebook",
@@ -739,7 +743,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 209
+        "visits": 214
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -750,7 +754,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 139
+        "visits": 141
       },
       {
         "code": "VN",
@@ -760,12 +764,12 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 31
+        "visits": 32
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 26
+        "visits": 28
       },
       {
         "code": "CA",
@@ -870,16 +874,16 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
-        "path": "/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html",
-        "title": "As El Nino menaces, NOAA debuts ocean forecast for northeast Pacific — MWN",
+        "path": "/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html",
+        "title": "Oil Prices Drop to Lowest Level in Months — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html"
+        "url": "https://mwnwire.live/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html"
       },
       {
-        "path": "/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html",
-        "title": "Mississippi Passes State Legislative Redistricting Plan in Bid to Help Republicans — MWN",
+        "path": "/articles/how-to-prepare-for-winter-blackout-850a38.html",
+        "title": "How to Prepare for Winter Blackout Outages: Heat, Pipes and Backup Power — MWN",
         "views": 2,
-        "url": "https://mwnwire.live/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html"
+        "url": "https://mwnwire.live/articles/how-to-prepare-for-winter-blackout-850a38.html"
       }
     ]
   },
@@ -887,13 +891,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T06:11:27+07:00",
+    "updated_at": "2026-12-13T07:25:40+07:00",
     "summary": {
-      "total_views": 285,
-      "total_sessions": 258,
-      "total_engaged_sessions": 112,
-      "avg_session_duration_sec": 35.76,
-      "scroll_events": 84,
+      "total_views": 286,
+      "total_sessions": 259,
+      "total_engaged_sessions": 113,
+      "avg_session_duration_sec": 35.82,
+      "scroll_events": 85,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -906,11 +910,11 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 32,
-        "sessions": 31,
-        "engaged_sessions": 22,
-        "average_session_duration": 78.05,
-        "scroll_events": 27,
+        "screen_page_views": 33,
+        "sessions": 32,
+        "engaged_sessions": 23,
+        "average_session_duration": 77.18,
+        "scroll_events": 28,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 4,
