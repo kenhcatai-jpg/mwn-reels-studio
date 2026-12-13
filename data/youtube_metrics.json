@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T20:34:38+07:00",
+  "updated_at": "2026-12-13T08:25:18+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -28,11 +28,11 @@
     "subscribers_total": 1,
     "subscribers_gained_28d": 1,
     "subscribers_lost_28d": 0,
-    "views_28d": 499,
-    "watch_hours_28d": 0.1,
-    "watch_minutes_28d": 6,
-    "avg_view_duration_sec_28d": 131,
-    "avg_view_percentage_28d": 87.0,
+    "views_28d": 503,
+    "watch_hours_28d": 0.13,
+    "watch_minutes_28d": 8,
+    "avg_view_duration_sec_28d": 123,
+    "avg_view_percentage_28d": 81.48,
     "likes_28d": 3,
     "comments_28d": 0,
     "web_visits_28d": 0,
@@ -43,12 +43,6 @@
     "alerts_pageviews_28d": 0
   },
   "daily_28d": [
-    {
-      "date": "2026-11-14",
-      "views": 0,
-      "watch_hours": 0.0,
-      "subscribers_gained": 0
-    },
     {
       "date": "2026-11-15",
       "views": 0,
@@ -198,6 +192,12 @@
       "views": 2,
       "watch_hours": 0.07,
       "subscribers_gained": 0
+    },
+    {
+      "date": "2026-12-10",
+      "views": 1,
+      "watch_hours": 0.02,
+      "subscribers_gained": 0
     }
   ],
   "videos": [
@@ -217,7 +217,7 @@
       "utm_campaign": "sh001_ep002_blackout_rule",
       "impressions": null,
       "ctr_pct": null,
-      "views": 496,
+      "views": 500,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
@@ -246,9 +246,9 @@
       "impressions": null,
       "ctr_pct": null,
       "views": 3,
-      "watch_hours": 0.07,
-      "avg_view_duration_sec": 122,
-      "avg_view_percentage": 80.96,
+      "watch_hours": 0.08,
+      "avg_view_duration_sec": 114,
+      "avg_view_percentage": 75.61,
       "retention_30s_pct": null,
       "likes": 0,
       "comments": 0,
