@@ -445,6 +445,100 @@ def run_test_thumbnail_latest(session: requests.Session) -> int:
         return 0
 
 
+def run_apply_drive_thumbnail(
+    session: requests.Session,
+    file_id: str,
+    yt_video_id: str,
+    fb_post_id: str,
+    delete_on_both_ok: bool = True,
+) -> int:
+    """Download a cover image from Google Drive, apply to YouTube + Facebook, and delete from Drive on dual success."""
+    comp_drive = os.environ.get("COMPOSIO_API_KEY", "").strip()
+    drive_auth = get_gdrive_client(session, comp_drive)
+    verify_drive_account(session, drive_auth)
+
+    thumb_bytes = drive_download_bytes(session, drive_auth, file_id)
+    if not thumb_bytes or len(thumb_bytes) > MAX_THUMBNAIL_BYTES:
+        raise RuntimeError(
+            f"Drive thumbnail '{file_id}' invalid size: {len(thumb_bytes)} bytes (must be 1..{MAX_THUMBNAIL_BYTES})"
+        )
+    if thumb_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        thumb_mime, thumb_name = "image/png", "thumbnail.png"
+    else:
+        thumb_mime, thumb_name = "image/jpeg", "thumbnail.jpg"
+
+    channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(prefix="fw_apply_thumb_") as tmpdir:
+        thumb_path = Path(tmpdir) / thumb_name
+        thumb_path.write_bytes(thumb_bytes)
+        print(f"[APPLY THUMB] Downloaded {file_id} -> {thumb_name} ({len(thumb_bytes)} bytes, {thumb_mime})")
+
+        yt_result: dict[str, Any] = {"ok": False, "video_id": yt_video_id}
+        try:
+            yt_auth, yt_info = get_fw_youtube_auth(session)
+            upload_youtube_thumbnail_resumable(session, yt_auth, yt_video_id, thumb_path, thumb_mime)
+            yt_result = {"ok": True, "video_id": yt_video_id, "channel_id": yt_info.get("channel_id")}
+            print(f"[YT THUMBNAIL] Updated video_id={yt_video_id}")
+        except Exception as exc:
+            yt_result = {"ok": False, "video_id": yt_video_id, "error": str(exc)[:800]}
+            print(f"[YT THUMBNAIL ERROR] {yt_result['error']}")
+
+        fb_result: dict[str, Any] = {"ok": False, "post_id": fb_post_id}
+        try:
+            fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
+            up_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, fb_post_id, thumb_path, thumb_mime)
+            fb_result = {**up_res, "page_id": fb_page_id, "post_id": fb_post_id}
+            if fb_result.get("ok"):
+                print(f"[FB THUMBNAIL] Updated post_id={fb_post_id} (status={fb_result.get('status')})")
+            else:
+                print(f"[FB THUMBNAIL ERROR] {fb_result}")
+        except Exception as exc:
+            fb_result = {"ok": False, "post_id": fb_post_id, "error": str(exc)[:800]}
+            print(f"[FB THUMBNAIL ERROR] {fb_result['error']}")
+
+    drive_deleted = False
+    drive_delete_error = ""
+    if delete_on_both_ok and yt_result.get("ok") and fb_result.get("ok"):
+        try:
+            drive_delete_folder(session, drive_auth, file_id)
+            drive_deleted = True
+            print(f"[DRIVE] Deleted thumbnail file '{file_id}' after dual-platform success")
+        except Exception as exc:
+            drive_delete_error = str(exc)[:500]
+            print(f"[DRIVE DELETE ERROR] {drive_delete_error}")
+
+    episodes = load_episodes_log(EPISODES_LOG_PATH)
+    for it in episodes:
+        if (yt_video_id and it.get("yt_video_id") == yt_video_id) or (fb_post_id and it.get("fb_post_id") == fb_post_id):
+            it["yt_thumbnail_ok"] = bool(yt_result.get("ok"))
+            it["fb_thumbnail_ok"] = bool(fb_result.get("ok"))
+            it["thumbnail_updated_at"] = utc_now_iso()
+            it["thumbnail_drive_file_id"] = file_id
+            save_episode_record(it, EPISODES_LOG_PATH)
+            break
+
+    out = {
+        "status": "ok" if (yt_result.get("ok") and fb_result.get("ok") and (not delete_on_both_ok or drive_deleted)) else "partial_or_failed",
+        "drive_file_id": file_id,
+        "thumb_bytes": len(thumb_bytes),
+        "thumb_mime": thumb_mime,
+        "youtube": yt_result,
+        "facebook": fb_result,
+        "drive_deleted": drive_deleted,
+        **({"drive_delete_error": drive_delete_error} if drive_delete_error else {}),
+        "timestamp": utc_now_iso(),
+    }
+    emit_json_result(out)
+    write_step_summary(
+        f"### Folded World — Apply Drive Thumbnail\n"
+        f"- **Drive File ID:** `{file_id}` ({len(thumb_bytes)} bytes, `{thumb_mime}`)\n"
+        f"- **YouTube (`{yt_video_id}`):** `{'OK' if yt_result.get('ok') else 'FAIL'}`\n"
+        f"- **Facebook (`{fb_post_id}`):** `{'OK' if fb_result.get('ok') else 'FAIL'}`\n"
+        f"- **Drive Deleted:** `{drive_deleted}`"
+    )
+    return 0 if (yt_result.get("ok") and fb_result.get("ok") and (not delete_on_both_ok or drive_deleted)) else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dual-platform Folded World Queue Publisher (FB Reels + YT Shorts).")
     ap.add_argument("--queue-folder-name", default="FoldedWorld_Queue")
@@ -454,11 +548,32 @@ def main() -> int:
     ap.add_argument("--skip-jitter", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--test-thumbnail-latest", action="store_true", help="Test 9:16 thumbnail update on latest EP01")
+    ap.add_argument("--apply-drive-thumb-file-id", default="", help="Download Drive file ID and apply as thumbnail to YT + FB")
+    ap.add_argument("--thumb-yt-video-id", default="", help="Target YouTube video ID for --apply-drive-thumb-file-id")
+    ap.add_argument("--thumb-fb-post-id", default="", help="Target Facebook post ID for --apply-drive-thumb-file-id")
+    ap.add_argument("--keep-drive-thumb", action="store_true", help="Do not delete Drive thumbnail file after success")
     args = ap.parse_args()
 
     session = requests.Session()
     if args.test_thumbnail_latest:
         return run_test_thumbnail_latest(session)
+    if args.apply_drive_thumb_file_id.strip():
+        yt_id = args.thumb_yt_video_id.strip()
+        fb_id = args.thumb_fb_post_id.strip()
+        if not yt_id or not fb_id:
+            episodes = load_episodes_log(EPISODES_LOG_PATH)
+            if not episodes:
+                raise RuntimeError("No episodes found in data/folded_world_episodes.json to resolve missing IDs")
+            latest = episodes[-1]
+            yt_id = yt_id or str(latest.get("yt_video_id") or "").strip()
+            fb_id = fb_id or str(latest.get("fb_post_id") or "").strip()
+        return run_apply_drive_thumbnail(
+            session,
+            args.apply_drive_thumb_file_id.strip(),
+            yt_id,
+            fb_id,
+            delete_on_both_ok=not args.keep_drive_thumb,
+        )
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
 
     # Pre-flight auth checks

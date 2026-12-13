@@ -36,6 +36,21 @@ on:
         type: boolean
         default: false
         required: false
+      thumb_file_id:
+        description: "Google Drive file ID of cover image to apply to YT + FB"
+        type: string
+        default: ""
+        required: false
+      thumb_yt_video_id:
+        description: "Target YouTube video ID (optional, defaults to latest episode)"
+        type: string
+        default: ""
+        required: false
+      thumb_fb_post_id:
+        description: "Target Facebook post ID (optional, defaults to latest episode)"
+        type: string
+        default: ""
+        required: false
 
 concurrency:
   group: mwn-folded-world-queue
@@ -70,7 +85,12 @@ jobs:
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID: ${{ vars.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID || secrets.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID }}
         run: |
-          if [ "${{ inputs.test_thumbnail }}" = "true" ]; then
+          if [ -n "${{ inputs.thumb_file_id }}" ]; then
+            python3 scripts/folded_world_queue_publisher.py \
+              --apply-drive-thumb-file-id "${{ inputs.thumb_file_id }}" \
+              --thumb-yt-video-id "${{ inputs.thumb_yt_video_id }}" \
+              --thumb-fb-post-id "${{ inputs.thumb_fb_post_id }}"
+          elif [ "${{ inputs.test_thumbnail }}" = "true" ]; then
             python3 scripts/folded_world_queue_publisher.py --test-thumbnail-latest
           else
             ARGS="--platform ${{ inputs.platform || 'both' }} --privacy-status ${{ inputs.privacy_status || 'public' }}"
