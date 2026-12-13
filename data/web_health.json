@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-13T20:11:27+07:00",
+  "updated_at": "2026-12-13T22:11:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 46,
+    "ttfb_ms": 55,
     "seo_score": 100,
     "published_articles": 366,
     "sitemap_urls": 362,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 46
+        "ms": 55
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 42,
+        "ms": 58,
         "detail": "362 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 40
+        "ms": 102
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 33,
+        "ms": 54,
         "detail": "20 mục"
       },
       {
@@ -128,7 +128,7 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 46,
+      "ttfb_ms": 55,
       "seo_score": 100,
       "published_articles": 366,
       "sitemap_urls": 362
@@ -589,8 +589,8 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 14,
-        "pageviews": 14
+        "visits": 23,
+        "pageviews": 23
       },
       {
         "date": "2026-12-14",
@@ -663,11 +663,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 148
+        "visits": 152
       },
       {
         "name": "Direct",
-        "visits": 69
+        "visits": 70
       },
       {
         "name": "Referral",
@@ -683,7 +683,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 69
+        "visits": 70
       },
       {
         "source": "Google",
@@ -693,7 +693,7 @@
       {
         "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
-        "visits": 12
+        "visits": 16
       },
       {
         "source": "fb_agw",
@@ -743,7 +743,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 217
+        "visits": 227
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -754,12 +754,12 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 144
+        "visits": 145
       },
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 53
+        "visits": 62
       },
       {
         "code": "SE",
@@ -816,7 +816,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 70,
+        "views": 72,
         "url": "https://mwnwire.live/"
       },
       {
@@ -828,7 +828,7 @@
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 15,
+        "views": 17,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -874,16 +874,16 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/most-data-centers-planned-in-texas-have-no-end-use-customer-unde-b1f9e2.html",
+        "title": "Most data centers planned in Texas ‘have no end-use customer under contract’ — MWN",
+        "views": 2,
+        "url": "https://mwnwire.live/articles/most-data-centers-planned-in-texas-have-no-end-use-customer-unde-b1f9e2.html"
+      },
+      {
         "path": "/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html",
         "title": "Oil Prices Drop to Lowest Level in Months — MWN",
         "views": 2,
         "url": "https://mwnwire.live/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html"
-      },
-      {
-        "path": "/articles/how-to-prepare-for-winter-blackout-850a38.html",
-        "title": "How to Prepare for Winter Blackout Outages: Heat, Pipes and Backup Power — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/how-to-prepare-for-winter-blackout-850a38.html"
       }
     ]
   },
@@ -891,7 +891,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T20:11:42+07:00",
+    "updated_at": "2026-12-13T22:11:33+07:00",
     "summary": {
       "total_views": 299,
       "total_sessions": 272,
