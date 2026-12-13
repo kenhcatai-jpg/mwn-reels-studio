@@ -82,5 +82,39 @@
     "reply_text": "That's a bold prediction. Do you think this honorary title changes how he will actually interact with the bureau's leadership?",
     "reply_id": "122105493543571766_2748027702363744",
     "replied_at": "2026-12-11T17:16:07.294786+00:00"
+  },
+  "ig:18141256432659888",
+  {
+    "comment_id": "ig:17879211747594765",
+    "platform": "instagram",
+    "channel": "instagram",
+    "page_id": "29548820724745424",
+    "post_id": "18107835014365285",
+    "reply_style": "flip_question",
+    "reply_text": "That skepticism is common given how long construction takes. Do you think the delay is down to bureaucracy or where the funds are allocated?",
+    "reply_id": "18112669841568487",
+    "replied_at": "2026-12-13T15:40:31.127313+00:00"
+  },
+  {
+    "comment_id": "ig:17993010849089772",
+    "platform": "instagram",
+    "channel": "instagram",
+    "page_id": "29548820724745424",
+    "post_id": "18107835014365285",
+    "reply_style": "flip_question",
+    "reply_text": "The fiscal tension between state and federal priorities is a major point of contention here. Do you think infrastructure funds should be tied to state-level spending choices?",
+    "reply_id": "17895833163455644",
+    "replied_at": "2026-12-13T15:40:42.491242+00:00"
+  },
+  {
+    "comment_id": "ig:17919909498508342",
+    "platform": "instagram",
+    "channel": "instagram",
+    "page_id": "29548820724745424",
+    "post_id": "18107835014365285",
+    "reply_style": "flip_question",
+    "reply_text": "The high-speed rail project remains a massive point of contention. Do you think the court should have more oversight on how that specific funding is spent?",
+    "reply_id": "18074949728790624",
+    "replied_at": "2026-12-13T15:40:52.631265+00:00"
   }
 ]
