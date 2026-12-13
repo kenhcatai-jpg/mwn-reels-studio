@@ -2087,26 +2087,27 @@ def main():
                         delay_s = random.randint(min(d_lo, d_hi), max(d_lo, d_hi))
                     else:
                         delay_s = resolve_comment_delay_sec(ch)
-                    if sched_ts is not None:
-                        link_skipped_warmup = True
-                        print(f"  [SCHEDULED] Skipping immediate first-comment for {ck.upper()} (Reel not live yet)")
-                    elif link_prob <= 0.0:
+                    if link_prob <= 0.0:
                         if ck in ("sd", "msp", "am", "sr", "ed", "ss", "cc", "hg", "pc"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             target_ts = time.time() + delay_s
-                            pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
+                            if sched_ts is None:
+                                pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
                             linkless_trust = True
                             link_skipped_warmup = True
-                            print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
+                            if sched_ts is None:
+                                print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
                         else:
                             link_skipped_warmup = True
                             print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
                     elif (not warmup.get("ramp")) and should_use_linkless_trust_comment(story, ck, outro_key):
                         clean_comment = build_linkless_discussion_comment(first_comment, story)
                         target_ts = time.time() + delay_s
-                        pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
+                        if sched_ts is None:
+                            pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
                         linkless_trust = True
-                        print(f"  [PAGE TRUST] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m)")
+                        if sched_ts is None:
+                            print(f"  [PAGE TRUST] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m)")
                     elif link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
                         comment_body = first_comment
                         use_alerts_tool = (
@@ -2128,20 +2129,28 @@ def main():
                             print(f"  [ALERTS CTA] Routed Comment #1 to /alerts.html for {ck.upper()}")
                         clean_comment = re.sub(r"(https?://[^\s]+?)[.,!?;:]+(?=\s|$)", r"\1", comment_body).strip()
                         target_ts = time.time() + delay_s
-                        pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
+                        if sched_ts is None:
+                            pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
                         has_link = True
-                        print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
+                        if sched_ts is None:
+                            print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
                         if ck in ("sd", "msp", "am", "sr", "ed", "ss", "cc", "hg", "pc"):
                             clean_comment = build_linkless_discussion_comment(first_comment, story)
                             target_ts = time.time() + delay_s
-                            pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
+                            if sched_ts is None:
+                                pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
                             linkless_trust = True
                             link_skipped_warmup = True
-                            print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
+                            if sched_ts is None:
+                                print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
                         else:
                             link_skipped_warmup = True
                             print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
+                    deferred_due_at = ""
+                    if sched_ts is not None and clean_comment:
+                        deferred_due_at = datetime.fromtimestamp(sched_ts + delay_s, timezone.utc).isoformat()
+                        print(f"  [DEFERRED COMMENT] Queued for {ck.upper()} after scheduled live time (due={deferred_due_at}, has_link={has_link}, prob={link_prob})")
                     _sc0 = (script.get("scenes") or [{}])[0]
                     _hook_txt = (
                         _sc0.get("headline")
@@ -2174,6 +2183,8 @@ def main():
                         "link_skipped_warmup": link_skipped_warmup,
                         "video_state": fb_payload["video_state"],
                         "scheduled_publish_time": datetime.fromtimestamp(sched_ts, timezone.utc).isoformat() if sched_ts else "",
+                        "deferred_comment_status": "pending" if (sched_ts is not None and clean_comment) else "",
+                        "deferred_comment_due_at": deferred_due_at,
                         "posted_at": datetime.now(timezone.utc).isoformat()
                     })
                     posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
