@@ -587,7 +587,12 @@ def run_fix_fb_comment(session: requests.Session, target_post_id: str) -> int:
     else:
         new_message = f"{existing_text}\n\n{utm_url}"
 
-    pages_res = composio_mcp_call(session, comp_key, "FACEBOOK_LIST_MANAGED_PAGES", {})
+    pages_res = composio_mcp_call(
+        session,
+        comp_key,
+        "COMPOSIO_MULTI_EXECUTE_TOOL",
+        {"tools": [{"tool_slug": "FACEBOOK_LIST_MANAGED_PAGES", "arguments": {}}]},
+    )
     raw_pages = (((pages_res.get("data") or {}).get("results") or [{}])[0].get("response") or {}).get("data") or {}
     pages = raw_pages.get("data") or [] if isinstance(raw_pages, dict) else (raw_pages if isinstance(raw_pages, list) else [])
     page_token = ""
