@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T03:32:13.926635+00:00",
+  "updated_at": "2026-12-13T17:25:13.812241+00:00",
   "top_caption_style": "question_hook",
   "top_comment_style": "binary_debate",
   "caption_styles": {
@@ -36,26 +36,26 @@
     "A secret U.S. government flight to Moscow has just been confirmed as an unannounced visit by FBI Director Kash Patel."
   ],
   "avoid_hook_narrations": [
-    "Your next trip to the gas station just got cheaper as global oil prices crashed to their lowest level since August.",
-    "A Friday night deadline could freeze paychecks for thousands of federal workers as a partial shutdown looms."
+    "A major security failure just exposed the personal data of over half a million Ryanair passengers.",
+    "Nvidia is retooling its entire business model to satisfy federal national security demands."
   ],
   "top3": [
     {
       "channel": "atw",
       "title": "Senator Hawley introduces a data center moratorium bill, the first from a Republican",
-      "views": 292,
+      "views": 293,
       "views_3s": 156,
-      "retention_3s": 0.6023,
-      "avg_watch_s": 7.03,
+      "retention_3s": 0.6,
+      "avg_watch_s": 7.0,
       "duration_sec": 32.42,
-      "watch_ratio": 0.2168,
+      "watch_ratio": 0.2159,
       "likes": 5,
       "comments": 1,
       "clicks": 1,
-      "comment_rate": 0.003425,
-      "click_rate": 0.003425,
-      "comment_score": 7.925,
-      "score": 66.05,
+      "comment_rate": 0.003413,
+      "click_rate": 0.003413,
+      "comment_score": 7.913,
+      "score": 65.94,
       "variant": "breaking_explainer",
       "pacing": "standard_news",
       "outro_style": "debate_cliffhanger",
@@ -93,19 +93,19 @@
     {
       "channel": "mwn",
       "title": "FBI Director Kash Patel made unannounced Russia visit, US confirms",
-      "views": 525,
+      "views": 526,
       "views_3s": 217,
-      "retention_3s": 0.4617,
-      "avg_watch_s": 8.6,
+      "retention_3s": 0.4607,
+      "avg_watch_s": 8.59,
       "duration_sec": 39.57,
-      "watch_ratio": 0.2173,
+      "watch_ratio": 0.2171,
       "likes": 5,
       "comments": 0,
       "clicks": 1,
       "comment_rate": 0.0,
-      "click_rate": 0.001905,
-      "comment_score": 2.262,
-      "score": 61.85,
+      "click_rate": 0.001901,
+      "comment_score": 2.26,
+      "score": 61.84,
       "variant": "breaking_explainer",
       "pacing": "standard_news",
       "outro_style": "debate_cliffhanger",
@@ -117,7 +117,7 @@
     }
   ],
   "global": {
-    "sample_size": 68,
+    "sample_size": 79,
     "top_caption_style": "question_hook",
     "top_comment_style": "binary_debate",
     "top_variant": "breaking_explainer",
@@ -133,8 +133,8 @@
       "A secret U.S. government flight to Moscow has just been confirmed as an unannounced visit by FBI Director Kash Patel."
     ],
     "avoid_hook_narrations": [
-      "Your next trip to the gas station just got cheaper as global oil prices crashed to their lowest level since August.",
-      "A Friday night deadline could freeze paychecks for thousands of federal workers as a partial shutdown looms."
+      "A major security failure just exposed the personal data of over half a million Ryanair passengers.",
+      "Nvidia is retooling its entire business model to satisfy federal national security demands."
     ],
     "top_first_comments": [
       "One failed well can wipe out a project's entire budget. Should the government use your tax dollars to back these high-risk energy drills? See the full breakdown",
@@ -142,26 +142,26 @@
       "With payment dates now expected to slide, how long could your household hold out if a glitch froze your income? See the full breakdown"
     ],
     "avoid_first_comments": [
-      "One specific move by OPEC+ could reverse this price drop overnight. See the full strategy breakdown here: https://mwnwire.live/articles/oil-price-falls-to-lowest-since-august-on-us-iran-war-peace-hope-cb065d.html",
-      "With thousands of paychecks on the line, how would a federal service freeze impact your community? See the full list of affected agencies: https://mwnwire.live/articles/what-s-behind-the-government-funding-fight-ahead-of-a-looming-sh-741777.html"
+      "Where do you stand on Ryanair and Jet2 hit by data breach on 575,000 passengers? Drop your take below.",
+      "With hardware performance being intentionally limited, will U.S. tech companies lose their competitive edge globally? See the full breakdown"
     ],
     "top3": [
       {
         "channel": "atw",
         "title": "Senator Hawley introduces a data center moratorium bill, the first from a Republican",
-        "views": 292,
+        "views": 293,
         "views_3s": 156,
-        "retention_3s": 0.6023,
-        "avg_watch_s": 7.03,
+        "retention_3s": 0.6,
+        "avg_watch_s": 7.0,
         "duration_sec": 32.42,
-        "watch_ratio": 0.2168,
+        "watch_ratio": 0.2159,
         "likes": 5,
         "comments": 1,
         "clicks": 1,
-        "comment_rate": 0.003425,
-        "click_rate": 0.003425,
-        "comment_score": 7.925,
-        "score": 66.05,
+        "comment_rate": 0.003413,
+        "click_rate": 0.003413,
+        "comment_score": 7.913,
+        "score": 65.94,
         "variant": "breaking_explainer",
         "pacing": "standard_news",
         "outro_style": "debate_cliffhanger",
@@ -199,19 +199,19 @@
       {
         "channel": "mwn",
         "title": "FBI Director Kash Patel made unannounced Russia visit, US confirms",
-        "views": 525,
+        "views": 526,
         "views_3s": 217,
-        "retention_3s": 0.4617,
-        "avg_watch_s": 8.6,
+        "retention_3s": 0.4607,
+        "avg_watch_s": 8.59,
         "duration_sec": 39.57,
-        "watch_ratio": 0.2173,
+        "watch_ratio": 0.2171,
         "likes": 5,
         "comments": 0,
         "clicks": 1,
         "comment_rate": 0.0,
-        "click_rate": 0.001905,
-        "comment_score": 2.262,
-        "score": 61.85,
+        "click_rate": 0.001901,
+        "comment_score": 2.26,
+        "score": 61.84,
         "variant": "breaking_explainer",
         "pacing": "standard_news",
         "outro_style": "debate_cliffhanger",
@@ -259,19 +259,19 @@
         {
           "channel": "am",
           "title": "How Russia’s Oil Outpost in India Is Sending Fuel Back Home",
-          "views": 194,
+          "views": 197,
           "views_3s": 54,
-          "retention_3s": 0.2967,
-          "avg_watch_s": 4.34,
+          "retention_3s": 0.2919,
+          "avg_watch_s": 4.28,
           "duration_sec": 31.57,
-          "watch_ratio": 0.1375,
+          "watch_ratio": 0.1356,
           "likes": 0,
           "comments": 0,
           "clicks": 0,
           "comment_rate": 0.0,
           "click_rate": 0.0,
           "comment_score": 0.0,
-          "score": 25.84,
+          "score": 25.72,
           "variant": "stat_flash",
           "pacing": "fast_flash",
           "outro_style": "debate_cliffhanger",
@@ -290,11 +290,11 @@
       "avoid_replies": []
     },
     "atw": {
-      "sample_size": 23,
-      "top_caption_style": "question_hook",
+      "sample_size": 24,
+      "top_caption_style": "urgent_alert",
       "top_comment_style": "curiosity_gap",
       "top_variant": "breaking_explainer",
-      "top_pacing": "fast_flash",
+      "top_pacing": "standard_news",
       "top_outro_style": "debate_cliffhanger",
       "top_categories": [
         "US & Canada",
@@ -302,8 +302,8 @@
       ],
       "top_hook_narrations": [
         "Senator Josh Hawley just introduced a bill to freeze all new data center construction across the country.",
-        "Elon Musk’s plan to combine his automotive and aerospace empires into one massive corporate giant just officially collapsed.",
-        "Did a massive TikTok legal settlement just bankroll a brand new Washington D.C. ballroom?"
+        "Elon Musk’s vision of merging Tesla and SpaceX into one massive corporate giant just officially hit a dead end.",
+        "Elon Musk’s plan to combine his automotive and aerospace empires into one massive corporate giant just officially collapsed."
       ],
       "avoid_hook_narrations": [
         "South Korea’s national AI datacenter suffered a significant security breach after attackers exploited an insecure Nvidia driver to compromise the facility's hyp",
@@ -322,19 +322,19 @@
         {
           "channel": "atw",
           "title": "Senator Hawley introduces a data center moratorium bill, the first from a Republican",
-          "views": 292,
+          "views": 293,
           "views_3s": 156,
-          "retention_3s": 0.6023,
-          "avg_watch_s": 7.03,
+          "retention_3s": 0.6,
+          "avg_watch_s": 7.0,
           "duration_sec": 32.42,
-          "watch_ratio": 0.2168,
+          "watch_ratio": 0.2159,
           "likes": 5,
           "comments": 1,
           "clicks": 1,
-          "comment_rate": 0.003425,
-          "click_rate": 0.003425,
-          "comment_score": 7.925,
-          "score": 66.05,
+          "comment_rate": 0.003413,
+          "click_rate": 0.003413,
+          "comment_score": 7.913,
+          "score": 65.94,
           "variant": "breaking_explainer",
           "pacing": "standard_news",
           "outro_style": "debate_cliffhanger",
@@ -343,6 +343,31 @@
           "category": "Innovation",
           "hook": "Senator Hawley Moves to Halt All New Data Center Construction",
           "hook_narration": "Senator Josh Hawley just introduced a bill to freeze all new data center construction across the country."
+        },
+        {
+          "channel": "atw",
+          "title": "Elon Musk’s Tesla-SpaceX mega-merger was never going to add up",
+          "views": 269,
+          "views_3s": 112,
+          "retention_3s": 0.4609,
+          "avg_watch_s": 9.34,
+          "duration_sec": 43.72,
+          "watch_ratio": 0.2136,
+          "likes": 2,
+          "comments": 0,
+          "clicks": 1,
+          "comment_rate": 0.0,
+          "click_rate": 0.003717,
+          "comment_score": 2.987,
+          "score": 45.27,
+          "variant": "breaking_explainer",
+          "pacing": "standard_news",
+          "outro_style": "debate_cliffhanger",
+          "caption_style": "urgent_alert",
+          "comment_style": "personal_impact",
+          "category": "Innovation",
+          "hook": "Elon Musk’s Tesla-SpaceX Mega-Merger Plans Officially Collapse",
+          "hook_narration": "Elon Musk’s vision of merging Tesla and SpaceX into one massive corporate giant just officially hit a dead end."
         },
         {
           "channel": "atw",
@@ -368,31 +393,6 @@
           "category": "US & Canada",
           "hook": "",
           "hook_narration": "Elon Musk’s plan to combine his automotive and aerospace empires into one massive corporate giant just officially collapsed."
-        },
-        {
-          "channel": "atw",
-          "title": "Trump reportedly used TikTok settlement to fund DC arch and ballroom projects",
-          "views": 6,
-          "views_3s": 3,
-          "retention_3s": 0.75,
-          "avg_watch_s": 22.0,
-          "duration_sec": 31.64,
-          "watch_ratio": 0.6953,
-          "likes": 0,
-          "comments": 0,
-          "clicks": 0,
-          "comment_rate": 0.0,
-          "click_rate": 0.0,
-          "comment_score": 0.0,
-          "score": 41.43,
-          "variant": "versus_conflict",
-          "pacing": "fast_flash",
-          "outro_style": "debate_cliffhanger",
-          "caption_style": "question_hook",
-          "comment_style": "stat_provoke",
-          "category": "Innovation",
-          "hook": "Trump Diverted TikTok Settlement To Fund D.C. Projects",
-          "hook_narration": "Did a massive TikTok legal settlement just bankroll a brand new Washington D.C. ballroom?"
         }
       ],
       "reply_sample_size": 1,
@@ -404,27 +404,106 @@
       ],
       "avoid_replies": []
     },
+    "cc": {
+      "sample_size": 1,
+      "top_caption_style": "question_hook",
+      "top_comment_style": "binary_debate",
+      "top_variant": "timeline_chronicle",
+      "top_pacing": "standard_news",
+      "top_outro_style": "short_punchy_stop",
+      "top_categories": [
+        "US & Canada"
+      ],
+      "top_hook_narrations": [
+        "Millions of American workers can now invest their retirement savings in private equity."
+      ],
+      "avoid_hook_narrations": [],
+      "top_first_comments": [
+        "Does opening retirement accounts to private equity help everyday workers or just Wall Street firms?"
+      ],
+      "avoid_first_comments": [],
+      "top3": [
+        {
+          "channel": "cc",
+          "title": "New 401(k) rule opens door to investing in riskier assets",
+          "views": 0,
+          "views_3s": 0,
+          "retention_3s": 0.0,
+          "avg_watch_s": 0.0,
+          "duration_sec": 57.01,
+          "watch_ratio": 0.0,
+          "likes": 0,
+          "comments": 0,
+          "clicks": 0,
+          "comment_rate": 0.0,
+          "click_rate": 0.0,
+          "comment_score": 0.0,
+          "score": 0.0,
+          "variant": "timeline_chronicle",
+          "pacing": "standard_news",
+          "outro_style": "short_punchy_stop",
+          "caption_style": "question_hook",
+          "comment_style": "binary_debate",
+          "category": "US & Canada",
+          "hook": "New 401(k) rule opens door to private equity",
+          "hook_narration": "Millions of American workers can now invest their retirement savings in private equity."
+        }
+      ],
+      "reply_sample_size": 0,
+      "reply_backs_total": 0,
+      "reply_reactions_total": 0,
+      "top_reply_style": "flip_question",
+      "top_replies": [],
+      "avoid_replies": []
+    },
     "ed": {
-      "sample_size": 2,
+      "sample_size": 3,
       "top_caption_style": "question_hook",
       "top_comment_style": "binary_debate",
       "top_variant": "breaking_explainer",
-      "top_pacing": "fast_flash",
+      "top_pacing": "deep_teaser",
       "top_outro_style": "debate_cliffhanger",
       "top_categories": [
         "US & Canada"
       ],
       "top_hook_narrations": [
+        "Your 401(k) is about to get more aggressive as federal regulators open the door to high-risk private equity.",
         "Half of all American workers now earn less than what it actually costs to survive.",
         "Millions of American families are losing their federal food benefits just as grocery prices hit a new peak."
       ],
       "avoid_hook_narrations": [],
       "top_first_comments": [
+        "Private equity often lacks the transparency of standard stocks, making it harder to track your actual value. Should your retirement rely on these high-risk tools? See the full breakdown: https://mwnwire.live/articles/new-401-k-rule-opens-door-to-investing-in-riskier-assets-3e6a69.html",
         "With half the workforce struggling, should the government focus on raising the minimum wage or lowering the cost of rent? See the full breakdown here",
         "Where do you stand on With increased food costs and SNAP cuts, food banks see rise in demand? Drop your take below."
       ],
       "avoid_first_comments": [],
       "top3": [
+        {
+          "channel": "ed",
+          "title": "New 401(k) rule opens door to investing in riskier assets",
+          "views": 157,
+          "views_3s": 29,
+          "retention_3s": 0.1946,
+          "avg_watch_s": 3.3,
+          "duration_sec": 43.1,
+          "watch_ratio": 0.0766,
+          "likes": 0,
+          "comments": 0,
+          "clicks": 0,
+          "comment_rate": 0.0,
+          "click_rate": 0.0,
+          "comment_score": 0.0,
+          "score": 17.39,
+          "variant": "breaking_explainer",
+          "pacing": "deep_teaser",
+          "outro_style": "debate_cliffhanger",
+          "caption_style": "question_hook",
+          "comment_style": "binary_debate",
+          "category": "US & Canada",
+          "hook": "New 401(k) Rule Allows Riskier Private Equity Investments",
+          "hook_narration": "Your 401(k) is about to get more aggressive as federal regulators open the door to high-risk private equity."
+        },
         {
           "channel": "ed",
           "title": "Only half of U.S. workers can cover their basic needs, study finds",
@@ -453,19 +532,19 @@
         {
           "channel": "ed",
           "title": "With increased food costs and SNAP cuts, food banks see rise in demand",
-          "views": 10,
+          "views": 11,
           "views_3s": 3,
-          "retention_3s": 0.3,
-          "avg_watch_s": 3.14,
+          "retention_3s": 0.2727,
+          "avg_watch_s": 3.07,
           "duration_sec": 42.31,
-          "watch_ratio": 0.0742,
+          "watch_ratio": 0.0726,
           "likes": 0,
           "comments": 0,
           "clicks": 0,
           "comment_rate": 0.0,
           "click_rate": 0.0,
           "comment_score": 0.0,
-          "score": 9.4,
+          "score": 8.92,
           "variant": "timeline_chronicle",
           "pacing": "standard_news",
           "outro_style": "missing_detail",
@@ -483,44 +562,127 @@
       "top_replies": [],
       "avoid_replies": []
     },
-    "msp": {
-      "sample_size": 2,
+    "hg": {
+      "sample_size": 1,
       "top_caption_style": "question_hook",
       "top_comment_style": "binary_debate",
       "top_variant": "breaking_explainer",
       "top_pacing": "standard_news",
       "top_outro_style": "debate_cliffhanger",
       "top_categories": [
-        "US & Canada",
-        "Earth"
+        "Readiness"
       ],
       "top_hook_narrations": [
-        "A $0.00 balance is the reality for thousands of families as state unemployment websites across the country suddenly go dark.",
-        "A multibillion dollar energy gap is threatening to spike your power bills."
+        "When ice storms hit, your home’s temperature can drop faster than the utility crews can fix the lines."
       ],
       "avoid_hook_narrations": [],
       "top_first_comments": [
-        "One failed well can wipe out a project's entire budget. Should the government use your tax dollars to back these high-risk energy drills? See the full breakdown",
-        "With payment dates now expected to slide, how long could your household hold out if a glitch froze your income? See the full breakdown"
+        "One small mistake with your plumbing during a freeze can lead to thousands in water damage. Do you prioritize keeping the house warm or keeping the pipes from bursting? See the full checklist"
       ],
       "avoid_first_comments": [],
       "top3": [
         {
+          "channel": "hg",
+          "title": "How to Prepare for Winter Blackout Outages: Heat, Pipes and Backup Power",
+          "views": 0,
+          "views_3s": 0,
+          "retention_3s": 0.0,
+          "avg_watch_s": 0.0,
+          "duration_sec": 43.02,
+          "watch_ratio": 0.0,
+          "likes": 0,
+          "comments": 0,
+          "clicks": 0,
+          "comment_rate": 0.0,
+          "click_rate": 0.0,
+          "comment_score": 0.0,
+          "score": 0.0,
+          "variant": "breaking_explainer",
+          "pacing": "standard_news",
+          "outro_style": "debate_cliffhanger",
+          "caption_style": "question_hook",
+          "comment_style": "binary_debate",
+          "category": "Readiness",
+          "hook": "Surviving a Winter Blackout: Essential Prep",
+          "hook_narration": "When ice storms hit, your home’s temperature can drop faster than the utility crews can fix the lines."
+        }
+      ],
+      "reply_sample_size": 0,
+      "reply_backs_total": 0,
+      "reply_reactions_total": 0,
+      "top_reply_style": "flip_question",
+      "top_replies": [],
+      "avoid_replies": []
+    },
+    "msp": {
+      "sample_size": 4,
+      "top_caption_style": "question_hook",
+      "top_comment_style": "binary_debate",
+      "top_variant": "breaking_explainer",
+      "top_pacing": "standard_news",
+      "top_outro_style": "debate_cliffhanger",
+      "top_categories": [
+        "Earth",
+        "US & Canada"
+      ],
+      "top_hook_narrations": [
+        "A trillion-dollar shift in the stock market has Donald Trump calling out the Federal Reserve for recent slumping prices.",
+        "A $0.00 balance is the reality for thousands of families as state unemployment websites across the country suddenly go dark.",
+        "A multibillion dollar energy gap is threatening to spike your power bills."
+      ],
+      "avoid_hook_narrations": [
+        "The U.S. economy just lost 6,000 jobs in November, a sudden reversal that caught Wall Street completely off guard."
+      ],
+      "top_first_comments": [
+        "One failed well can wipe out a project's entire budget. Should the government use your tax dollars to back these high-risk energy drills? See the full breakdown",
+        "With payment dates now expected to slide, how long could your household hold out if a glitch froze your income? See the full breakdown",
+        "With hiring slowing down, do you think the Fed needs to cut interest rates immediately to save the holiday season? Check the full breakdown here"
+      ],
+      "avoid_first_comments": [
+        "Where do you stand on Trump blames the Federal Reserve for stocks slumping. Is he right?? Drop your take below."
+      ],
+      "top3": [
+        {
+          "channel": "msp",
+          "title": "Trump blames the Federal Reserve for stocks slumping. Is he right?",
+          "views": 259,
+          "views_3s": 117,
+          "retention_3s": 0.5065,
+          "avg_watch_s": 6.97,
+          "duration_sec": 41.27,
+          "watch_ratio": 0.1689,
+          "likes": 2,
+          "comments": 0,
+          "clicks": 1,
+          "comment_rate": 0.0,
+          "click_rate": 0.003861,
+          "comment_score": 3.044,
+          "score": 44.58,
+          "variant": "breaking_explainer",
+          "pacing": "standard_news",
+          "outro_style": "insider_follow_up",
+          "caption_style": "urgent_alert",
+          "comment_style": "binary_debate",
+          "category": "US & Canada",
+          "hook": "Trump vs. Fed: The Battle Over Your 401(k) Just Reignited",
+          "hook_narration": "A trillion-dollar shift in the stock market has Donald Trump calling out the Federal Reserve for recent slumping prices."
+        },
+        {
           "channel": "msp",
           "title": "Suspected AI cyberattacks hit state unemployment websites",
-          "views": 243,
+          "views": 245,
           "views_3s": 78,
-          "retention_3s": 0.3611,
-          "avg_watch_s": 6.36,
+          "retention_3s": 0.3578,
+          "avg_watch_s": 6.31,
           "duration_sec": 47.31,
-          "watch_ratio": 0.1344,
+          "watch_ratio": 0.1334,
           "likes": 4,
           "comments": 0,
           "clicks": 3,
           "comment_rate": 0.0,
-          "click_rate": 0.012346,
-          "comment_score": 9.437,
-          "score": 43.77,
+          "click_rate": 0.012245,
+          "comment_score": 9.398,
+          "score": 43.63,
           "variant": "breaking_explainer",
           "pacing": "standard_news",
           "outro_style": "debate_cliffhanger",
@@ -564,7 +726,7 @@
       "avoid_replies": []
     },
     "mwn": {
-      "sample_size": 23,
+      "sample_size": 24,
       "top_caption_style": "debate_split",
       "top_comment_style": "binary_debate",
       "top_variant": "breaking_explainer",
@@ -580,17 +742,17 @@
         "Nancy Pelosi is ending her historic tenure with a blunt warning about the persistent darkness surrounding Donald Trump."
       ],
       "avoid_hook_narrations": [
-        "Don McLean, the voice behind the legendary anthem American Pie, has died at 81.",
-        "Breakthrough drugs are extending life expectancy for thousands who never expected to reach old age."
+        "A federal appeals court just ordered the Trump administration to release millions in highway funds withheld from California.",
+        "Don McLean, the voice behind the legendary anthem American Pie, has died at 81."
       ],
       "top_first_comments": [
         "Does seniority still outweigh the urgent push for fresh political blood? Read the full breakdown: https://mwnwire.live/articles/facing-a-younger-challenger-maxine-waters-88-pushes-to-keep-her-27d1e2.html",
-        "Is Pelosi’s assessment of executive power a necessary warning or a partisan exit? See the full breakdown here: https://mwnwire.live/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
-        "One specific detail about the cooling economic data wasn't fully realized until this week's earnings. See how it affects your 401(k): https://mwnwire.live/articles/5-reasons-investors-are-freaking-out-about-ai-and-fleeing-stocks-1d92dc.html"
+        "One specific detail regarding the U.S. military's actual readiness level remains the biggest question for Havana. Is a credible threat necessary for change, or does it risk a Florida migrant crisis? Full report: https://mwnwire.live/articles/trump-administration-escalates-pressure-on-cubas-leadership-to-t-b55c31.html",
+        "Is Pelosi’s assessment of executive power a necessary warning or a partisan exit? See the full breakdown here: https://mwnwire.live/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html"
       ],
       "avoid_first_comments": [
-        "This investigation could change how billions in settlement money is handled, potentially impacting federal funding for your local infrastructure. See the full breakdown: https://mwnwire.live/articles/senate-democrats-ask-how-tiktok-settlement-was-diverted-to-fund-c65e18.html",
-        "Will strict age bans actually protect kids or just force them onto unregulated sites? Catch the full breakdown: https://mwnwire.live/articles/tiktok-first-company-to-be-fined-under-australia-s-social-media-2cb622.html"
+        "The court found one specific legal limit on executive power that could change how all federal grants are handled. Should the White House have the power to freeze funds over policy disputes? Full breakdown: https://mwnwire.live/articles/court-orders-trump-administration-to-release-california-highway-bd9f82.html",
+        "This investigation could change how billions in settlement money is handled, potentially impacting federal funding for your local infrastructure. See the full breakdown: https://mwnwire.live/articles/senate-democrats-ask-how-tiktok-settlement-was-diverted-to-fund-c65e18.html"
       ],
       "top3": [
         {
@@ -621,19 +783,19 @@
         {
           "channel": "mwn",
           "title": "FBI Director Kash Patel made unannounced Russia visit, US confirms",
-          "views": 525,
+          "views": 526,
           "views_3s": 217,
-          "retention_3s": 0.4617,
-          "avg_watch_s": 8.6,
+          "retention_3s": 0.4607,
+          "avg_watch_s": 8.59,
           "duration_sec": 39.57,
-          "watch_ratio": 0.2173,
+          "watch_ratio": 0.2171,
           "likes": 5,
           "comments": 0,
           "clicks": 1,
           "comment_rate": 0.0,
-          "click_rate": 0.001905,
-          "comment_score": 2.262,
-          "score": 61.85,
+          "click_rate": 0.001901,
+          "comment_score": 2.26,
+          "score": 61.84,
           "variant": "breaking_explainer",
           "pacing": "standard_news",
           "outro_style": "debate_cliffhanger",
@@ -680,7 +842,7 @@
       "avoid_replies": []
     },
     "mwnd": {
-      "sample_size": 13,
+      "sample_size": 14,
       "top_caption_style": "question_hook",
       "top_comment_style": "stat_provoke",
       "top_variant": "daily_60s_brief",
@@ -691,24 +853,49 @@
         "Business"
       ],
       "top_hook_narrations": [
+        "GN_2026-12-13_Slot3",
         "U.S. Payrolls Drop by 6,000 in November Job Market Miss",
-        "Your job security just faced a 6,000-position hit as the U.S. labor market unexpectedly contracted last month.",
-        "Your mortgage and credit card costs are headed higher as the Fed prepares another interest rate hike."
+        "Your job security just faced a 6,000-position hit as the U.S. labor market unexpectedly contracted last month."
       ],
       "avoid_hook_narrations": [
         "Your next trip to the gas station just got cheaper as global oil prices crashed to their lowest level since August.",
         "A Friday night deadline could freeze paychecks for thousands of federal workers as a partial shutdown looms."
       ],
       "top_first_comments": [
+        "Have you ever been through a freezing power outage—and what single item in your house helped you the most? Share it below so other families can prepare.\n\nRead the full Winter Blackout Guide (single-room heating, pipe protection & 72-hour checklist): https://mwnwire.live/articles/how-to-prepare-for-winter-blackout-850a38.html",
         "The one specific export loophole that had senators most worried isn't what you think. See the full breakdown: https://mwnwire.live/articles/the-public-interrogation-of-jensen-huang-94a997.html",
-        "How much has your monthly grocery or rent bill jumped lately? See the full breakdown of the study here: https://mwnwire.live/articles/only-half-of-u-s-workers-can-cover-their-basic-needs-study-finds-8e2eca.html",
-        "The Fed's 2% inflation target is still a long way off. Do you think another rate hike is the right move for your wallet? See the full projections: https://mwnwire.live/articles/is-the-federal-reserve-likely-to-raise-interest-rates-on-wednesd-580f83.html"
+        "How much has your monthly grocery or rent bill jumped lately? See the full breakdown of the study here: https://mwnwire.live/articles/only-half-of-u-s-workers-can-cover-their-basic-needs-study-finds-8e2eca.html"
       ],
       "avoid_first_comments": [
         "One specific move by OPEC+ could reverse this price drop overnight. See the full strategy breakdown here: https://mwnwire.live/articles/oil-price-falls-to-lowest-since-august-on-us-iran-war-peace-hope-cb065d.html",
         "With thousands of paychecks on the line, how would a federal service freeze impact your community? See the full list of affected agencies: https://mwnwire.live/articles/what-s-behind-the-government-funding-fight-ahead-of-a-looming-sh-741777.html"
       ],
       "top3": [
+        {
+          "channel": "mwnd",
+          "title": "GN_2026-12-13_Slot3",
+          "views": 13,
+          "views_3s": 0,
+          "retention_3s": 0.0,
+          "avg_watch_s": 75.15,
+          "duration_sec": 57.0,
+          "watch_ratio": 1.3184,
+          "likes": 0,
+          "comments": 0,
+          "clicks": 0,
+          "comment_rate": 0.0,
+          "click_rate": 0.0,
+          "comment_score": 0.0,
+          "score": 50.03,
+          "variant": "breaking_explainer",
+          "pacing": "",
+          "outro_style": "",
+          "caption_style": "",
+          "comment_style": "",
+          "category": "",
+          "hook": "",
+          "hook_narration": ""
+        },
         {
           "channel": "mwnd",
           "title": "Surprise 6,000 fall in US jobs in November ahead of Fed rate decision",
@@ -758,15 +945,42 @@
           "category": "US & Canada",
           "hook": "U.S. Economy Unexpectedly Sheds 6,000 Jobs in November",
           "hook_narration": "Your job security just faced a 6,000-position hit as the U.S. labor market unexpectedly contracted last month."
-        },
+        }
+      ],
+      "reply_sample_size": 0,
+      "reply_backs_total": 0,
+      "reply_reactions_total": 0,
+      "top_reply_style": "flip_question",
+      "top_replies": [],
+      "avoid_replies": []
+    },
+    "pc": {
+      "sample_size": 1,
+      "top_caption_style": "question_hook",
+      "top_comment_style": "curiosity_gap",
+      "top_variant": "stat_flash",
+      "top_pacing": "standard_news",
+      "top_outro_style": "debate_cliffhanger",
+      "top_categories": [
+        "World"
+      ],
+      "top_hook_narrations": [
+        "A major security failure just exposed the personal data of over half a million Ryanair passengers."
+      ],
+      "avoid_hook_narrations": [],
+      "top_first_comments": [
+        "Where do you stand on Ryanair and Jet2 hit by data breach on 575,000 passengers? Drop your take below."
+      ],
+      "avoid_first_comments": [],
+      "top3": [
         {
-          "channel": "mwnd",
-          "title": "As the Fed Prepares to Raise Rates Again, Debate Deepens Over 2027 Pace",
+          "channel": "pc",
+          "title": "Ryanair and Jet2 hit by data breach on 575,000 passengers",
           "views": 0,
           "views_3s": 0,
           "retention_3s": 0.0,
           "avg_watch_s": 0.0,
-          "duration_sec": 28.07,
+          "duration_sec": 43.25,
           "watch_ratio": 0.0,
           "likes": 0,
           "comments": 0,
@@ -775,14 +989,14 @@
           "click_rate": 0.0,
           "comment_score": 0.0,
           "score": 0.0,
-          "variant": "daily_60s_brief",
+          "variant": "stat_flash",
           "pacing": "standard_news",
           "outro_style": "debate_cliffhanger",
           "caption_style": "question_hook",
-          "comment_style": "stat_provoke",
-          "category": "Business",
-          "hook": "Fed Signals New Rate Hike as 2027 Policy Debate Intensifies",
-          "hook_narration": "Your mortgage and credit card costs are headed higher as the Fed prepares another interest rate hike."
+          "comment_style": "curiosity_gap",
+          "category": "World",
+          "hook": "Ryanair Data Breach Exposes 500,000 Passengers",
+          "hook_narration": "A major security failure just exposed the personal data of over half a million Ryanair passengers."
         }
       ],
       "reply_sample_size": 0,
@@ -793,44 +1007,47 @@
       "avoid_replies": []
     },
     "sd": {
-      "sample_size": 3,
-      "top_caption_style": "debate_split",
+      "sample_size": 4,
+      "top_caption_style": "question_hook",
       "top_comment_style": "binary_debate",
       "top_variant": "breaking_explainer",
       "top_pacing": "standard_news",
       "top_outro_style": "first_comment_pointer",
       "top_categories": [
-        "Earth",
-        "US & Canada"
+        "US & Canada",
+        "Earth"
       ],
       "top_hook_narrations": [
         "El Niño just pushed Pacific hurricane activity to historic levels, forcing major shifts in how goods reach your door.",
         "Federal firefighters are running out of the gear and crews needed to save homes.",
+        "A massive stretch of the Pacific is warming up, and NOAA just launched a new tool to track the danger."
+      ],
+      "avoid_hook_narrations": [
         "Firefighters just pulled two people and a dog from a vehicle sinking into Arizona’s surging floodwaters."
       ],
-      "avoid_hook_narrations": [],
       "top_first_comments": [
         "With response times slowing down, is your household prepared to defend itself? See the full breakdown of the resource gap here",
-        "With shipping costs rising and island grids being tested, how will this atmospheric shift affect your local prices? here"
+        "With shipping costs rising and island grids being tested, how will this atmospheric shift affect your local prices? here",
+        "With marine heatwaves threatening the power grid and supply chains, do you think local governments are doing enough to prepare? See the full breakdown here: https://mwnwire.live/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html"
       ],
       "avoid_first_comments": [],
       "top3": [
         {
           "channel": "sd",
           "title": "Hurricane season wrap-up: El Nino fueled record number of Pacific storms but calmed Atlantic",
-          "views": 231,
+          "views": 234,
           "views_3s": 72,
-          "retention_3s": 0.338,
-          "avg_watch_s": 6.12,
+          "retention_3s": 0.3349,
+          "avg_watch_s": 6.08,
           "duration_sec": 46.39,
-          "watch_ratio": 0.1319,
+          "watch_ratio": 0.1311,
           "likes": 1,
           "comments": 0,
           "clicks": 0,
           "comment_rate": 0.0,
           "click_rate": 0.0,
           "comment_score": 0.0,
-          "score": 31.74,
+          "score": 31.82,
           "variant": "breaking_explainer",
           "pacing": "standard_news",
           "outro_style": "first_comment_pointer",
@@ -867,28 +1084,28 @@
         },
         {
           "channel": "sd",
-          "title": "Arizona Flood Rescue: How U.S. Drivers and Households Can Survive Flash Floods",
-          "views": 23,
-          "views_3s": 0,
-          "retention_3s": 0.0,
-          "avg_watch_s": 3.32,
-          "duration_sec": 30.24,
-          "watch_ratio": 0.1098,
+          "title": "As El Nino menaces, NOAA debuts ocean forecast for northeast Pacific",
+          "views": 211,
+          "views_3s": 36,
+          "retention_3s": 0.18,
+          "avg_watch_s": 2.24,
+          "duration_sec": 39.82,
+          "watch_ratio": 0.0563,
           "likes": 0,
           "comments": 0,
           "clicks": 0,
           "comment_rate": 0.0,
           "click_rate": 0.0,
           "comment_score": 0.0,
-          "score": 6.28,
-          "variant": "timeline_chronicle",
-          "pacing": "fast_flash",
-          "outro_style": "missing_detail",
-          "caption_style": "debate_split",
+          "score": 18.48,
+          "variant": "stat_flash",
+          "pacing": "standard_news",
+          "outro_style": "first_comment_pointer",
+          "caption_style": "question_hook",
           "comment_style": "binary_debate",
-          "category": "Readiness",
-          "hook": "Arizona Rescue: How to Survive a Sudden Flash Flood Trap",
-          "hook_narration": "Firefighters just pulled two people and a dog from a vehicle sinking into Arizona’s surging floodwaters."
+          "category": "Earth",
+          "hook": "NOAA Launches New Ocean Forecast To Track Pacific Heatwaves",
+          "hook_narration": "A massive stretch of the Pacific is warming up, and NOAA just launched a new tool to track the danger."
         }
       ],
       "reply_sample_size": 0,
@@ -920,19 +1137,19 @@
         {
           "channel": "sr",
           "title": "72-Hour Winter Blackout Checklist: What Every U.S. Household Needs Before the Grid Goes Down",
-          "views": 17,
+          "views": 20,
           "views_3s": 5,
-          "retention_3s": 0.2941,
-          "avg_watch_s": 6.55,
+          "retention_3s": 0.25,
+          "avg_watch_s": 5.8,
           "duration_sec": 41.63,
-          "watch_ratio": 0.1573,
+          "watch_ratio": 0.1393,
           "likes": 0,
           "comments": 0,
           "clicks": 0,
           "comment_rate": 0.0,
           "click_rate": 0.0,
           "comment_score": 0.0,
-          "score": 13.24,
+          "score": 11.95,
           "variant": "timeline_chronicle",
           "pacing": "standard_news",
           "outro_style": "debate_cliffhanger",
@@ -941,6 +1158,58 @@
           "category": "Earth",
           "hook": "72-Hour Winter Blackout Checklist For U.S. Households",
           "hook_narration": "Most American homes realize within six hours how much they rely on an uninterrupted power grid."
+        }
+      ],
+      "reply_sample_size": 0,
+      "reply_backs_total": 0,
+      "reply_reactions_total": 0,
+      "top_reply_style": "flip_question",
+      "top_replies": [],
+      "avoid_replies": []
+    },
+    "ss": {
+      "sample_size": 1,
+      "top_caption_style": "question_hook",
+      "top_comment_style": "binary_debate",
+      "top_variant": "versus_conflict",
+      "top_pacing": "standard_news",
+      "top_outro_style": "debate_cliffhanger",
+      "top_categories": [
+        "Business"
+      ],
+      "top_hook_narrations": [
+        "Nvidia is retooling its entire business model to satisfy federal national security demands."
+      ],
+      "avoid_hook_narrations": [],
+      "top_first_comments": [
+        "With hardware performance being intentionally limited, will U.S. tech companies lose their competitive edge globally? See the full breakdown"
+      ],
+      "avoid_first_comments": [],
+      "top3": [
+        {
+          "channel": "ss",
+          "title": "Nvidia’s Bid to Allay Security Fears May Hit Its Customers",
+          "views": 0,
+          "views_3s": 0,
+          "retention_3s": 0.0,
+          "avg_watch_s": 0.0,
+          "duration_sec": 42.89,
+          "watch_ratio": 0.0,
+          "likes": 0,
+          "comments": 0,
+          "clicks": 0,
+          "comment_rate": 0.0,
+          "click_rate": 0.0,
+          "comment_score": 0.0,
+          "score": 0.0,
+          "variant": "versus_conflict",
+          "pacing": "standard_news",
+          "outro_style": "debate_cliffhanger",
+          "caption_style": "question_hook",
+          "comment_style": "binary_debate",
+          "category": "Business",
+          "hook": "Nvidia Overhauls Business Strategy to Meet National Security Demands",
+          "hook_narration": "Nvidia is retooling its entire business model to satisfy federal national security demands."
         }
       ],
       "reply_sample_size": 0,
@@ -964,6 +1233,118 @@
       "avoid_replies": [
         "That's a bold prediction. Do you think this honorary title changes how he will actually interact with the bureau's leadership?"
       ]
+    },
+    "instagram": {
+      "sample_size": 7,
+      "top_caption_style": "question_hook",
+      "top_comment_style": "binary_debate",
+      "top_variant": "breaking_explainer",
+      "top_pacing": "standard_news",
+      "top_outro_style": "debate_cliffhanger",
+      "top_categories": [
+        "US & Canada",
+        "Earth"
+      ],
+      "top_hook_narrations": [
+        "Court Orders Trump Administration to Release California Highway Funds",
+        "Of All the Trains on the Northeast Corridor, Joe Biden Walked Onto Mine",
+        "5 reasons investors are freaking out about AI and fleeing stocks"
+      ],
+      "avoid_hook_narrations": [
+        "Two Emerging Timelines in the Nvidia Scandal",
+        "El Niño Climate Shift Strains Natural Carbon Sinks and Utility Grids"
+      ],
+      "top_first_comments": [],
+      "avoid_first_comments": [],
+      "top3": [
+        {
+          "channel": "instagram",
+          "title": "Court Orders Trump Administration to Release California Highway Funds",
+          "views": 732,
+          "views_3s": 0,
+          "retention_3s": 0.0,
+          "avg_watch_s": 8.97,
+          "duration_sec": 0.0,
+          "watch_ratio": 0.0,
+          "likes": 9,
+          "comments": 13,
+          "clicks": 2,
+          "comment_rate": 0.01776,
+          "click_rate": 0.002732,
+          "comment_score": 53.749,
+          "score": 133.64,
+          "variant": "breaking_explainer",
+          "pacing": "",
+          "outro_style": "",
+          "caption_style": "",
+          "comment_style": "",
+          "category": "US & Canada",
+          "hook": "",
+          "hook_narration": ""
+        },
+        {
+          "channel": "instagram",
+          "title": "Of All the Trains on the Northeast Corridor, Joe Biden Walked Onto Mine",
+          "views": 152,
+          "views_3s": 0,
+          "retention_3s": 0.0,
+          "avg_watch_s": 5.25,
+          "duration_sec": 0.0,
+          "watch_ratio": 0.0,
+          "likes": 0,
+          "comments": 0,
+          "clicks": 0,
+          "comment_rate": 0.0,
+          "click_rate": 0.0,
+          "comment_score": 0.0,
+          "score": 6.08,
+          "variant": "breaking_explainer",
+          "pacing": "",
+          "outro_style": "",
+          "caption_style": "",
+          "comment_style": "",
+          "category": "US & Canada",
+          "hook": "",
+          "hook_narration": ""
+        },
+        {
+          "channel": "instagram",
+          "title": "5 reasons investors are freaking out about AI and fleeing stocks",
+          "views": 109,
+          "views_3s": 0,
+          "retention_3s": 0.0,
+          "avg_watch_s": 4.08,
+          "duration_sec": 0.0,
+          "watch_ratio": 0.0,
+          "likes": 0,
+          "comments": 0,
+          "clicks": 0,
+          "comment_rate": 0.0,
+          "click_rate": 0.0,
+          "comment_score": 0.0,
+          "score": 4.36,
+          "variant": "breaking_explainer",
+          "pacing": "",
+          "outro_style": "",
+          "caption_style": "",
+          "comment_style": "",
+          "category": "US & Canada",
+          "hook": "",
+          "hook_narration": ""
+        }
+      ],
+      "reply_sample_size": 4,
+      "reply_backs_total": 2,
+      "reply_reactions_total": 0,
+      "top_reply_style": "flip_question",
+      "top_replies": [
+        "The fiscal tension between state and federal priorities is a major point of contention here. Do you think infrastructure funds should be tied to state-level spending choices?",
+        "That would be the final stop for this case. Do you think the high court would side with the administration on federal funding rights?",
+        "That skepticism is common given how long construction takes. Do you think the delay is down to bureaucracy or where the funds are allocated?"
+      ],
+      "avoid_replies": [
+        "The high-speed rail project remains a massive point of contention. Do you think the court should have more oversight on how that specific funding is spent?"
+      ]
     }
   },
   "top_first_comments": [
@@ -972,8 +1353,8 @@
     "With payment dates now expected to slide, how long could your household hold out if a glitch froze your income? See the full breakdown"
   ],
   "avoid_first_comments": [
-    "One specific move by OPEC+ could reverse this price drop overnight. See the full strategy breakdown here: https://mwnwire.live/articles/oil-price-falls-to-lowest-since-august-on-us-iran-war-peace-hope-cb065d.html",
-    "With thousands of paychecks on the line, how would a federal service freeze impact your community? See the full list of affected agencies: https://mwnwire.live/articles/what-s-behind-the-government-funding-fight-ahead-of-a-looming-sh-741777.html"
+    "Where do you stand on Ryanair and Jet2 hit by data breach on 575,000 passengers? Drop your take below.",
+    "With hardware performance being intentionally limited, will U.S. tech companies lose their competitive edge globally? See the full breakdown"
   ],
   "top_reply_style": "flip_question",
   "top_replies": [
