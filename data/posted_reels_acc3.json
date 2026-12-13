@@ -220,5 +220,43 @@
     "link_skipped_warmup": true,
     "posted_at": "2026-12-13T01:54:33.149482+00:00",
     "composite_id": "1452019097996971_122113276779557982"
+  },
+  {
+    "channel": "cc",
+    "page_id": "1392553343951123",
+    "post_id": "1724319106076496",
+    "account_group": "acc3",
+    "broll_urls": [
+      "https://cdn.pixabay.com/video/2024/03/15/204292-923909617_medium.mp4",
+      "https://cdn.pixabay.com/video/2016/05/12/3134-166335905_medium.mp4",
+      "https://cdn.pixabay.com/video/2024/01/31/198750-908438365_medium.mp4",
+      "https://cdn.pixabay.com/video/2024/01/31/198751-908438369_medium.mp4",
+      "https://cdn.pixabay.com/video/2023/09/08/179649-862590064_medium.mp4",
+      "https://cdn.pixabay.com/video/2024/01/31/198752-908438377_medium.mp4"
+    ],
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/cc_1797174914.mp4",
+    "story_url": "https://www.cbsnews.com/news/fed-rate-hike-december-2026-economists-2027/",
+    "article_url": "https://mwnwire.live/articles/is-the-federal-reserve-likely-to-raise-interest-rates-on-wednesd-580f83.html?utm_source=fb_cc&utm_medium=reel_comment&utm_campaign=cc&utm_content=question_hook",
+    "title": "Is the Federal Reserve likely to raise interest rates today?",
+    "category": "US & Canada",
+    "variant": "breaking_explainer",
+    "hook": "Fed Signals Rates May Stay Higher for Longer",
+    "hook_narration": "Federal Reserve officials are signaling that your high interest rates could be sticking around much longer than expected.",
+    "duration_sec": 66.04,
+    "pacing": "standard_news",
+    "outro_style": "debate_cliffhanger",
+    "caption_style": "question_hook",
+    "comment_style": "binary_debate",
+    "video_variant": "breaking_explainer",
+    "bgm_file": "msp_market_03.mp3",
+    "bgm_source": "local",
+    "bgm_mood": "tech_economy",
+    "first_comment_text": "",
+    "linkless_trust_comment": false,
+    "has_link": false,
+    "link_skipped_warmup": true,
+    "video_state": "SCHEDULED",
+    "scheduled_publish_time": "2026-12-13T15:46:18+00:00",
+    "posted_at": "2026-12-13T15:18:49.355032+00:00"
   }
 ]
