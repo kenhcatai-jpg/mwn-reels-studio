@@ -896,9 +896,9 @@ def main() -> int:
             )
             return 0
 
-        jitter_sec = 0 if args.skip_jitter else random.randint(60, 180)
+        jitter_sec = 0 if args.skip_jitter else random.randint(60, 1800)
         if jitter_sec > 0:
-            print(f"[JITTER] Sleeping {jitter_sec}s before publishing...")
+            print(f"[JITTER] Sleeping {jitter_sec}s (~{jitter_sec / 60:.1f} min) before publishing...")
             time.sleep(jitter_sec)
 
         # 1. Facebook Reels (fw / acc2)
