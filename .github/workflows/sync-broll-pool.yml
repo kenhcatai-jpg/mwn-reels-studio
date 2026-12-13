@@ -6,7 +6,7 @@ on:
       max_new_clips:
         description: "Maximum number of new clips to upload in this run"
         type: string
-        default: "20"
+        default: "25"
         required: false
 
 concurrency:
@@ -35,6 +35,6 @@ jobs:
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_QUEUE_FOLDER_ID: ${{ secrets.GDRIVE_QUEUE_FOLDER_ID }}
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
-          MAX_NEW_CLIPS: ${{ inputs.max_new_clips || '20' }}
+          MAX_NEW_CLIPS: ${{ inputs.max_new_clips || '25' }}
         run: |
-          python3 scripts/sync_broll_pool.py --max-new-clips "${MAX_NEW_CLIPS:-20}"
+          python3 scripts/sync_broll_pool.py --max-new-clips "${MAX_NEW_CLIPS:-25}"

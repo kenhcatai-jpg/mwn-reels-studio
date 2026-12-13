@@ -7,7 +7,7 @@ MWN_YouTube_Queue/BROLL_Pool with 5 subfolders:
   - weather (target 20)
   - grid_blackout (target 20)
   - tech_ai (target 15)
-  - us_policy_city (target 15)
+  - us_policy_city (target 25)
   - noaa_nasa_live (1 daily NOAA GOES-19 CONUS GeoColor + up to 8 NASA assets)
 
 Steps per run:
@@ -63,7 +63,7 @@ CATEGORY_TARGETS = {
     "weather": 20,
     "grid_blackout": 20,
     "tech_ai": 15,
-    "us_policy_city": 15,
+    "us_policy_city": 25,
     "noaa_nasa_live": 8,  # NASA assets (excludes daily noaa_goes19_conus_latest.jpg)
 }
 
@@ -93,12 +93,18 @@ CATEGORY_QUERIES = {
         "computer hardware dark",
     ],
     "us_policy_city": [
+        "washington capitol building",
+        "white house washington dc",
+        "us supreme court building",
+        "american flag government building",
+        "press conference podium microphones",
+        "courtroom gavel law",
+        "voting ballot box election",
+        "wall street stock exchange",
+        "us dollar bills economy",
+        "shipping port cargo night",
         "american city skyline night",
         "highway traffic night",
-        "bridge infrastructure city",
-        "washington capitol building",
-        "shipping port cargo night",
-        "downtown skyscrapers dusk",
     ],
     "noaa_nasa_live": [
         "Earth at Night",
@@ -120,6 +126,8 @@ BOOST_KEYWORDS = {
     "dark", "night", "storm", "rain", "lightning", "clouds", "dramatic",
     "thunder", "fog", "dusk", "twilight", "moody", "heavy", "blackout",
     "server", "skyline", "highway", "aerial", "urban",
+    "capitol", "washington", "flag", "courthouse", "government",
+    "finance", "economy", "podium", "congress",
 }
 
 NOAA_LATEST_FILENAME = "noaa_goes19_conus_latest.jpg"
