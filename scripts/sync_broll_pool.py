@@ -62,6 +62,7 @@ CATEGORIES = [
     "tech_ai",
     "us_policy_city",
     "us_figures_gov",
+    "daily_breaking",
     "noaa_nasa_live",
 ]
 
@@ -71,6 +72,7 @@ CATEGORY_TARGETS = {
     "tech_ai": 15,
     "us_policy_city": 25,
     "us_figures_gov": 20,
+    "daily_breaking": 10,
     "noaa_nasa_live": 8,  # NASA assets (excludes daily noaa_goes19_conus_latest.jpg)
 }
 
@@ -125,6 +127,7 @@ CATEGORY_QUERIES = {
         "Supreme Court Washington",
         "Federal Reserve",
     ],
+    "daily_breaking": [],
     "noaa_nasa_live": [
         "Earth at Night",
         "hurricane from ISS",
@@ -171,6 +174,21 @@ DVIDS_US_FIGURES_QUERY_RULES: dict[str, tuple[str, ...]] = {
     "federal reserve": ("federal reserve",),
 }
 
+MWN_NEWS_JSON_URL = "https://mwnwire.live/data/news.json"
+DAILY_BREAKING_CATEGORIES = {"us & canada", "business", "innovation", "readiness"}
+DAILY_BREAKING_MAX_AGE_SECONDS = 24 * 3600
+DAILY_BREAKING_STOPWORDS = {
+    "the", "and", "for", "that", "this", "with", "from", "how", "what", "why",
+    "who", "when", "where", "are", "was", "were", "has", "have", "had", "may",
+    "can", "will", "could", "would", "should", "about", "into", "over", "after",
+    "before", "under", "their", "your", "our", "all", "not", "but", "its", "out",
+    "new", "one", "two", "year", "years", "day", "days", "here", "says", "said",
+    "amid", "more", "most", "some", "things", "retort", "hosts", "look", "alike",
+    "couldn", "stay", "peaks", "prepare", "biggest", "sunday", "monday",
+    "tuesday", "wednesday", "thursday", "friday", "saturday", "untold",
+    "untrue", "uncool", "paused", "work", "derailed",
+}
+
 BOOST_KEYWORDS = {
     "dark", "night", "storm", "rain", "lightning", "clouds", "dramatic",
     "thunder", "fog", "dusk", "twilight", "moody", "heavy", "blackout",
@@ -190,6 +208,21 @@ FILENAME_RE = re.compile(
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _parse_iso_utc(ts: str) -> datetime | None:
+    raw = (ts or "").strip()
+    if not raw:
+        return None
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except Exception:
+        return None
 
 
 def write_step_summary(markdown_text: str) -> None:
@@ -1499,9 +1532,184 @@ def refresh_noaa_goes19_latest(
     }
 
 
+def fetch_mwn_breaking_news(session: requests.Session, limit: int = 8) -> list[dict[str, Any]]:
+    try:
+        resp = session.get(MWN_NEWS_JSON_URL, headers={"User-Agent": UA}, timeout=20)
+        if resp.status_code != 200:
+            print(f"[WARN] Could not fetch MWN news.json (HTTP {resp.status_code})")
+            return []
+        data = resp.json()
+        articles = data if isinstance(data, list) else (data.get("articles") or data.get("items") or [])
+    except Exception as exc:
+        print(f"[WARN] Could not fetch MWN news.json: {type(exc).__name__}")
+        return []
+
+    filtered: list[dict[str, Any]] = []
+    for a in articles:
+        if not isinstance(a, dict):
+            continue
+        cat = str(a.get("category") or "").strip()
+        title = str(a.get("title") or "").strip()
+        if cat.lower() in DAILY_BREAKING_CATEGORIES and title:
+            filtered.append(a)
+    filtered.sort(key=lambda a: str(a.get("published_at") or ""), reverse=True)
+
+    seen_titles: set[str] = set()
+    out: list[dict[str, Any]] = []
+    for a in filtered:
+        tkey = _normalize_title_key(str(a.get("title") or ""))
+        if not tkey or tkey in seen_titles:
+            continue
+        seen_titles.add(tkey)
+        out.append(a)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def extract_dynamic_queries(news_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rules: list[tuple[str, str, list[str]]] = [
+        (r"\btrump\b", "President Donald Trump", ["dvids_image", "dvids_video", "loc_image", "archive", "pexels", "pixabay"]),
+        (r"\bwhite house\b", "White House Washington", ["dvids_image", "loc_image", "dvids_video", "archive", "pexels", "pixabay"]),
+        (r"\bsupreme court\b", "Supreme Court Washington", ["loc_image", "dvids_image", "dvids_video", "archive", "pexels", "pixabay"]),
+        (r"\bpentagon\b|\bdefense department\b|\bmilitary\b", "Pentagon Washington briefing", ["dvids_image", "dvids_video", "archive", "pexels", "pixabay"]),
+        (r"\bcapitol\b|\bcongress\b|\bsenate\b|\blawmaker", "United States Capitol Congress", ["archive", "dvids_image", "dvids_video", "loc_image", "pexels", "pixabay"]),
+        (r"\bfederal reserve\b|\bpowell\b|\binterest rate", "Federal Reserve Washington", ["loc_image", "dvids_image", "archive", "pexels", "pixabay"]),
+        (r"\btariff|\btrade war\b|\bsanction", "cargo ship port trade", ["archive", "pexels", "coverr", "pixabay", "dvids_video"]),
+        (r"\bblackout\b|\bpower outage|\belectrical grid\b|\bgrid strain\b|\bpjm\b", "power lines night blackout", ["pexels", "coverr", "pixabay", "dvids_video"]),
+        (r"\bwinter\b|\bblizzard\b|\bsnow\b|\bstorm\b|\bfreeze\b", "winter snow storm night", ["pexels", "coverr", "pixabay", "dvids_video"]),
+        (r"\bnvidia\b|\bjensen huang\b|\bsemiconductor\b|\bchip\b|\bgpu\b", "microchip circuit server", ["pexels", "coverr", "pixabay"]),
+        (r"\bcyberattack|\bhack|\bransomware\b|\bcyber\b", "cybersecurity server dark", ["pexels", "coverr", "pixabay"]),
+        (r"\bai\b|\ba\.i\.|\bartificial intelligence\b|\bopenai\b|\bgoogle\b|\bdata center\b|\bstartup\b", "server room data technology", ["pexels", "coverr", "pixabay"]),
+        (r"\boil\b|\bcrude\b|\bgasoline\b|\bopec\b|\brefinery\b", "oil refinery energy", ["pexels", "coverr", "pixabay"]),
+        (r"\bmeteor\b|\beclipse\b|\bspace\b|\brocket\b|\bcomet\b", "night sky stars meteor", ["pexels", "coverr", "pixabay"]),
+        (r"\bwall street\b|\bstock\b|\binflation\b|\bmarket\b|\bbank\b|\beconomy\b|\brecession\b", "wall street finance city", ["pexels", "coverr", "pixabay"]),
+    ]
+    specs: list[dict[str, Any]] = []
+    for item in news_items:
+        title = str(item.get("title") or "").strip()
+        cat = str(item.get("category") or "").strip()
+        if not title:
+            continue
+        low = title.lower()
+        chosen_query = ""
+        chosen_prio: list[str] = ["pexels", "coverr", "pixabay", "dvids_video", "dvids_image"]
+        for pat, q_str, prio in rules:
+            if re.search(pat, low):
+                chosen_query = q_str
+                chosen_prio = list(prio)
+                break
+        if not chosen_query:
+            words = [w.lower() for w in re.findall(r"[A-Za-z]{3,}", title)]
+            kept: list[str] = []
+            for w in words:
+                if w in DAILY_BREAKING_STOPWORDS or w in kept:
+                    continue
+                kept.append(w)
+                if len(kept) >= 4:
+                    break
+            if len(kept) < 2:
+                kept.extend(["city", "news"])
+            chosen_query = " ".join(kept[:4])
+        specs.append({
+            "headline": title,
+            "news_category": cat,
+            "query": chosen_query,
+            "source_priority": chosen_prio,
+        })
+    return specs
+
+
+def _fetch_candidates_for_source(
+    session: requests.Session,
+    source_key: str,
+    query: str,
+    limit: int = 3,
+) -> list[dict[str, Any]]:
+    orig_queries = CATEGORY_QUERIES.get("daily_breaking", [])
+    CATEGORY_QUERIES["daily_breaking"] = [query]
+    try:
+        if source_key == "pixabay":
+            return fetch_pixabay_candidates(session, "daily_breaking")[:limit]
+        if source_key == "pexels":
+            return fetch_pexels_candidates(session, "daily_breaking")[:limit]
+        if source_key == "coverr":
+            return fetch_coverr_candidates(session, "daily_breaking")[:limit]
+        if source_key == "dvids_video":
+            return fetch_dvids_candidates(session, "daily_breaking")[:limit]
+        if source_key == "dvids_image":
+            return fetch_dvids_image_candidates(session, "daily_breaking")[:limit]
+        if source_key == "archive":
+            CATEGORY_QUERIES["us_policy_city_tmp"] = [query]
+            # Use political archive filter via us_policy_city category rules
+            orig_pol = POLITICAL_CATEGORIES
+            try:
+                res = fetch_internet_archive_candidates(session, "us_policy_city")
+                return res[:limit]
+            finally:
+                CATEGORY_QUERIES.pop("us_policy_city_tmp", None)
+        if source_key == "loc_image":
+            all_loc = fetch_loc_image_candidates(session)
+            q_terms = [t for t in re.findall(r"[a-z]{3,}", query.lower()) if t not in {"washington", "building"}]
+            matched = [c for c in all_loc if any(t in c.get("title", "").lower() for t in q_terms)]
+            return (matched or all_loc)[:limit]
+    finally:
+        CATEGORY_QUERIES["daily_breaking"] = orig_queries
+    return []
+
+
+def build_daily_breaking_candidates(session: requests.Session) -> list[dict[str, Any]]:
+    news_items = fetch_mwn_breaking_news(session, limit=8)
+    specs = extract_dynamic_queries(news_items)
+    print(f"[DAILY_BREAKING] Extracted {len(specs)} dynamic queries from {len(news_items)} headlines:")
+    per_headline: list[list[dict[str, Any]]] = []
+    for spec in specs:
+        print(f"  - query={spec['query']!r} | headline={spec['headline'][:90]!r}")
+        found: list[dict[str, Any]] = []
+        seen_local: set[str] = set()
+        for src_key in spec["source_priority"]:
+            if len(found) >= 3:
+                break
+            cands = _fetch_candidates_for_source(session, src_key, spec["query"], limit=3)
+            for c in cands:
+                k = f"{c['source']}_{c.get('media_type', 'video')}_{c['media_id']}"
+                if k in seen_local:
+                    continue
+                seen_local.add(k)
+                c_copy = dict(c)
+                c_copy["matched_headline"] = spec["headline"]
+                found.append(c_copy)
+                if len(found) >= 3:
+                    break
+        if not found:
+            fallback_q = " ".join(spec["query"].split()[:2]) or "city skyline night"
+            for c in _fetch_candidates_for_source(session, "pixabay", fallback_q, limit=2):
+                c_copy = dict(c)
+                c_copy["matched_headline"] = spec["headline"]
+                found.append(c_copy)
+        if found:
+            per_headline.append(found)
+
+    interleaved: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+    max_len = max((len(p) for p in per_headline), default=0)
+    for i in range(max_len):
+        for p in per_headline:
+            if i < len(p):
+                c = p[i]
+                k = f"{c['source']}_{c.get('media_type', 'video')}_{c['media_id']}"
+                if k not in seen_keys:
+                    seen_keys.add(k)
+                    interleaved.append(c)
+    print(f"[CANDIDATES] daily_breaking: total={len(interleaved)} across {len(per_headline)} headlines")
+    return interleaved
+
+
 def build_category_candidates(session: requests.Session, category: str) -> Any:
     if category == "noaa_nasa_live":
         return fetch_nasa_candidates(session)
+    if category == "daily_breaking":
+        return build_daily_breaking_candidates(session)
     if category == "us_figures_gov":
         loc_img = fetch_loc_image_candidates(session)
         d_img = fetch_dvids_image_candidates(session, category)
@@ -1583,6 +1791,8 @@ def main() -> int:
     deleted_files: list[str] = []
     deleted_oversized_files: list[str] = []
     deleted_offtopic_archive_files: list[str] = []
+    deleted_expired_daily_files: list[str] = []
+    now_utc = datetime.now(timezone.utc)
     surviving_by_cat: dict[str, list[dict[str, Any]]] = {cat: [] for cat in CATEGORIES}
     existing_keys: set[str] = set()
     noaa_existing_files: list[dict[str, Any]] = []
@@ -1622,7 +1832,17 @@ def main() -> int:
                     print(f"[CLEANUP] Deleted off-topic archive clip: {fname} (title={old_meta.get('title')!r}, {fid})")
                     continue
 
-            surviving_by_cat[cat].append({
+            if cat == "daily_breaking":
+                ts_str = str(f.get("modifiedTime") or f.get("createdTime") or old_meta.get("updated_at") or "")
+                dt = _parse_iso_utc(ts_str)
+                if dt is None or (now_utc - dt).total_seconds() > DAILY_BREAKING_MAX_AGE_SECONDS:
+                    drive_delete_file(session, drive_auth, fid)
+                    deleted_files.append(fname)
+                    deleted_expired_daily_files.append(fname)
+                    print(f"[CLEANUP] Deleted expired daily_breaking file (>24h): {fname} ({fid})")
+                    continue
+
+            surviving_entry: dict[str, Any] = {
                 "file_id": fid,
                 "drive_id": fid,
                 "name": fname,
@@ -1635,7 +1855,10 @@ def main() -> int:
                 "duration": int(old_meta.get("duration") or 0),
                 "title": str(old_meta.get("title") or ""),
                 "updated_at": str(f.get("modifiedTime") or old_meta.get("updated_at") or utc_now_iso()),
-            })
+            }
+            if old_meta.get("matched_headline"):
+                surviving_entry["matched_headline"] = str(old_meta["matched_headline"])
+            surviving_by_cat[cat].append(surviving_entry)
             existing_keys.add(fname.lower())
             existing_keys.add(f"{src}_{mid}".lower())
 
@@ -1650,6 +1873,11 @@ def main() -> int:
         tkey = _normalize_title_key(str(item.get("title") or ""))
         if tkey:
             us_figures_title_counts[tkey] = us_figures_title_counts.get(tkey, 0) + 1
+    daily_headline_counts: dict[str, int] = {}
+    for item in surviving_by_cat["daily_breaking"]:
+        hkey = _normalize_title_key(str(item.get("matched_headline") or ""))
+        if hkey:
+            daily_headline_counts[hkey] = daily_headline_counts.get(hkey, 0) + 1
     added_by_cat: dict[str, int] = {cat: 0 for cat in CATEGORIES}
     added_by_source: dict[str, int] = {}
     total_added = 0
@@ -1708,6 +1936,10 @@ def main() -> int:
                     tkey = _normalize_title_key(str(cand.get("title") or ""))
                     if tkey and us_figures_title_counts.get(tkey, 0) >= 2:
                         continue
+                if cat == "daily_breaking":
+                    hkey = _normalize_title_key(str(cand.get("matched_headline") or ""))
+                    if hkey and daily_headline_counts.get(hkey, 0) >= 2:
+                        continue
 
                 min_b = MIN_IMAGE_BYTES if cand["ext"] == "jpg" else MIN_VIDEO_BYTES
                 data_bytes = _download_capped(session, cand["url"], RAW_DOWNLOAD_MAX_BYTES, min_b)
@@ -1755,11 +1987,17 @@ def main() -> int:
                     "title": str(cand.get("title") or ""),
                     "updated_at": str(uploaded.get("modifiedTime") or utc_now_iso()),
                 }
+                if cand.get("matched_headline"):
+                    entry["matched_headline"] = str(cand["matched_headline"])
                 surviving_by_cat[cat].append(entry)
                 if cat == "us_figures_gov":
                     tkey = _normalize_title_key(str(cand.get("title") or ""))
                     if tkey:
                         us_figures_title_counts[tkey] = us_figures_title_counts.get(tkey, 0) + 1
+                if cat == "daily_breaking":
+                    hkey = _normalize_title_key(str(cand.get("matched_headline") or ""))
+                    if hkey:
+                        daily_headline_counts[hkey] = daily_headline_counts.get(hkey, 0) + 1
                 existing_keys.add(fname.lower())
                 existing_keys.add(key_pair)
                 added_by_cat[cat] += 1
@@ -1818,6 +2056,7 @@ def main() -> int:
         "deleted_count": len(deleted_files),
         "deleted_oversized_count": len(deleted_oversized_files),
         "deleted_offtopic_archive_count": len(deleted_offtopic_archive_files),
+        "deleted_expired_daily_count": len(deleted_expired_daily_files),
         "deleted_files": deleted_files,
         "noaa_latest_refreshed": bool(noaa_latest_entry),
         "added_by_category": added_by_cat,
@@ -1826,6 +2065,15 @@ def main() -> int:
         "counts_by_category": counts_by_cat,
         "counts_by_category_and_source": counts_by_cat_and_source,
         "max_file_size_bytes": max_file_size_bytes,
+        "daily_breaking_items": [
+            {
+                "name": f.get("name", ""),
+                "source": f.get("source", ""),
+                "size_bytes": f.get("size_bytes", 0),
+                "matched_headline": f.get("matched_headline", ""),
+            }
+            for f in surviving_by_cat["daily_breaking"]
+        ],
         "total_files": len(all_files),
         "timestamp": utc_now_iso(),
     }
