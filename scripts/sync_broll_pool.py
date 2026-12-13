@@ -42,6 +42,7 @@ GDRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
 GDRIVE_UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
 GDRIVE_ABOUT_URL = "https://www.googleapis.com/drive/v3/about"
 OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 
 UA = "Mozilla/5.0 (compatible; MWN-Broll-Pool-Sync/1.0)"
@@ -203,27 +204,109 @@ def drive_headers(access_token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {access_token}"}
 
 
-def verify_drive_account(session: requests.Session, access_token: str) -> str:
-    resp = session.get(
-        GDRIVE_ABOUT_URL,
-        params={"fields": "user(emailAddress,displayName)"},
-        headers=drive_headers(access_token),
-        timeout=30,
+def _get_header_ci(headers: dict[str, Any], key: str) -> str:
+    low = key.lower()
+    for k, v in (headers or {}).items():
+        if str(k).lower() == low:
+            return str(v)
+    return ""
+
+
+def composio_mcp_call(
+    session: requests.Session,
+    comp_key: str,
+    tool_name: str,
+    arguments: dict[str, Any],
+) -> dict[str, Any]:
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": tool_name, "arguments": arguments},
+    }
+    resp = session.post(
+        COMPOSIO_MCP_URL,
+        json=payload,
+        headers={
+            "x-consumer-api-key": comp_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": "MWN-Broll-Pool-Sync",
+        },
+        timeout=120,
     )
-    if resp.status_code != 200:
-        raise RuntimeError(f"Drive about.get failed ({resp.status_code}): {resp.text[:400]}")
-    user = resp.json().get("user") or {}
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Composio MCP HTTP {resp.status_code}: {resp.text[:500]}")
+    parsed: dict[str, Any] | None = None
+    for line in resp.text.splitlines():
+        if line.startswith("data: "):
+            parsed = json.loads(line[6:])
+            break
+    if parsed is None:
+        parsed = resp.json()
+    try:
+        txt = parsed.get("result", {}).get("content", [{}])[0].get("text")
+        if isinstance(txt, str) and txt.strip():
+            return json.loads(txt)
+    except Exception:
+        pass
+    return parsed
+
+
+def get_gdrive_client(session: requests.Session) -> dict[str, str]:
+    has_oauth = bool(
+        os.environ.get("GDRIVE_TOKEN_JSON", "").strip()
+        or os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
+    )
+    comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
+    if has_oauth:
+        return {"mode": "oauth", "token": get_gdrive_access_token(session)}
+    if comp_key:
+        return {"mode": "composio", "comp_key": comp_key}
+    raise RuntimeError(
+        "Missing Google Drive credentials. Provide COMPOSIO_API_KEY (with active googledrive connection) "
+        "or GDRIVE_TOKEN_JSON / GDRIVE_REFRESH_TOKEN."
+    )
+
+
+def verify_drive_account(session: requests.Session, drive_auth: dict[str, str]) -> str:
+    if drive_auth["mode"] == "composio":
+        res = composio_mcp_call(
+            session,
+            drive_auth["comp_key"],
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "googledrive",
+                "method": "GET",
+                "endpoint": f"{GDRIVE_ABOUT_URL}?fields=user(emailAddress,displayName)",
+            },
+        )
+        proxy_data = res.get("data") or {}
+        if not res.get("successful") or proxy_data.get("status") != 200:
+            raise RuntimeError(f"Composio Drive about.get failed: {json.dumps(res, ensure_ascii=False)[:500]}")
+        user = (proxy_data.get("data") or {}).get("user") or {}
+    else:
+        resp = session.get(
+            GDRIVE_ABOUT_URL,
+            params={"fields": "user(emailAddress,displayName)"},
+            headers=drive_headers(drive_auth["token"]),
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"Drive about.get failed ({resp.status_code}): {resp.text[:400]}")
+        user = resp.json().get("user") or {}
+
     email = str(user.get("emailAddress") or "").strip()
     expected = os.environ.get("GDRIVE_EXPECTED_EMAIL", "").strip()
     if expected and email.lower() != expected.lower():
         raise RuntimeError(f"Drive account mismatch: expected {expected}, got {email}")
-    print(f"[DRIVE] Authenticated as: {email or user.get('displayName', 'unknown')}")
+    print(f"[DRIVE] Authenticated as: {email or user.get('displayName', 'unknown')} (mode={drive_auth['mode']})")
     return email
 
 
 def drive_list_files(
     session: requests.Session,
-    access_token: str,
+    drive_auth: dict[str, str],
     q: str,
     fields: str = "nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime)",
     order_by: str | None = None,
@@ -242,15 +325,28 @@ def drive_list_files(
             params["orderBy"] = order_by
         if page_token:
             params["pageToken"] = page_token
-        resp = session.get(
-            GDRIVE_FILES_URL,
-            params=params,
-            headers=drive_headers(access_token),
-            timeout=30,
-        )
-        if resp.status_code != 200:
-            raise RuntimeError(f"Drive files.list failed ({resp.status_code}): {resp.text[:500]}")
-        data = resp.json()
+        if drive_auth["mode"] == "composio":
+            ep = f"{GDRIVE_FILES_URL}?{urllib.parse.urlencode(params)}"
+            res = composio_mcp_call(
+                session,
+                drive_auth["comp_key"],
+                "COMPOSIO_PROXY_EXECUTE",
+                {"toolkit_slug": "googledrive", "method": "GET", "endpoint": ep},
+            )
+            proxy_data = res.get("data") or {}
+            if not res.get("successful") or proxy_data.get("status") != 200:
+                raise RuntimeError(f"Composio Drive files.list failed: {json.dumps(res, ensure_ascii=False)[:500]}")
+            data = proxy_data.get("data") or {}
+        else:
+            resp = session.get(
+                GDRIVE_FILES_URL,
+                params=params,
+                headers=drive_headers(drive_auth["token"]),
+                timeout=30,
+            )
+            if resp.status_code != 200:
+                raise RuntimeError(f"Drive files.list failed ({resp.status_code}): {resp.text[:500]}")
+            data = resp.json()
         items.extend(data.get("files") or [])
         page_token = data.get("nextPageToken")
         if not page_token:
@@ -258,12 +354,12 @@ def drive_list_files(
     return items
 
 
-def find_queue_folder_id(session: requests.Session, access_token: str) -> str:
+def find_queue_folder_id(session: requests.Session, drive_auth: dict[str, str]) -> str:
     folder_id = os.environ.get("GDRIVE_QUEUE_FOLDER_ID", "").strip()
     if folder_id:
         return folder_id
     q = f"name = 'MWN_YouTube_Queue' and mimeType = '{FOLDER_MIME}' and trashed = false"
-    matches = drive_list_files(session, access_token, q=q, order_by="createdTime asc")
+    matches = drive_list_files(session, drive_auth, q=q, order_by="createdTime asc")
     if not matches:
         raise RuntimeError("Google Drive folder 'MWN_YouTube_Queue' not found.")
     return str(matches[0]["id"])
@@ -271,7 +367,7 @@ def find_queue_folder_id(session: requests.Session, access_token: str) -> str:
 
 def drive_find_or_create_folder(
     session: requests.Session,
-    access_token: str,
+    drive_auth: dict[str, str],
     name: str,
     parent_id: str,
 ) -> str:
@@ -280,29 +376,65 @@ def drive_find_or_create_folder(
         f"name = '{safe_name}' and '{parent_id}' in parents "
         f"and mimeType = '{FOLDER_MIME}' and trashed = false"
     )
-    matches = drive_list_files(session, access_token, q=q, order_by="createdTime asc")
+    matches = drive_list_files(session, drive_auth, q=q, order_by="createdTime asc")
     if matches:
         return str(matches[0]["id"])
 
-    resp = session.post(
-        GDRIVE_FILES_URL,
-        params={"supportsAllDrives": "true", "fields": "id,name"},
-        headers={**drive_headers(access_token), "Content-Type": "application/json"},
-        json={"name": name, "mimeType": FOLDER_MIME, "parents": [parent_id]},
-        timeout=30,
-    )
-    if resp.status_code not in (200, 201):
-        raise RuntimeError(f"Drive create folder '{name}' failed ({resp.status_code}): {resp.text[:400]}")
-    created = resp.json()
+    body = {"name": name, "mimeType": FOLDER_MIME, "parents": [parent_id]}
+    if drive_auth["mode"] == "composio":
+        res = composio_mcp_call(
+            session,
+            drive_auth["comp_key"],
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "googledrive",
+                "method": "POST",
+                "endpoint": f"{GDRIVE_FILES_URL}?supportsAllDrives=true&fields=id,name",
+                "parameters": [{"name": "Content-Type", "type": "header", "value": "application/json; charset=UTF-8"}],
+                "body": body,
+            },
+        )
+        proxy_data = res.get("data") or {}
+        if not res.get("successful") or proxy_data.get("status") not in (200, 201):
+            raise RuntimeError(f"Composio Drive create folder '{name}' failed: {json.dumps(res, ensure_ascii=False)[:400]}")
+        created = proxy_data.get("data") or {}
+    else:
+        resp = session.post(
+            GDRIVE_FILES_URL,
+            params={"supportsAllDrives": "true", "fields": "id,name"},
+            headers={**drive_headers(drive_auth["token"]), "Content-Type": "application/json"},
+            json=body,
+            timeout=30,
+        )
+        if resp.status_code not in (200, 201):
+            raise RuntimeError(f"Drive create folder '{name}' failed ({resp.status_code}): {resp.text[:400]}")
+        created = resp.json()
     print(f"[DRIVE] Created folder '{name}' ({created['id']})")
     return str(created["id"])
 
 
-def drive_download_bytes(session: requests.Session, access_token: str, file_id: str) -> bytes:
+def drive_download_bytes(session: requests.Session, drive_auth: dict[str, str], file_id: str) -> bytes:
+    if drive_auth["mode"] == "composio":
+        res = composio_mcp_call(
+            session,
+            drive_auth["comp_key"],
+            "COMPOSIO_MULTI_EXECUTE_TOOL",
+            {"tools": [{"tool_slug": "GOOGLEDRIVE_DOWNLOAD_FILE", "arguments": {"fileId": file_id}}]},
+        )
+        results = (res.get("data") or {}).get("results") or []
+        r0 = (results[0].get("response") or {}) if results else {}
+        s3url = ((r0.get("data") or {}).get("downloaded_file_content") or {}).get("s3url")
+        if not s3url:
+            raise RuntimeError(f"Composio GOOGLEDRIVE_DOWNLOAD_FILE failed for {file_id}: {json.dumps(res, ensure_ascii=False)[:400]}")
+        resp = session.get(str(s3url), timeout=120)
+        if resp.status_code != 200:
+            raise RuntimeError(f"Composio Drive S3 download failed for {file_id} ({resp.status_code})")
+        return resp.content
+
     resp = session.get(
         f"{GDRIVE_FILES_URL}/{file_id}",
         params={"alt": "media", "supportsAllDrives": "true"},
-        headers=drive_headers(access_token),
+        headers=drive_headers(drive_auth["token"]),
         timeout=60,
     )
     if resp.status_code != 200:
@@ -310,11 +442,27 @@ def drive_download_bytes(session: requests.Session, access_token: str, file_id: 
     return resp.content
 
 
-def drive_delete_file(session: requests.Session, access_token: str, file_id: str) -> None:
+def drive_delete_file(session: requests.Session, drive_auth: dict[str, str], file_id: str) -> None:
+    if drive_auth["mode"] == "composio":
+        res = composio_mcp_call(
+            session,
+            drive_auth["comp_key"],
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "googledrive",
+                "method": "DELETE",
+                "endpoint": f"{GDRIVE_FILES_URL}/{file_id}?supportsAllDrives=true",
+            },
+        )
+        proxy_data = res.get("data") or {}
+        if not res.get("successful") or proxy_data.get("status") not in (200, 204, 404):
+            raise RuntimeError(f"Composio Drive delete failed for {file_id}: {json.dumps(res, ensure_ascii=False)[:400]}")
+        return
+
     resp = session.delete(
         f"{GDRIVE_FILES_URL}/{file_id}",
         params={"supportsAllDrives": "true"},
-        headers=drive_headers(access_token),
+        headers=drive_headers(drive_auth["token"]),
         timeout=30,
     )
     if resp.status_code not in (200, 204, 404):
@@ -323,18 +471,56 @@ def drive_delete_file(session: requests.Session, access_token: str, file_id: str
 
 def drive_upload_file(
     session: requests.Session,
-    access_token: str,
+    drive_auth: dict[str, str],
     name: str,
     parent_id: str,
     data_bytes: bytes,
     mime_type: str,
     existing_file_id: str | None = None,
 ) -> dict[str, Any]:
-    boundary = "===MWN_BROLL_BOUNDARY_948271==="
     metadata: dict[str, Any] = {"name": name}
     if not existing_file_id:
         metadata["parents"] = [parent_id]
 
+    if drive_auth["mode"] == "composio":
+        method = "PATCH" if existing_file_id else "POST"
+        base_ep = f"{GDRIVE_UPLOAD_URL}/{existing_file_id}" if existing_file_id else GDRIVE_UPLOAD_URL
+        endpoint = f"{base_ep}?uploadType=resumable&supportsAllDrives=true&fields=id,name,size,modifiedTime"
+        init_res = composio_mcp_call(
+            session,
+            drive_auth["comp_key"],
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "googledrive",
+                "method": method,
+                "endpoint": endpoint,
+                "parameters": [
+                    {"name": "Content-Type", "type": "header", "value": "application/json; charset=UTF-8"},
+                    {"name": "X-Upload-Content-Length", "type": "header", "value": str(len(data_bytes))},
+                    {"name": "X-Upload-Content-Type", "type": "header", "value": mime_type},
+                ],
+                "body": metadata,
+            },
+        )
+        proxy_data = init_res.get("data") or {}
+        status_code = proxy_data.get("status")
+        upload_url = _get_header_ci(proxy_data.get("headers") or {}, "location")
+        if status_code not in (200, 201) or not upload_url:
+            raise RuntimeError(
+                f"Composio Drive resumable init failed for '{name}' (status={status_code}): "
+                f"{json.dumps(init_res, ensure_ascii=False)[:500]}"
+            )
+        put_resp = session.put(
+            upload_url,
+            headers={"Content-Type": mime_type, "Content-Length": str(len(data_bytes))},
+            data=data_bytes,
+            timeout=180,
+        )
+        if put_resp.status_code not in (200, 201):
+            raise RuntimeError(f"Drive resumable upload '{name}' failed ({put_resp.status_code}): {put_resp.text[:400]}")
+        return put_resp.json()
+
+    boundary = "===MWN_BROLL_BOUNDARY_948271==="
     meta_part = json.dumps(metadata, ensure_ascii=False).encode("utf-8")
     body = (
         f"--{boundary}\r\n"
@@ -345,7 +531,7 @@ def drive_upload_file(
     ).encode("utf-8") + data_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
 
     headers = {
-        **drive_headers(access_token),
+        **drive_headers(drive_auth["token"]),
         "Content-Type": f"multipart/related; boundary={boundary}",
     }
     params = {
@@ -355,8 +541,7 @@ def drive_upload_file(
     }
 
     if existing_file_id:
-        url = f"{GDRIVE_UPLOAD_URL}/{existing_file_id}"
-        resp = session.patch(url, params=params, headers=headers, data=body, timeout=180)
+        resp = session.patch(f"{GDRIVE_UPLOAD_URL}/{existing_file_id}", params=params, headers=headers, data=body, timeout=180)
     else:
         resp = session.post(GDRIVE_UPLOAD_URL, params=params, headers=headers, data=body, timeout=180)
 
@@ -750,18 +935,18 @@ def main() -> int:
     max_new_clips = max(0, args.max_new_clips)
 
     session = requests.Session()
-    access_token = get_gdrive_access_token(session)
-    verify_drive_account(session, access_token)
-    queue_folder_id = find_queue_folder_id(session, access_token)
+    drive_auth = get_gdrive_client(session)
+    verify_drive_account(session, drive_auth)
+    queue_folder_id = find_queue_folder_id(session, drive_auth)
 
-    pool_folder_id = drive_find_or_create_folder(session, access_token, "BROLL_Pool", queue_folder_id)
+    pool_folder_id = drive_find_or_create_folder(session, drive_auth, "BROLL_Pool", queue_folder_id)
     subfolder_ids = {
-        cat: drive_find_or_create_folder(session, access_token, cat, pool_folder_id)
+        cat: drive_find_or_create_folder(session, drive_auth, cat, pool_folder_id)
         for cat in CATEGORIES
     }
 
-    blocked_tokens = load_briefing_state(session, access_token, queue_folder_id)
-    manifest_id, old_manifest_by_id = load_existing_manifest(session, access_token, pool_folder_id)
+    blocked_tokens = load_briefing_state(session, drive_auth, queue_folder_id)
+    manifest_id, old_manifest_by_id = load_existing_manifest(session, drive_auth, pool_folder_id)
 
     deleted_files: list[str] = []
     surviving_by_cat: dict[str, list[dict[str, Any]]] = {cat: [] for cat in CATEGORIES}
@@ -771,7 +956,7 @@ def main() -> int:
     for cat in CATEGORIES:
         files = drive_list_files(
             session,
-            access_token,
+            drive_auth,
             q=f"'{subfolder_ids[cat]}' in parents and mimeType != '{FOLDER_MIME}' and trashed = false",
         )
         for f in files:
@@ -782,7 +967,7 @@ def main() -> int:
                 continue
             src, mid, parsed_cat = parse_broll_filename(fname, cat)
             if is_blocked_file(f, src, mid, blocked_tokens):
-                drive_delete_file(session, access_token, fid)
+                drive_delete_file(session, drive_auth, fid)
                 deleted_files.append(fname)
                 print(f"[CLEANUP] Deleted blocked clip: {fname} ({fid})")
                 continue
@@ -805,7 +990,7 @@ def main() -> int:
             existing_keys.add(f"{src}_{mid}".lower())
 
     noaa_latest_entry = refresh_noaa_goes19_latest(
-        session, access_token, subfolder_ids["noaa_nasa_live"], noaa_existing_files
+        session, drive_auth, subfolder_ids["noaa_nasa_live"], noaa_existing_files
     )
 
     # Balanced round-robin replenishment
@@ -857,7 +1042,7 @@ def main() -> int:
 
                 uploaded = drive_upload_file(
                     session,
-                    access_token,
+                    drive_auth,
                     name=fname,
                     parent_id=subfolder_ids[cat],
                     data_bytes=data_bytes,
@@ -909,7 +1094,7 @@ def main() -> int:
     manifest_bytes = json.dumps(manifest_payload, indent=2, ensure_ascii=False).encode("utf-8")
     drive_upload_file(
         session,
-        access_token,
+        drive_auth,
         name="pool_manifest.json",
         parent_id=pool_folder_id,
         data_bytes=manifest_bytes,
