@@ -138,12 +138,58 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
         "Accept": "application/json, text/event-stream",
         "User-Agent": UA,
     })
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=120) as r:
         raw = r.read().decode("utf-8", errors="ignore")
     for line in raw.splitlines():
         if line.startswith("data: "):
             return json.loads(line[6:])
+    if raw.strip().startswith("{"):
+        try:
+            return json.loads(raw)
+        except Exception:
+            pass
     return {"raw": raw}
+
+
+def _extract_publish_result(pub) -> tuple[str, str]:
+    """Extract (post_id, err_detail) from Composio FACEBOOK_PUBLISH_PAGE_REEL response."""
+    if not isinstance(pub, dict):
+        return "", str(pub)[:1200]
+    inner = pub
+    try:
+        content = pub.get("result", {}).get("content", [])
+        if isinstance(content, list) and content and isinstance(content[0], dict) and "text" in content[0]:
+            inner = json.loads(content[0]["text"])
+    except Exception:
+        inner = pub
+
+    post_id = ""
+    try:
+        results = inner.get("data", {}).get("results", [])
+        if isinstance(results, list) and results:
+            pdata = results[0].get("response", {}).get("data", {})
+            if isinstance(pdata, dict):
+                post_id = str(pdata.get("id") or pdata.get("video_id") or pdata.get("post_id") or "")
+    except Exception:
+        pass
+
+    if post_id:
+        return post_id, ""
+
+    err_obj = None
+    try:
+        results = inner.get("data", {}).get("results", [])
+        if isinstance(results, list) and results:
+            err_obj = results[0].get("error") or results[0].get("response") or results[0]
+    except Exception:
+        pass
+    if not err_obj:
+        err_obj = inner.get("error") or inner.get("message") or inner
+    try:
+        err_detail = json.dumps(err_obj, ensure_ascii=False)
+    except Exception:
+        err_detail = str(err_obj)
+    return "", err_detail[:1200]
 
 
 def upload_mp4_to_release(mp4_path: Path) -> str:
@@ -1547,6 +1593,13 @@ def compute_evolution_topic_bonus(story: dict, winning_topics: list[str]) -> flo
 
 
 def main():
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+        sys.stderr.reconfigure(line_buffering=True)
+    except Exception:
+        pass
+    publish_attempts = 0
+    publish_successes = 0
     ap = argparse.ArgumentParser()
     ap.add_argument("--account-group", choices=["all", "acc1", "acc2", "acc3"], default="all")
     ap.add_argument("--channels", default="mwn,atw,msp,sd")
@@ -1968,22 +2021,43 @@ def main():
             if ch_comp_key and os.environ.get("GH_TOKEN"):
                 video_url = upload_mp4_to_release(mp4_path)
                 print(f"  [UPLOADED] {video_url}")
-                pub = mcp_exec(ch_comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", {
+                publish_attempts += 1
+                fb_payload = {
                     "page_id": live_pid,
                     "file_url": video_url,
                     "title": story["title"][:255],
                     "description": caption,
                     "video_state": "PUBLISHED",
-                })
+                }
                 post_id = ""
+                err_detail = ""
                 try:
-                    inner = json.loads(pub["result"]["content"][0]["text"])
-                    pdata = inner["data"]["results"][0]["response"]["data"]
-                    post_id = str(pdata.get("id") or pdata.get("video_id") or "")
-                except Exception:
-                    pass
+                    pub = mcp_exec(ch_comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", fb_payload)
+                    post_id, err_detail = _extract_publish_result(pub)
+                except Exception as pub_exc:
+                    err_detail = f"{type(pub_exc).__name__}: {pub_exc}"[:1200]
+
+                if not post_id:
+                    print(f"  [PUBLISH ERROR DETAIL] {ck.upper()}: {err_detail}")
+                    perm_markers = (
+                        "oauth", "token", "expired", "permission", "restricted",
+                        "blocked", "spam", "policy", "401", "403",
+                        'code": 190', 'code": 200', 'code": 10',
+                    )
+                    if not any(m in err_detail.lower() for m in perm_markers):
+                        print(f"  [PUBLISH RETRY] {ck.upper()} retrying once in 15s...")
+                        time.sleep(15)
+                        try:
+                            pub = mcp_exec(ch_comp_key, "FACEBOOK_PUBLISH_PAGE_REEL", fb_payload)
+                            post_id, err_detail = _extract_publish_result(pub)
+                        except Exception as pub_exc:
+                            err_detail = f"{type(pub_exc).__name__}: {pub_exc}"[:1200]
+                        if not post_id:
+                            print(f"  [PUBLISH ERROR DETAIL] {ck.upper()} (after retry): {err_detail}")
+
                 print(f"  [PUBLISHED REEL] post_id={post_id}")
                 if post_id:
+                    publish_successes += 1
                     clean_comment = ""
                     linkless_trust = False
                     link_skipped_warmup = False
@@ -2119,6 +2193,10 @@ def main():
                 post_first_comment(use_key, ck, page_id, pid, cmsg, orig_delay, posted, posted_path)
             except Exception as exc:
                 print(f"[{ck.upper()}] [COMMENT ERROR] {exc}")
+
+    if not args.dry_run and publish_attempts > 0 and publish_successes == 0:
+        print(f"[PIPELINE FAILED] 0/{publish_attempts} attempted channels published successfully.")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
