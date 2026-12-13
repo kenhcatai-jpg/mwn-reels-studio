@@ -19,7 +19,6 @@ permissions:
 
 jobs:
   auto-reply:
-    if: ${{ inputs.force_acc1 == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -27,10 +26,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Reply selectively to real reader comments on all 5 Fanpages, Bluesky & Instagram (@mwnwire)
+      - name: Reply selectively to real reader comments on active Fanpages (Acc2/Acc3), Bluesky & Instagram (@mwnwire)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
+          COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
+          FORCE_ACC1: ${{ inputs.force_acc1 && 'true' || '' }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}

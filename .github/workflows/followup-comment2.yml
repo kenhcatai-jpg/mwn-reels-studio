@@ -24,7 +24,6 @@ permissions:
 
 jobs:
   followup-c2:
-    if: ${{ inputs.force_acc1 == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +35,8 @@ jobs:
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
+          COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
+          FORCE_ACC1: ${{ inputs.force_acc1 && 'true' || '' }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python3 scripts/followup_comment2.py --dry-run

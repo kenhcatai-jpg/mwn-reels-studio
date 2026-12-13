@@ -23,6 +23,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
+try:
+    from ops_rules import get_paused_account_groups
+except Exception:
+    def get_paused_account_groups(*args, **kwargs):
+        return set()
 from ops_rules import load_ops_rules
 
 OPS_RULES = load_ops_rules()
@@ -332,14 +337,24 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
         return 0
     channels = json.loads(channels_path.read_text(encoding="utf-8"))
 
+    include_paused = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
+    paused_groups = set() if include_paused else get_paused_account_groups()
+    if paused_groups:
+        print(f"[AUTO-REPLY] Skipping paused clusters: {sorted(paused_groups)}")
+
     # Fetch live per-Page access tokens separately per Composio key (cluster isolation)
     page_tokens = {}
     unique_keys = []
     for ch_cfg in channels.values():
+        if ch_cfg.get("enabled", True) is False:
+            continue
+        ch_grp = str(ch_cfg.get("account_group") or "acc1").strip().lower()
+        if ch_grp in paused_groups:
+            continue
         k = resolve_composio_key(ch_cfg)
         if k and k not in unique_keys:
             unique_keys.append(k)
-    if comp_key and comp_key not in unique_keys:
+    if comp_key and "acc1" not in paused_groups and comp_key not in unique_keys:
         unique_keys.insert(0, comp_key)
     for use_key in unique_keys:
         try:
@@ -371,7 +386,11 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
         except Exception as e:
             print(f"[AUTO-REPLY WARN] could not fetch page tokens: {str(e)[:200]}")
 
-    active_channels = {k: v for k, v in channels.items() if v.get("enabled", True) is not False}
+    active_channels = {
+        k: v for k, v in channels.items()
+        if v.get("enabled", True) is not False
+        and str(v.get("account_group") or "acc1").strip().lower() not in paused_groups
+    }
     matched_channels = sum(1 for v in active_channels.values() if str(v.get("page_id", "")) in page_tokens)
     print(f"[AUTO-REPLY] Matched page tokens: {matched_channels}/{len(active_channels)}")
 
@@ -386,6 +405,9 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
         if ck not in channels or channels[ck].get("enabled", True) is False:
             continue
         ch_cfg = channels.get(ck, {})
+        ch_grp = str(ch_cfg.get("account_group") or "acc1").strip().lower()
+        if ch_grp in paused_groups:
+            continue
         ch_comp_key = resolve_composio_key(ch_cfg)
         if not ch_comp_key:
             continue
@@ -1122,7 +1144,11 @@ def main():
     strategy = load_winning_strategy()
     total = 0
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
-    if comp_key and args.only in ("all", "fb"):
+    has_any_fb_key = any(
+        os.environ.get(k, "").strip()
+        for k in ("COMPOSIO_API_KEY", "COMPOSIO_API_KEY_ACC2", "COMPOSIO_API_KEY_ACC3")
+    )
+    if has_any_fb_key and args.only in ("all", "fb"):
         try:
             total += process_facebook(comp_key, seen, mark_seen, args.dry_run, strategy)
         except Exception as e:

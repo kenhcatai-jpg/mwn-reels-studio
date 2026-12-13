@@ -22,6 +22,11 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from composio_auth import load_all_posted_reels, resolve_composio_key
+try:
+    from ops_rules import get_paused_account_groups
+except Exception:
+    def get_paused_account_groups(*args, **kwargs):
+        return set()
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -450,6 +455,9 @@ def run_followup_c2(
         if dt and dt.strftime("%Y-%m-%d") == today_utc:
             daily_counts[ck] = daily_counts.get(ck, 0) + 1
 
+    include_paused = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
+    paused_groups = set() if include_paused else get_paused_account_groups()
+
     all_posts = load_all_posts(data_dir, channels_cfg)
     posts_by_channel_24h: dict[str, list[dict]] = {}
     summary = {"checked": 0, "qualified": 0, "posted": 0, "skipped": {}, "actions": []}
@@ -457,6 +465,10 @@ def run_followup_c2(
         ck = str(p.get("channel") or "")
         if (channels_cfg.get(ck) or {}).get("enabled", True) is False:
             summary["skipped"][f"{ck}:disabled"] = summary["skipped"].get(f"{ck}:disabled", 0) + 1
+            continue
+        ch_grp = str((channels_cfg.get(ck) or {}).get("account_group") or "acc1").strip().lower()
+        if ch_grp in paused_groups:
+            summary["skipped"][f"{ck}:cluster_paused"] = summary["skipped"].get(f"{ck}:cluster_paused", 0) + 1
             continue
         if selected_channels and ck not in selected_channels:
             continue
@@ -477,7 +489,8 @@ def run_followup_c2(
         stats_by_pid: dict[str, dict] = {}
         for p in ch_posts:
             pid_s = str(p.get("post_id"))
-            st = fetch_post_engagement_stats("" if dry_run else comp_key, p)
+            ch_stat_key = resolve_composio_key(channels_cfg.get(ck))
+            st = fetch_post_engagement_stats("" if dry_run else ch_stat_key, p)
             stats_by_pid[pid_s] = st
             scored.append((st["score"], pid_s))
         scored.sort(key=lambda x: x[0], reverse=True)

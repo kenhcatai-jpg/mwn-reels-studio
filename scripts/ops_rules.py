@@ -2,6 +2,7 @@
 """Safe loader for data/ops_rules.json with built-in fallback defaults."""
 import copy
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_OPS_RULES: dict = {
@@ -94,3 +95,22 @@ def load_ops_rules(path: str | Path | None = None) -> dict:
         except Exception:
             continue
     return copy.deepcopy(DEFAULT_OPS_RULES)
+
+
+def get_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:
+    """Return lowercase account_group names currently paused in ops_rules.json."""
+    cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
+    today = today_iso or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    clusters = cfg_rules.get("clusters") or {}
+    paused: set[str] = set()
+    if not isinstance(clusters, dict):
+        return paused
+    for grp, cfg in clusters.items():
+        if not isinstance(cfg, dict):
+            continue
+        if str(cfg.get("status") or "").strip().lower() != "paused":
+            continue
+        until = str(cfg.get("paused_until") or "").strip()
+        if not until or today <= until:
+            paused.add(str(grp).strip().lower())
+    return paused
