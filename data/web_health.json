@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-13T07:25:21+07:00",
+  "updated_at": "2026-12-13T08:11:23+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 370,
+    "ttfb_ms": 471,
     "seo_score": 100,
     "published_articles": 355,
     "sitemap_urls": 351,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 370
+        "ms": 471
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 150,
+        "ms": 361,
         "detail": "351 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 166
+        "ms": 65
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 302,
+        "ms": 234,
         "detail": "20 mục"
       },
       {
@@ -128,7 +128,7 @@
     {
       "date": "2026-12-13",
       "status_code": 200,
-      "ttfb_ms": 370,
+      "ttfb_ms": 471,
       "seo_score": 100,
       "published_articles": 355,
       "sitemap_urls": 351
@@ -891,12 +891,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-13T07:25:40+07:00",
+    "updated_at": "2026-12-13T08:11:40+07:00",
     "summary": {
-      "total_views": 286,
-      "total_sessions": 259,
-      "total_engaged_sessions": 113,
-      "avg_session_duration_sec": 35.82,
+      "total_views": 288,
+      "total_sessions": 261,
+      "total_engaged_sessions": 114,
+      "avg_session_duration_sec": 35.64,
       "scroll_events": 85,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -1041,10 +1041,10 @@
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 22,
+        "sessions": 23,
         "engaged_sessions": 9,
-        "avg_duration_sec": 11.8,
-        "event_count": 89,
+        "avg_duration_sec": 11.53,
+        "event_count": 93,
         "conversions": 0,
         "custom_conversions": 4,
         "elesurvivor_clicks": 0,
