@@ -96,13 +96,13 @@ CATEGORY_QUERIES = {
         "washington capitol building",
         "white house washington dc",
         "us supreme court building",
-        "american flag government building",
         "press conference podium microphones",
+        "pentagon briefing washington",
         "courtroom gavel law",
         "voting ballot box election",
         "wall street stock exchange",
         "us dollar bills economy",
-        "shipping port cargo night",
+        "american flag government building",
         "american city skyline night",
         "highway traffic night",
     ],
@@ -127,12 +127,12 @@ BOOST_KEYWORDS = {
     "thunder", "fog", "dusk", "twilight", "moody", "heavy", "blackout",
     "server", "skyline", "highway", "aerial", "urban",
     "capitol", "washington", "flag", "courthouse", "government",
-    "finance", "economy", "podium", "congress",
+    "finance", "economy", "podium", "congress", "pentagon", "briefing",
 }
 
 NOAA_LATEST_FILENAME = "noaa_goes19_conus_latest.jpg"
 FILENAME_RE = re.compile(
-    r"^(pixabay|coverr|nasa)_(video|image)_([A-Za-z0-9_-]+)_("
+    r"^(pixabay|coverr|pexels|dvids|archive|nasa)_(video|image)_([A-Za-z0-9_-]+)_("
     + "|".join(CATEGORIES)
     + r")\.(mp4|jpg|jpeg|png)$",
     re.IGNORECASE,
@@ -801,6 +801,201 @@ def fetch_coverr_candidates(session: requests.Session, category: str) -> list[di
     return candidates
 
 
+def fetch_pexels_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
+    key = os.environ.get("PEXELS_API_KEY", "").strip()
+    if not key:
+        return []
+    seen_ids: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    for query in CATEGORY_QUERIES[category]:
+        try:
+            url = f"https://api.pexels.com/videos/search?per_page=10&query={urllib.parse.quote(query)}"
+            resp = session.get(url, headers={"Authorization": key, "User-Agent": UA}, timeout=20)
+            if resp.status_code != 200:
+                continue
+            for v in resp.json().get("videos") or []:
+                mid = re.sub(r"[^A-Za-z0-9_-]", "", str(v.get("id") or "").strip())
+                if not mid or mid in seen_ids:
+                    continue
+                slug = str(v.get("url") or "").strip("/").split("/")[-1].replace("-", " ")
+                title = f"{slug} {query}".strip()
+                ok, score = _score_editorial_text(title)
+                if not ok:
+                    continue
+                vfiles = [
+                    vf for vf in (v.get("video_files") or [])
+                    if vf.get("file_type") == "video/mp4"
+                    and vf.get("link")
+                    and int(vf.get("width") or 0) >= MIN_WIDTH_PX
+                    and (int(vf.get("size") or 0) == 0 or int(vf.get("size") or 0) <= MAX_FILE_BYTES)
+                ]
+                if not vfiles:
+                    continue
+                vfiles.sort(
+                    key=lambda vf: (
+                        0 if int(vf.get("width") or 0) <= 1920 else 1,
+                        int(vf.get("width") or 0) * int(vf.get("height") or 0),
+                    )
+                )
+                chosen = vfiles[0]
+                seen_ids.add(mid)
+                candidates.append({
+                    "source": "pexels",
+                    "media_id": mid,
+                    "ext": "mp4",
+                    "mime_type": "video/mp4",
+                    "url": chosen["link"],
+                    "width": int(chosen.get("width") or 0),
+                    "height": int(chosen.get("height") or 0),
+                    "duration": int(v.get("duration") or 0),
+                    "title": (slug or query)[:140],
+                    "score": score,
+                })
+        except Exception as exc:
+            print(f"[WARN] Pexels query '{query}' failed: {type(exc).__name__}")
+    candidates.sort(key=lambda c: (-c["score"], -c["width"]))
+    return candidates
+
+
+def fetch_dvids_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
+    key = os.environ.get("DVIDS_API_KEY", "").strip()
+    if not key:
+        return []
+    seen_ids: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    for query in CATEGORY_QUERIES[category]:
+        if len(candidates) >= 20:
+            break
+        try:
+            url = (
+                f"https://api.dvidshub.net/search?type=video"
+                f"&q={urllib.parse.quote(query)}&max_results=6&api_key={urllib.parse.quote(key)}"
+            )
+            resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
+            if resp.status_code != 200:
+                continue
+            results = resp.json().get("results") or []
+            for it in results[:3]:
+                raw_id = str(it.get("id") or "").strip()
+                mid = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
+                if not mid or mid in seen_ids:
+                    continue
+                title = str(it.get("title") or query).strip()
+                ok, score = _score_editorial_text(f"{title} {query}")
+                if not ok:
+                    continue
+                files = it.get("files") if isinstance(it.get("files"), list) else []
+                if not files and raw_id:
+                    try:
+                        aurl = f"https://api.dvidshub.net/asset?id={urllib.parse.quote(raw_id)}&api_key={urllib.parse.quote(key)}"
+                        aresp = session.get(aurl, headers={"User-Agent": UA}, timeout=12)
+                        if aresp.status_code == 200:
+                            adata = aresp.json().get("results") or {}
+                            if isinstance(adata, dict) and isinstance(adata.get("files"), list):
+                                files = adata["files"]
+                    except Exception:
+                        files = []
+                chosen_url = ""
+                chosen_w = 0
+                chosen_h = 0
+                for f in files:
+                    u = str(f.get("url") or f.get("src") or "")
+                    w = int(f.get("width") or 0)
+                    h = int(f.get("height") or 0)
+                    sz = int(f.get("size") or 0)
+                    if ".mp4" in u.lower() and (w == 0 or w >= MIN_WIDTH_PX) and (sz == 0 or MIN_VIDEO_BYTES <= sz <= MAX_FILE_BYTES):
+                        chosen_url = u
+                        chosen_w = w
+                        chosen_h = h
+                        break
+                if not chosen_url:
+                    continue
+                seen_ids.add(mid)
+                candidates.append({
+                    "source": "dvids",
+                    "media_id": mid,
+                    "ext": "mp4",
+                    "mime_type": "video/mp4",
+                    "url": chosen_url,
+                    "width": chosen_w,
+                    "height": chosen_h,
+                    "duration": int(float(it.get("duration") or 0)),
+                    "title": title[:140],
+                    "score": score,
+                })
+        except Exception as exc:
+            print(f"[WARN] DVIDS query '{query}' failed: {type(exc).__name__}")
+    candidates.sort(key=lambda c: (-c["score"], -c["width"]))
+    return candidates
+
+
+def fetch_internet_archive_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
+    seen_ids: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    for query in CATEGORY_QUERIES[category]:
+        if len(candidates) >= 16:
+            break
+        terms = [w for w in re.findall(r"[A-Za-z0-9]{3,}", query or "")][:4]
+        if not terms:
+            terms = ["america", "government"]
+        q_expr = (
+            "mediatype:movies AND (collection:cspan OR collection:usgovernment OR collection:fedflix OR collection:whitehouse) "
+            f"AND year:[2018 TO 2030] AND ({' OR '.join(terms)})"
+        )
+        try:
+            url = (
+                "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(q_expr)
+                + "&fl[]=identifier&fl[]=title&fl[]=year&rows=12&output=json"
+            )
+            resp = session.get(url, headers={"User-Agent": UA}, timeout=15)
+            if resp.status_code != 200:
+                continue
+            docs = (resp.json().get("response") or {}).get("docs") or []
+            for d in docs[:5]:
+                ident = str(d.get("identifier") or "").strip()
+                mid = re.sub(r"[^A-Za-z0-9_-]", "", ident)[:64]
+                if not ident or not mid or mid in seen_ids:
+                    continue
+                title = str(d.get("title") or query).strip()
+                ok, score = _score_editorial_text(f"{title} {query}")
+                if not ok:
+                    continue
+                try:
+                    murl = f"https://archive.org/metadata/{urllib.parse.quote(ident)}/files"
+                    mresp = session.get(murl, headers={"User-Agent": UA}, timeout=12)
+                    if mresp.status_code != 200:
+                        continue
+                    files = mresp.json().get("result") or []
+                except Exception:
+                    continue
+                for f in files:
+                    name = str(f.get("name") or "")
+                    if not name.lower().endswith(".mp4") or name.lower().endswith("_512kb.mp4"):
+                        continue
+                    w = int(f.get("width") or 0)
+                    h = int(f.get("height") or 0)
+                    sz = int(f.get("size") or 0)
+                    if w >= MIN_WIDTH_PX and (sz == 0 or MIN_VIDEO_BYTES <= sz <= MAX_FILE_BYTES):
+                        seen_ids.add(mid)
+                        candidates.append({
+                            "source": "archive",
+                            "media_id": mid,
+                            "ext": "mp4",
+                            "mime_type": "video/mp4",
+                            "url": f"https://archive.org/download/{urllib.parse.quote(ident)}/{urllib.parse.quote(name)}",
+                            "width": w,
+                            "height": h,
+                            "duration": int(float(f.get("length") or 0)),
+                            "title": title[:140],
+                            "score": score,
+                        })
+                        break
+        except Exception as exc:
+            print(f"[WARN] Internet Archive query '{query}' failed: {type(exc).__name__}")
+    candidates.sort(key=lambda c: (-c["score"], -c["width"]))
+    return candidates
+
+
 def fetch_nasa_candidates(session: requests.Session) -> list[dict[str, Any]]:
     seen_ids: set[str] = set()
     candidates: list[dict[str, Any]] = []
@@ -921,14 +1116,22 @@ def refresh_noaa_goes19_latest(
 def build_category_candidates(session: requests.Session, category: str) -> list[dict[str, Any]]:
     if category == "noaa_nasa_live":
         return fetch_nasa_candidates(session)
+    pex = fetch_pexels_candidates(session, category)
     pix = fetch_pixabay_candidates(session, category)
     cov = fetch_coverr_candidates(session, category)
+    dvids = fetch_dvids_candidates(session, category) if category in ("us_policy_city", "weather", "grid_blackout") else []
+    arch = fetch_internet_archive_candidates(session, category) if category == "us_policy_city" else []
+    pools = [p for p in (pex, pix, cov, dvids, arch) if p]
+    print(
+        f"[CANDIDATES] {category}: pexels={len(pex)} pixabay={len(pix)} "
+        f"coverr={len(cov)} dvids={len(dvids)} archive={len(arch)}"
+    )
     interleaved: list[dict[str, Any]] = []
-    for i in range(max(len(pix), len(cov))):
-        if i < len(pix):
-            interleaved.append(pix[i])
-        if i < len(cov):
-            interleaved.append(cov[i])
+    max_len = max((len(p) for p in pools), default=0)
+    for i in range(max_len):
+        for p in pools:
+            if i < len(p):
+                interleaved.append(p[i])
     return interleaved
 
 
@@ -1004,6 +1207,7 @@ def main() -> int:
     # Balanced round-robin replenishment
     candidate_cache: dict[str, list[dict[str, Any]]] = {}
     added_by_cat: dict[str, int] = {cat: 0 for cat in CATEGORIES}
+    added_by_source: dict[str, int] = {}
     total_added = 0
 
     def _deficit(cat: str) -> int:
@@ -1073,6 +1277,7 @@ def main() -> int:
                 existing_keys.add(fname.lower())
                 existing_keys.add(key_pair)
                 added_by_cat[cat] += 1
+                added_by_source[src] = added_by_source.get(src, 0) + 1
                 total_added += 1
                 progressed = True
                 print(f"[ADDED] {cat}/{fname} ({len(data_bytes)} bytes)")
@@ -1117,6 +1322,7 @@ def main() -> int:
         "deleted_files": deleted_files,
         "noaa_latest_refreshed": bool(noaa_latest_entry),
         "added_by_category": added_by_cat,
+        "added_by_source": added_by_source,
         "total_added": total_added,
         "counts_by_category": counts_by_cat,
         "total_files": len(all_files),
