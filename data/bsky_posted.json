@@ -570,5 +570,16 @@
     "style": "wire_sharp",
     "text": "NASA estimates as many as 150 meteors per hour will streak across the night sky this Sunday as the Geminid meteor shower reaches its annual peak. The high frequency of bright fireballs offers a rare opportunity for public science engagement without equipment.",
     "posted_at": "2026-12-13T12:40:45.004606+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4kr4m2xgf2q",
+    "cid": "bafyreidcgbblyho727dcdepsqh6kp3fabtb4xl6gslbeojggohnklfkj64",
+    "story_url": "https://techcrunch.com/2026/12/12/google-may-have-paused-its-work-with-data-labeling-startup-mercor/",
+    "article_url": "https://mwnwire.live/articles/google-may-have-paused-its-work-with-data-labeling-startup-merco-a0075e.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Google may have paused its work with data labeling startup Mercor",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Google has paused its commercial relationship with Mercor, freezing the startup’s role in providing specialized human labor for AI data labeling. The sudden halt highlights growing friction in the opaque supply chains used to train large language models.",
+    "posted_at": "2026-12-13T15:42:18.212939+00:00"
   }
 ]
