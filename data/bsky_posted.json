@@ -548,5 +548,16 @@
     "style": "household_impact",
     "text": "Donald Trump is moving to strip the American Bar Association of its power to accredit law schools, a shift that could lower tuition for future students but leave new graduates unable to sit for state bar exams. How will states rewrite their licensing rules?",
     "posted_at": "2026-12-13T00:43:14.540556+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4jilcwinl2q",
+    "cid": "bafyreifpwczehwb7iqlhsarbx354x7lvedubnzvvrxlpnre6j6xohslu6m",
+    "story_url": "https://techcrunch.com/2026/12/12/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rein-in-former-employers/",
+    "article_url": "https://mwnwire.live/articles/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rei-63ba25.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Ex-OpenAI and Anthropic safety insiders turn to lawmakers to rein in former employers",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Former OpenAI and Anthropic safety researchers are lobbying state and federal lawmakers to pass legislation slowing the development of frontier AI models. The whistleblowers argue that intense commercial competition is forcing labs to sideline safety. #AI",
+    "posted_at": "2026-12-13T03:37:04.078614+00:00"
   }
 ]
