@@ -636,5 +636,16 @@
     "style": "wire_sharp",
     "text": "Meta has restored service across Instagram, Facebook, and WhatsApp following a widespread technical outage that disrupted communication for millions of global users. The failure highlights the fragility of the company’s centralized digital infrastructure.",
     "posted_at": "2026-12-14T12:37:59.610409+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4nbb76jyw2r",
+    "cid": "bafyreidwm6q3wt5muvcq66ogtmjwfch6plcpruooqwhzgncbxajaqefxjq",
+    "story_url": "https://www.theverge.com/games/1055594/microsoft-xbox-gta-6-profanity-achievement-ban",
+    "article_url": "https://mwnwire.live/articles/xbox-lifts-bans-triggered-by-profane-gta-vi-achievement-c5e131.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Xbox lifts bans triggered by profane GTA VI achievement",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Microsoft is reversing a wave of Xbox account suspensions after automated moderation tools flagged official Grand Theft Auto VI achievement titles as prohibited profanity. The move highlights a breakdown in how platform owners vet high-profile content.",
+    "posted_at": "2026-12-14T15:36:32.200393+00:00"
   }
 ]
