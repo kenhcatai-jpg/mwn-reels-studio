@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-14T08:11:16+07:00",
+  "updated_at": "2026-12-14T10:11:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 237,
+    "ttfb_ms": 272,
     "seo_score": 100,
-    "published_articles": 371,
-    "sitemap_urls": 367,
+    "published_articles": 373,
+    "sitemap_urls": 369,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 237
+        "ms": 272
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 232,
-        "detail": "367 URL"
+        "ms": 243,
+        "detail": "369 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 45
+        "ms": 239
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 50,
+        "ms": 245,
         "detail": "20 mục"
       },
       {
@@ -136,10 +136,10 @@
     {
       "date": "2026-12-14",
       "status_code": 200,
-      "ttfb_ms": 237,
+      "ttfb_ms": 272,
       "seo_score": 100,
-      "published_articles": 371,
-      "sitemap_urls": 367
+      "published_articles": 373,
+      "sitemap_urls": 369
     }
   ],
   "traffic": {
@@ -597,8 +597,8 @@
       },
       {
         "date": "2026-12-14",
-        "visits": 21,
-        "pageviews": 21
+        "visits": 23,
+        "pageviews": 23
       },
       {
         "date": "2026-12-15",
@@ -671,7 +671,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 42
+        "visits": 43
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -679,7 +679,7 @@
       },
       {
         "name": "Direct",
-        "visits": 78
+        "visits": 79
       },
       {
         "name": "Referral",
@@ -688,19 +688,19 @@
     ],
     "referrers": [
       {
+        "source": "Direct",
+        "channel": "Direct",
+        "visits": 79
+      },
+      {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
         "visits": 79
       },
       {
-        "source": "Direct",
-        "channel": "Direct",
-        "visits": 78
-      },
-      {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 41
+        "visits": 42
       },
       {
         "source": "YouTube",
@@ -751,7 +751,7 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 68
+        "visits": 69
       },
       {
         "name": "Máy tính (Desktop)",
@@ -759,14 +759,14 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 25
+        "visits": 26
       }
     ],
     "countries": [
       {
         "code": "US",
         "name": "United States",
-        "visits": 158
+        "visits": 159
       },
       {
         "code": "VN",
@@ -796,7 +796,7 @@
       {
         "code": "IN",
         "name": "India",
-        "visits": 4
+        "visits": 5
       },
       {
         "code": "DE",
@@ -903,12 +903,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-14T08:11:32+07:00",
+    "updated_at": "2026-12-14T10:11:33+07:00",
     "summary": {
-      "total_views": 315,
-      "total_sessions": 288,
+      "total_views": 317,
+      "total_sessions": 289,
       "total_engaged_sessions": 123,
-      "avg_session_duration_sec": 35.62,
+      "avg_session_duration_sec": 35.5,
       "scroll_events": 98,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -922,10 +922,10 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 45,
-        "sessions": 44,
+        "screen_page_views": 47,
+        "sessions": 45,
         "engaged_sessions": 30,
-        "average_session_duration": 75.47,
+        "average_session_duration": 73.81,
         "scroll_events": 35,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1275,7 +1275,7 @@
       },
       {
         "state": "Texas",
-        "sessions": 14,
+        "sessions": 15,
         "engaged_sessions": 2
       },
       {
