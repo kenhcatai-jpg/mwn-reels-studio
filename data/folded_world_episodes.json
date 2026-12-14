@@ -21,5 +21,26 @@
     "fb_thumbnail_ok": true,
     "thumbnail_updated_at": "2026-12-13T20:58:49.400412+00:00",
     "thumbnail_drive_file_id": "1IMhHdlTUg6lPAoSA7QR29eFvGlVV1ODF"
+  },
+  {
+    "episode": "2026-12-14_FW_EP02_Nvidia_Europe_Chip_War",
+    "episode_folder_id": "1Z0KiZMC_g7RibNdbsTjBVGjDKPYqmLpc",
+    "fb_published": true,
+    "yt_published": true,
+    "fb_post_id": "2588027675051854",
+    "fb_comment_id": "2588027675051854_1169080325855371",
+    "yt_video_id": "qTn8WCcfupY",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html?utm_source=fb_fw&utm_medium=social&utm_campaign=fb_fw",
+    "sha256": "0bc33b4a662094d294af6d8a5a3f1c500db3a9e4fc3d3228095ca6661734c058",
+    "bytes": 25905938,
+    "published_at": "2026-12-14T00:14:33.657812+00:00",
+    "fb_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-14_FW_EP02_Nvidia_Europe_Chip_War.mp4",
+    "yt_thumbnail_ok": true,
+    "yt_watch_url": "https://youtu.be/qTn8WCcfupY",
+    "yt_title": "Why the Nvidia Scandal Just Put Europe in a $7.6B Trap #Shorts",
+    "utm_campaign": "folded_world",
+    "format": "9:16"
   }
 ]

@@ -666,5 +666,18 @@
     "deferred_comment_due_at": "",
     "posted_at": "2026-12-13T23:49:43.260421+00:00",
     "composite_id": "1523656500824745_122110029639566276"
+  },
+  {
+    "channel": "fw",
+    "page_id": "1509029975620907",
+    "post_id": "2588027675051854",
+    "account_group": "acc2",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-14_FW_EP02_Nvidia_Europe_Chip_War.mp4",
+    "article_url": "https://mwnwire.live/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html?utm_source=fb_fw&utm_medium=social&utm_campaign=fb_fw",
+    "title": "2026-12-14_FW_EP02_Nvidia_Europe_Chip_War",
+    "first_comment_text": "Read the full breakdown: https://mwnwire.live/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html?utm_source=fb_fw&utm_medium=social&utm_campaign=fb_fw",
+    "has_link": true,
+    "source": "folded_world_queue",
+    "posted_at": "2026-12-14T00:14:33.657812+00:00"
   }
 ]
