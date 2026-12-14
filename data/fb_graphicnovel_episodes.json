@@ -68,5 +68,19 @@
     "sha256": "389a7d772e5a09fc4a4b9ad6d1ce1f4fb730f22f6c6adc04aa13ef23762137bd",
     "bytes": 34537290,
     "published_at": "2026-12-14T11:22:42.918683+00:00"
+  },
+  {
+    "episode": "GN_2026-12-14_Slot2",
+    "channel": "mwnd",
+    "page_id": "1655842717605731",
+    "post_id": "1042068304856417",
+    "comment_id": "1042068304856417_1202676435785428",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GN_2026-12-14_Slot2.mp4",
+    "article_url": "https://mwnwire.live/articles/meta-resolves-outage-after-instagram-facebook-and-whatsapp-go-do-3b8a3d.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=mwnd",
+    "caption": "When Facebook, Instagram, and WhatsApp all go dark at the exact same minute, millions of American families feel the silence immediately.\n\nToday's widespread Meta outage cut off feeds, messages, and logins across the country before technical teams brought the platforms back online—serving as a quiet wake-up call about relying on one single company's servers.\n\nThree simple habits families still swear by:\n• Keep a printed list of family and neighbor phone numbers taped inside a kitchen cabinet or on the fridge\n• Use plain SMS text or a landline backup for urgent family check-ins\n• Never let a single app be the only way to reach the people you love\n\nRead the full Meta Outage Report in the first comment below. 👇\n\n#MetaOutage #FacebookDown #FamilySafety #AmericanLife #MWNWire",
+    "first_comment": "Did you notice Facebook, Instagram, or WhatsApp go down today—and do you still keep a handwritten list of family phone numbers on your fridge? Let us know below.\n\nRead the full Meta Outage Report: https://mwnwire.live/articles/meta-resolves-outage-after-instagram-facebook-and-whatsapp-go-do-3b8a3d.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=mwnd",
+    "sha256": "d2c2de7ff06c9338e26fe0ee0866dbd64754327f7e83ba92382d3b9f81f7dbd2",
+    "bytes": 30612990,
+    "published_at": "2026-12-14T16:20:36.632336+00:00"
   }
 ]
