@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-15T02:11:49+07:00",
+  "updated_at": "2026-12-15T04:11:48+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 322,
-    "total_sessions": 294,
+    "total_views": 323,
+    "total_sessions": 295,
     "total_engaged_sessions": 126,
-    "avg_session_duration_sec": 35.13,
+    "avg_session_duration_sec": 35.04,
     "scroll_events": 101,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -1126,6 +1126,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/anthropic-boss-says-we-don-t-know-how-ai-models-work-b3e895.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 8.76,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/aoc-made-her-high-stakes-senate-decision-after-sharing-her-musin-df0c9d.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1548,10 +1561,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 39,
+      "sessions": 40,
       "engaged_sessions": 27,
-      "avg_duration_sec": 21.39,
-      "event_count": 182,
+      "avg_duration_sec": 21.07,
+      "event_count": 187,
       "conversions": 0
     },
     {
@@ -1702,7 +1715,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 58,
+      "sessions": 59,
       "engaged_sessions": 13
     },
     {

@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-15T02:11:20+07:00",
+  "updated_at": "2026-12-15T04:11:22+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 102,
+    "ttfb_ms": 158,
     "seo_score": 100,
     "published_articles": 384,
     "sitemap_urls": 380,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 102
+        "ms": 158
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 278,
+        "ms": 134,
         "detail": "380 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 320
+        "ms": 148
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 255,
+        "ms": 147,
         "detail": "20 mục"
       },
       {
@@ -144,7 +144,7 @@
     {
       "date": "2026-12-15",
       "status_code": 200,
-      "ttfb_ms": 102,
+      "ttfb_ms": 158,
       "seo_score": 100,
       "published_articles": 384,
       "sitemap_urls": 380
@@ -911,12 +911,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-15T02:11:49+07:00",
+    "updated_at": "2026-12-15T04:11:48+07:00",
     "summary": {
-      "total_views": 322,
-      "total_sessions": 294,
+      "total_views": 323,
+      "total_sessions": 295,
       "total_engaged_sessions": 126,
-      "avg_session_duration_sec": 35.13,
+      "avg_session_duration_sec": 35.04,
       "scroll_events": 101,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -1280,7 +1280,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 58,
+        "sessions": 59,
         "engaged_sessions": 13
       },
       {
