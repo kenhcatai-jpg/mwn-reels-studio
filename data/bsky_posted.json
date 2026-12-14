@@ -603,5 +603,16 @@
     "style": "wire_sharp",
     "text": "Donald Trump is blaming the Federal Reserve for recent stock market volatility as policymakers signal they will not intervene to rescue slumping equities. The public friction threatens the central bank’s independence and signals an end to the \"Fed put.",
     "posted_at": "2026-12-13T21:45:17.457023+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4lovanp432n",
+    "cid": "bafyreihy6di63zuisnqyfp36zv74byvi5zvjkjtdlqpgqulwu345pc4uoq",
+    "story_url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
+    "article_url": "https://mwnwire.live/articles/claude-users-biggest-request-is-ai-safety-aed9de.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=household_impact",
+    "title": "Claude users’ biggest request is AI safety",
+    "category": "Innovation",
+    "style": "household_impact",
+    "text": "Anthropic found that safety is the top priority for nearly 500,000 Claude users who value reliable guardrails over raw speed when handling their private data and code. The data shows a massive shift in what Americans actually want from AI tools. #AI",
+    "posted_at": "2026-12-14T00:35:19.194096+00:00"
   }
 ]
