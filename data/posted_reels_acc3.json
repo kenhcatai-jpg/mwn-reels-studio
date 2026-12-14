@@ -624,11 +624,12 @@
     "link_skipped_warmup": true,
     "video_state": "SCHEDULED",
     "scheduled_publish_time": "2026-12-14T02:52:11+00:00",
-    "deferred_comment_status": "pending",
+    "deferred_comment_status": "posted",
     "deferred_comment_due_at": "2026-12-14T03:00:48+00:00",
     "posted_at": "2026-12-14T02:25:13.625234+00:00",
     "composite_id": "1530560513468874_122109347973569613",
     "deferred_comment_attempts": 2,
-    "deferred_comment_last_error": "{\"error\": \"Facebook API error (400): Để bảo vệ cộng đồng khỏi spam, chúng tôi giới hạn tần suất bạn đăng bài, bình luận hoặc làm các việc khác trong khoảng thời gian nhất định. Bạn có thể thử lại sau. Tìm hiểu thêm\", \"response\": {\"successful\": false, \"data\": {\"message\": \"Facebook API error (400): Để bảo vệ cộng đồng khỏi spam, chúng tôi giới hạn tần suất bạn đăng bài, bình luận hoặc làm các việc khác trong khoảng thời gian nhất định. Bạn có thể thử lại sau. Tìm hiểu thêm\", \"status_code\": 400}, \""
+    "deferred_comment_last_error": "{\"error\": \"Facebook API error (400): Để bảo vệ cộng đồng khỏi spam, chúng tôi giới hạn tần suất bạn đăng bài, bình luận hoặc làm các việc khác trong khoảng thời gian nhất định. Bạn có thể thử lại sau. Tìm hiểu thêm\", \"response\": {\"successful\": false, \"data\": {\"message\": \"Facebook API error (400): Để bảo vệ cộng đồng khỏi spam, chúng tôi giới hạn tần suất bạn đăng bài, bình luận hoặc làm các việc khác trong khoảng thời gian nhất định. Bạn có thể thử lại sau. Tìm hiểu thêm\", \"status_code\": 400}, \"",
+    "deferred_comment_posted_at": "2026-12-14T04:10:38.384238+00:00"
   }
 ]
