@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-15T04:11:22+07:00",
+  "updated_at": "2026-12-15T06:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 158,
+    "ttfb_ms": 233,
     "seo_score": 100,
-    "published_articles": 384,
-    "sitemap_urls": 380,
+    "published_articles": 385,
+    "sitemap_urls": 381,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 158
+        "ms": 233
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 134,
-        "detail": "380 URL"
+        "ms": 256,
+        "detail": "381 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 148
+        "ms": 54
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 147,
+        "ms": 222,
         "detail": "20 mục"
       },
       {
@@ -144,10 +144,10 @@
     {
       "date": "2026-12-15",
       "status_code": 200,
-      "ttfb_ms": 158,
+      "ttfb_ms": 233,
       "seo_score": 100,
-      "published_articles": 384,
-      "sitemap_urls": 380
+      "published_articles": 385,
+      "sitemap_urls": 381
     }
   ],
   "traffic": {
@@ -610,8 +610,8 @@
       },
       {
         "date": "2026-12-15",
-        "visits": 4,
-        "pageviews": 4
+        "visits": 6,
+        "pageviews": 6
       }
     ],
     "fb_daily": [
@@ -683,7 +683,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 181
+        "visits": 183
       },
       {
         "name": "Direct",
@@ -698,7 +698,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 82
+        "visits": 83
       },
       {
         "source": "Direct",
@@ -738,7 +738,7 @@
       {
         "source": "fb_mwnd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 7
+        "visits": 8
       },
       {
         "source": "fb_fw",
@@ -763,7 +763,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 256
+        "visits": 258
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -774,7 +774,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 161
+        "visits": 162
       },
       {
         "code": "VN",
@@ -789,7 +789,7 @@
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 31
+        "visits": 32
       },
       {
         "code": "CA",
@@ -876,6 +876,12 @@
         "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
       },
       {
+        "path": "/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html",
+        "title": "The Vast Shadow Stock Market That Most People Can’t Partake In — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html"
+      },
+      {
         "path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
         "title": "Women, weirdos and ‘human flesh’ dust jackets: the publisher reissuing the 19th century’s most twisted books — MWN",
         "views": 3,
@@ -898,12 +904,6 @@
         "title": "Hamas military chief killed in overnight Gaza strike — MWN",
         "views": 3,
         "url": "https://mwnwire.live/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html"
-      },
-      {
-        "path": "/about.html",
-        "title": "About Us — Meridian World News (MWN)",
-        "views": 3,
-        "url": "https://mwnwire.live/about.html"
       }
     ]
   },
@@ -911,13 +911,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-15T04:11:48+07:00",
+    "updated_at": "2026-12-15T06:11:34+07:00",
     "summary": {
-      "total_views": 323,
-      "total_sessions": 295,
+      "total_views": 326,
+      "total_sessions": 298,
       "total_engaged_sessions": 126,
-      "avg_session_duration_sec": 35.04,
-      "scroll_events": 101,
+      "avg_session_duration_sec": 34.76,
+      "scroll_events": 103,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -1109,10 +1109,10 @@
         "alerts_state_changes": 0
       },
       "fb_am": {
-        "sessions": 2,
+        "sessions": 3,
         "engaged_sessions": 0,
-        "avg_duration_sec": 2.79,
-        "event_count": 8,
+        "avg_duration_sec": 4.6,
+        "event_count": 14,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1157,10 +1157,10 @@
         "alerts_state_changes": 0
       },
       "fb_fw": {
-        "sessions": 0,
+        "sessions": 1,
         "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "avg_duration_sec": 5.0,
+        "event_count": 4,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1280,7 +1280,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 59,
+        "sessions": 60,
         "engaged_sessions": 13
       },
       {

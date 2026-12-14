@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-15T04:11:48+07:00",
+  "updated_at": "2026-12-15T06:11:34+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 323,
-    "total_sessions": 295,
+    "total_views": 326,
+    "total_sessions": 298,
     "total_engaged_sessions": 126,
-    "avg_session_duration_sec": 35.04,
-    "scroll_events": 101,
+    "avg_session_duration_sec": 34.76,
+    "scroll_events": 103,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -801,6 +801,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/anthropic-boss-says-we-don-t-know-how-ai-models-work-b3e895.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 6.88,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/appeals-court-sides-with-mark-kelly-in-legal-battle-with-pentago-c364ee.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -1100,6 +1113,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 8.22,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/txu-energy-taps-enphase-for-battery-based-retail-choice-plan-db1db7.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -1118,19 +1144,6 @@
       "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/anthropic-boss-says-we-don-t-know-how-ai-models-work-b3e895.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 8.76,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1380,10 +1393,10 @@
       "alerts_state_changes": 0
     },
     "fb_am": {
-      "sessions": 2,
+      "sessions": 3,
       "engaged_sessions": 0,
-      "avg_duration_sec": 2.79,
-      "event_count": 8,
+      "avg_duration_sec": 4.6,
+      "event_count": 14,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1428,10 +1441,10 @@
       "alerts_state_changes": 0
     },
     "fb_fw": {
-      "sessions": 0,
+      "sessions": 1,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "avg_duration_sec": 5.0,
+      "event_count": 4,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1561,10 +1574,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 40,
+      "sessions": 41,
       "engaged_sessions": 27,
-      "avg_duration_sec": 21.07,
-      "event_count": 187,
+      "avg_duration_sec": 20.76,
+      "event_count": 193,
       "conversions": 0
     },
     {
@@ -1687,10 +1700,10 @@
     {
       "source": "fb_am",
       "medium": "reel_comment",
-      "sessions": 2,
+      "sessions": 3,
       "engaged_sessions": 0,
-      "avg_duration_sec": 2.79,
-      "event_count": 8,
+      "avg_duration_sec": 4.6,
+      "event_count": 14,
       "conversions": 0
     },
     {
@@ -1700,6 +1713,15 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 8.73,
       "event_count": 6,
+      "conversions": 0
+    },
+    {
+      "source": "fb_fw",
+      "medium": "social",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 5.0,
+      "event_count": 4,
       "conversions": 0
     },
     {
@@ -1715,7 +1737,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 59,
+      "sessions": 60,
       "engaged_sessions": 13
     },
     {
