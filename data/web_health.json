@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-14T18:11:20+07:00",
+  "updated_at": "2026-12-14T20:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 183,
+    "ttfb_ms": 177,
     "seo_score": 100,
-    "published_articles": 381,
-    "sitemap_urls": 377,
+    "published_articles": 383,
+    "sitemap_urls": 379,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 183
+        "ms": 177
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 120,
-        "detail": "377 URL"
+        "ms": 175,
+        "detail": "379 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 128
+        "ms": 157
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 138,
+        "ms": 199,
         "detail": "20 mục"
       },
       {
@@ -136,10 +136,10 @@
     {
       "date": "2026-12-14",
       "status_code": 200,
-      "ttfb_ms": 183,
+      "ttfb_ms": 177,
       "seo_score": 100,
-      "published_articles": 381,
-      "sitemap_urls": 377
+      "published_articles": 383,
+      "sitemap_urls": 379
     }
   ],
   "traffic": {
@@ -597,8 +597,8 @@
       },
       {
         "date": "2026-12-14",
-        "visits": 29,
-        "pageviews": 29
+        "visits": 31,
+        "pageviews": 31
       },
       {
         "date": "2026-12-15",
@@ -665,7 +665,7 @@
       },
       {
         "date": "2026-12-14",
-        "visits": 2
+        "visits": 4
       }
     ],
     "channels": [
@@ -675,7 +675,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 169
+        "visits": 171
       },
       {
         "name": "Direct",
@@ -695,7 +695,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 79
+        "visits": 80
       },
       {
         "source": "Google",
@@ -730,7 +730,7 @@
       {
         "source": "fb_mwnd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 6
+        "visits": 7
       },
       {
         "source": "fb_fw",
@@ -755,7 +755,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 243
+        "visits": 245
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -776,12 +776,12 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 34
+        "visits": 35
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 28
+        "visits": 29
       },
       {
         "code": "CA",
@@ -903,7 +903,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-14T18:11:39+07:00",
+    "updated_at": "2026-12-14T20:11:39+07:00",
     "summary": {
       "total_views": 320,
       "total_sessions": 292,
@@ -1255,6 +1255,18 @@
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
+      },
+      "yt_fw": {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
       }
     },
     "us_states": [
@@ -1338,6 +1350,7 @@
       "install_clicks": 5,
       "app_installed": 0,
       "return_sessions": 0,
+      "standalone_opens": 0,
       "top_articles": [
         {
           "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
