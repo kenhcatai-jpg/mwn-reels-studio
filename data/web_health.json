@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-14T06:11:29+07:00",
+  "updated_at": "2026-12-14T07:26:45+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 199,
+    "ttfb_ms": 133,
     "seo_score": 100,
-    "published_articles": 369,
-    "sitemap_urls": 365,
+    "published_articles": 371,
+    "sitemap_urls": 367,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 199
+        "ms": 133
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 162,
-        "detail": "365 URL"
+        "ms": 123,
+        "detail": "367 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 140
+        "ms": 122
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 126,
+        "ms": 196,
         "detail": "20 mục"
       },
       {
@@ -136,20 +136,15 @@
     {
       "date": "2026-12-14",
       "status_code": 200,
-      "ttfb_ms": 199,
+      "ttfb_ms": 133,
       "seo_score": 100,
-      "published_articles": 369,
-      "sitemap_urls": 365
+      "published_articles": 371,
+      "sitemap_urls": 367
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-14",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-15",
         "visits": 0,
@@ -602,8 +597,13 @@
       },
       {
         "date": "2026-12-14",
-        "visits": 13,
-        "pageviews": 13
+        "visits": 21,
+        "pageviews": 21
+      },
+      {
+        "date": "2026-12-15",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -661,7 +661,11 @@
       },
       {
         "date": "2026-12-13",
-        "visits": 6
+        "visits": 8
+      },
+      {
+        "date": "2026-12-14",
+        "visits": 2
       }
     ],
     "channels": [
@@ -671,7 +675,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 159
+        "visits": 164
       },
       {
         "name": "Direct",
@@ -701,7 +705,7 @@
       {
         "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
-        "visits": 19
+        "visits": 21
       },
       {
         "source": "fb_agw",
@@ -729,6 +733,11 @@
         "visits": 6
       },
       {
+        "source": "fb_fw",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 4
+      },
+      {
         "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
         "visits": 3
@@ -737,21 +746,16 @@
         "source": "PWA",
         "channel": "Referral",
         "visits": 2
-      },
-      {
-        "source": "fb_fw",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 2
       }
     ],
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 64
+        "visits": 68
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 234
+        "visits": 238
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -762,7 +766,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 154
+        "visits": 158
       },
       {
         "code": "VN",
@@ -783,6 +787,11 @@
         "code": "CA",
         "name": "Canada",
         "visits": 9
+      },
+      {
+        "code": "BR",
+        "name": "Brazil",
+        "visits": 5
       },
       {
         "code": "IN",
@@ -813,11 +822,6 @@
         "code": "NL",
         "name": "Netherlands",
         "visits": 2
-      },
-      {
-        "code": "SG",
-        "name": "Singapore",
-        "visits": 2
       }
     ],
     "top_pages": [
@@ -830,7 +834,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 39,
+        "views": 42,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -838,6 +842,12 @@
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
         "views": 17,
         "url": "https://mwnwire.live/alerts.html"
+      },
+      {
+        "path": "/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html",
+        "title": "Nvidia Saga Is a ‘Game Changer’ for Europe’s Ties to the U.S. and China — MWN",
+        "views": 7,
+        "url": "https://mwnwire.live/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html"
       },
       {
         "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
@@ -886,12 +896,6 @@
         "title": "Editorial Policy & Standards — Meridian World News (MWN)",
         "views": 3,
         "url": "https://mwnwire.live/editorial-policy.html"
-      },
-      {
-        "path": "/articles/one-of-the-biggest-meteor-showers-of-the-year-peaks-sunday-here-3cec52.html",
-        "title": "One of the biggest meteor showers of the year peaks Sunday. Here's how to see it — MWN",
-        "views": 2,
-        "url": "https://mwnwire.live/articles/one-of-the-biggest-meteor-showers-of-the-year-peaks-sunday-here-3cec52.html"
       }
     ]
   },
@@ -899,12 +903,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-14T06:11:35+07:00",
+    "updated_at": "2026-12-14T07:27:07+07:00",
     "summary": {
-      "total_views": 313,
-      "total_sessions": 286,
+      "total_views": 315,
+      "total_sessions": 288,
       "total_engaged_sessions": 123,
-      "avg_session_duration_sec": 35.86,
+      "avg_session_duration_sec": 35.62,
       "scroll_events": 98,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -918,10 +922,10 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 43,
-        "sessions": 42,
+        "screen_page_views": 45,
+        "sessions": 44,
         "engaged_sessions": 30,
-        "average_session_duration": 78.95,
+        "average_session_duration": 75.47,
         "scroll_events": 35,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1271,7 +1275,7 @@
       },
       {
         "state": "Texas",
-        "sessions": 13,
+        "sessions": 14,
         "engaged_sessions": 2
       },
       {
@@ -1285,14 +1289,14 @@
         "engaged_sessions": 1
       },
       {
+        "state": "Tennessee",
+        "sessions": 7,
+        "engaged_sessions": 5
+      },
+      {
         "state": "Iowa",
         "sessions": 7,
         "engaged_sessions": 0
-      },
-      {
-        "state": "Tennessee",
-        "sessions": 6,
-        "engaged_sessions": 5
       },
       {
         "state": "Alabama",

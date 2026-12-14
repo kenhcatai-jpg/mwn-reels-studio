@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T02:11:52+07:00",
+  "updated_at": "2026-12-14T07:27:08+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -8,7 +8,7 @@
     "Business": 1.15,
     "US & Canada": 1.6,
     "Innovation": 1.21,
-    "World": 1.46,
+    "World": 1.52,
     "Culture": 0.93,
     "Sport": 0.91
   },
@@ -16,27 +16,27 @@
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "sessions": 65,
+      "sessions": 66,
       "engaged_sessions": 27,
-      "avg_duration_sec": 22.9,
+      "avg_duration_sec": 22.7,
       "conversions": 12,
       "score": 217.02
     },
     {
       "category": "World",
-      "weight": 1.46,
-      "sessions": 54,
-      "engaged_sessions": 33,
-      "avg_duration_sec": 53.9,
+      "weight": 1.52,
+      "sessions": 63,
+      "engaged_sessions": 38,
+      "avg_duration_sec": 57.1,
       "conversions": 4,
-      "score": 174.65
+      "score": 192.15
     },
     {
       "category": "Innovation",
       "weight": 1.21,
-      "sessions": 35,
+      "sessions": 37,
       "engaged_sessions": 10,
-      "avg_duration_sec": 8.4,
+      "avg_duration_sec": 8.0,
       "conversions": 6,
       "score": 97.36
     },
@@ -92,20 +92,20 @@
     "Innovation"
   ],
   "channel_signals": {
-    "facebook": 133,
+    "facebook": 135,
     "bluesky": 0,
-    "youtube": 19,
-    "search": 40
+    "youtube": 21,
+    "search": 41
   },
   "top_pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
       "category": "World",
-      "sessions": 35,
-      "engaged_sessions": 25,
-      "avg_duration_sec": 75.3,
+      "sessions": 44,
+      "engaged_sessions": 30,
+      "avg_duration_sec": 75.5,
       "conversions": 4,
-      "score": 136.25
+      "score": 153.76
     },
     {
       "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
