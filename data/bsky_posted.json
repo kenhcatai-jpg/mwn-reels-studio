@@ -614,5 +614,16 @@
     "style": "household_impact",
     "text": "Anthropic found that safety is the top priority for nearly 500,000 Claude users who value reliable guardrails over raw speed when handling their private data and code. The data shows a massive shift in what Americans actually want from AI tools. #AI",
     "posted_at": "2026-12-14T00:35:19.194096+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4lz4pcwou2i",
+    "cid": "bafyreihdb4hml2ce2fbqzdhqvpxet6u7wz5vcjsgtgr2nuvry7xxetmtrq",
+    "story_url": "https://www.theregister.com/off-prem/2026/12/13/microsoft-has-broken-its-own-cloud-again-this-time-azure-storage-and-a-dozen-downstream-services/5316267",
+    "article_url": "https://mwnwire.live/articles/microsoft-has-broken-its-own-cloud-again-this-time-azure-storage-dfdd7f.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Microsoft has broken its own cloud again – this time Azure storage, and a dozen downstream services",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Microsoft confirmed a global Azure storage outage that has crippled at least 12 major downstream services including SQL Database and KeyVault. The widespread failure forces a fresh reckoning over the reliability of single-vendor cloud dependencies.",
+    "posted_at": "2026-12-14T03:38:11.340380+00:00"
   }
 ]
