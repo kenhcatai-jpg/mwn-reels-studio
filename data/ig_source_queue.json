@@ -37,5 +37,15 @@
     "category": "US & Canada",
     "episode": "SH003",
     "created_at": "2026-12-14T09:09:24.142071+00:00"
+  },
+  {
+    "source": "graphic_novel",
+    "asset_name": "gn_GN_2026-12-14_Slot1.mp4",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/gn_GN_2026-12-14_Slot1.mp4",
+    "title": "NOAA Hurricane Wrap-Up: Updating Your Hurricane Evacuation Go-Bag Checklist",
+    "category": "US & Canada",
+    "hook": "",
+    "episode": "GN_2026-12-14_Slot1",
+    "created_at": "2026-12-14T11:22:41.113131+00:00"
   }
 ]
