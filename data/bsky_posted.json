@@ -647,5 +647,16 @@
     "style": "wire_sharp",
     "text": "Microsoft is reversing a wave of Xbox account suspensions after automated moderation tools flagged official Grand Theft Auto VI achievement titles as prohibited profanity. The move highlights a breakdown in how platform owners vet high-profile content.",
     "posted_at": "2026-12-14T15:36:32.200393+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4nljlp6sp2j",
+    "cid": "bafyreiedhtitisluu7kzldowd23uocsefnlf5o2k5cbscgykihgi6sxkq4",
+    "story_url": "https://www.theregister.com/columnists/2026/12/14/custom-ai-chips-could-teach-broadcoms-customers-to-cut-it-out/5316068",
+    "article_url": "https://mwnwire.live/articles/custom-ai-chips-could-teach-broadcom-s-customers-to-cut-it-out-a94cc7.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Custom AI chips could teach Broadcom's customers to cut it out",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Broadcom CEO Hock Tan is targeting Nvidia’s market dominance by claiming general-purpose GPUs waste massive amounts of energy on inefficient AI calculations. The shift toward custom silicon could strip billions in revenue from traditional chipmakers.",
+    "posted_at": "2026-12-14T18:40:11.008714+00:00"
   }
 ]
