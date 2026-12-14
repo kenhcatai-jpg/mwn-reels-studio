@@ -137,6 +137,68 @@ def get_fw_youtube_auth(session: requests.Session) -> tuple[dict[str, str], dict
     }
 
 
+def wait_for_youtube_video_processed(
+    session: requests.Session,
+    yt_auth: dict[str, Any],
+    video_id: str,
+    max_wait_sec: int = 180,
+    poll_sec: int = 10,
+    settle_sec: int = 15,
+) -> str:
+    """Wait until YouTube finishes transcoding the uploaded Short before setting custom thumbnail."""
+    deadline = time.time() + max_wait_sec
+    while time.time() < deadline:
+        try:
+            resp = session.get(
+                "https://www.googleapis.com/youtube/v3/videos",
+                params={"part": "status,processingDetails", "id": video_id},
+                headers={"Authorization": f"Bearer {yt_auth['token']}", "Accept": "application/json"},
+                timeout=20,
+            )
+            if resp.status_code == 200:
+                items = resp.json().get("items") or []
+                if items:
+                    item = items[0]
+                    proc_status = str(item.get("processingDetails", {}).get("processingStatus") or "")
+                    upload_status = str(item.get("status", {}).get("uploadStatus") or "")
+                    if proc_status == "succeeded" or upload_status == "processed":
+                        print(
+                            f"[YT PROCESS] video_id={video_id} ready "
+                            f"(upload={upload_status}, processing={proc_status}); settling {settle_sec}s..."
+                        )
+                        time.sleep(settle_sec)
+                        return "processed"
+                    if proc_status in ("failed", "terminated"):
+                        print(f"[YT PROCESS WARN] video_id={video_id} processing={proc_status}; continuing anyway")
+                        return proc_status
+        except Exception as exc:
+            print(f"[YT PROCESS WARN] poll error for {video_id}: {exc}")
+        time.sleep(poll_sec)
+    print(f"[YT PROCESS WARN] video_id={video_id} still processing after {max_wait_sec}s; proceeding")
+    return "timeout"
+
+
+def upload_youtube_thumbnail_verified(
+    session: requests.Session,
+    yt_auth: dict[str, Any],
+    video_id: str,
+    thumb_path: Path,
+    thumb_mime: str,
+) -> None:
+    """Upload YouTube thumbnail and retry once if Shorts vertical thumbnail (sardefault/oardefault) is not generated."""
+    upload_youtube_thumbnail_resumable(session, yt_auth, video_id, thumb_path, thumb_mime)
+    time.sleep(10)
+    for variant in ("sardefault.jpg", "oardefault.jpg"):
+        try:
+            if session.head(f"https://i.ytimg.com/vi/{video_id}/{variant}", timeout=10).status_code == 200:
+                return
+        except Exception:
+            pass
+    print("[YT THUMBNAIL] Vertical Shorts thumb (sardefault/oardefault) not ready yet; retrying thumbnails.set in 20s...")
+    time.sleep(20)
+    upload_youtube_thumbnail_resumable(session, yt_auth, video_id, thumb_path, thumb_mime)
+
+
 def resolve_fw_facebook(channels: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
     ch_cfg = channels.get("fw") or {}
     if not ch_cfg:
@@ -457,33 +519,40 @@ def run_apply_drive_thumbnail(
     queue_folder_id: str = "",
 ) -> int:
     """Download a cover image from Google Drive, apply to YouTube + Facebook, and delete from Drive on dual success."""
-    comp_drive = os.environ.get("COMPOSIO_API_KEY", "").strip()
-    drive_auth = get_gdrive_client(session, comp_drive)
-    verify_drive_account(session, drive_auth)
+    is_http_url = file_id.startswith(("http://", "https://"))
+    if is_http_url:
+        r = session.get(file_id, timeout=30)
+        r.raise_for_status()
+        thumb_bytes = r.content
+        delete_on_both_ok = False
+    else:
+        comp_drive = os.environ.get("COMPOSIO_API_KEY", "").strip()
+        drive_auth = get_gdrive_client(session, comp_drive)
+        verify_drive_account(session, drive_auth)
 
-    if "." in file_id:
-        orig_name = file_id
-        safe_name = orig_name.replace("'", "\\'")
-        folder_id = queue_folder_id or os.environ.get("GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID") or DEFAULT_QUEUE_FOLDER_ID
-        found = drive_list_files(
-            session,
-            drive_auth,
-            f"'{folder_id}' in parents and name = '{safe_name}' and trashed = false",
-            order_by="modifiedTime desc",
-        )
-        if not found:
+        if "." in file_id:
+            orig_name = file_id
+            safe_name = orig_name.replace("'", "\\'")
+            folder_id = queue_folder_id or os.environ.get("GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID") or DEFAULT_QUEUE_FOLDER_ID
             found = drive_list_files(
                 session,
                 drive_auth,
-                f"name = '{safe_name}' and trashed = false",
+                f"'{folder_id}' in parents and name = '{safe_name}' and trashed = false",
                 order_by="modifiedTime desc",
             )
-        if not found:
-            raise RuntimeError(f"Drive thumbnail file '{orig_name}' not found in FoldedWorld_Queue ({folder_id})")
-        file_id = str(found[0]["id"])
-        print(f"[APPLY THUMB] Resolved '{orig_name}' -> file_id={file_id}")
+            if not found:
+                found = drive_list_files(
+                    session,
+                    drive_auth,
+                    f"name = '{safe_name}' and trashed = false",
+                    order_by="modifiedTime desc",
+                )
+            if not found:
+                raise RuntimeError(f"Drive thumbnail file '{orig_name}' not found in FoldedWorld_Queue ({folder_id})")
+            file_id = str(found[0]["id"])
+            print(f"[APPLY THUMB] Resolved '{orig_name}' -> file_id={file_id}")
 
-    thumb_bytes = drive_download_bytes(session, drive_auth, file_id)
+        thumb_bytes = drive_download_bytes(session, drive_auth, file_id)
     if not thumb_bytes or len(thumb_bytes) > MAX_THUMBNAIL_BYTES:
         raise RuntimeError(
             f"Drive thumbnail '{file_id}' invalid size: {len(thumb_bytes)} bytes (must be 1..{MAX_THUMBNAIL_BYTES})"
@@ -510,17 +579,21 @@ def run_apply_drive_thumbnail(
             print(f"[YT THUMBNAIL ERROR] {yt_result['error']}")
 
         fb_result: dict[str, Any] = {"ok": False, "post_id": fb_post_id}
-        try:
-            fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
-            up_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, fb_post_id, thumb_path, thumb_mime)
-            fb_result = {**up_res, "page_id": fb_page_id, "post_id": fb_post_id}
-            if fb_result.get("ok"):
-                print(f"[FB THUMBNAIL] Updated post_id={fb_post_id} (status={fb_result.get('status')})")
-            else:
-                print(f"[FB THUMBNAIL ERROR] {fb_result}")
-        except Exception as exc:
-            fb_result = {"ok": False, "post_id": fb_post_id, "error": str(exc)[:800]}
-            print(f"[FB THUMBNAIL ERROR] {fb_result['error']}")
+        if fb_post_id.strip().lower() == "skip":
+            fb_result = {"ok": True, "skipped": True, "post_id": "skip"}
+            print("[FB THUMBNAIL] Skipped (fb_post_id=skip)")
+        else:
+            try:
+                fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
+                up_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, fb_post_id, thumb_path, thumb_mime)
+                fb_result = {**up_res, "page_id": fb_page_id, "post_id": fb_post_id}
+                if fb_result.get("ok"):
+                    print(f"[FB THUMBNAIL] Updated post_id={fb_post_id} (status={fb_result.get('status')})")
+                else:
+                    print(f"[FB THUMBNAIL ERROR] {fb_result}")
+            except Exception as exc:
+                fb_result = {"ok": False, "post_id": fb_post_id, "error": str(exc)[:800]}
+                print(f"[FB THUMBNAIL ERROR] {fb_result['error']}")
 
     drive_deleted = False
     drive_delete_error = ""
@@ -537,9 +610,11 @@ def run_apply_drive_thumbnail(
     for it in episodes:
         if (yt_video_id and it.get("yt_video_id") == yt_video_id) or (fb_post_id and it.get("fb_post_id") == fb_post_id):
             it["yt_thumbnail_ok"] = bool(yt_result.get("ok"))
-            it["fb_thumbnail_ok"] = bool(fb_result.get("ok"))
+            if not fb_result.get("skipped"):
+                it["fb_thumbnail_ok"] = bool(fb_result.get("ok"))
             it["thumbnail_updated_at"] = utc_now_iso()
-            it["thumbnail_drive_file_id"] = file_id
+            if not is_http_url:
+                it["thumbnail_drive_file_id"] = file_id
             save_episode_record(it, EPISODES_LOG_PATH)
             break
 
@@ -978,7 +1053,8 @@ def main() -> int:
                 yt_thumb_ok = False
                 if thumb_path and thumb_path.exists():
                     try:
-                        upload_youtube_thumbnail_resumable(session, yt_auth, yt_video_id, thumb_path, thumb_mime)
+                        wait_for_youtube_video_processed(session, yt_auth, yt_video_id)
+                        upload_youtube_thumbnail_verified(session, yt_auth, yt_video_id, thumb_path, thumb_mime)
                         yt_thumb_ok = True
                         print(f"[YT THUMBNAIL] Uploaded {thumb_path.name}")
                     except Exception as exc:
