@@ -658,5 +658,16 @@
     "style": "wire_sharp",
     "text": "Broadcom CEO Hock Tan is targeting Nvidia’s market dominance by claiming general-purpose GPUs waste massive amounts of energy on inefficient AI calculations. The shift toward custom silicon could strip billions in revenue from traditional chipmakers.",
     "posted_at": "2026-12-14T18:40:11.008714+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4nvevqyn62t",
+    "cid": "bafyreidtmftntpgphcglxvsknwukev5s3ml6dmrnrpp6k6ajb4n3bxsslq",
+    "story_url": "https://www.nytimes.com/2026/12/14/technology/private-market-start-up-ipo.html",
+    "article_url": "https://mwnwire.live/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Privately Held Start-Ups Like OpenAI Are Making Investors Rich. Few Can Participate.",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "OpenAI and other trillion-dollar startups are remaining private for longer, locking retail investors out of the decade’s most significant wealth-creation engine. The shift to a shadow stock market allows elite insiders to profit while avoiding public scrutiny.",
+    "posted_at": "2026-12-14T21:36:31.149673+00:00"
   }
 ]
