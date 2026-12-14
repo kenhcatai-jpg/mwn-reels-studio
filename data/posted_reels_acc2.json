@@ -1016,6 +1016,47 @@
     "scheduled_publish_time": "",
     "deferred_comment_status": "",
     "deferred_comment_due_at": "",
-    "posted_at": "2026-12-14T18:16:17.352438+00:00"
+    "posted_at": "2026-12-14T18:16:17.352438+00:00",
+    "composite_id": "1514664931722380_122114520111555376"
+  },
+  {
+    "channel": "sr",
+    "page_id": "1515558098297111",
+    "post_id": "1165060799445292",
+    "account_group": "acc2",
+    "broll_urls": [
+      "https://images-assets.nasa.gov/video/GSFC_20120827_GPM_m11091_2Much_2Little/GSFC_20120827_GPM_m11091_2Much_2Little~mobile.mp4",
+      "https://cdn.pixabay.com/video/2022/04/06/113086-697454267_medium.mp4",
+      "https://cdn.pixabay.com/video/2015/08/11/305-135918495_medium.mp4",
+      "https://cdn.pixabay.com/video/2023/09/23/181916-867576005_medium.mp4",
+      "https://cdn.pixabay.com/video/2022/12/19/143563-782758316_medium.mp4",
+      "https://cdn.pixabay.com/video/2019/10/24/28236-368501609_medium.mp4"
+    ],
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/sr_1797273339.mp4",
+    "story_url": "https://mwnwire.live/readiness/2026-12-09-a96a5b4c",
+    "article_url": "https://mwnwire.live/articles/arizona-flood-rescue-how-u-s-drivers-and-households-can-survive-e430c9.html?utm_source=fb_sr&utm_medium=reel_comment&utm_campaign=sr&utm_content=question_hook",
+    "title": "Arizona Flood Rescue: How U.S. Drivers and Households Can Survive Flash Floods",
+    "category": "Readiness",
+    "variant": "timeline_chronicle",
+    "hook": "Arizona Rescue Highlights Flash Flood Danger for U.S. Drivers",
+    "hook_narration": "Arizona firefighters just pulled two people and a dog from a vehicle trapped in a surging flash flood.",
+    "duration_sec": 41.14,
+    "pacing": "standard_news",
+    "outro_style": "household_impact",
+    "caption_style": "question_hook",
+    "comment_style": "binary_debate",
+    "video_variant": "timeline_chronicle",
+    "bgm_file": "tension_weather.mp3",
+    "bgm_source": "local",
+    "bgm_mood": "tension_weather",
+    "first_comment_text": "One foot of water can float your car, but many drivers still try to cross. Would you risk it to get home, or wait it out? See the full survival breakdown",
+    "linkless_trust_comment": true,
+    "has_link": false,
+    "link_skipped_warmup": true,
+    "video_state": "PUBLISHED",
+    "scheduled_publish_time": "",
+    "deferred_comment_status": "",
+    "deferred_comment_due_at": "",
+    "posted_at": "2026-12-14T18:37:50.518542+00:00"
   }
 ]
