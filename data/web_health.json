@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-14T20:11:21+07:00",
+  "updated_at": "2026-12-14T22:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 177,
+    "ttfb_ms": 131,
     "seo_score": 100,
-    "published_articles": 383,
-    "sitemap_urls": 379,
+    "published_articles": 384,
+    "sitemap_urls": 380,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 177
+        "ms": 131
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 175,
-        "detail": "379 URL"
+        "ms": 188,
+        "detail": "380 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 157
+        "ms": 92
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 199,
+        "ms": 120,
         "detail": "20 mục"
       },
       {
@@ -136,10 +136,10 @@
     {
       "date": "2026-12-14",
       "status_code": 200,
-      "ttfb_ms": 177,
+      "ttfb_ms": 131,
       "seo_score": 100,
-      "published_articles": 383,
-      "sitemap_urls": 379
+      "published_articles": 384,
+      "sitemap_urls": 380
     }
   ],
   "traffic": {
@@ -597,8 +597,8 @@
       },
       {
         "date": "2026-12-14",
-        "visits": 31,
-        "pageviews": 31
+        "visits": 37,
+        "pageviews": 37
       },
       {
         "date": "2026-12-15",
@@ -675,11 +675,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 171
+        "visits": 177
       },
       {
         "name": "Direct",
-        "visits": 80
+        "visits": 81
       },
       {
         "name": "Referral",
@@ -690,7 +690,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 80
+        "visits": 81
       },
       {
         "source": "www.facebook.com",
@@ -705,7 +705,7 @@
       {
         "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
-        "visits": 26
+        "visits": 32
       },
       {
         "source": "fb_agw",
@@ -755,7 +755,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 245
+        "visits": 252
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -771,7 +771,7 @@
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 72
+        "visits": 79
       },
       {
         "code": "SE",
@@ -828,7 +828,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 76,
+        "views": 77,
         "url": "https://mwnwire.live/"
       },
       {
@@ -840,7 +840,7 @@
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 17,
+        "views": 19,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -903,12 +903,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-14T20:11:39+07:00",
+    "updated_at": "2026-12-14T22:11:38+07:00",
     "summary": {
-      "total_views": 320,
-      "total_sessions": 292,
+      "total_views": 322,
+      "total_sessions": 294,
       "total_engaged_sessions": 126,
-      "avg_session_duration_sec": 35.31,
+      "avg_session_duration_sec": 35.13,
       "scroll_events": 101,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -1053,10 +1053,10 @@
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 24,
+        "sessions": 25,
         "engaged_sessions": 9,
-        "avg_duration_sec": 11.42,
-        "event_count": 98,
+        "avg_duration_sec": 11.31,
+        "event_count": 103,
         "conversions": 0,
         "custom_conversions": 4,
         "elesurvivor_clicks": 0,

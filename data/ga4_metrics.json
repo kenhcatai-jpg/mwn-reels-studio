@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-14T20:11:39+07:00",
+  "updated_at": "2026-12-14T22:11:38+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 320,
-    "total_sessions": 292,
+    "total_views": 322,
+    "total_sessions": 294,
     "total_engaged_sessions": 126,
-    "avg_session_duration_sec": 35.31,
+    "avg_session_duration_sec": 35.13,
     "scroll_events": 101,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -918,6 +918,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/hurricane-evacuation-go-bag-checklist-b789d5.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 8.59,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/is-the-federal-reserve-likely-to-raise-interest-rates-on-wednesd-580f83.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -1306,10 +1319,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 24,
+      "sessions": 25,
       "engaged_sessions": 9,
-      "avg_duration_sec": 11.42,
-      "event_count": 98,
+      "avg_duration_sec": 11.31,
+      "event_count": 103,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1535,10 +1548,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 38,
+      "sessions": 39,
       "engaged_sessions": 27,
-      "avg_duration_sec": 21.73,
-      "event_count": 177,
+      "avg_duration_sec": 21.39,
+      "event_count": 182,
       "conversions": 0
     },
     {
@@ -1589,10 +1602,10 @@
     {
       "source": "fb_mwnd",
       "medium": "reel_comment",
-      "sessions": 9,
+      "sessions": 10,
       "engaged_sessions": 3,
-      "avg_duration_sec": 11.63,
-      "event_count": 37,
+      "avg_duration_sec": 11.33,
+      "event_count": 42,
       "conversions": 0
     },
     {
