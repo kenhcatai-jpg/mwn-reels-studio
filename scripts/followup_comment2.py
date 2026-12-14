@@ -205,7 +205,7 @@ def _post_mcp(comp_key: str, name: str, arguments: dict) -> dict:
             "User-Agent": UA,
         },
     )
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read().decode("utf-8", errors="ignore")
     for line in raw.splitlines():
         if line.startswith("data: "):
@@ -415,13 +415,16 @@ def post_comment_with_fallback(comp_key: str, page_id: str, post: dict, message:
         for wait_s in (0, 20):
             if wait_s:
                 time.sleep(wait_s)
-            res = mcp_exec(
-                comp_key,
-                "FACEBOOK_CREATE_COMMENT",
-                {"page_id": page_id, "object_id": tid, "message": message},
-            )
-            if is_composio_success(res):
-                return True, tid
+            try:
+                res = mcp_exec(
+                    comp_key,
+                    "FACEBOOK_CREATE_COMMENT",
+                    {"page_id": page_id, "object_id": tid, "message": message},
+                )
+                if is_composio_success(res):
+                    return True, tid
+            except Exception as exc:
+                print(f"[C2 WARN] FACEBOOK_CREATE_COMMENT failed for tid={tid}: {type(exc).__name__}: {str(exc)[:140]}")
     return False, targets[0] if targets else ""
 
 

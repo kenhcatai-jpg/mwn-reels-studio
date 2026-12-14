@@ -265,7 +265,7 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
         "Accept": "application/json, text/event-stream",
         "User-Agent": UA,
     })
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read().decode("utf-8", errors="ignore")
     for line in raw.splitlines():
         if line.startswith("data: "):
@@ -617,13 +617,18 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
                 ch_key = resolve_composio_key(channels.get(ck, {}))
                 if not ch_key:
                     continue
-                r_res = mcp_exec(ch_key, "FACEBOOK_CREATE_COMMENT", {"object_id": bare_cid, "message": reply_txt})
-                ok = is_composio_success(r_res)
                 try:
-                    reply_id = str((r_res.get("data", {}).get("results") or [{}])[0].get("response", {}).get("data", {}).get("id") or "")
-                except Exception:
+                    r_res = mcp_exec(ch_key, "FACEBOOK_CREATE_COMMENT", {"object_id": bare_cid, "message": reply_txt})
+                    ok = is_composio_success(r_res)
+                    try:
+                        reply_id = str((r_res.get("data", {}).get("results") or [{}])[0].get("response", {}).get("data", {}).get("id") or "")
+                    except Exception:
+                        reply_id = ""
+                    print(f"[FB FALLBACK NESTED REPLY] {brand} bare_cid={bare_cid} -> ok={ok} reply_id={reply_id}")
+                except Exception as ce:
+                    ok = False
                     reply_id = ""
-                print(f"[FB FALLBACK NESTED REPLY] {brand} bare_cid={bare_cid} -> ok={ok} reply_id={reply_id}")
+                    print(f"[FB FALLBACK NESTED REPLY WARN] {brand} bare_cid={bare_cid}: {str(ce)[:140]}")
         if ok:
             mark_seen(cid, {
                 "platform": "facebook",

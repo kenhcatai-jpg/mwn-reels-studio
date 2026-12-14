@@ -138,7 +138,7 @@ def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
         "Accept": "application/json, text/event-stream",
         "User-Agent": UA,
     })
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=180) as r:
         raw = r.read().decode("utf-8", errors="ignore")
     for line in raw.splitlines():
         if line.startswith("data: "):
