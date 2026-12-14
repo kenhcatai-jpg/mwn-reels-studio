@@ -462,18 +462,33 @@ def _dl_one(url: str, dest: Path, label: str) -> Path | None:
     return None
 
 
+def _prioritize_broll_urls(
+    ordered_urls: list[tuple[str, str]],
+    excl: set[str],
+    excl_first: set[str],
+) -> tuple[list[tuple[str, str]], int, int, int]:
+    all_excl = excl | excl_first
+    tier1 = [(u, lbl) for u, lbl in ordered_urls if u not in all_excl]
+    tier2 = [(u, lbl) for u, lbl in ordered_urls if u in excl and u not in excl_first]
+    tier3 = [(u, lbl) for u, lbl in ordered_urls if u in excl_first]
+    return tier1 + tier2 + tier3, len(tier1), len(tier2), len(tier3)
+
+
 def download_broll(
     channel: str,
     headline: str,
     out_path: Path,
     count: int = 1,
     exclude_urls: set[str] | None = None,
+    exclude_first_urls: set[str] | None = None,
     meta_out: Path | None = None,
 ) -> list[Path]:
     gen_q, nasa_q = build_queries(headline, channel)
     saved: list[Path] = []
     chosen_urls: list[str] = []
-    excl = exclude_urls or set()
+    excl = set(exclude_urls or ())
+    excl_first = set(exclude_first_urls or ())
+    all_excl = excl | excl_first
 
     dvids_cands = search_dvids_candidates(gen_q) if _is_military_rescue_topic(headline, channel) else []
     ia_cands = search_internet_archive_candidates(gen_q) if (_is_us_gov_topic(headline, channel) or _is_military_rescue_topic(headline, channel)) else []
@@ -496,7 +511,12 @@ def download_broll(
         if c["url"] not in {u for u, _ in ordered_urls}:
             ordered_urls.append((c["url"], c["source"]))
     if candidates:
-        best = pick_best_with_ai_vision(headline, candidates)
+        vision_pool = (
+            [c for c in candidates if c["url"] not in all_excl]
+            or [c for c in candidates if c["url"] not in excl_first]
+            or candidates
+        )
+        best = pick_best_with_ai_vision(headline, vision_pool)
         if best["url"] not in {u for u, _ in ordered_urls}:
             ordered_urls.append((best["url"], best["source"]))
         rest = [c for c in candidates if c["url"] != best["url"]]
@@ -504,22 +524,23 @@ def download_broll(
         for c in rest:
             if c["url"] not in {u for u, _ in ordered_urls}:
                 ordered_urls.append((c["url"], c["source"]))
-    if len(saved) + len(ordered_urls) < count:
+    fresh_count = sum(1 for u, _ in ordered_urls if u not in all_excl)
+    if len(saved) + fresh_count < count:
         sec_q = "city aerial traffic night" if channel not in ("sd", "sr", "hg") else "storm clouds lightning dark"
         sec_cands = search_pexels_candidates(sec_q) + search_pixabay_candidates(sec_q) + search_coverr_candidates(sec_q)
         random.shuffle(sec_cands)
         for c in sec_cands:
             if c["url"] not in {u for u, _ in ordered_urls}:
                 ordered_urls.append((c["url"], c["source"]))
-    if len(saved) + len(ordered_urls) < count:
+    fresh_count = sum(1 for u, _ in ordered_urls if u not in all_excl)
+    if len(saved) + fresh_count < count:
         nasa_url = search_nasa(nasa_q) or random.choice(VERIFIED_FALLBACKS[channel])
         if nasa_url not in {u for u, _ in ordered_urls}:
             ordered_urls.append((nasa_url, "nasa"))
 
-    if excl:
-        filtered = [(u, lbl) for u, lbl in ordered_urls if u not in excl]
-        if len(filtered) + len(saved) >= count:
-            ordered_urls = filtered
+    if all_excl:
+        ordered_urls, n_t1, n_t2, n_t3 = _prioritize_broll_urls(ordered_urls, excl, excl_first)
+        print(f"[BROLL FILTER] fresh={n_t1} soft_excl={n_t2} hard_first_excl={n_t3}")
 
     use_noaa = (
         count >= 2
@@ -567,6 +588,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--exclude-urls", type=Path, default=None)
+    ap.add_argument("--exclude-first-urls", type=Path, default=None)
     ap.add_argument("--meta-out", type=Path, default=None)
     args = ap.parse_args()
     excl_set: set[str] = set()
@@ -577,4 +599,20 @@ if __name__ == "__main__":
                 excl_set = {str(u) for u in raw_excl if u}
         except Exception:
             pass
-    download_broll(args.channel, args.headline, args.out, count=max(1, args.count), exclude_urls=excl_set, meta_out=args.meta_out)
+    excl_first_set: set[str] = set()
+    if args.exclude_first_urls and args.exclude_first_urls.exists():
+        try:
+            raw_first = json.loads(args.exclude_first_urls.read_text(encoding="utf-8"))
+            if isinstance(raw_first, list):
+                excl_first_set = {str(u) for u in raw_first if u}
+        except Exception:
+            pass
+    download_broll(
+        args.channel,
+        args.headline,
+        args.out,
+        count=max(1, args.count),
+        exclude_urls=excl_set,
+        exclude_first_urls=excl_first_set,
+        meta_out=args.meta_out,
+    )

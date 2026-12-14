@@ -1216,6 +1216,144 @@ def pick_comment_style(ch_strat: dict) -> tuple[str, str]:
     return chosen, COMMENT_STYLE_OPTIONS[chosen][2]
 
 
+_FEED_STOPWORDS = frozenset({
+    "this", "that", "with", "from", "have", "will", "what", "when", "your",
+    "about", "after", "into", "over", "says", "said", "more", "than", "they",
+    "their", "been", "were", "could", "would", "should", "here", "there",
+})
+
+
+def fetch_recent_page_feed_texts(comp_key: str, page_id: str, limit: int = 15) -> list[str]:
+    if not comp_key or not page_id:
+        return []
+    try:
+        gp = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": page_id, "limit": limit})
+        gtxt = gp.get("result", {}).get("content", [{}])[0].get("text", "")
+        gposts = json.loads(gtxt)["data"]["results"][0]["response"]["data"].get("data", [])
+        texts: list[str] = []
+        for item in gposts:
+            if not isinstance(item, dict):
+                continue
+            for k in ("message", "story"):
+                val = str(item.get(k) or "").strip()
+                if val:
+                    texts.append(val)
+        return texts
+    except Exception as exc:
+        print(f"  [LIVE FEED WARN] Could not fetch recent posts for page {page_id}: {exc}")
+        return []
+
+
+def is_in_live_page_feed(title: str, feed_texts: list[str]) -> bool:
+    norm_title = normalize_title(title)
+    if len(norm_title) < 12 or not feed_texts:
+        return False
+    title_words = {
+        w for w in norm_title.split()
+        if len(w) >= 4 and w not in _FEED_STOPWORDS
+    }
+    for msg in feed_texts:
+        norm_msg = normalize_title(msg)
+        if not norm_msg:
+            continue
+        if len(norm_title) >= 18 and norm_title in norm_msg:
+            return True
+        if len(title_words) >= 4:
+            msg_words = {
+                w for w in norm_msg.split()
+                if len(w) >= 4 and w not in _FEED_STOPWORDS
+            }
+            if msg_words:
+                overlap = len(title_words & msg_words) / len(title_words)
+                if overlap >= 0.70 or (len(title_words) >= 6 and overlap >= 0.65):
+                    return True
+    return False
+
+
+def commit_and_push_posted_log_ci(posted_path: Path, extra_paths: list[Path] | None = None) -> None:
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    try:
+        import shutil
+        subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=False)
+        subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=False)
+        targets = [posted_path] + [p for p in (extra_paths or []) if p and p.exists()]
+        rel_files = []
+        backup_dir = Path("/tmp/local_json_backup_inc")
+        shutil.rmtree(backup_dir, ignore_errors=True)
+        for p in targets:
+            if not p.exists():
+                continue
+            rel = str(p).replace("\\", "/")
+            rel_files.append(rel)
+            dst = backup_dir / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, dst)
+            subprocess.run(["git", "add", rel], check=False)
+        if not rel_files:
+            return
+        diff_res = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)
+        if diff_res.returncode == 0:
+            return
+        msg = f"chore(reels): incremental log after publish ({datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')})"
+        subprocess.run(["git", "commit", "-m", msg], check=True)
+        for attempt in range(1, 4):
+            pull_res = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], check=False)
+            if pull_res.returncode == 0:
+                push_res = subprocess.run(["git", "push", "origin", "main"], check=False)
+                if push_res.returncode == 0:
+                    print(f"  [LOG PUSH OK] Incrementally pushed {', '.join(rel_files)} to origin/main")
+                    return
+            subprocess.run(["git", "rebase", "--abort"], check=False, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "fetch", "origin", "main"], check=False)
+            subprocess.run(["git", "reset", "--hard", "origin/main"], check=False)
+            subprocess.run(["python3", "scripts/merge_json_logs.py", str(backup_dir), *rel_files], check=False)
+            for rel in rel_files:
+                if Path(rel).exists():
+                    subprocess.run(["git", "add", rel], check=False)
+            if subprocess.run(["git", "diff", "--cached", "--quiet"], check=False).returncode != 0:
+                subprocess.run(["git", "commit", "-m", msg], check=False)
+            if subprocess.run(["git", "push", "origin", "main"], check=False).returncode == 0:
+                print(f"  [LOG PUSH OK] Merged & incrementally pushed {', '.join(rel_files)} to origin/main")
+                return
+            time.sleep(attempt * 3)
+        print("  [LOG PUSH WARN] Incremental push did not complete; workflow final step will retry.")
+    except Exception as exc:
+        print(f"  [LOG PUSH WARN] Incremental commit/push skipped: {exc}")
+
+
+def build_broll_exclusions(
+    all_posted: list[dict],
+    channel_key: str,
+    recent_posts_limit: int = 50,
+    same_channel_first_limit: int = 15,
+) -> tuple[list[str], list[str]]:
+    sorted_posted = sorted(all_posted, key=lambda p: str(p.get("posted_at") or ""))
+    same_ch_posts = [
+        p for p in sorted_posted
+        if p.get("channel") == channel_key and (p.get("broll_urls") or [])
+    ]
+    excl_first = list(dict.fromkeys(
+        str(p["broll_urls"][0]).strip()
+        for p in same_ch_posts[-same_channel_first_limit:]
+        if p["broll_urls"][0] and str(p["broll_urls"][0]).strip()
+    ))
+    recent_posts = [p for p in sorted_posted if (p.get("broll_urls") or [])][-recent_posts_limit:]
+    excl_all_list: list[str] = []
+    seen: set[str] = set()
+    for p in recent_posts:
+        for u in (p.get("broll_urls") or []):
+            us = str(u or "").strip()
+            if us and us not in seen:
+                seen.add(us)
+                excl_all_list.append(us)
+    for u in excl_first:
+        if u not in seen:
+            seen.add(u)
+            excl_all_list.append(u)
+    return excl_all_list, excl_first
+
+
 def post_first_comment(comp_key: str, ck: str, page_id: str, pid: str, cmsg: str, orig_delay: int, posted: list, posted_path: Path):
     target_obj_id = pid
     try:
@@ -1726,6 +1864,13 @@ def main():
                     break
                 time.sleep(min(20.0, rem_sleep))
         try:
+            live_feed_texts = (
+                fetch_recent_page_feed_texts(ch_comp_key, live_pid, limit=15)
+                if (not args.dry_run and ch_comp_key and live_pid)
+                else []
+            )
+            if live_feed_texts:
+                print(f"[{ck.upper()}] [LIVE FEED] Loaded {len(live_feed_texts)} recent feed texts for duplicate check")
             ch_strat = get_channel_strategy(strategy, ck)
             ch_q = ai_queue.get(ck, [])
             q_item = None
@@ -1750,6 +1895,11 @@ def main():
                 )
                 if dup_ok:
                     print(f"[{ck.upper()}] [SKIP AI_QUEUE] {c_title[:60]} ({dup_reason})")
+                    if args.dry_run:
+                        break
+                    continue
+                if is_in_live_page_feed(c_title, live_feed_texts):
+                    print(f"[{ck.upper()}] [SKIP AI_QUEUE LIVE FEED] {c_title[:60]}")
                     if args.dry_run:
                         break
                     continue
@@ -1831,7 +1981,9 @@ def main():
                 blocked_titles = same_cluster_titles | other_cluster_72h_titles | used_titles_this_run
                 base_pool = [
                     a for a in safe_eligible
-                    if a["url"] not in blocked_urls and normalize_title(a.get("title", "")) not in blocked_titles
+                    if a["url"] not in blocked_urls
+                    and normalize_title(a.get("title", "")) not in blocked_titles
+                    and not is_in_live_page_feed(a.get("title", ""), live_feed_texts)
                 ]
                 base_pool.sort(key=lambda a: 1 if a["url"] in other_cluster_all_urls else 0)
                 if not base_pool:
@@ -1979,14 +2131,14 @@ def main():
             broll_base = out_dir / f"{ck}_broll.mp4"
             for old_c in out_dir.glob(f"{ck}_broll_*.mp4"):
                 old_c.unlink(missing_ok=True)
-            other_broll_urls = []
-            for p in all_posted:
-                p_grp = channels.get(p.get("channel", ""), {}).get("dedup_group", "cluster1")
-                if p_grp != ch.get("dedup_group", "cluster1"):
-                    other_broll_urls.extend(p.get("broll_urls") or [])
+            excl_all_broll, excl_first_broll = build_broll_exclusions(
+                all_posted, ck, recent_posts_limit=50, same_channel_first_limit=15
+            )
             excl_broll_path = out_dir / f"{ck}_exclude_broll.json"
+            excl_first_broll_path = out_dir / f"{ck}_exclude_first_broll.json"
             meta_broll_path = out_dir / f"{ck}_chosen_broll.json"
-            excl_broll_path.write_text(json.dumps(other_broll_urls[-80:]), encoding="utf-8")
+            excl_broll_path.write_text(json.dumps(excl_all_broll), encoding="utf-8")
+            excl_first_broll_path.write_text(json.dumps(excl_first_broll), encoding="utf-8")
             subprocess.run([
                 "python3", "scripts/fetch_broll.py",
                 "--channel", ck,
@@ -1994,6 +2146,7 @@ def main():
                 "--out", str(broll_base),
                 "--count", "6",
                 "--exclude-urls", str(excl_broll_path),
+                "--exclude-first-urls", str(excl_first_broll_path),
                 "--meta-out", str(meta_broll_path),
             ], check=False)
             chosen_broll_urls = _load_json_safe(meta_broll_path, [])
@@ -2160,7 +2313,7 @@ def main():
                         or story.get("title")
                         or ""
                     ).strip()
-                    posted.append({
+                    new_post_rec = {
                         "channel": ck, "page_id": live_pid, "post_id": post_id,
                         "account_group": ch.get("account_group", "acc1"),
                         "broll_urls": chosen_broll_urls,
@@ -2186,9 +2339,12 @@ def main():
                         "deferred_comment_status": "pending" if (sched_ts is not None and clean_comment) else "",
                         "deferred_comment_due_at": deferred_due_at,
                         "posted_at": datetime.now(timezone.utc).isoformat()
-                    })
+                    }
+                    posted.append(new_post_rec)
+                    all_posted.append(new_post_rec)
                     posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
                     posted_path.write_text(json.dumps(posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    commit_and_push_posted_log_ci(posted_path, [queue_path])
                 else:
                     print(f"  [PUBLISH FAILED] {ck.upper()} returned empty post_id; skipping posted_reels.json log")
 
