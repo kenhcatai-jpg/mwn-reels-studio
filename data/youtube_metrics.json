@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T01:55:49+07:00",
+  "updated_at": "2026-12-14T08:25:20+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -28,11 +28,11 @@
     "subscribers_total": 1,
     "subscribers_gained_28d": 1,
     "subscribers_lost_28d": 0,
-    "views_28d": 544,
-    "watch_hours_28d": 0.13,
-    "watch_minutes_28d": 8,
-    "avg_view_duration_sec_28d": 123,
-    "avg_view_percentage_28d": 81.48,
+    "views_28d": 552,
+    "watch_hours_28d": 1.52,
+    "watch_minutes_28d": 91,
+    "avg_view_duration_sec_28d": 25,
+    "avg_view_percentage_28d": 68.8,
     "likes_28d": 3,
     "comments_28d": 0,
     "web_visits_28d": 0,
@@ -43,12 +43,6 @@
     "alerts_pageviews_28d": 0
   },
   "daily_28d": [
-    {
-      "date": "2026-11-15",
-      "views": 0,
-      "watch_hours": 0.0,
-      "subscribers_gained": 0
-    },
     {
       "date": "2026-11-16",
       "views": 0,
@@ -198,6 +192,12 @@
       "views": 1,
       "watch_hours": 0.02,
       "subscribers_gained": 0
+    },
+    {
+      "date": "2026-12-11",
+      "views": 493,
+      "watch_hours": 1.38,
+      "subscribers_gained": 0
     }
   ],
   "videos": [
@@ -217,7 +217,7 @@
       "utm_campaign": "sh002_ep002_ai_grid_bills",
       "impressions": null,
       "ctr_pct": null,
-      "views": 28,
+      "views": 36,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
@@ -246,10 +246,10 @@
       "impressions": null,
       "ctr_pct": null,
       "views": 513,
-      "watch_hours": 0.0,
-      "avg_view_duration_sec": 0,
-      "avg_view_percentage": 0.0,
-      "retention_30s_pct": null,
+      "watch_hours": 1.38,
+      "avg_view_duration_sec": 23,
+      "avg_view_percentage": 67.66,
+      "retention_30s_pct": 60.7,
       "likes": 3,
       "comments": 0,
       "subscribers_gained": 0,
@@ -342,11 +342,11 @@
         "subscribers_total": 1,
         "subscribers_gained_28d": 1,
         "subscribers_lost_28d": 0,
-        "views_28d": 544,
-        "watch_hours_28d": 0.13,
-        "watch_minutes_28d": 8,
-        "avg_view_duration_sec_28d": 123,
-        "avg_view_percentage_28d": 81.48,
+        "views_28d": 552,
+        "watch_hours_28d": 1.52,
+        "watch_minutes_28d": 91,
+        "avg_view_duration_sec_28d": 25,
+        "avg_view_percentage_28d": 68.8,
         "likes_28d": 3,
         "comments_28d": 0,
         "web_visits_28d": 0,
@@ -357,12 +357,6 @@
         "alerts_pageviews_28d": 0
       },
       "daily_28d": [
-        {
-          "date": "2026-11-15",
-          "views": 0,
-          "watch_hours": 0.0,
-          "subscribers_gained": 0
-        },
         {
           "date": "2026-11-16",
           "views": 0,
@@ -512,6 +506,12 @@
           "views": 1,
           "watch_hours": 0.02,
           "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-11",
+          "views": 493,
+          "watch_hours": 1.38,
+          "subscribers_gained": 0
         }
       ],
       "videos": [
@@ -531,7 +531,7 @@
           "utm_campaign": "sh002_ep002_ai_grid_bills",
           "impressions": null,
           "ctr_pct": null,
-          "views": 28,
+          "views": 36,
           "watch_hours": 0.0,
           "avg_view_duration_sec": 0,
           "avg_view_percentage": 0.0,
@@ -560,10 +560,10 @@
           "impressions": null,
           "ctr_pct": null,
           "views": 513,
-          "watch_hours": 0.0,
-          "avg_view_duration_sec": 0,
-          "avg_view_percentage": 0.0,
-          "retention_30s_pct": null,
+          "watch_hours": 1.38,
+          "avg_view_duration_sec": 23,
+          "avg_view_percentage": 67.66,
+          "retention_30s_pct": 60.7,
           "likes": 3,
           "comments": 0,
           "subscribers_gained": 0,
@@ -656,12 +656,12 @@
         "subscribers_total": 0,
         "subscribers_gained_28d": 0,
         "subscribers_lost_28d": 0,
-        "views_28d": 0,
+        "views_28d": 12,
         "watch_hours_28d": 0.0,
         "watch_minutes_28d": 0,
         "avg_view_duration_sec_28d": 0,
         "avg_view_percentage_28d": 0.0,
-        "likes_28d": 0,
+        "likes_28d": 1,
         "comments_28d": 0,
         "web_visits_28d": 0,
         "web_users_28d": 0,
@@ -673,6 +673,23 @@
       "daily_28d": [],
       "videos": [
         {
+          "video_id": "qTn8WCcfupY",
+          "episode": "2026-12-14_FW_EP02_Nvidia_Europe_Chip_War",
+          "format": "9:16",
+          "published_at": "2026-12-14T00:14:33.657812+00:00",
+          "title": "Why the Nvidia Scandal Just Put Europe in a $7.6B Trap #Shorts",
+          "watch_url": "https://youtu.be/qTn8WCcfupY",
+          "privacy_status": "public",
+          "duration_seconds": 48.0,
+          "utm_campaign": "folded_world",
+          "views": 8,
+          "likes": 1,
+          "comments": 0,
+          "web_visits": 0,
+          "web_users": 0,
+          "alerts_visits": 0
+        },
+        {
           "video_id": "hmU5ABOmx7M",
           "episode": "2026-12-14_FW_EP01_SpaceX_Tesla_Collapse",
           "format": "9:16",
@@ -682,7 +699,7 @@
           "privacy_status": "public",
           "duration_seconds": 46.0,
           "utm_campaign": "folded_world",
-          "views": 0,
+          "views": 4,
           "likes": 0,
           "comments": 0,
           "web_visits": 0,
