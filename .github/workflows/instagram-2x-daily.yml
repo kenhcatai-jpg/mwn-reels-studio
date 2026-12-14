@@ -14,6 +14,11 @@ on:
         type: boolean
         default: false
         required: false
+      test_cover_url:
+        description: "Test creating an unpublished Reel container with cover_url (does not publish)"
+        type: string
+        default: ""
+        required: false
 
 concurrency:
   group: mwn-instagram
@@ -42,13 +47,17 @@ jobs:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          ARGS=""
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
-          elif [ "${{ inputs.immediate }}" = "true" ]; then
-            ARGS="$ARGS --no-jitter"
+          if [ -n "${{ inputs.test_cover_url }}" ]; then
+            python3 scripts/post_instagram.py --test-cover-url "${{ inputs.test_cover_url }}"
+          else
+            ARGS=""
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              ARGS="$ARGS --dry-run"
+            elif [ "${{ inputs.immediate }}" = "true" ]; then
+              ARGS="$ARGS --no-jitter"
+            fi
+            python3 scripts/post_instagram.py $ARGS
           fi
-          python3 scripts/post_instagram.py $ARGS
       - name: Commit updated Instagram post log
         run: |
           git config user.name "github-actions[bot]"

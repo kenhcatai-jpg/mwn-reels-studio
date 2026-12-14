@@ -871,6 +871,11 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="Verify Composio @mwnwire and preview Reel without publishing")
     ap.add_argument("--no-jitter", action="store_true", help="Skip 1-12 min random jitter")
     ap.add_argument("--max-per-run", type=int, default=1, help="Max Reels to publish in this run (capped by IG_MAX_PER_DAY)")
+    ap.add_argument(
+        "--test-cover-url",
+        default="",
+        help="Create an unpublished Reels container with cover_url and wait for FINISHED (does not publish)",
+    )
     args = ap.parse_args()
 
     comp_key = (os.environ.get("IG_COMPOSIO_API_KEY") or os.environ.get("COMPOSIO_API_KEY") or "").strip()
@@ -906,6 +911,72 @@ def main():
                 folded_world_episodes = [x for x in loaded if isinstance(x, dict)]
         except Exception as exc:
             print(f"[IG WARN] Could not load {FOLDED_WORLD_EPISODES_PATH}: {exc}")
+
+    if args.test_cover_url:
+        if not comp_key:
+            raise RuntimeError("COMPOSIO_API_KEY is missing")
+        account_id, ig_user_id, username = resolve_instagram_account(comp_key)
+        print(f"[IG TEST-COVER] Composio connected: account={account_id} | username=@{username} | ig_user_id={ig_user_id}")
+        test_cover_url = args.test_cover_url.strip()
+        v = validate_cover_url(test_cover_url)
+        print(f"[IG TEST-COVER] validate_cover_url={json.dumps(v, ensure_ascii=False)}")
+        if not v.get("ok"):
+            raise RuntimeError(f"cover_url failed validation: {v}")
+        test_video_url = ""
+        for ep in reversed(folded_world_episodes):
+            vurl = str(ep.get("fb_video_url") or "").strip()
+            if vurl.startswith("http") and check_url_reachable(vurl):
+                test_video_url = vurl
+                break
+        if not test_video_url:
+            raise RuntimeError("No reachable Folded World video_url found in data/folded_world_episodes.json")
+        media_payload = build_reel_media_payload(
+            ig_user_id,
+            test_video_url,
+            "Cover URL container verification test (unpublished)",
+            cover_url=test_cover_url,
+        )
+        print(f"[IG TEST-COVER] media_payload={json.dumps(media_payload, ensure_ascii=False)}")
+        create_resp = mcp_exec(
+            comp_key,
+            "INSTAGRAM_POST_IG_USER_MEDIA",
+            media_payload,
+            account=account_id,
+            timeout=120,
+        )
+        ok, cdata, err = extract_tool_result(create_resp)
+        if not ok:
+            raise RuntimeError(f"INSTAGRAM_POST_IG_USER_MEDIA failed: {err}")
+        creation_id = str(cdata.get("id") or cdata.get("creation_id") or "")
+        if not creation_id:
+            raise RuntimeError(f"Missing creation_id in response: {json.dumps(cdata)[:400]}")
+        print(f"[IG TEST-COVER] Container created: creation_id={creation_id}")
+        deadline = time.time() + 180
+        final_status = ""
+        while time.time() < deadline:
+            time.sleep(8)
+            st_resp = mcp_exec(
+                comp_key,
+                "INSTAGRAM_GET_POST_STATUS",
+                {"creation_id": creation_id},
+                account=account_id,
+                timeout=60,
+            )
+            sok, sdata, serr = extract_tool_result(st_resp)
+            if not sok:
+                print(f"[IG TEST-COVER WARN] Status check warning: {serr[:180]}")
+                continue
+            status_code = str(sdata.get("status_code") or "").upper()
+            print(f"[IG TEST-COVER] Container status: {status_code or 'UNKNOWN'}")
+            if status_code == "FINISHED":
+                final_status = status_code
+                break
+            if status_code in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"Container failed with status={status_code}: {json.dumps(sdata)[:300]}")
+        if final_status != "FINISHED":
+            raise RuntimeError(f"Container did not reach FINISHED within 180s (creation_id={creation_id})")
+        print("[IG TEST-COVER] SUCCESS: container reached FINISHED with cover_url. Skipping publish (no post made to @mwnwire).")
+        return
 
     now_utc = datetime.now(timezone.utc)
     today_count = count_today_vn(ig_posted, now_utc)
