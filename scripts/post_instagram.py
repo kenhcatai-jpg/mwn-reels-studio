@@ -474,7 +474,7 @@ def select_candidates(
             "score": 300.0,
         })
 
-    assets_by_name = {a.get("name"): a for a in assets if a.get("name")}
+    return priority0
     priority1: list[dict] = []
 
     for item in reversed(ig_source_queue or []):
@@ -852,7 +852,7 @@ def main():
         print("[IG DRY-RUN] COMPOSIO_API_KEY not set; skipping Composio auth check.")
 
     learning_ctx = load_ig_learning_context()
-    assets = fetch_release_assets()
+    assets: list[dict] = []
     candidates = select_candidates(
         ig_posted,
         posted_reels,
@@ -862,7 +862,7 @@ def main():
         folded_world_episodes=folded_world_episodes,
     )
     if not candidates:
-        print("[IG] No eligible new Reels found from Priority 0 (folded_world_episodes), Priority 1 (ig_source_queue), or Priority 2 (mwn/am/sr/ed).")
+        print("[IG] No eligible new Folded World episodes found in data/folded_world_episodes.json. Exiting cleanly.")
         return
 
     target_count = min(max(1, args.max_per_run), remaining if remaining > 0 else 1, len(candidates))
