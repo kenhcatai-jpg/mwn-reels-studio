@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T07:27:12+07:00",
+  "updated_at": "2026-12-14T15:29:01+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,10 +10,10 @@
       "days": 7,
       "start_date": "2026-12-07",
       "end_date": "2026-12-14",
-      "clicks": 32,
-      "impressions": 1063,
-      "ctr": 3.01,
-      "position": 8.5,
+      "clicks": 36,
+      "impressions": 1237,
+      "ctr": 2.91,
+      "position": 9.2,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -44,37 +44,37 @@
           "position": 41.0
         },
         {
-          "query": "ai race",
+          "query": "a.i. race creates leaves rest world",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 133.0
+          "position": 9.0
         }
       ],
       "top_pages": [
         {
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-          "clicks": 21,
-          "impressions": 258,
-          "ctr": 8.14,
-          "position": 4.5
+          "clicks": 25,
+          "impressions": 310,
+          "ctr": 8.06,
+          "position": 4.7
         },
         {
           "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
           "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
           "clicks": 2,
-          "impressions": 6,
-          "ctr": 33.33,
-          "position": 16.7
+          "impressions": 8,
+          "ctr": 25.0,
+          "position": 20.9
         },
         {
           "page": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "clicks": 2,
-          "impressions": 65,
-          "ctr": 3.08,
-          "position": 6.2
+          "impressions": 68,
+          "ctr": 2.94,
+          "position": 6.6
         },
         {
           "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
@@ -88,8 +88,8 @@
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
-          "impressions": 39,
-          "ctr": 2.56,
+          "impressions": 47,
+          "ctr": 2.13,
           "position": 8.9
         }
       ]
@@ -98,10 +98,10 @@
       "days": 28,
       "start_date": "2026-11-16",
       "end_date": "2026-12-14",
-      "clicks": 32,
-      "impressions": 1078,
-      "ctr": 2.97,
-      "position": 8.6,
+      "clicks": 36,
+      "impressions": 1252,
+      "ctr": 2.88,
+      "position": 9.3,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -132,37 +132,37 @@
           "position": 41.0
         },
         {
-          "query": "ai race",
+          "query": "a.i. race creates leaves rest world",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 133.0
+          "position": 9.0
         }
       ],
       "top_pages": [
         {
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-          "clicks": 21,
-          "impressions": 258,
-          "ctr": 8.14,
-          "position": 4.5
+          "clicks": 25,
+          "impressions": 310,
+          "ctr": 8.06,
+          "position": 4.7
         },
         {
           "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
           "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
           "clicks": 2,
-          "impressions": 6,
-          "ctr": 33.33,
-          "position": 16.7
+          "impressions": 8,
+          "ctr": 25.0,
+          "position": 20.9
         },
         {
           "page": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "clicks": 2,
-          "impressions": 65,
-          "ctr": 3.08,
-          "position": 6.2
+          "impressions": 68,
+          "ctr": 2.94,
+          "position": 6.6
         },
         {
           "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
@@ -176,8 +176,8 @@
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
-          "impressions": 39,
-          "ctr": 2.56,
+          "impressions": 47,
+          "ctr": 2.13,
           "position": 8.9
         }
       ]

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T07:27:08+07:00",
+  "updated_at": "2026-12-14T15:28:59+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -8,7 +8,7 @@
     "Business": 1.15,
     "US & Canada": 1.6,
     "Innovation": 1.21,
-    "World": 1.52,
+    "World": 1.55,
     "Culture": 0.93,
     "Sport": 0.91
   },
@@ -24,12 +24,12 @@
     },
     {
       "category": "World",
-      "weight": 1.52,
-      "sessions": 63,
-      "engaged_sessions": 38,
-      "avg_duration_sec": 57.1,
+      "weight": 1.55,
+      "sessions": 67,
+      "engaged_sessions": 41,
+      "avg_duration_sec": 54.3,
       "conversions": 4,
-      "score": 192.15
+      "score": 202.98
     },
     {
       "category": "Innovation",
@@ -95,17 +95,17 @@
     "facebook": 135,
     "bluesky": 0,
     "youtube": 21,
-    "search": 41
+    "search": 42
   },
   "top_pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
       "category": "World",
-      "sessions": 44,
-      "engaged_sessions": 30,
-      "avg_duration_sec": 75.5,
+      "sessions": 45,
+      "engaged_sessions": 31,
+      "avg_duration_sec": 73.9,
       "conversions": 4,
-      "score": 153.76
+      "score": 155.73
     },
     {
       "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
