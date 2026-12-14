@@ -908,6 +908,47 @@
     "scheduled_publish_time": "",
     "deferred_comment_status": "",
     "deferred_comment_due_at": "",
-    "posted_at": "2026-12-14T14:36:33.863132+00:00"
+    "posted_at": "2026-12-14T14:36:33.863132+00:00",
+    "composite_id": "1514664931722380_122114460063555376"
+  },
+  {
+    "channel": "am",
+    "page_id": "1523656500824745",
+    "post_id": "1718535336311332",
+    "account_group": "acc2",
+    "broll_urls": [
+      "https://cdn.pixabay.com/video/2021/12/04/99704-654636728_medium.mp4",
+      "https://cdn.pixabay.com/video/2019/02/01/21118-315137091_medium.mp4",
+      "https://images-assets.nasa.gov/video/GSFC_20181210_BlackMarble_m12616_PuertoRico/GSFC_20181210_BlackMarble_m12616_PuertoRico~mobile.mp4",
+      "https://cdn.pixabay.com/video/2019/06/08/24266-341474084_medium.mp4",
+      "https://cdn.pixabay.com/video/2020/02/25/32859-394513925_medium.mp4",
+      "https://cdn.pixabay.com/video/2018/11/12/19309-300877493_medium.mp4"
+    ],
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/am_1797259745.mp4",
+    "story_url": "https://www.nytimes.com/2026/12/11/world/americas/us-cuba-blockade.html",
+    "article_url": "https://mwnwire.live/articles/what-to-know-about-the-u-s-blockade-of-cuba-b85993.html?utm_source=fb_am&utm_medium=reel_comment&utm_campaign=am&utm_content=question_hook",
+    "title": "What to Know About the U.S. Blockade of Cuba",
+    "category": "Business",
+    "variant": "versus_conflict",
+    "hook": "U.S. Oil Blockade Triggers Cuba Energy Crisis",
+    "hook_narration": "The U.S. just severed oil imports to Cuba for nearly a year, triggering a massive energy collapse on the island.",
+    "duration_sec": 41.18,
+    "pacing": "standard_news",
+    "outro_style": "debate_cliffhanger",
+    "caption_style": "question_hook",
+    "comment_style": "binary_debate",
+    "video_variant": "versus_conflict",
+    "bgm_file": "tech_economy.mp3",
+    "bgm_source": "local",
+    "bgm_mood": "tech_economy",
+    "first_comment_text": "With shipping firms fleeing the region to avoid federal fines, can Cuba's economy survive another year without fuel? See the full breakdown here: https://mwnwire.live/articles/what-to-know-about-the-u-s-blockade-of-cuba-b85993.html?utm_source=fb_am&utm_medium=reel_comment&utm_campaign=am&utm_content=question_hook",
+    "linkless_trust_comment": false,
+    "has_link": true,
+    "link_skipped_warmup": false,
+    "video_state": "PUBLISHED",
+    "scheduled_publish_time": "",
+    "deferred_comment_status": "",
+    "deferred_comment_due_at": "",
+    "posted_at": "2026-12-14T14:50:57.334127+00:00"
   }
 ]
