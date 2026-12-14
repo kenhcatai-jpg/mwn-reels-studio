@@ -70,6 +70,7 @@ def empty_ga4_payload(status: str = "not_configured", error: str | None = None, 
             "install_clicks": 0,
             "app_installed": 0,
             "return_sessions": 0,
+            "standalone_opens": 0,
             "top_articles": [],
             "by_category": {},
             "by_desk": {},
@@ -241,6 +242,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
         domain_ele_by_path: dict[str, int] = {}
         gen_lead_by_path: dict[str, int] = {}
         nl_signup_by_path: dict[str, int] = {}
+        pwa_standalone_open_from_pages = 0
 
         req_events = RunReportRequest(
             property=prop_name,
@@ -286,6 +288,8 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 entry["pwa_install_clicks"] += ev_count
             elif ev_name == "pwa_app_installed":
                 entry["pwa_app_installed"] += ev_count
+            elif ev_name == "pwa_standalone_open":
+                pwa_standalone_open_from_pages += ev_count
 
         # 1C. Optional outbound linkDomain breakdown for elesurvivor.com
         try:
@@ -424,6 +428,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 utm_channels[ch]["avg_duration_sec"] = round(sum(d * s for d, s in pairs) / tot_s, 2)
 
         # 2B. Custom conversion events per sessionSource (elesurvivor_click, newsletter_signup, pwa_install_click, alerts_state_change)
+        pwa_standalone_open_from_src = 0
         try:
             req_src_ev = RunReportRequest(
                 property=prop_name,
@@ -440,6 +445,8 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 med = row.dimension_values[1].value or ""
                 ev_name = (row.dimension_values[2].value or "").strip().lower()
                 cnt = int(float(row.metric_values[0].value or 0))
+                if ev_name == "pwa_standalone_open" and cnt > 0:
+                    pwa_standalone_open_from_src += cnt
                 matched = _match_tracked_channel(src, med)
                 if not matched or cnt <= 0:
                     continue
@@ -490,11 +497,34 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
         except Exception as e:
             print(f"[GA4] US region query warning: {e}")
 
-        pwa_return_sessions = sum(
+        pwa_standalone_open_total = 0
+        try:
+            req_ev_totals = RunReportRequest(
+                property=prop_name,
+                dimensions=[Dimension(name="eventName")],
+                metrics=[Metric(name="eventCount")],
+                date_ranges=date_range,
+                limit=100,
+            )
+            resp_ev_totals = client.run_report(req_ev_totals)
+            for row in resp_ev_totals.rows:
+                ev_name = (row.dimension_values[0].value or "").strip().lower()
+                if ev_name == "pwa_standalone_open":
+                    pwa_standalone_open_total += int(float(row.metric_values[0].value or 0))
+        except Exception as e:
+            print(f"[GA4] eventName totals query warning: {e}")
+
+        pwa_source_sessions = sum(
             int(r.get("sessions") or 0)
             for r in utm_rows
             if (r.get("source") or "").strip().lower() == "pwa"
         )
+        pwa_standalone_open_events = max(
+            pwa_standalone_open_from_pages,
+            pwa_standalone_open_from_src,
+            pwa_standalone_open_total,
+        )
+        pwa_return_sessions = max(pwa_source_sessions, pwa_standalone_open_events)
 
         catalog = _load_mwn_article_catalog()
         pwa_articles: list[dict] = []
@@ -541,6 +571,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             "install_clicks": pwa_install_clicks_total,
             "app_installed": pwa_app_installed_total,
             "return_sessions": pwa_return_sessions,
+            "standalone_opens": pwa_standalone_open_events,
             "top_articles": pwa_articles[:20],
             "by_category": pwa_by_category,
             "by_desk": pwa_by_desk,
