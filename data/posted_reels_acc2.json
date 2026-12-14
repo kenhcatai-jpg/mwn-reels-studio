@@ -867,6 +867,47 @@
     "scheduled_publish_time": "",
     "deferred_comment_status": "",
     "deferred_comment_due_at": "",
-    "posted_at": "2026-12-14T14:19:36.890011+00:00"
+    "posted_at": "2026-12-14T14:19:36.890011+00:00",
+    "composite_id": "1515558098297111_122111624229567680"
+  },
+  {
+    "channel": "ed",
+    "page_id": "1514664931722380",
+    "post_id": "2058813404817310",
+    "account_group": "acc2",
+    "broll_urls": [
+      "https://cdn.pixabay.com/video/2023/09/13/180386-864121573_medium.mp4",
+      "https://cdn.pixabay.com/video/2016/04/20/2860-163617364_medium.mp4",
+      "https://cdn.pixabay.com/video/2023/08/18/176533-855914675_medium.mp4",
+      "https://cdn.pixabay.com/video/2019/03/13/21985-323496013_medium.mp4",
+      "https://cdn.pixabay.com/video/2022/09/21/132059-752303208_medium.mp4",
+      "https://cdn.pixabay.com/video/2026/03/02/337459_medium.mp4"
+    ],
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/ed_1797258872.mp4",
+    "story_url": "https://www.bbc.co.uk/news/articles/cr15jxzv4w24o?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/fed-expected-to-raise-rates-as-trump-demands-a-cut-here-s-what-i-04f12f.html?utm_source=fb_ed&utm_medium=reel_comment&utm_campaign=ed&utm_content=urgent_alert",
+    "title": "Fed raises interest rates as Trump demands a cut - here's what it means",
+    "category": "Business",
+    "variant": "stat_flash",
+    "hook": "Fed raises interest rates as Trump demands a cut - here's what it means",
+    "hook_narration": "The Federal Reserve is moving toward a likely interest rate hike despite direct public calls from President Trump for a reduction,",
+    "duration_sec": 35.55,
+    "pacing": "standard_news",
+    "outro_style": "",
+    "caption_style": "urgent_alert",
+    "comment_style": "curiosity_gap",
+    "video_variant": "stat_flash",
+    "bgm_file": "tech_economy.mp3",
+    "bgm_source": "local",
+    "bgm_mood": "tech_economy",
+    "first_comment_text": "Where do you stand on Fed raises interest rates as Trump demands a cut - here's what it means? Drop your take below.",
+    "linkless_trust_comment": true,
+    "has_link": false,
+    "link_skipped_warmup": true,
+    "video_state": "PUBLISHED",
+    "scheduled_publish_time": "",
+    "deferred_comment_status": "",
+    "deferred_comment_due_at": "",
+    "posted_at": "2026-12-14T14:36:33.863132+00:00"
   }
 ]
