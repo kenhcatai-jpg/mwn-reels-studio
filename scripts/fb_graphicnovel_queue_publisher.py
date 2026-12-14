@@ -79,6 +79,7 @@ def composio_mcp_call(
     comp_key: str,
     tool_name: str,
     arguments: dict[str, Any],
+    timeout: int = 60,
 ) -> dict[str, Any]:
     payload = {
         "jsonrpc": "2.0",
@@ -95,7 +96,7 @@ def composio_mcp_call(
             "Accept": "application/json, text/event-stream",
             "User-Agent": "MWN-GraphicNovel-Publisher/1.0",
         },
-        timeout=60,
+        timeout=timeout,
     )
     if resp.status_code != 200:
         raise RuntimeError(f"Composio MCP HTTP {resp.status_code}: {resp.text[:500]}")
@@ -523,6 +524,7 @@ def publish_reel_via_composio(
                 }
             ]
         },
+        timeout=180,
     )
     results = (res.get("data") or {}).get("results") or []
     if not results:

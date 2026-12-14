@@ -901,99 +901,112 @@ def main() -> int:
             print(f"[JITTER] Sleeping {jitter_sec}s (~{jitter_sec / 60:.1f} min) before publishing...")
             time.sleep(jitter_sec)
 
+        fb_error: str | None = None
+        yt_error: str | None = None
+
         # 1. Facebook Reels (fw / acc2)
         if args.platform in ("both", "fb") and not rec.get("fb_published"):
-            if fb_has_link and fb_article_url:
-                check_url_http_200(session, fb_article_url)
-            cleanup_old_release_assets(max_age_hours=24)
-            video_url = upload_mp4_to_release(out_mp4)
-            print(f"[FB UPLOAD] Release asset URL: {video_url}")
-            post_id = publish_reel_via_composio(session, fb_comp_key, fb_page_id, video_url, fb_title, fb_caption)
-            print(f"[FB PUBLISHED] post_id={post_id}")
+            try:
+                if fb_has_link and fb_article_url:
+                    check_url_http_200(session, fb_article_url)
+                cleanup_old_release_assets(max_age_hours=24)
+                video_url = upload_mp4_to_release(out_mp4)
+                print(f"[FB UPLOAD] Release asset URL: {video_url}")
+                post_id = publish_reel_via_composio(session, fb_comp_key, fb_page_id, video_url, fb_title, fb_caption)
+                print(f"[FB PUBLISHED] post_id={post_id}")
 
-            fb_thumb_ok = False
-            if thumb_path and thumb_path.exists():
-                try:
-                    fb_t_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, post_id, thumb_path, thumb_mime)
-                    fb_thumb_ok = bool(fb_t_res.get("ok"))
-                    if fb_thumb_ok:
-                        print(f"[FB THUMBNAIL] Uploaded {thumb_path.name}")
-                    else:
-                        print(f"[FB THUMBNAIL WARN] Non-fatal thumbnail error: {fb_t_res}")
-                except Exception as exc:
-                    print(f"[FB THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
-            rec["fb_thumbnail_ok"] = fb_thumb_ok
+                fb_thumb_ok = False
+                if thumb_path and thumb_path.exists():
+                    try:
+                        fb_t_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, post_id, thumb_path, thumb_mime)
+                        fb_thumb_ok = bool(fb_t_res.get("ok"))
+                        if fb_thumb_ok:
+                            print(f"[FB THUMBNAIL] Uploaded {thumb_path.name}")
+                        else:
+                            print(f"[FB THUMBNAIL WARN] Non-fatal thumbnail error: {fb_t_res}")
+                    except Exception as exc:
+                        print(f"[FB THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
+                rec["fb_thumbnail_ok"] = fb_thumb_ok
 
-            comment_id = ""
-            if fb_comment:
-                comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
-                print(f"[FB COMMENT] Waiting {comment_delay}s (warmup={in_warmup}, has_link={fb_has_link})...")
-                time.sleep(comment_delay)
-                comment_id = post_first_comment(session, fb_comp_key, fb_page_id, post_id, fb_comment)
-                print(f"[FB COMMENT] Posted comment_id={comment_id or 'unknown'}")
+                comment_id = ""
+                if fb_comment:
+                    comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
+                    print(f"[FB COMMENT] Waiting {comment_delay}s (warmup={in_warmup}, has_link={fb_has_link})...")
+                    time.sleep(comment_delay)
+                    comment_id = post_first_comment(session, fb_comp_key, fb_page_id, post_id, fb_comment)
+                    print(f"[FB COMMENT] Posted comment_id={comment_id or 'unknown'}")
 
-            now_iso = utc_now_iso()
-            rec["fb_published"] = True
-            rec["fb_post_id"] = post_id
-            rec["fb_comment_id"] = comment_id or None
-            rec["fb_video_url"] = video_url
-            rec["published_at"] = rec.get("published_at") or now_iso
-            save_episode_record(rec, EPISODES_LOG_PATH)
+                now_iso = utc_now_iso()
+                rec["fb_published"] = True
+                rec["fb_post_id"] = post_id
+                rec["fb_comment_id"] = comment_id or None
+                rec["fb_video_url"] = video_url
+                rec["published_at"] = rec.get("published_at") or now_iso
+                save_episode_record(rec, EPISODES_LOG_PATH)
 
-            append_json_record(
-                get_posted_log_path("acc2", Path("data")),
-                {
-                    "channel": "fw",
-                    "page_id": fb_page_id,
-                    "post_id": post_id,
-                    "account_group": "acc2",
-                    "video_url": video_url,
-                    "article_url": fb_article_url,
-                    "title": fb_title,
-                    "first_comment_text": fb_comment,
-                    "has_link": fb_has_link,
-                    "source": "folded_world_queue",
-                    "posted_at": now_iso,
-                },
-            )
+                append_json_record(
+                    get_posted_log_path("acc2", Path("data")),
+                    {
+                        "channel": "fw",
+                        "page_id": fb_page_id,
+                        "post_id": post_id,
+                        "account_group": "acc2",
+                        "video_url": video_url,
+                        "article_url": fb_article_url,
+                        "title": fb_title,
+                        "first_comment_text": fb_comment,
+                        "has_link": fb_has_link,
+                        "source": "folded_world_queue",
+                        "posted_at": now_iso,
+                    },
+                )
+            except Exception as exc:
+                fb_error = str(exc)
+                print(f"[FB ERROR] {fb_error}", file=sys.stderr)
+                traceback.print_exc()
         elif args.platform in ("both", "fb"):
             print(f"[FB SKIP] Already published in prior run (post_id={rec.get('fb_post_id')})")
 
         # 2. YouTube Shorts (@FoldedWorldv1)
         if args.platform in ("both", "yt") and not rec.get("yt_published"):
-            yt_video_id = upload_youtube_video_resumable(
-                session, yt_auth, out_mp4, yt_meta, privacy_status=args.privacy_status
-            )
-            print(f"[YT PUBLISHED] video_id={yt_video_id} (https://youtu.be/{yt_video_id})")
+            try:
+                yt_video_id = upload_youtube_video_resumable(
+                    session, yt_auth, out_mp4, yt_meta, privacy_status=args.privacy_status
+                )
+                print(f"[YT PUBLISHED] video_id={yt_video_id} (https://youtu.be/{yt_video_id})")
 
-            yt_thumb_ok = False
-            if thumb_path and thumb_path.exists():
-                try:
-                    upload_youtube_thumbnail_resumable(session, yt_auth, yt_video_id, thumb_path, thumb_mime)
-                    yt_thumb_ok = True
-                    print(f"[YT THUMBNAIL] Uploaded {thumb_path.name}")
-                except Exception as exc:
-                    print(f"[YT THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
-            rec["yt_thumbnail_ok"] = yt_thumb_ok
+                yt_thumb_ok = False
+                if thumb_path and thumb_path.exists():
+                    try:
+                        upload_youtube_thumbnail_resumable(session, yt_auth, yt_video_id, thumb_path, thumb_mime)
+                        yt_thumb_ok = True
+                        print(f"[YT THUMBNAIL] Uploaded {thumb_path.name}")
+                    except Exception as exc:
+                        print(f"[YT THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
+                rec["yt_thumbnail_ok"] = yt_thumb_ok
 
-            yt_comment_id = ""
-            if yt_meta.get("first_comment"):
-                try:
-                    yt_comment_id = post_youtube_first_comment(session, yt_auth, yt_video_id, yt_meta["first_comment"])
-                    print(f"[YT COMMENT] Posted comment_id={yt_comment_id or 'unknown'}")
-                except Exception as exc:
-                    print(f"[YT COMMENT WARN] Non-fatal comment error: {exc}")
+                yt_comment_id = ""
+                if yt_meta.get("first_comment"):
+                    try:
+                        yt_comment_id = post_youtube_first_comment(session, yt_auth, yt_video_id, yt_meta["first_comment"])
+                        print(f"[YT COMMENT] Posted comment_id={yt_comment_id or 'unknown'}")
+                    except Exception as exc:
+                        print(f"[YT COMMENT WARN] Non-fatal comment error: {exc}")
 
-            now_iso = utc_now_iso()
-            rec["yt_published"] = True
-            rec["yt_video_id"] = yt_video_id
-            rec["yt_watch_url"] = f"https://youtu.be/{yt_video_id}"
-            rec["yt_comment_id"] = yt_comment_id or None
-            rec["yt_title"] = yt_meta["title"]
-            rec["utm_campaign"] = "folded_world"
-            rec["format"] = "9:16"
-            rec["published_at"] = rec.get("published_at") or now_iso
-            save_episode_record(rec, EPISODES_LOG_PATH)
+                now_iso = utc_now_iso()
+                rec["yt_published"] = True
+                rec["yt_video_id"] = yt_video_id
+                rec["yt_watch_url"] = f"https://youtu.be/{yt_video_id}"
+                rec["yt_comment_id"] = yt_comment_id or None
+                rec["yt_title"] = yt_meta["title"]
+                rec["utm_campaign"] = "folded_world"
+                rec["format"] = "9:16"
+                rec["published_at"] = rec.get("published_at") or now_iso
+                save_episode_record(rec, EPISODES_LOG_PATH)
+            except Exception as exc:
+                yt_error = str(exc)
+                print(f"[YT ERROR] {yt_error}", file=sys.stderr)
+                traceback.print_exc()
         elif args.platform in ("both", "yt"):
             print(f"[YT SKIP] Already published in prior run (video_id={rec.get('yt_video_id')})")
 
@@ -1003,25 +1016,35 @@ def main() -> int:
             drive_deleted = True
             print(f"[DRIVE] Deleted episode folder '{ep_name}' ({folder_id})")
 
+        has_error = bool(fb_error or yt_error)
+        status = (
+            ("partial_failure" if (rec.get("fb_published") or rec.get("yt_published")) else "failed")
+            if has_error
+            else "published"
+        )
         payload = {
-            "status": "published",
+            "status": status,
             "episode": ep_name,
             "fb_published": bool(rec.get("fb_published")),
             "fb_post_id": rec.get("fb_post_id"),
+            "fb_error": fb_error,
             "yt_published": bool(rec.get("yt_published")),
             "yt_video_id": rec.get("yt_video_id"),
+            "yt_error": yt_error,
             "drive_deleted": drive_deleted,
             "timestamp": utc_now_iso(),
         }
         emit_json_result(payload)
         write_step_summary(
-            f"### Folded World Queue — Published\n"
+            f"### Folded World Queue — {status}\n"
             f"- **Episode:** `{ep_name}`\n"
-            f"- **Facebook (`fw`):** `post_id={rec.get('fb_post_id')}`\n"
-            f"- **YouTube (`@FoldedWorldv1`):** `video_id={rec.get('yt_video_id')}`\n"
-            f"- **Drive Deleted:** `{drive_deleted}`"
+            f"- **Facebook (`fw`):** `post_id={rec.get('fb_post_id')}`"
+            + (f" (error: `{fb_error}`)" if fb_error else "")
+            + f"\n- **YouTube (`@FoldedWorldv1`):** `video_id={rec.get('yt_video_id')}`"
+            + (f" (error: `{yt_error}`)" if yt_error else "")
+            + f"\n- **Drive Deleted:** `{drive_deleted}`"
         )
-        return 0
+        return 1 if has_error else 0
 
 
 if __name__ == "__main__":
