@@ -73,8 +73,100 @@ from youtube_queue_publisher import (  # noqa: E402
 DEFAULT_QUEUE_FOLDER_ID = "1Q0Bdk3myxe9DgOc2H-gR86SMsfuEGHxg"
 EXPECTED_YT_CHANNEL_ID = "UCNnfExCxLPsuV4cZ_C5Emog"
 EPISODES_LOG_PATH = Path("data/folded_world_episodes.json")
+IG_COVERS_DIR = Path("data/ig_covers")
+IG_MAX_COVER_BYTES = 8 * 1024 * 1024  # 8 MB Instagram cover limit
+REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
 YOUTUBE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+
+def select_ig_thumbnail_file(files: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Select dedicated Instagram cover image (thumbnail_ig.*) from Drive episode files."""
+    candidates = [
+        f for f in files
+        if f.get("mimeType") != "application/vnd.google-apps.folder"
+    ]
+    patterns = [
+        lambda n: n == "thumbnail_ig.jpg" or n.endswith("_thumbnail_ig.jpg"),
+        lambda n: n == "thumbnail_ig.jpeg" or n.endswith("_thumbnail_ig.jpeg"),
+        lambda n: n == "thumbnail_ig.png" or n.endswith("_thumbnail_ig.png"),
+    ]
+    for pred in patterns:
+        for f in candidates:
+            if pred((f.get("name") or "").lower()):
+                return f
+    return None
+
+
+def resolve_platform_thumbnails(files: list[dict[str, Any]]) -> dict[str, Any]:
+    """Resolve platform-specific cover files: IG prefers thumbnail_ig.*, FB/YT use thumbnail.*."""
+    default_thumb = select_thumbnail_file(files)
+    ig_dedicated = select_ig_thumbnail_file(files)
+    if ig_dedicated:
+        ig_thumb_file = ig_dedicated
+        ig_source = "dedicated"
+        ig_thumbnail_used = str(ig_dedicated.get("name") or "thumbnail_ig.jpg")
+    elif default_thumb:
+        ig_thumb_file = default_thumb
+        ig_source = "fallback"
+        ig_thumbnail_used = str(default_thumb.get("name") or "thumbnail.jpg")
+    else:
+        ig_thumb_file = None
+        ig_source = "none"
+        ig_thumbnail_used = None
+    return {
+        "fb_thumb_file": default_thumb,
+        "yt_thumb_file": default_thumb,
+        "ig_thumb_file": ig_thumb_file,
+        "ig_source": ig_source,
+        "ig_thumbnail_used": ig_thumbnail_used,
+    }
+
+
+def ensure_jpeg_bytes(raw_bytes: bytes, src_filename: str) -> bytes:
+    """Return JPEG bytes directly if already JPEG, otherwise convert via ffmpeg."""
+    if raw_bytes.startswith(b"\xff\xd8\xff"):
+        return raw_bytes
+    with tempfile.TemporaryDirectory(prefix="fw_ig_jpg_") as tmpdir:
+        tmp = Path(tmpdir)
+        in_ext = Path(src_filename).suffix or ".png"
+        in_path = tmp / f"input{in_ext}"
+        out_path = tmp / "output.jpg"
+        in_path.write_bytes(raw_bytes)
+        proc = subprocess.run(
+            ["ffmpeg", "-y", "-i", str(in_path), "-q:v", "2", str(out_path)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        if proc.returncode != 0 or not out_path.exists():
+            raise RuntimeError(f"FFmpeg JPEG conversion failed for {src_filename}: {proc.stderr[-300:]}")
+        return out_path.read_bytes()
+
+
+def stage_ig_cover_image(
+    ep_name: str,
+    raw_bytes: bytes,
+    src_filename: str,
+    covers_dir: Path = IG_COVERS_DIR,
+) -> tuple[Path, str, str]:
+    """Stage IG cover JPEG in repo data/ig_covers/<episode>/<filename> and return (path, raw_url, filename)."""
+    jpg_bytes = ensure_jpeg_bytes(raw_bytes, src_filename)
+    if not jpg_bytes or len(jpg_bytes) > IG_MAX_COVER_BYTES:
+        raise RuntimeError(
+            f"IG cover '{src_filename}' invalid size: {len(jpg_bytes)} bytes (must be 1..{IG_MAX_COVER_BYTES})"
+        )
+    safe_ep = re.sub(r"[^A-Za-z0-9_.-]+", "_", ep_name).strip("_") or "episode"
+    out_name = "thumbnail_ig.jpg" if "thumbnail_ig" in src_filename.lower() else "thumbnail.jpg"
+    out_dir = covers_dir / safe_ep
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / out_name
+    out_path.write_bytes(jpg_bytes)
+    public_url = (
+        f"https://raw.githubusercontent.com/{REPO_SLUG}/main/"
+        f"data/ig_covers/{urllib.parse.quote(safe_ep)}/{urllib.parse.quote(out_name)}"
+    )
+    return out_path, public_url, out_name
 
 
 def emit_json_result(payload: dict[str, Any]) -> None:
@@ -947,9 +1039,10 @@ def main() -> int:
         rec["sha256"] = actual_sha256
         rec["bytes"] = total_bytes
 
+        thumb_plan = resolve_platform_thumbnails(files)
         thumb_path: Path | None = None
         thumb_mime = "image/jpeg"
-        thumb_file = select_thumbnail_file(files)
+        thumb_file = thumb_plan["fb_thumb_file"]
         if thumb_file:
             try:
                 t_bytes = drive_download_bytes(session, drive_auth, thumb_file["id"])
@@ -957,11 +1050,45 @@ def main() -> int:
                     thumb_path = tmp_path / thumb_file["name"]
                     thumb_path.write_bytes(t_bytes)
                     thumb_mime = "image/png" if thumb_file["name"].lower().endswith(".png") else "image/jpeg"
-                    print(f"[THUMBNAIL] Staged {thumb_file['name']} ({len(t_bytes)} bytes)")
+                    print(f"[FB/YT] Using cover: {thumb_file['name']} ({len(t_bytes)} bytes)")
                 else:
                     print(f"[THUMBNAIL WARN] Skipping '{thumb_file['name']}': size {len(t_bytes)} exceeds {MAX_THUMBNAIL_BYTES}")
             except Exception as exc:
                 print(f"[THUMBNAIL WARN] Could not download thumbnail: {exc}")
+
+        ig_cover_bytes: bytes | None = None
+        ig_cover_src_name = ""
+        ig_thumb_file = thumb_plan["ig_thumb_file"]
+        if thumb_plan["ig_source"] == "dedicated" and ig_thumb_file:
+            try:
+                ig_bytes = drive_download_bytes(session, drive_auth, ig_thumb_file["id"])
+                if 0 < len(ig_bytes) <= IG_MAX_COVER_BYTES:
+                    ig_cover_bytes = ig_bytes
+                    ig_cover_src_name = str(ig_thumb_file.get("name") or "thumbnail_ig.jpg")
+                    print(f"[IG] Using dedicated cover: {ig_cover_src_name} ({len(ig_bytes)} bytes)")
+                else:
+                    print(f"[IG THUMBNAIL WARN] Skipping '{ig_thumb_file['name']}': size {len(ig_bytes)} exceeds {IG_MAX_COVER_BYTES}")
+            except Exception as exc:
+                print(f"[IG THUMBNAIL WARN] Could not download dedicated IG cover: {exc}")
+            if ig_cover_bytes is None and thumb_path and thumb_path.exists():
+                ig_cover_bytes = thumb_path.read_bytes()
+                ig_cover_src_name = thumb_path.name
+                print(f"[IG] Fallback cover: {ig_cover_src_name} (dedicated cover unavailable)")
+        elif thumb_plan["ig_source"] == "fallback" and thumb_path and thumb_path.exists():
+            ig_cover_bytes = thumb_path.read_bytes()
+            ig_cover_src_name = thumb_path.name
+            print(f"[IG] Fallback cover: {ig_cover_src_name}")
+        else:
+            print("[IG] No cover image found in Drive folder")
+
+        if ig_cover_bytes is not None and not args.dry_run:
+            try:
+                _, ig_cover_url, ig_used_name = stage_ig_cover_image(ep_name, ig_cover_bytes, ig_cover_src_name)
+                rec["ig_thumbnail_used"] = ig_used_name
+                rec["ig_cover_url"] = ig_cover_url
+                print(f"[IG] Staged cover URL: {ig_cover_url}")
+            except Exception as exc:
+                print(f"[IG THUMBNAIL WARN] Could not stage IG cover: {exc}")
 
         if args.dry_run:
             payload = {
@@ -974,6 +1101,9 @@ def main() -> int:
                 "fb_in_warmup": in_warmup,
                 "fb_already_published": bool(rec.get("fb_published")),
                 "yt_already_published": bool(rec.get("yt_published")),
+                "fb_yt_thumbnail": thumb_file["name"] if thumb_file else None,
+                "ig_cover_source": thumb_plan["ig_source"],
+                "ig_thumbnail_used": thumb_plan["ig_thumbnail_used"],
                 "timestamp": utc_now_iso(),
             }
             emit_json_result(payload)

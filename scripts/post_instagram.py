@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 IG_MAX_PER_DAY = 2
+IG_MAX_COVER_BYTES = 8 * 1024 * 1024
 TARGET_IG_USERNAME = "mwnwire"
 TARGET_IG_USER_ID = "29548820724745424"
 ALLOWED_CHANNELS = ("mwn", "am", "sr", "ed")
@@ -460,8 +461,11 @@ def select_candidates(
         priority0.append({
             "priority": 0,
             "channel": "fw",
+            "episode": str(ep.get("episode") or "").strip(),
             "asset_name": asset_name,
             "video_url": video_url,
+            "ig_cover_url": str(ep.get("ig_cover_url") or "").strip(),
+            "ig_thumbnail_used": str(ep.get("ig_thumbnail_used") or "").strip(),
             "size": size,
             "epoch_s": epoch_s,
             "fb_post_id": fb_post_id,
@@ -730,17 +734,84 @@ def is_rate_limit_error(msg: str) -> bool:
     return any(k in low for k in ("429", "rate limit", "request limit", "code 4", "error 4", "613", "too many"))
 
 
-def publish_reel(comp_key: str, account_id: str, ig_user_id: str, video_url: str, caption: str) -> tuple[str, str]:
+def validate_cover_url(url: str) -> dict:
+    if not url or not url.startswith(("http://", "https://")):
+        return {"ok": False, "status": 0, "content_type": "", "content_length": None, "reason": "invalid_scheme"}
+    for method in ("HEAD", "GET"):
+        headers = {"User-Agent": UA}
+        if method == "GET":
+            headers["Range"] = "bytes=0-0"
+        req = urllib.request.Request(url, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                status = int(r.status)
+                ctype = str(r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                clen_raw = r.headers.get("Content-Length")
+                clen = int(clen_raw) if clen_raw and str(clen_raw).isdigit() else None
+                if status not in (200, 206):
+                    return {"ok": False, "status": status, "content_type": ctype, "content_length": clen, "reason": f"http_{status}"}
+                if not ctype.startswith("image/jpeg"):
+                    return {"ok": False, "status": status, "content_type": ctype, "content_length": clen, "reason": f"bad_content_type:{ctype}"}
+                if clen is not None and clen >= IG_MAX_COVER_BYTES:
+                    return {"ok": False, "status": status, "content_type": ctype, "content_length": clen, "reason": f"too_large:{clen}"}
+                return {"ok": True, "status": status, "content_type": ctype, "content_length": clen, "reason": "ok"}
+        except urllib.error.HTTPError as e:
+            if method == "HEAD" and e.code in (403, 405):
+                continue
+            return {"ok": False, "status": int(e.code), "content_type": "", "content_length": None, "reason": f"http_{e.code}"}
+        except Exception as exc:
+            if method == "HEAD":
+                continue
+            return {"ok": False, "status": 0, "content_type": "", "content_length": None, "reason": str(exc)[:120]}
+    return {"ok": False, "status": 0, "content_type": "", "content_length": None, "reason": "unreachable"}
+
+
+def build_reel_media_payload(ig_user_id: str, video_url: str, caption: str, cover_url: str = "") -> dict:
+    payload = {
+        "ig_user_id": ig_user_id,
+        "media_type": "REELS",
+        "video_url": video_url,
+        "caption": caption,
+        "share_to_feed": True,
+    }
+    clean_cover = (cover_url or "").strip()
+    if clean_cover.startswith(("http://", "https://")):
+        payload["cover_url"] = clean_cover
+    return payload
+
+
+def resolve_candidate_cover(cand: dict) -> tuple[str, str]:
+    cover_url = (cand.get("ig_cover_url") or "").strip()
+    thumb_used = (cand.get("ig_thumbnail_used") or "").strip()
+    if not cover_url:
+        print("[IG] No cover_url recorded for episode; Instagram will use default frame.")
+        return "", ""
+    is_dedicated = thumb_used.lower() == "thumbnail_ig.jpg" or cover_url.lower().endswith("thumbnail_ig.jpg")
+    label = thumb_used or ("thumbnail_ig.jpg" if is_dedicated else "thumbnail.jpg")
+    if is_dedicated:
+        print(f"[IG] Using dedicated cover: {label} -> {cover_url}")
+    else:
+        print(f"[IG] Fallback cover: {label} -> {cover_url}")
+    v = validate_cover_url(cover_url)
+    if not v.get("ok"):
+        print(f"[IG WARN] cover_url failed validation ({v}); omitting cover_url")
+        return "", ""
+    return cover_url, label
+
+
+def publish_reel(
+    comp_key: str,
+    account_id: str,
+    ig_user_id: str,
+    video_url: str,
+    caption: str,
+    cover_url: str = "",
+) -> tuple[str, str]:
+    media_payload = build_reel_media_payload(ig_user_id, video_url, caption, cover_url=cover_url)
     create_resp = mcp_exec(
         comp_key,
         "INSTAGRAM_POST_IG_USER_MEDIA",
-        {
-            "ig_user_id": ig_user_id,
-            "media_type": "REELS",
-            "video_url": video_url,
-            "caption": caption,
-            "share_to_feed": True,
-        },
+        media_payload,
         account=account_id,
         timeout=120,
     )
@@ -883,9 +954,18 @@ def main():
         for idx, cand in enumerate(selected, 1):
             cap_style = pick_ig_caption_style(learning_ctx)
             caption = build_caption(cand, caption_style=cap_style)
+            cover_url, thumb_used = resolve_candidate_cover(cand)
+            media_payload = build_reel_media_payload(
+                ig_user_id or TARGET_IG_USER_ID,
+                cand["video_url"],
+                caption,
+                cover_url=cover_url,
+            )
             print(f"\n[IG DRY-RUN #{idx}] priority={cand.get('priority')} | channel={cand['channel']} | score={cand['score']} | caption_style={cap_style} | asset={cand['asset_name']}")
             print(f"[IG DRY-RUN #{idx}] video_url={cand['video_url']}")
+            print(f"[IG DRY-RUN #{idx}] cover_url={cover_url or '(none)'} | ig_thumbnail_used={thumb_used or '(none)'}")
             print(f"[IG DRY-RUN #{idx}] title={cand['title']}")
+            print(f"[IG DRY-RUN #{idx}] media_payload={json.dumps(media_payload, ensure_ascii=False)}")
             with tempfile.TemporaryDirectory(prefix="ig_dryrun_") as tmpdir:
                 cleaned = prepare_clean_instagram_video(cand["video_url"], cand["asset_name"], Path(tmpdir))
                 print(
@@ -924,7 +1004,15 @@ def main():
                 )
                 print(f"[IG] Uploaded temp asset: {clean_video_url}")
                 try:
-                    creation_id, media_id = publish_reel(comp_key, account_id, ig_user_id, clean_video_url, caption)
+                    cover_url, thumb_used = resolve_candidate_cover(cand)
+                    creation_id, media_id = publish_reel(
+                        comp_key,
+                        account_id,
+                        ig_user_id,
+                        clean_video_url,
+                        caption,
+                        cover_url=cover_url,
+                    )
                 finally:
                     try:
                         delete_release_asset(temp_asset_id, cleaned["clean_name"], gh_tok)
@@ -945,6 +1033,8 @@ def main():
                 "source_sha256": cleaned["source_sha256"],
                 "clean_sha256": cleaned["clean_sha256"],
                 "video_url": cand["video_url"],
+                "cover_url": cover_url,
+                "ig_thumbnail_used": thumb_used,
                 "story_url": cand["story_url"],
                 "title": cand["title"],
                 "category": cand["category"],

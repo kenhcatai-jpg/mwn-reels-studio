@@ -127,6 +127,11 @@ jobs:
               git add "$f"
             fi
           done
+          if [ -d data/ig_covers ]; then
+            mkdir -p "$BACKUP_DIR/data"
+            cp -R data/ig_covers "$BACKUP_DIR/data/ig_covers"
+            git add data/ig_covers
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "$MSG"
             for i in 1 2 3 4 5; do
@@ -140,6 +145,11 @@ jobs:
               for f in $FILES; do
                 if [ -f "$f" ]; then git add "$f"; fi
               done
+              if [ -d "$BACKUP_DIR/data/ig_covers" ]; then
+                mkdir -p data
+                cp -R "$BACKUP_DIR/data/ig_covers" data/
+                git add data/ig_covers
+              fi
               if ! git diff --cached --quiet; then
                 git commit -m "$MSG"
               fi
