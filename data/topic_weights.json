@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T15:28:59+07:00",
+  "updated_at": "2026-12-14T23:29:51+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -8,7 +8,7 @@
     "Business": 1.15,
     "US & Canada": 1.6,
     "Innovation": 1.21,
-    "World": 1.55,
+    "World": 1.56,
     "Culture": 0.93,
     "Sport": 0.91
   },
@@ -16,15 +16,15 @@
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "sessions": 66,
+      "sessions": 64,
       "engaged_sessions": 27,
-      "avg_duration_sec": 22.7,
+      "avg_duration_sec": 23.1,
       "conversions": 12,
-      "score": 217.02
+      "score": 216.87
     },
     {
       "category": "World",
-      "weight": 1.55,
+      "weight": 1.56,
       "sessions": 67,
       "engaged_sessions": 41,
       "avg_duration_sec": 54.3,
@@ -34,9 +34,9 @@
     {
       "category": "Innovation",
       "weight": 1.21,
-      "sessions": 37,
+      "sessions": 35,
       "engaged_sessions": 10,
-      "avg_duration_sec": 8.0,
+      "avg_duration_sec": 8.4,
       "conversions": 6,
       "score": 97.36
     },
@@ -52,20 +52,20 @@
     {
       "category": "Readiness",
       "weight": 1.1,
-      "sessions": 24,
+      "sessions": 26,
       "engaged_sessions": 14,
-      "avg_duration_sec": 74.7,
+      "avg_duration_sec": 69.6,
       "conversions": 3,
-      "score": 63.02
+      "score": 63.16
     },
     {
       "category": "Earth",
       "weight": 1.05,
-      "sessions": 16,
+      "sessions": 20,
       "engaged_sessions": 8,
-      "avg_duration_sec": 14.0,
+      "avg_duration_sec": 12.1,
       "conversions": 2,
-      "score": 45.42
+      "score": 45.58
     },
     {
       "category": "Culture",
@@ -92,9 +92,9 @@
     "Innovation"
   ],
   "channel_signals": {
-    "facebook": 135,
+    "facebook": 137,
     "bluesky": 0,
-    "youtube": 21,
+    "youtube": 32,
     "search": 42
   },
   "top_pages": [
