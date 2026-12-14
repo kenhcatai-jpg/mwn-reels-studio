@@ -108,7 +108,7 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         or "yt_fw" in s
         or "youtube_fw" in s
         or "foldedworldv1" in s
-        or (("youtube" in s or "youtu.be" in s) and ("folded" in s or "folded" in m))
+        or (("youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts")) and ("folded" in s or "folded" in m))
     ):
         return "yt_fw"
     for ch in TRACKED_UTM_CHANNELS:

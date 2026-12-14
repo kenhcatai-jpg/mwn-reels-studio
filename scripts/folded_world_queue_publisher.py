@@ -318,20 +318,14 @@ def build_yt_meta(
         title = f"{title} #Shorts"
     title = title[:100]
 
-    yt_url = (
-        ensure_utm(article_url, source="yt_fw", medium="shorts", campaign="folded_world", overwrite=True)
-        if article_url
-        else ""
-    )
-
     desc = str(yt_meta.get("description") or root_meta.get("description") or "").strip()
+    desc = URL_RE.sub("", desc)
+    desc = re.sub(r"(?im)^(?:full breakdown|read more|source)\s*:?\s*$", "", desc)
+    desc = re.sub(r"\n{3,}", "\n\n", desc).strip()
     if "#shorts" not in desc.lower():
         desc = f"{desc}\n\n#Shorts".strip()
-    if yt_url:
-        if article_url in desc:
-            desc = desc.replace(article_url, yt_url)
-        elif yt_url not in desc:
-            desc = f"{desc}\n\nFull breakdown: {yt_url}".strip()
+    if "mwnwire.live" not in desc.lower():
+        desc = f"{desc}\n\nFull breakdown on mwnwire.live (link in bio).".strip()
 
     raw_tags = yt_meta.get("tags") or root_meta.get("tags") or ["FoldedWorld", "Shorts", "PaperExplainer"]
     if isinstance(raw_tags, str):
@@ -344,6 +338,7 @@ def build_yt_meta(
     raw_synth = yt_meta.get("contains_synthetic_media", root_meta.get("contains_synthetic_media", True))
     contains_synth = raw_synth if isinstance(raw_synth, bool) else str(raw_synth).lower() in ("true", "1", "yes")
 
+    default_comment = "What do you think? Read the full breakdown on mwnwire.live (link in bio)."
     first_comment = str(
         yt_meta.get("first_comment")
         or yt_meta.get("pinned_comment")
@@ -351,17 +346,18 @@ def build_yt_meta(
         or root_meta.get("pinned_comment")
         or ""
     ).strip()
-    if yt_url:
-        if first_comment:
-            existing_url = extract_first_url(first_comment)
-            if article_url and article_url in first_comment:
-                first_comment = first_comment.replace(article_url, yt_url)
-            elif existing_url and existing_url != yt_url:
-                first_comment = first_comment.replace(existing_url, yt_url)
-            elif yt_url not in first_comment:
-                first_comment = f"{first_comment}\n\n{yt_url}"
+    if not first_comment:
+        first_comment = default_comment
+    elif URL_RE.search(first_comment):
+        cleaned = URL_RE.sub("", first_comment)
+        cleaned = re.sub(r"[ \t]+", " ", cleaned)
+        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip().rstrip(":-–—").strip()
+        if not cleaned:
+            first_comment = default_comment
+        elif "mwnwire.live" not in cleaned.lower():
+            first_comment = f"{cleaned}\n\nFull breakdown on mwnwire.live (link in bio)."
         else:
-            first_comment = f"Read the full breakdown: {yt_url}"
+            first_comment = cleaned
 
     return {
         "title": title,
