@@ -27,6 +27,7 @@ ALLOWED_CHANNELS = ("mwn", "am", "sr", "ed")
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
 IG_SOURCE_QUEUE_PATH = Path("data/ig_source_queue.json")
+FOLDED_WORLD_EPISODES_PATH = Path("data/folded_world_episodes.json")
 COMP_URL = "https://connect.composio.dev/mcp"
 UA = "Mozilla/5.0 (compatible; MWN-IG-Publisher/1.0; +https://mwnwire.live)"
 VN_TZ = timezone(timedelta(hours=7))
@@ -48,6 +49,23 @@ def clean_text(text: str) -> str:
     s = s.replace("â€™", "'").replace("â€œ", '"').replace("â€\x9d", '"').replace("â€”", "—")
     s = re.sub(r"\s+", " ", s).strip()
     return s
+
+
+def strip_utm_params(url: str) -> str:
+    s = str(url or "").strip()
+    if not s:
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(s)
+        filtered = [
+            (k, v)
+            for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+            if not k.lower().startswith("utm_")
+        ]
+        new_query = urllib.parse.urlencode(filtered)
+        return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, new_query, parts.fragment))
+    except Exception:
+        return s
 
 
 def parse_iso_utc(raw: str | None) -> datetime | None:
@@ -255,6 +273,9 @@ def match_reel_record(asset: dict, channel: str, epoch_s: int, posted_reels: lis
 
 
 def select_ig_hashtags(candidate: dict) -> list[str]:
+    if (candidate.get("channel") or "").strip().lower() == "fw":
+        return ["#FoldedWorld", "#VisualExplainer", "#GlobalEconomy", "#WorldNews", "#SmartNews"]
+
     cat = (candidate.get("category") or "").strip().lower()
     haystack = f"{candidate.get('title') or ''} {candidate.get('hook') or ''}".lower()
 
@@ -373,6 +394,7 @@ def select_candidates(
     assets: list[dict],
     ig_source_queue: list[dict] | None = None,
     learning_ctx: dict | None = None,
+    folded_world_episodes: list[dict] | None = None,
 ) -> list[dict]:
     posted_video_urls = set()
     posted_assets = set()
@@ -387,8 +409,70 @@ def select_candidates(
             posted_assets.add(p["source_asset_name"])
 
     posted_fb_ids = {str(p.get("fb_post_id")) for p in ig_posted if p.get("fb_post_id")}
-    posted_story_urls = {p.get("story_url") for p in ig_posted if p.get("story_url")}
+    posted_story_urls = set()
+    for p in ig_posted:
+        raw_story = p.get("story_url")
+        if raw_story:
+            posted_story_urls.add(raw_story)
+            clean_story = strip_utm_params(raw_story)
+            if clean_story:
+                posted_story_urls.add(clean_story)
     posted_titles = {normalize_title(p.get("title", "")) for p in ig_posted if p.get("title")}
+
+    priority0: list[dict] = []
+    for ep in reversed(folded_world_episodes or []):
+        if not isinstance(ep, dict):
+            continue
+        video_url = str(ep.get("fb_video_url") or "").strip()
+        size = int(ep.get("bytes") or 0)
+        if not video_url.startswith("http") or size < 1_000_000:
+            continue
+        asset_name = urllib.parse.unquote(Path(urllib.parse.urlsplit(video_url).path).name).strip()
+        if not asset_name:
+            continue
+
+        raw_title = str(ep.get("yt_title") or ep.get("episode") or "").strip()
+        title = re.sub(r"(?:\s*#shorts\b)+\s*$", "", raw_title, flags=re.IGNORECASE).strip()
+        story_url = strip_utm_params(str(ep.get("article_url") or ""))
+        fb_post_id = str(ep.get("fb_post_id") or "").strip()
+
+        if asset_name in posted_assets or video_url in posted_video_urls:
+            continue
+        if fb_post_id and fb_post_id in posted_fb_ids:
+            continue
+        if story_url and story_url in posted_story_urls:
+            continue
+        if title and normalize_title(title) in posted_titles:
+            continue
+
+        dt = parse_iso_utc(ep.get("published_at"))
+        epoch_s = int(dt.timestamp()) if dt else int(time.time())
+        low_title = title.lower()
+        if any(k in low_title for k in ("stock", "market", "economy", "bank", "merger", "billion", "trillion", "tariff", "trade")):
+            fw_category = "Business"
+        elif any(k in low_title for k in ("chip", "nvidia", "ai", "spacex", "tesla", "semiconductor", "tech")):
+            fw_category = "Innovation"
+        elif any(k in low_title for k in ("war", "europe", "china", "geopolit", "global", "sanction")):
+            fw_category = "World"
+        else:
+            fw_category = "Business"
+
+        priority0.append({
+            "priority": 0,
+            "channel": "fw",
+            "asset_name": asset_name,
+            "video_url": video_url,
+            "size": size,
+            "epoch_s": epoch_s,
+            "fb_post_id": fb_post_id,
+            "story_url": story_url,
+            "title": title,
+            "category": fw_category,
+            "hook": "",
+            "hook_narration": "",
+            "duration_sec": 0.0,
+            "score": 300.0,
+        })
 
     assets_by_name = {a.get("name"): a for a in assets if a.get("name")}
     priority1: list[dict] = []
@@ -505,7 +589,7 @@ def select_candidates(
         })
 
     priority2.sort(key=lambda x: (x["score"], x["epoch_s"]), reverse=True)
-    return priority1 + priority2
+    return priority0 + priority1 + priority2
 
 
 def compute_sha256(path: Path) -> str:
@@ -743,6 +827,15 @@ def main():
         except Exception as exc:
             print(f"[IG WARN] Could not load {IG_SOURCE_QUEUE_PATH}: {exc}")
 
+    folded_world_episodes: list[dict] = []
+    if FOLDED_WORLD_EPISODES_PATH.exists():
+        try:
+            loaded = json.loads(FOLDED_WORLD_EPISODES_PATH.read_text(encoding="utf-8-sig"))
+            if isinstance(loaded, list):
+                folded_world_episodes = [x for x in loaded if isinstance(x, dict)]
+        except Exception as exc:
+            print(f"[IG WARN] Could not load {FOLDED_WORLD_EPISODES_PATH}: {exc}")
+
     now_utc = datetime.now(timezone.utc)
     today_count = count_today_vn(ig_posted, now_utc)
     remaining = max(0, IG_MAX_PER_DAY - today_count)
@@ -760,9 +853,16 @@ def main():
 
     learning_ctx = load_ig_learning_context()
     assets = fetch_release_assets()
-    candidates = select_candidates(ig_posted, posted_reels, assets, ig_source_queue, learning_ctx=learning_ctx)
+    candidates = select_candidates(
+        ig_posted,
+        posted_reels,
+        assets,
+        ig_source_queue,
+        learning_ctx=learning_ctx,
+        folded_world_episodes=folded_world_episodes,
+    )
     if not candidates:
-        print("[IG] No eligible new Reels found from Priority 1 (ig_source_queue) or Priority 2 (mwn/am/sr/ed).")
+        print("[IG] No eligible new Reels found from Priority 0 (folded_world_episodes), Priority 1 (ig_source_queue), or Priority 2 (mwn/am/sr/ed).")
         return
 
     target_count = min(max(1, args.max_per_run), remaining if remaining > 0 else 1, len(candidates))
