@@ -5,7 +5,7 @@ Pulls 7-day behavioral & conversion metrics by:
   1) pagePath: screenPageViews, engagedSessions, averageSessionDuration,
      scroll, click (outbound to elesurvivor.com), generate_lead / newsletter_signup
   2) sessionSource + sessionMedium: engagedSessions, eventCount, conversions
-     for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_am, fb_sr, fb_ed, fb_mwnd, fb_ss, fb_cc, fb_hg, fb_pc, bsky, telegram, instagram, youtube)
+     for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_am, fb_sr, fb_ed, fb_mwnd, fb_fw, fb_ss, fb_cc, fb_hg, fb_pc, bsky, telegram, instagram, youtube, yt_fw)
 
 Graceful fallback: never raises on missing credentials, 24-48h GA4 lag (0 rows),
 or transient API errors.
@@ -36,6 +36,7 @@ TRACKED_UTM_CHANNELS = (
     "telegram",
     "instagram",
     "youtube",
+    "yt_fw",
 )
 
 
@@ -101,6 +102,15 @@ def empty_ga4_payload(status: str = "not_configured", error: str | None = None, 
 def _match_tracked_channel(source: str, medium: str) -> str | None:
     s = (source or "").strip().lower()
     m = (medium or "").strip().lower()
+    if (
+        s == "yt_fw"
+        or s.startswith("yt_fw_")
+        or "yt_fw" in s
+        or "youtube_fw" in s
+        or "foldedworldv1" in s
+        or (("youtube" in s or "youtu.be" in s) and ("folded" in s or "folded" in m))
+    ):
+        return "yt_fw"
     for ch in TRACKED_UTM_CHANNELS:
         if s == ch or s.startswith(f"{ch}_") or ch in s:
             return ch

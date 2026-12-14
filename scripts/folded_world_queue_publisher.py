@@ -252,11 +252,11 @@ def find_existing_episode(items: list[dict[str, Any]], ep_name: str, folder_id: 
     return None
 
 
-def ensure_utm(url: str, source: str, medium: str, campaign: str) -> str:
+def ensure_utm(url: str, source: str, medium: str, campaign: str, overwrite: bool = False) -> str:
     clean = re.sub(r"[.,!?;:]+$", "", (url or "").strip())
     if not clean:
         return ""
-    if "utm_source=" in clean.lower():
+    if not overwrite and "utm_source=" in clean.lower():
         return clean
     parsed = urllib.parse.urlparse(clean)
     q = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
@@ -318,11 +318,16 @@ def build_yt_meta(
         title = f"{title} #Shorts"
     title = title[:100]
 
+    yt_url = (
+        ensure_utm(article_url, source="yt_fw", medium="shorts", campaign="folded_world", overwrite=True)
+        if article_url
+        else ""
+    )
+
     desc = str(yt_meta.get("description") or root_meta.get("description") or "").strip()
     if "#shorts" not in desc.lower():
         desc = f"{desc}\n\n#Shorts".strip()
-    if article_url:
-        yt_url = ensure_utm(article_url, source="youtube", medium="shorts", campaign="folded_world")
+    if yt_url:
         if article_url in desc:
             desc = desc.replace(article_url, yt_url)
         elif yt_url not in desc:
@@ -339,11 +344,24 @@ def build_yt_meta(
     raw_synth = yt_meta.get("contains_synthetic_media", root_meta.get("contains_synthetic_media", True))
     contains_synth = raw_synth if isinstance(raw_synth, bool) else str(raw_synth).lower() in ("true", "1", "yes")
 
-    first_comment = str(yt_meta.get("first_comment") or yt_meta.get("pinned_comment") or "").strip()
-    if first_comment and article_url:
-        yt_url = ensure_utm(article_url, source="youtube", medium="shorts", campaign="folded_world")
-        if article_url in first_comment:
-            first_comment = first_comment.replace(article_url, yt_url)
+    first_comment = str(
+        yt_meta.get("first_comment")
+        or yt_meta.get("pinned_comment")
+        or root_meta.get("first_comment")
+        or root_meta.get("pinned_comment")
+        or ""
+    ).strip()
+    if yt_url:
+        if first_comment:
+            existing_url = extract_first_url(first_comment)
+            if article_url and article_url in first_comment:
+                first_comment = first_comment.replace(article_url, yt_url)
+            elif existing_url and existing_url != yt_url:
+                first_comment = first_comment.replace(existing_url, yt_url)
+            elif yt_url not in first_comment:
+                first_comment = f"{first_comment}\n\n{yt_url}"
+        else:
+            first_comment = f"Read the full breakdown: {yt_url}"
 
     return {
         "title": title,
