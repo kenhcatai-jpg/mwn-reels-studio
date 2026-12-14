@@ -625,5 +625,16 @@
     "style": "wire_sharp",
     "text": "Microsoft confirmed a global Azure storage outage that has crippled at least 12 major downstream services including SQL Database and KeyVault. The widespread failure forces a fresh reckoning over the reliability of single-vendor cloud dependencies.",
     "posted_at": "2026-12-14T03:38:11.340380+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4mxbik6ap2n",
+    "cid": "bafyreic6zs7qbhlpgdhxmk32fng2pi74r3l7uhkv2jcjbbtalcsnupew6u",
+    "story_url": "https://www.bbc.co.uk/news/articles/ckedq7xpxql7o?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/meta-resolves-outage-after-instagram-facebook-and-whatsapp-go-do-3b8a3d.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_world&utm_content=wire_sharp",
+    "title": "Meta resolves outage after Instagram, Facebook and WhatsApp go down",
+    "category": "World",
+    "style": "wire_sharp",
+    "text": "Meta has restored service across Instagram, Facebook, and WhatsApp following a widespread technical outage that disrupted communication for millions of global users. The failure highlights the fragility of the company’s centralized digital infrastructure.",
+    "posted_at": "2026-12-14T12:37:59.610409+00:00"
   }
 ]

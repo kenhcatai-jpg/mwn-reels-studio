@@ -238,5 +238,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-14T03:38:12.868181+00:00"
+  },
+  {
+    "message_id": 28,
+    "telegram_url": "https://t.me/mwnwire/28",
+    "story_url": "https://www.nytimes.com/2026/12/14/technology/microsoft-azure-outage-meta-instagram-down.html",
+    "article_url": "https://mwnwire.live/articles/microsoft-outage-affects-cloud-services-a-month-after-major-disr-920da2.html",
+    "title": "Microsoft Outage Affects Cloud Services, a Month After Major Disruption",
+    "category": "Business",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-14T12:38:01.474199+00:00"
   }
 ]
