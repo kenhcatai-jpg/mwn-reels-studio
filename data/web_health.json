@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-14T12:11:17+07:00",
+  "updated_at": "2026-12-14T14:11:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 243,
+    "ttfb_ms": 328,
     "seo_score": 100,
-    "published_articles": 375,
-    "sitemap_urls": 371,
+    "published_articles": 377,
+    "sitemap_urls": 373,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 243
+        "ms": 328
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 258,
-        "detail": "371 URL"
+        "ms": 191,
+        "detail": "373 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 230
+        "ms": 171
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 235,
+        "ms": 156,
         "detail": "20 mục"
       },
       {
@@ -136,10 +136,10 @@
     {
       "date": "2026-12-14",
       "status_code": 200,
-      "ttfb_ms": 243,
+      "ttfb_ms": 328,
       "seo_score": 100,
-      "published_articles": 375,
-      "sitemap_urls": 371
+      "published_articles": 377,
+      "sitemap_urls": 373
     }
   ],
   "traffic": {
@@ -903,13 +903,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-14T12:11:33+07:00",
+    "updated_at": "2026-12-14T14:11:51+07:00",
     "summary": {
-      "total_views": 318,
-      "total_sessions": 290,
-      "total_engaged_sessions": 125,
-      "avg_session_duration_sec": 35.46,
-      "scroll_events": 99,
+      "total_views": 320,
+      "total_sessions": 292,
+      "total_engaged_sessions": 126,
+      "avg_session_duration_sec": 35.31,
+      "scroll_events": 101,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -1260,7 +1260,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 57,
+        "sessions": 58,
         "engaged_sessions": 13
       },
       {

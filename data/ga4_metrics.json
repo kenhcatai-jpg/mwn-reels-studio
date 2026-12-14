@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-14T12:11:33+07:00",
+  "updated_at": "2026-12-14T14:11:51+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 318,
-    "total_sessions": 290,
-    "total_engaged_sessions": 125,
-    "avg_session_duration_sec": 35.46,
-    "scroll_events": 99,
+    "total_views": 320,
+    "total_sessions": 292,
+    "total_engaged_sessions": 126,
+    "avg_session_duration_sec": 35.31,
+    "scroll_events": 101,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -430,6 +430,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 3.36,
       "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "average_session_duration": 10.0,
+      "scroll_events": 3,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1191,19 +1204,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 2.79,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/editorial-policy.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1531,10 +1531,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 85,
-      "engaged_sessions": 21,
-      "avg_duration_sec": 61.19,
-      "event_count": 398,
+      "sessions": 87,
+      "engaged_sessions": 22,
+      "avg_duration_sec": 60.09,
+      "event_count": 413,
       "conversions": 0
     },
     {
@@ -1676,7 +1676,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 57,
+      "sessions": 58,
       "engaged_sessions": 13
     },
     {
