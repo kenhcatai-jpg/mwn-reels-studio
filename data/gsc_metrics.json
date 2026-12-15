@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T23:29:53+07:00",
+  "updated_at": "2026-12-15T07:28:43+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,12 +8,12 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-07",
-      "end_date": "2026-12-14",
-      "clicks": 36,
-      "impressions": 1237,
-      "ctr": 2.91,
-      "position": 9.2,
+      "start_date": "2026-12-08",
+      "end_date": "2026-12-15",
+      "clicks": 35,
+      "impressions": 1081,
+      "ctr": 3.24,
+      "position": 9.8,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -96,8 +96,8 @@
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-16",
-      "end_date": "2026-12-14",
+      "start_date": "2026-11-17",
+      "end_date": "2026-12-15",
       "clicks": 36,
       "impressions": 1252,
       "ctr": 2.88,

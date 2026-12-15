@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-14T23:29:51+07:00",
+  "updated_at": "2026-12-15T07:28:41+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.1,
     "Earth": 1.05,
-    "Business": 1.15,
+    "Business": 1.16,
     "US & Canada": 1.6,
     "Innovation": 1.21,
     "World": 1.56,
@@ -42,12 +42,12 @@
     },
     {
       "category": "Business",
-      "weight": 1.15,
-      "sessions": 19,
+      "weight": 1.16,
+      "sessions": 23,
       "engaged_sessions": 11,
-      "avg_duration_sec": 15.2,
+      "avg_duration_sec": 13.9,
       "conversions": 4,
-      "score": 76.45
+      "score": 79.7
     },
     {
       "category": "Readiness",
@@ -92,7 +92,7 @@
     "Innovation"
   ],
   "channel_signals": {
-    "facebook": 137,
+    "facebook": 142,
     "bluesky": 0,
     "youtube": 32,
     "search": 42
