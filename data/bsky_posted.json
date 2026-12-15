@@ -702,5 +702,16 @@
     "style": "wire_sharp",
     "text": "Nvidia AI chips restricted by U.S. export controls are powering Chinese national defense projects despite federal trade bans. The discovery exposes critical gaps in enforcement that could undermine the Pentagon's strategic edge in military technology.",
     "posted_at": "2026-12-15T12:41:15.830368+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4prxaznv62u",
+    "cid": "bafyreibhn3lo7dij6fumugp25ou2ilpaghdpiel3uzahg2xxyzeiyhkxqu",
+    "story_url": "https://www.theregister.com/virtualization/2026/12/15/red-hats-latest-vm-migration-kit-targets-microsofts-hyper-v/5316610",
+    "article_url": "https://mwnwire.live/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Red Hat’s latest VM migration kit targets Microsoft's Hyper-V",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Red Hat is launching a new migration toolkit to move enterprise customers off Microsoft’s Hyper-V and onto its OpenShift platform. The expansion signals an aggressive play by the IBM-owned firm to capture server workloads beyond the VMware ecosystem.",
+    "posted_at": "2026-12-15T15:40:47.026409+00:00"
   }
 ]
