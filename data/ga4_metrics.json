@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-15T07:28:40+07:00",
+  "updated_at": "2026-12-15T08:11:36+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 326,
-    "total_sessions": 298,
+    "total_views": 328,
+    "total_sessions": 300,
     "total_engaged_sessions": 126,
-    "avg_session_duration_sec": 34.76,
+    "avg_session_duration_sec": 34.57,
     "scroll_events": 103,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 72,
-      "sessions": 57,
+      "screen_page_views": 73,
+      "sessions": 58,
       "engaged_sessions": 11,
-      "average_session_duration": 33.0,
+      "average_session_duration": 32.54,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1217,6 +1217,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 8.39,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1345,10 +1358,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 25,
+      "sessions": 26,
       "engaged_sessions": 9,
-      "avg_duration_sec": 11.31,
-      "event_count": 103,
+      "avg_duration_sec": 11.19,
+      "event_count": 108,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1583,10 +1596,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 87,
+      "sessions": 88,
       "engaged_sessions": 22,
-      "avg_duration_sec": 60.09,
-      "event_count": 413,
+      "avg_duration_sec": 59.48,
+      "event_count": 417,
       "conversions": 0
     },
     {
@@ -1628,10 +1641,10 @@
     {
       "source": "fb_mwnd",
       "medium": "reel_comment",
-      "sessions": 10,
+      "sessions": 11,
       "engaged_sessions": 3,
-      "avg_duration_sec": 11.33,
-      "event_count": 42,
+      "avg_duration_sec": 11.06,
+      "event_count": 47,
       "conversions": 0
     },
     {
@@ -1747,7 +1760,7 @@
     },
     {
       "state": "Virginia",
-      "sessions": 17,
+      "sessions": 18,
       "engaged_sessions": 1
     },
     {
@@ -1766,14 +1779,14 @@
       "engaged_sessions": 1
     },
     {
+      "state": "Iowa",
+      "sessions": 8,
+      "engaged_sessions": 0
+    },
+    {
       "state": "Tennessee",
       "sessions": 7,
       "engaged_sessions": 5
-    },
-    {
-      "state": "Iowa",
-      "sessions": 7,
-      "engaged_sessions": 0
     },
     {
       "state": "Alabama",
