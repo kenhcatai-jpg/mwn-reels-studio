@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-15T19:57:00+07:00",
+  "updated_at": "2026-12-15T22:21:00+07:00",
   "project": "mwn-reels-studio / mwnwire.live",
   "principle": "Evidence-backed Lesson Ledger: every MWN guardrail maps to a verified production root cause across Web SEO, Facebook Reels, and Video Rendering.",
   "lessons": [
@@ -111,6 +111,55 @@
       "enforced_in": [
         "scripts/render_reel.py",
         "news-reel pipeline"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "gsc_rowlimit_100",
+      "surface": "web_seo",
+      "rule": "Set rowLimit=100 for both top_queries and top_pages in scripts/fetch_gsc.py so build_keyword_plan.py can inspect up to 100 real GSC queries/pages while dashboard.html keeps a compact top-5 UI slice.",
+      "root_cause": "Capping fetch_gsc.py at rowLimit=5 hid all striking-distance queries (pos 5-30, impressions >= 2) behind top 5 brand/news queries.",
+      "enforced_in": [
+        "scripts/fetch_gsc.py",
+        "kenhcatai-jpg.github.io/scripts/build_keyword_plan.py",
+        "kenhcatai-jpg.github.io/dashboard.html"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "no_cluster_pool_secondary_stuffing",
+      "surface": "web_seo",
+      "rule": "Never stuff unrelated seed keywords from cluster_pools into another article's secondary_keywords in build_keyword_plan.py; retain only true seed-specific long-tail variants and rotate under-served clusters.",
+      "root_cause": "Stuffing cluster_pools across entries contaminated unrelated topics with off-intent secondary keywords and caused saturated clusters like winter_freeze to dominate.",
+      "enforced_in": [
+        "kenhcatai-jpg.github.io/scripts/build_keyword_plan.py"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "readiness_static_hub_and_role_split",
+      "surface": "web_seo",
+      "rule": "Keep publish_niche_seo.py strictly for breaking event/state/grid NewsArticle readiness (never pulling evergreen head-terms from keyword_plan.json), keep write_evergreen_seo.py as exclusive owner of evergreen how-to/checklist Article guides with a same-day UTC cluster lock, and auto-generate static /readiness.html linked from nav, index SSR, and Level-2 BreadcrumbList.",
+      "root_cause": "Both Readiness branches pulled from keyword_plan.json and competed on identical head-terms, while Readiness lacked a static /readiness.html hub and Level-2 breadcrumb target.",
+      "enforced_in": [
+        "kenhcatai-jpg.github.io/scripts/publish_niche_seo.py",
+        "kenhcatai-jpg.github.io/scripts/write_evergreen_seo.py",
+        "kenhcatai-jpg.github.io/scripts/build_seo.py",
+        "kenhcatai-jpg.github.io/index.html"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "exclude_evergreen_from_news_sitemap",
+      "surface": "web_seo",
+      "rule": "Exclude evergreen schema_type == 'Article' posts from news-sitemap.xml while keeping them in sitemap.xml, and support dedicated seo_title (<= 60 chars) separate from H1.",
+      "root_cause": "Evergreen how-to/checklist guides were emitted into Google News news-sitemap.xml alongside breaking NewsArticle posts.",
+      "enforced_in": [
+        "kenhcatai-jpg.github.io/scripts/build_seo.py"
       ],
       "added_at": "2026-12-15",
       "active": true

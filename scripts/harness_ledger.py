@@ -124,12 +124,14 @@ def check_live_invariants(lessons_data: dict[str, Any]) -> list[str]:
         if isinstance(item, dict) and item.get("active")
     }
 
-    if "gsc_datastate_all" in active_ids:
+    if "gsc_datastate_all" in active_ids or "gsc_rowlimit_100" in active_ids:
         fetch_gsc = REPO_ROOT / "scripts" / "fetch_gsc.py"
         if fetch_gsc.is_file():
             txt = fetch_gsc.read_text(encoding="utf-8", errors="replace")
-            if '"dataState"' not in txt and "'dataState'" not in txt:
+            if "gsc_datastate_all" in active_ids and '"dataState"' not in txt and "'dataState'" not in txt:
                 warnings_or_errors.append("gsc_datastate_all: scripts/fetch_gsc.py missing dataState")
+            if "gsc_rowlimit_100" in active_ids and "GSC_ROW_LIMIT = 100" not in txt:
+                warnings_or_errors.append("gsc_rowlimit_100: scripts/fetch_gsc.py missing GSC_ROW_LIMIT = 100")
 
     if DEFAULT_OPS_RULES_PATH.is_file():
         ops = load_json(DEFAULT_OPS_RULES_PATH)

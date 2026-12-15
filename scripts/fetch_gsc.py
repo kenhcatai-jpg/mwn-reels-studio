@@ -2,7 +2,8 @@
 """
 Google Search Console (webmasters v3) collector for MWN (https://mwnwire.live/).
 Fetches 7d & 28d summary metrics (clicks, impressions, ctr, position),
-top 5 queries, and top 5 pages into data/gsc_metrics.json.
+up to 100 top queries, and up to 100 top pages into data/gsc_metrics.json
+(dashboard.html renders a compact top-5 slice).
 
 Graceful fallback: never raises on missing credentials, disabled API,
 or pending GSC permission; writes structured status for dashboard.html.
@@ -18,6 +19,7 @@ from pathlib import Path
 SITE_URL = "https://mwnwire.live/"
 SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly"]
 GSC_API_BASE = "https://searchconsole.googleapis.com/webmasters/v3/sites"
+GSC_ROW_LIMIT = 100
 DEFAULT_OUTPUT_PATH = Path("data/gsc_metrics.json")
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -131,8 +133,8 @@ def _fetch_window(requests_mod, access_token: str, days: int) -> tuple[dict, tup
         win["ctr"] = round(float(r0.get("ctr") or 0.0) * 100.0, 2)
         win["position"] = round(float(r0.get("position") or 0.0), 1)
 
-    # 2) Top 5 queries
-    status_q, data_q = _query_gsc(requests_mod, access_token, start_str, end_str, ["query"], 5)
+    # 2) Top 100 queries (dashboard keeps compact top 5 display)
+    status_q, data_q = _query_gsc(requests_mod, access_token, start_str, end_str, ["query"], GSC_ROW_LIMIT)
     if status_q == 200:
         for r in data_q.get("rows") or []:
             keys = r.get("keys") or []
@@ -147,8 +149,8 @@ def _fetch_window(requests_mod, access_token: str, days: int) -> tuple[dict, tup
                 "position": round(float(r.get("position") or 0.0), 1),
             })
 
-    # 3) Top 5 pages
-    status_p, data_p = _query_gsc(requests_mod, access_token, start_str, end_str, ["page"], 5)
+    # 3) Top 100 pages (dashboard keeps compact top 5 display)
+    status_p, data_p = _query_gsc(requests_mod, access_token, start_str, end_str, ["page"], GSC_ROW_LIMIT)
     if status_p == 200:
         for r in data_p.get("rows") or []:
             keys = r.get("keys") or []
