@@ -62,6 +62,7 @@ from fb_graphicnovel_queue_publisher import (  # noqa: E402
     write_step_summary,
 )
 from followup_comment2 import is_channel_in_nolink_warmup  # noqa: E402
+from ops_rules import get_comment_paused_account_groups, get_paused_account_groups  # noqa: E402
 from youtube_queue_publisher import (  # noqa: E402
     MAX_THUMBNAIL_BYTES,
     post_youtube_first_comment,
@@ -916,6 +917,16 @@ def main() -> int:
             queue_folder_id=args.queue_folder_id,
         )
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    fw_group = str((channels.get("fw") or {}).get("account_group") or "acc2").strip().lower()
+    fb_ops_paused = fw_group in get_paused_account_groups()
+    fb_comment_paused = fw_group in get_comment_paused_account_groups()
+    if args.platform == "fb" and fb_ops_paused:
+        print(f"[OPS_RULES] Account group '{fw_group}' (fw) is paused in ops_rules.json — skipping Folded World FB publish.")
+        emit_json_result({"status": "paused", "platform": "fb", "account_group": fw_group, "timestamp": utc_now_iso()})
+        write_step_summary(f"### Folded World Queue — Paused\n- `{fw_group}` is paused in `ops_rules.json`.")
+        return 0
+    if args.platform == "both" and fb_ops_paused:
+        print(f"[OPS_RULES] Account group '{fw_group}' (fw) is paused in ops_rules.json — pausing Facebook step; YouTube step remains enabled.")
 
     # Pre-flight auth checks (OAuth GDrive only; never fall back to Acc1 Composio key)
     comp_drive = ""
@@ -924,7 +935,7 @@ def main() -> int:
 
     fb_page_id = ""
     fb_comp_key = ""
-    if args.platform in ("both", "fb"):
+    if args.platform in ("both", "fb") and not fb_ops_paused:
         fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
 
     yt_auth: dict[str, str] = {}
@@ -971,7 +982,7 @@ def main() -> int:
         cand_name = str(cand_folder.get("name") or cand_folder["id"])
         cand_id = str(cand_folder["id"])
         existing = find_existing_episode(episodes, cand_name, cand_id)
-        need_fb = args.platform in ("both", "fb") and not bool(existing and existing.get("fb_published"))
+        need_fb = (args.platform in ("both", "fb")) and (not fb_ops_paused) and (not bool(existing and existing.get("fb_published")))
         need_yt = args.platform in ("both", "yt") and not bool(existing and existing.get("yt_published"))
         if not need_fb and not need_yt:
             if not args.dry_run and existing and existing.get("fb_published") and existing.get("yt_published"):
@@ -1139,6 +1150,8 @@ def main() -> int:
                 "verified_fb_page_id": fb_page_id or None,
                 "verified_yt_channel_id": yt_info.get("channel_id") if yt_info else None,
                 "fb_in_warmup": in_warmup,
+                "fb_ops_paused": fb_ops_paused,
+                "fb_comment_paused": fb_comment_paused,
                 "fb_already_published": bool(rec.get("fb_published")),
                 "yt_already_published": bool(rec.get("yt_published")),
                 "fb_yt_thumbnail": thumb_file["name"] if thumb_file else None,
@@ -1164,7 +1177,7 @@ def main() -> int:
         yt_error: str | None = None
 
         # 1. Facebook Reels (fw / acc2)
-        if args.platform in ("both", "fb") and not rec.get("fb_published"):
+        if args.platform in ("both", "fb") and not fb_ops_paused and not rec.get("fb_published"):
             try:
                 if fb_has_link and fb_article_url:
                     check_url_http_200(session, fb_article_url)
@@ -1188,7 +1201,11 @@ def main() -> int:
                 rec["fb_thumbnail_ok"] = fb_thumb_ok
 
                 comment_id = ""
-                if fb_comment:
+                if fb_comment and fb_comment_paused:
+                    print(f"[OPS_RULES] Comments paused for '{fw_group}'; skipping FB first comment for post_id={post_id}.")
+                    fb_comment = ""
+                    fb_has_link = False
+                elif fb_comment:
                     comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
                     print(f"[FB COMMENT] Waiting {comment_delay}s (warmup={in_warmup}, has_link={fb_has_link})...")
                     time.sleep(comment_delay)
@@ -1223,6 +1240,8 @@ def main() -> int:
                 fb_error = str(exc)
                 print(f"[FB ERROR] {fb_error}", file=sys.stderr)
                 traceback.print_exc()
+        elif args.platform in ("both", "fb") and fb_ops_paused:
+            print(f"[OPS_RULES] Facebook publishing skipped for '{fw_group}' (paused in ops_rules.json).")
         elif args.platform in ("both", "fb"):
             print(f"[FB SKIP] Already published in prior run (post_id={rec.get('fb_post_id')})")
 

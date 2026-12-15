@@ -122,6 +122,13 @@ def _load_published_story_urls() -> set[str]:
     return urls
 
 
+def _is_published_queue_item(item: Any, published_urls: set[str]) -> bool:
+    return isinstance(item, dict) and any(
+        str(item.get(k) or "").strip() in published_urls
+        for k in ("story_url", "article_url", "url")
+    )
+
+
 def merge_file(backup_dir: Path, rel_path: str) -> None:
     backup_file = backup_dir / rel_path
     if not backup_file.exists():
@@ -135,12 +142,27 @@ def merge_file(backup_dir: Path, rel_path: str) -> None:
 
     local_data = json.loads(backup_file.read_text(encoding="utf-8"))
     base_data = json.loads(target_file.read_text(encoding="utf-8"))
-    if Path(rel_path).name == "ai_queue.json" and isinstance(local_data, list):
+    if Path(rel_path).name == "ai_queue.json":
         published_urls = _load_published_story_urls()
-        merged = [
-            it for it in local_data
-            if not (isinstance(it, dict) and any(str(it.get(k) or "").strip() in published_urls for k in ("story_url", "article_url", "url")))
-        ]
+        if isinstance(local_data, list):
+            merged: Any = [it for it in local_data if not _is_published_queue_item(it, published_urls)]
+        elif isinstance(local_data, dict):
+            merged = {}
+            if isinstance(base_data, dict):
+                for ch, base_val in base_data.items():
+                    if ch in local_data:
+                        continue
+                    if isinstance(base_val, list):
+                        merged[ch] = [it for it in base_val if not _is_published_queue_item(it, published_urls)]
+                    else:
+                        merged[ch] = base_val
+            for ch, local_val in local_data.items():
+                if isinstance(local_val, list):
+                    merged[ch] = [it for it in local_val if not _is_published_queue_item(it, published_urls)]
+                else:
+                    merged[ch] = local_val
+        else:
+            merged = _merge_json(base_data, local_data)
     else:
         merged = _merge_json(base_data, local_data)
     target_file.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

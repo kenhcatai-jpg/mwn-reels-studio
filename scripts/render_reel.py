@@ -1456,7 +1456,7 @@ def get_audio_duration(audio_path: Path, ffmpeg_bin: str) -> float:
     if Path(ffprobe_bin).exists() or shutil.which("ffprobe"):
         p = subprocess.run(
             [ffprobe_bin, "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)],
-            capture_output=True, text=True,
+            capture_output=True, text=True, timeout=60,
         )
         try:
             val = float((p.stdout or "").strip())
@@ -1464,7 +1464,7 @@ def get_audio_duration(audio_path: Path, ffmpeg_bin: str) -> float:
                 return val
         except ValueError:
             pass
-    p = subprocess.run([ffmpeg_bin, "-nostdin", "-i", str(audio_path)], capture_output=True, text=True)
+    p = subprocess.run([ffmpeg_bin, "-nostdin", "-i", str(audio_path)], capture_output=True, text=True, timeout=60)
     m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", p.stderr or "")
     if m:
         return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))

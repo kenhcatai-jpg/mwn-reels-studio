@@ -38,7 +38,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/youtube_metrics.json
-          if [ -f data/youtube_episodes.json ]; then git add data/youtube_episodes.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "chore(youtube-metrics): 2x daily YouTube & GA4 update $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do

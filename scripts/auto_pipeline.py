@@ -197,15 +197,17 @@ def _extract_publish_result(pub) -> tuple[str, str]:
 
 
 def upload_mp4_to_release(mp4_path: Path) -> str:
-    chk = subprocess.run(["gh", "release", "view", RELEASE_TAG, "--repo", REPO_SLUG], capture_output=True, text=True)
+    chk = subprocess.run(["gh", "release", "view", RELEASE_TAG, "--repo", REPO_SLUG], capture_output=True, text=True, timeout=60)
     if chk.returncode != 0:
         subprocess.run(
             ["gh", "release", "create", RELEASE_TAG, "--repo", REPO_SLUG, "--title", "Auto Reels Media", "--notes", "Automated rendered Reels storage"],
             check=True,
+            timeout=60,
         )
     subprocess.run(
         ["gh", "release", "upload", RELEASE_TAG, str(mp4_path), "--repo", REPO_SLUG, "--clobber"],
         check=True,
+        timeout=300,
     )
     return f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{mp4_path.name}"
 
@@ -1275,8 +1277,8 @@ def commit_and_push_posted_log_ci(posted_path: Path, extra_paths: list[Path] | N
         return
     try:
         import shutil
-        subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=False)
-        subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=False)
+        subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=False, timeout=30)
+        subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=False, timeout=30)
         targets = [posted_path] + [p for p in (extra_paths or []) if p and p.exists()]
         rel_files = []
         backup_dir = Path("/tmp/local_json_backup_inc")
@@ -1289,31 +1291,31 @@ def commit_and_push_posted_log_ci(posted_path: Path, extra_paths: list[Path] | N
             dst = backup_dir / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, dst)
-            subprocess.run(["git", "add", rel], check=False)
+            subprocess.run(["git", "add", rel], check=False, timeout=30)
         if not rel_files:
             return
-        diff_res = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)
+        diff_res = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False, timeout=30)
         if diff_res.returncode == 0:
             return
         msg = f"chore(reels): incremental log after publish ({datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')})"
-        subprocess.run(["git", "commit", "-m", msg], check=True)
+        subprocess.run(["git", "commit", "-m", msg], check=True, timeout=60)
         for attempt in range(1, 4):
-            pull_res = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], check=False)
+            pull_res = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], check=False, timeout=120)
             if pull_res.returncode == 0:
-                push_res = subprocess.run(["git", "push", "origin", "main"], check=False)
+                push_res = subprocess.run(["git", "push", "origin", "main"], check=False, timeout=120)
                 if push_res.returncode == 0:
                     print(f"  [LOG PUSH OK] Incrementally pushed {', '.join(rel_files)} to origin/main")
                     return
-            subprocess.run(["git", "rebase", "--abort"], check=False, stderr=subprocess.DEVNULL)
-            subprocess.run(["git", "fetch", "origin", "main"], check=False)
-            subprocess.run(["git", "reset", "--hard", "origin/main"], check=False)
-            subprocess.run(["python3", "scripts/merge_json_logs.py", str(backup_dir), *rel_files], check=False)
+            subprocess.run(["git", "rebase", "--abort"], check=False, stderr=subprocess.DEVNULL, timeout=30)
+            subprocess.run(["git", "fetch", "origin", "main"], check=False, timeout=120)
+            subprocess.run(["git", "reset", "--hard", "origin/main"], check=False, timeout=60)
+            subprocess.run(["python3", "scripts/merge_json_logs.py", str(backup_dir), *rel_files], check=False, timeout=60)
             for rel in rel_files:
                 if Path(rel).exists():
-                    subprocess.run(["git", "add", rel], check=False)
-            if subprocess.run(["git", "diff", "--cached", "--quiet"], check=False).returncode != 0:
-                subprocess.run(["git", "commit", "-m", msg], check=False)
-            if subprocess.run(["git", "push", "origin", "main"], check=False).returncode == 0:
+                    subprocess.run(["git", "add", rel], check=False, timeout=30)
+            if subprocess.run(["git", "diff", "--cached", "--quiet"], check=False, timeout=30).returncode != 0:
+                subprocess.run(["git", "commit", "-m", msg], check=False, timeout=60)
+            if subprocess.run(["git", "push", "origin", "main"], check=False, timeout=120).returncode == 0:
                 print(f"  [LOG PUSH OK] Merged & incrementally pushed {', '.join(rel_files)} to origin/main")
                 return
             time.sleep(attempt * 3)
@@ -2152,7 +2154,7 @@ def main():
             eff_tts_speed = compute_tts_speed(float(ch["kokoro_speed"]), story, variant=script.get("variant", ""))
             print(f"  [TTS SPEED] base={ch['kokoro_speed']} -> effective={eff_tts_speed}")
             subprocess.run(["python3", "scripts/tts_kokoro.py", "--download-models", "--script", str(script_path),
-                            "--voice", ch["kokoro_voice"], "--speed", str(eff_tts_speed), "--fixed-speed", "--out-dir", "out"], check=True)
+                            "--voice", ch["kokoro_voice"], "--speed", str(eff_tts_speed), "--fixed-speed", "--out-dir", "out"], check=True, timeout=300)
             wav_path = out_dir / f"{ck}_narration.wav"
             timings = json.loads((out_dir / f"{ck}_timings.json").read_text(encoding="utf-8"))
             for sc, tm in zip(script["scenes"], timings["scenes"]):
@@ -2185,7 +2187,7 @@ def main():
                 "--exclude-urls", str(excl_broll_path),
                 "--exclude-first-urls", str(excl_first_broll_path),
                 "--meta-out", str(meta_broll_path),
-            ], check=False)
+            ], check=False, timeout=180)
             chosen_broll_urls = _load_json_safe(meta_broll_path, [])
             clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
             full_hl = script.get("title") or (script.get("scenes") or [{}])[0].get("headline", "") or story["title"]
@@ -2211,7 +2213,7 @@ def main():
                 bgm_source = "local"
             if clips:
                 render_cmd += ["--broll-list", ",".join(str(c) for c in clips)]
-            subprocess.run(render_cmd, check=True)
+            subprocess.run(render_cmd, check=True, timeout=300)
 
             if ch_comp_key and os.environ.get("GH_TOKEN"):
                 video_url = upload_mp4_to_release(mp4_path)

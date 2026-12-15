@@ -37,7 +37,8 @@ from typing import Any
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from composio_auth import get_posted_log_path, resolve_composio_key  # noqa: E402
+from composio_auth import get_posted_log_path, resolve_composio_key, resolve_live_page_id  # noqa: E402
+from ops_rules import get_comment_paused_account_groups, get_paused_account_groups  # noqa: E402
 
 GDRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
 GDRIVE_ABOUT_URL = "https://www.googleapis.com/drive/v3/about"
@@ -47,6 +48,7 @@ COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp"
 REPO_SLUG = os.environ.get("GITHUB_REPOSITORY", "kenhcatai-jpg/mwn-reels-studio")
 RELEASE_TAG = "auto-reels-media"
 IG_RELEASE_TAG = "reels-media"
+EPISODES_LOG_PATH = Path("data/fb_graphicnovel_episodes.json")
 IGNORED_QUEUE_NAMES = {"secrets.json", "briefing_state.json"}
 PART_RE = re.compile(r"\.part(\d+)$", re.IGNORECASE)
 DRIVE_CHUNK_SIZE = 4 * 1024 * 1024  # 4 MiB
@@ -460,15 +462,17 @@ def check_url_http_200(session: requests.Session, url: str) -> None:
 
 
 def upload_mp4_to_release(mp4_path: Path) -> str:
-    chk = subprocess.run(["gh", "release", "view", RELEASE_TAG, "--repo", REPO_SLUG], capture_output=True, text=True)
+    chk = subprocess.run(["gh", "release", "view", RELEASE_TAG, "--repo", REPO_SLUG], capture_output=True, text=True, timeout=60)
     if chk.returncode != 0:
         subprocess.run(
             ["gh", "release", "create", RELEASE_TAG, "--repo", REPO_SLUG, "--title", "Auto Reels Media", "--notes", "Automated rendered Reels storage"],
             check=True,
+            timeout=60,
         )
     subprocess.run(
         ["gh", "release", "upload", RELEASE_TAG, str(mp4_path), "--repo", REPO_SLUG, "--clobber"],
         check=True,
+        timeout=300,
     )
     return f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}/{mp4_path.name}"
 
@@ -596,6 +600,48 @@ def append_json_record(path: Path, record: dict[str, Any], max_items: int = 1000
     if len(items) > max_items:
         items = items[-max_items:]
     path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def load_json_records(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+        return [x for x in loaded if isinstance(x, dict)] if isinstance(loaded, list) else []
+    except Exception:
+        return []
+
+
+def find_duplicate_episode(
+    records: list[dict[str, Any]],
+    ep_name: str,
+    sha256: str = "",
+) -> dict[str, Any] | None:
+    ep_norm = ep_name.strip().lower()
+    sha_norm = sha256.strip().lower()
+    for rec in records:
+        if not str(rec.get("post_id") or "").strip():
+            continue
+        rec_ep = str(rec.get("episode") or "").strip().lower()
+        rec_sha = str(rec.get("sha256") or "").strip().lower()
+        if (ep_norm and rec_ep == ep_norm) or (sha_norm and rec_sha == sha_norm):
+            return rec
+    return None
+
+
+def update_episode_comment_id(path: Path, post_id: str, comment_id: str) -> None:
+    if not post_id or not comment_id or not path.exists():
+        return
+    records = load_json_records(path)
+    target_pid = str(post_id).strip()
+    updated = False
+    for rec in reversed(records):
+        if str(rec.get("post_id") or "").strip() == target_pid:
+            rec["comment_id"] = comment_id
+            updated = True
+            break
+    if updated:
+        path.write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def sync_graphicnovel_to_ig_source_queue(
@@ -729,7 +775,42 @@ def main() -> int:
         )
         return 0
 
-    folder, files = ready_list[0]
+    existing_episodes = load_json_records(EPISODES_LOG_PATH)
+    selected: tuple[dict[str, Any], list[dict[str, Any]]] | None = None
+    cleaned_duplicates: list[str] = []
+    for cand_folder, cand_files in ready_list:
+        cand_name = str(cand_folder.get("name") or cand_folder["id"])
+        dup = find_duplicate_episode(existing_episodes, cand_name)
+        if dup:
+            print(f"[DEDUP] Skipping already-published episode '{cand_name}' (post_id={dup.get('post_id')})")
+            if not args.dry_run:
+                try:
+                    drive_delete_folder(session, drive_auth, cand_folder["id"])
+                    print(f"[DRIVE] Auto-cleaned duplicate folder '{cand_name}' ({cand_folder['id']})")
+                except Exception as exc:
+                    print(f"[DRIVE WARN] Could not delete duplicate folder '{cand_name}' ({cand_folder['id']}): {exc}")
+            cleaned_duplicates.append(cand_name)
+            continue
+        selected = (cand_folder, cand_files)
+        break
+
+    if selected is None:
+        payload = {
+            "status": "idle",
+            "reason": "All _READY.txt episodes were already published (duplicates skipped/cleaned).",
+            "cleaned_duplicates": cleaned_duplicates,
+            "pending_without_ready": pending_without_ready,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(payload)
+        write_step_summary(
+            "### FB GraphicNovel Queue — Idle (Duplicates Cleaned)\n"
+            f"- **Cleaned/skipped duplicates:** {', '.join(cleaned_duplicates) if cleaned_duplicates else 'none'}\n"
+            f"- **Pending without `_READY.txt`:** {', '.join(pending_without_ready) if pending_without_ready else 'none'}"
+        )
+        return 0
+
+    folder, files = selected
     ep_name = str(folder.get("name") or folder["id"])
     print(f"[QUEUE] Processing episode: {ep_name}")
 
@@ -762,8 +843,27 @@ def main() -> int:
             print(f"[WARN] Could not parse scheduled_publish_at='{sched_raw}': {exc}")
 
     ch_key, ch_cfg = resolve_target_channel(channels, str(meta.get("target_page") or ""), args.target_page_override)
-    page_id = str(ch_cfg.get("page_id") or "").strip()
+    account_group = str(ch_cfg.get("account_group") or "acc2").strip().lower()
+    paused_groups = get_paused_account_groups()
+    comment_paused_groups = get_comment_paused_account_groups()
+    if account_group in paused_groups:
+        print(f"[OPS_RULES] Account group '{account_group}' (channel '{ch_key}') is paused in ops_rules.json — skipping '{ep_name}'.")
+        payload = {
+            "status": "paused",
+            "episode": ep_name,
+            "channel": ch_key,
+            "account_group": account_group,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(payload)
+        write_step_summary(
+            f"### FB GraphicNovel Queue — Paused\n"
+            f"- **Episode:** `{ep_name}` | **Channel:** `{ch_key}` (`{account_group}` paused in `ops_rules.json`)"
+        )
+        return 0
+
     comp_key = resolve_composio_key(ch_cfg)
+    page_id = resolve_live_page_id(comp_key, ch_cfg)
     if not page_id or not comp_key:
         raise RuntimeError(f"Missing page_id or Composio key for channel '{ch_key}' ({ch_cfg.get('composio_key_env')})")
 
@@ -786,6 +886,33 @@ def main() -> int:
     if not expected_sha256:
         raise RuntimeError(f"Episode '{ep_name}' meta.json missing 'sha256'")
 
+    dup_sha = find_duplicate_episode(existing_episodes, ep_name, expected_sha256)
+    if dup_sha:
+        print(
+            f"[DEDUP] Skipping '{ep_name}': sha256={expected_sha256} already published "
+            f"as '{dup_sha.get('episode')}' (post_id={dup_sha.get('post_id')})."
+        )
+        if not args.dry_run:
+            try:
+                drive_delete_folder(session, drive_auth, folder["id"])
+                print(f"[DRIVE] Auto-cleaned duplicate folder '{ep_name}' ({folder['id']})")
+            except Exception as exc:
+                print(f"[DRIVE WARN] Could not delete duplicate folder '{ep_name}' ({folder['id']}): {exc}")
+        payload = {
+            "status": "duplicate_skipped",
+            "episode": ep_name,
+            "duplicate_of": dup_sha.get("episode"),
+            "existing_post_id": dup_sha.get("post_id"),
+            "sha256": expected_sha256,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(payload)
+        write_step_summary(
+            f"### FB GraphicNovel Queue — Duplicate Skipped\n"
+            f"- **Episode:** `{ep_name}` matches `{dup_sha.get('episode')}` (`post_id={dup_sha.get('post_id')}`)"
+        )
+        return 0
+
     with tempfile.TemporaryDirectory(prefix="fb_gn_") as tmpdir:
         out_mp4 = Path(tmpdir) / f"{re.sub(r'[^A-Za-z0-9_.-]+', '_', ep_name)}.mp4"
         hasher = hashlib.sha256()
@@ -803,6 +930,33 @@ def main() -> int:
         if actual_sha256 != expected_sha256:
             raise RuntimeError(f"SHA-256 mismatch for '{ep_name}': expected {expected_sha256}, got {actual_sha256}")
         print(f"[VERIFY] SHA-256 OK ({total_bytes} bytes): {actual_sha256}")
+
+        dup_actual = find_duplicate_episode(existing_episodes, ep_name, actual_sha256)
+        if dup_actual:
+            print(
+                f"[DEDUP] Skipping '{ep_name}': verified sha256={actual_sha256} already published "
+                f"as '{dup_actual.get('episode')}' (post_id={dup_actual.get('post_id')})."
+            )
+            if not args.dry_run:
+                try:
+                    drive_delete_folder(session, drive_auth, folder["id"])
+                    print(f"[DRIVE] Auto-cleaned duplicate folder '{ep_name}' ({folder['id']})")
+                except Exception as exc:
+                    print(f"[DRIVE WARN] Could not delete duplicate folder '{ep_name}' ({folder['id']}): {exc}")
+            payload = {
+                "status": "duplicate_skipped",
+                "episode": ep_name,
+                "duplicate_of": dup_actual.get("episode"),
+                "existing_post_id": dup_actual.get("post_id"),
+                "sha256": actual_sha256,
+                "timestamp": utc_now_iso(),
+            }
+            emit_json_result(payload)
+            write_step_summary(
+                f"### FB GraphicNovel Queue — Duplicate Skipped\n"
+                f"- **Episode:** `{ep_name}` matches `{dup_actual.get('episode')}` (`post_id={dup_actual.get('post_id')}`)"
+            )
+            return 0
 
         if args.dry_run:
             payload = {
@@ -837,51 +991,69 @@ def main() -> int:
         post_id = publish_reel_via_composio(session, comp_key, page_id, video_url, title, caption)
         print(f"[PUBLISHED] post_id={post_id}")
 
-        comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
-        print(f"[COMMENT] Waiting {comment_delay}s before posting mandatory first comment...")
-        time.sleep(comment_delay)
-        comment_id = post_first_comment(session, comp_key, page_id, post_id, first_comment)
-        print(f"[COMMENT] Posted comment_id={comment_id or 'unknown'}")
-
-        sync_graphicnovel_to_ig_source_queue(session, out_mp4, meta, ep_name, title)
-
-        drive_delete_folder(session, drive_auth, folder["id"])
-        print(f"[DRIVE] Deleted episode folder '{ep_name}' ({folder['id']})")
-
         now_iso = utc_now_iso()
+        comment_paused = account_group in comment_paused_groups
+        posted_log_path = get_posted_log_path(account_group, Path("data"))
         append_json_record(
-            Path("data/fb_graphicnovel_episodes.json"),
+            EPISODES_LOG_PATH,
             {
                 "episode": ep_name,
                 "channel": ch_key,
                 "page_id": page_id,
                 "post_id": post_id,
-                "comment_id": comment_id,
+                "comment_id": "",
                 "video_url": video_url,
                 "article_url": article_url,
                 "caption": caption,
-                "first_comment": first_comment,
+                "first_comment": "" if comment_paused else first_comment,
                 "sha256": actual_sha256,
                 "bytes": total_bytes,
                 "published_at": now_iso,
             },
         )
         append_json_record(
-            get_posted_log_path(ch_cfg.get("account_group", "acc2"), Path("data")),
+            posted_log_path,
             {
                 "channel": ch_key,
                 "page_id": page_id,
                 "post_id": post_id,
-                "account_group": ch_cfg.get("account_group", "acc2"),
+                "account_group": account_group,
                 "video_url": video_url,
                 "article_url": article_url,
                 "title": title,
-                "first_comment_text": first_comment,
-                "has_link": True,
+                "first_comment_text": "" if comment_paused else first_comment,
+                "has_link": (not comment_paused) and bool(article_url),
                 "source": "fb_graphicnovel_queue",
                 "posted_at": now_iso,
             },
         )
+        print(f"[STATE] Saved post_id={post_id} to {EPISODES_LOG_PATH} and {posted_log_path}")
+
+        comment_id = ""
+        comment_error = ""
+        if comment_paused:
+            print(f"[OPS_RULES] Comments paused for '{account_group}'; skipping first comment for post_id={post_id}.")
+        else:
+            comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
+            print(f"[COMMENT] Waiting {comment_delay}s before posting mandatory first comment...")
+            time.sleep(comment_delay)
+            try:
+                comment_id = post_first_comment(session, comp_key, page_id, post_id, first_comment)
+                print(f"[COMMENT] Posted comment_id={comment_id or 'unknown'}")
+                if comment_id:
+                    update_episode_comment_id(EPISODES_LOG_PATH, post_id, comment_id)
+            except Exception as exc:
+                comment_error = str(exc)
+                print(
+                    f"[WARN] First comment failed for post_id={post_id} "
+                    f"(non-fatal; Reel published & state recorded): {exc}",
+                    file=sys.stderr,
+                )
+
+        sync_graphicnovel_to_ig_source_queue(session, out_mp4, meta, ep_name, title)
+
+        drive_delete_folder(session, drive_auth, folder["id"])
+        print(f"[DRIVE] Deleted episode folder '{ep_name}' ({folder['id']})")
 
         payload = {
             "status": "published",
@@ -890,6 +1062,8 @@ def main() -> int:
             "page_id": page_id,
             "post_id": post_id,
             "comment_id": comment_id,
+            "comment_paused": comment_paused,
+            "comment_error": comment_error or None,
             "video_url": video_url,
             "drive_deleted": True,
             "jitter_seconds": jitter_sec,
@@ -899,7 +1073,7 @@ def main() -> int:
         write_step_summary(
             f"### FB GraphicNovel Queue — Published\n"
             f"- **Episode:** `{ep_name}` -> **{ch_cfg['name']}** (`{page_id}`)\n"
-            f"- **Post ID:** `{post_id}` | **Comment ID:** `{comment_id or 'posted'}`\n"
+            f"- **Post ID:** `{post_id}` | **Comment ID:** `{comment_id or ('paused' if comment_paused else 'failed' if comment_error else 'posted')}`\n"
             f"- **Drive Deleted:** `True`"
         )
         return 0
