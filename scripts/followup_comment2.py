@@ -322,11 +322,6 @@ def fetch_post_engagement_stats(comp_key: str, post: dict) -> dict:
     }
 
 
-def fetch_post_engagement_score(comp_key: str, post: dict) -> int:
-    """Computes reach/engagement score: views + likes*5 + comments*15 + shares*10."""
-    return fetch_post_engagement_stats(comp_key, post)["score"]
-
-
 def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
     posts: list[dict] = [
         r for r in load_all_posted_reels(data_dir)

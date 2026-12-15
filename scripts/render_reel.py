@@ -96,10 +96,6 @@ EMERGENCY_BREAKING_RE = re.compile(
 _TV_BREAKING_LABEL_RE = re.compile(r"\b(BREAKING(?:\s+NEWS|\s+BRIEFING)?|ALERT\s+DESK|NEWS\s+FLASH|LIVE(?:\s+ALERT|\s+NOW|\s+UPDATE|\s+BRIEF)?|60S\s+LIVE|URGENT\s+ALERT)\b", re.I)
 
 
-def is_true_emergency_text(text: str) -> bool:
-    return bool(EMERGENCY_BREAKING_RE.search(text or ""))
-
-
 def strip_mwn_branding(text: str, ch: dict, channel_key: str) -> str:
     if not text or (channel_key or "").strip().lower() == "mwn":
         return text or ""

@@ -6,7 +6,7 @@ Uses the verified Meta Graph API v26.0 / Composio parameter schemas:
 - FACEBOOK_GET_POST_INSIGHTS(metrics="post_media_view,post_total_media_view_unique") per recent post/Reel
 - FACEBOOK_GET_POST_REACTIONS + FACEBOOK_GET_COMMENTS (excluding own-page comments)
 """
-import json, os, urllib.request
+import json, os, sys, urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -69,8 +69,8 @@ def parse_insights_map(resp: dict, use_sum: bool = False) -> dict[str, int]:
             else:
                 # Check last 2 daily buckets so UTC rollover doesn't zero out today's live metric
                 out[name] = max(nums[-2:]) if nums else 0
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[WARN] parse_insights_map failed: {exc}", file=sys.stderr)
     return out
 
 
@@ -378,8 +378,8 @@ def main():
                         pr = pmap.get("post_total_media_view_unique", 0)
                         post_reactions = pmap.get("post_reactions_by_type_total", 0)
                         post_ok = True
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[WARN] {ch['name']} ({pid}) post insights failed for {obj_id}: {exc}", file=sys.stderr)
                 if post_ok:
                     consec_post_err = 0
                 else:
@@ -395,15 +395,15 @@ def main():
                     try:
                         r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": obj_id})
                         post_reactions = len(r1["data"]["results"][0]["response"]["data"].get("data", []))
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        print(f"[WARN] {ch['name']} ({pid}) post reactions failed for {obj_id}: {exc}", file=sys.stderr)
                 try:
                     r2 = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": obj_id})
                     c_list = r2["data"]["results"][0]["response"]["data"].get("data", [])
                     real_c = [c for c in c_list if str((c.get("from") or {}).get("id", "")) != str(pid)]
                     real_c_cnt = len(real_c)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[WARN] {ch['name']} ({pid}) post comments failed for {obj_id}: {exc}", file=sys.stderr)
 
                 fetched_reach = pr if pr > 0 else pv
                 fetched_views = max(pv, fetched_reach)

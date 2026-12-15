@@ -1,7 +1,7 @@
 name: Daily Reels Auto-Pipeline (Cluster 3 - Acc3)
 
 on:
-  # schedule: standby — uncomment when 4 verified acc3 page_ids are configured in channels.json
+  # schedule: disabled — all 4 Acc3 channels (ss,cc,hg,pc) are page_id_verified: true; triggered externally via cron-job.org / workflow_dispatch (keep cron commented to avoid duplicate runs)
   #   - cron: "15 12,16,20,0 * * *"
   workflow_dispatch:
     inputs:

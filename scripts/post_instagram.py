@@ -237,18 +237,6 @@ def check_url_reachable(url: str) -> bool:
     return False
 
 
-def fetch_release_assets() -> list[dict]:
-    url = f"https://api.github.com/repos/{REPO_SLUG}/releases/tags/{RELEASE_TAG}"
-    headers = {"User-Agent": UA, "Accept": "application/vnd.github+json"}
-    gh_tok = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
-    if gh_tok:
-        headers["Authorization"] = f"Bearer {gh_tok}"
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=25) as r:
-        data = json.loads(r.read().decode("utf-8"))
-    return data.get("assets") or []
-
-
 def match_reel_record(asset: dict, channel: str, epoch_s: int, posted_reels: list[dict]) -> dict | None:
     dl_url = asset.get("browser_download_url") or ""
     for rec in reversed(posted_reels):

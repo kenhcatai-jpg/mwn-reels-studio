@@ -5,7 +5,7 @@ Pulls retention, click, comment, and reply-thread metrics from Composio MCP / Me
 for Reels & replies published within the 18h-7d evaluation window, scores them separately,
 updates data/winning_strategy.json (global + by_channel), and writes reports/top3_latest.md.
 """
-import argparse, json, math, os, re, urllib.error, urllib.parse, urllib.request
+import argparse, json, math, os, re, sys, urllib.error, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -561,8 +561,8 @@ def fetch_reel_metrics(comp_key: str, p: dict, page_tok_cache: dict) -> dict:
             reacts = pmap.get("post_reactions_by_type_total")
             if isinstance(reacts, dict):
                 metrics["likes"] = sum(int(v or 0) for v in reacts.values())
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[WARN] post insights parse failed ({comp_id or post_id}): {exc}", file=sys.stderr)
 
     # 2. Video-level Reels insights on post_id (works even without composite_id)
     if post_id and page_tok:
@@ -580,8 +580,8 @@ def fetch_reel_metrics(comp_key: str, p: dict, page_tok_cache: dict) -> dict:
                 metrics["avg_watch_ms"] = int(vmap.get("post_video_avg_time_watched") or 0)
             if not metrics["total_watch_ms"]:
                 metrics["total_watch_ms"] = int(vmap.get("post_video_view_time") or 0)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[WARN] video_insights failed ({post_id}): {exc}", file=sys.stderr)
 
     # 3. Fallback to FACEBOOK_GET_POST_INSIGHTS if proxy returned no views
     pid_fb = comp_id or post_id
@@ -598,8 +598,8 @@ def fetch_reel_metrics(comp_key: str, p: dict, page_tok_cache: dict) -> dict:
                     metrics["views"] = int(it["values"][-1].get("value", 0) or 0)
                 elif it.get("name") == "post_total_media_view_unique" and it.get("values"):
                     metrics["unique_views"] = int(it["values"][-1].get("value", 0) or 0)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[WARN] FACEBOOK_GET_POST_INSIGHTS fallback failed ({pid_fb}): {exc}", file=sys.stderr)
 
     # 4. Video length fallback if duration_sec not logged in posted_reels.json
     if metrics["duration_sec"] <= 0 and post_id and page_tok:
@@ -608,8 +608,8 @@ def fetch_reel_metrics(comp_key: str, p: dict, page_tok_cache: dict) -> dict:
             inner_l = _unwrap_proxy_data(rl)
             if isinstance(inner_l, dict) and inner_l.get("length"):
                 metrics["duration_sec"] = round(float(inner_l["length"]), 2)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[WARN] video length fallback failed ({post_id}): {exc}", file=sys.stderr)
 
     # 5. Fallback reactions if post_reactions_by_type_total was empty
     if not metrics["likes"] and pid_fb:
@@ -617,8 +617,8 @@ def fetch_reel_metrics(comp_key: str, p: dict, page_tok_cache: dict) -> dict:
             r1 = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": pid_fb})
             d1 = json.loads(r1["result"]["content"][0]["text"])
             metrics["likes"] = len(d1["data"]["results"][0]["response"]["data"].get("data", []))
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[WARN] FACEBOOK_GET_POST_REACTIONS failed ({pid_fb}): {exc}", file=sys.stderr)
 
     # 6. Comments (excluding page's own first comment)
     if pid_fb:
@@ -627,8 +627,8 @@ def fetch_reel_metrics(comp_key: str, p: dict, page_tok_cache: dict) -> dict:
             d2 = json.loads(r2["result"]["content"][0]["text"])
             clist = d2["data"]["results"][0]["response"]["data"].get("data", [])
             metrics["comments"] = len([c for c in clist if str((c.get("from") or {}).get("id", "")) != page_id])
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[WARN] FACEBOOK_GET_COMMENTS failed ({pid_fb}): {exc}", file=sys.stderr)
     if not metrics["comments"] and post_id and page_tok:
         q = urllib.parse.urlencode({"fields": "id,from", "limit": "50", "access_token": page_tok})
         g_c = http_get_json(f"https://graph.facebook.com/v21.0/{post_id}/comments?{q}")

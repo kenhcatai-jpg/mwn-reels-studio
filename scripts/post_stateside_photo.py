@@ -558,111 +558,6 @@ def _profile_fields_match(data: dict) -> bool:
     return website in {"https://mwnwire.live", "http://mwnwire.live", "mwnwire.live"} and "contact@mwnwire.live" in emails
 
 
-def maybe_update_day7_profile(
-    state: dict,
-    comp_key: str,
-    page_token: str,
-    day_num: int,
-    vn_date: str,
-    dry_run: bool,
-) -> None:
-    # OPSEC: Disabled to avoid linking Stateside Dispatch's Page Intro (website/email) to mwnwire.live.
-    return
-    meta = state.setdefault("meta", {})
-    if day_num < 7 or meta.get("day7_profile_updated"):
-        return
-
-    if dry_run:
-        print(
-            f"[SD][DRY-RUN] Day {day_num} >= 7 & day7_profile_updated=False: "
-            f"would update Page {PAGE_ID} website={DAY7_TARGET_WEBSITE}, emails={DAY7_TARGET_EMAILS} "
-            f"via FACEBOOK_UPDATE_PAGE_SETTINGS and verify with GET /{PAGE_ID}?fields=website,emails."
-        )
-        return
-
-    err_parts: list[str] = []
-    ok = False
-    try:
-        res = mcp_exec(
-            comp_key,
-            "FACEBOOK_UPDATE_PAGE_SETTINGS",
-            {
-                "page_id": PAGE_ID,
-                "website": DAY7_TARGET_WEBSITE,
-                "emails": DAY7_TARGET_EMAILS,
-            },
-        )
-        res0 = (res.get("data", {}).get("results") or [{}])[0]
-        resp = res0.get("response") or {}
-        ok = bool(resp.get("successful"))
-        if not ok:
-            err_parts.append(f"Composio: {str(resp.get('error') or res.get('error') or 'unsuccessful')[:200]}")
-    except Exception as e:
-        err_parts.append(f"Composio exc: {str(e)[:200]}")
-
-    if not ok:
-        try:
-            form = urllib.parse.urlencode(
-                {
-                    "website": DAY7_TARGET_WEBSITE,
-                    "emails": json.dumps(DAY7_TARGET_EMAILS),
-                    "access_token": page_token,
-                }
-            ).encode("utf-8")
-            req = urllib.request.Request(
-                f"https://graph.facebook.com/v22.0/{PAGE_ID}",
-                data=form,
-                method="POST",
-                headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA},
-            )
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                fb_res = json.loads(resp.read().decode("utf-8"))
-                ok = bool(fb_res.get("success", True))
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", errors="replace")
-            try:
-                err_obj = (json.loads(body) or {}).get("error") or {}
-                err_parts.append(
-                    f"Graph HTTP {e.code} code={err_obj.get('code')} subcode={err_obj.get('error_subcode')}: {str(err_obj.get('message', ''))[:160]}"
-                )
-            except Exception:
-                err_parts.append(f"Graph HTTP {e.code}: {body[:160]}")
-        except Exception as e:
-            err_parts.append(f"Graph exc: {str(e)[:160]}")
-
-    v_ok, v_data, v_err = _read_page_profile_fields(page_token)
-    if v_ok and _profile_fields_match(v_data):
-        now_iso = now_utc_iso()
-        meta["day7_profile_updated"] = True
-        meta["day7_profile_updated_at"] = now_iso
-        meta["day7_reminder_sent"] = True
-        meta["day7_reminder_at"] = now_iso
-        msg = (
-            f"[DAY {day_num} AUTO-UPDATE OK] Stateside Dispatch ({PAGE_ID}) verified on Facebook: "
-            f"website={v_data.get('website')}, emails={v_data.get('emails')}."
-        )
-        _notify_day7_event(msg, "Day 7 Profile Auto-Updated", dry_run=False, is_warning=False)
-        return
-
-    meta["day7_profile_updated"] = False
-    if v_err:
-        err_parts.append(f"Verify GET: {v_err}")
-    elif not _profile_fields_match(v_data):
-        err_parts.append(f"Verify mismatch: website={v_data.get('website')}, emails={v_data.get('emails')}")
-    err_summary = " | ".join(err_parts) or "Unknown error"
-
-    if meta.get("day7_profile_last_alert_vn_date") != vn_date:
-        msg = (
-            f"[DAY {day_num} AUTO-UPDATE FAILED] Stateside Dispatch ({PROFILE_URL_ID} / Graph ID {PAGE_ID}) "
-            f"could not update website ({DAY7_TARGET_WEBSITE}) & email ({DAY7_TARGET_EMAILS[0]}). "
-            f"Error: {err_summary}. Please update manually on Facebook."
-        )
-        _notify_day7_event(msg, "Day 7 Profile Update Failed (Manual Action Needed)", dry_run=False, is_warning=True)
-        meta["day7_profile_last_alert_vn_date"] = vn_date
-    else:
-        print(f"[DAY7 WARN] Auto-update still failing ({err_summary}); daily alert already sent for {vn_date}.")
-
-
 def build_utm_url(article_url: str, topic: str = "", hook_style: str = "") -> str:
     params = dict(UTM_PARAMS)
     parts = [re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_") for x in (topic, hook_style) if x]
@@ -724,11 +619,6 @@ def score_topics(article: dict, report: dict) -> tuple[str, int]:
 
     best = max(TOPICS, key=lambda t: scores[t])
     return (best if scores[best] > 0 else "us_news"), total_kw_hits
-
-
-def classify_topic(article: dict, report: dict) -> str:
-    topic, _ = score_topics(article, report)
-    return topic
 
 
 def passes_editorial_filter(article: dict, report: dict) -> tuple[bool, str]:
