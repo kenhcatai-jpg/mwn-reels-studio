@@ -1301,6 +1301,47 @@
     "scheduled_publish_time": "",
     "deferred_comment_status": "",
     "deferred_comment_due_at": "",
-    "posted_at": "2026-12-15T14:18:31.899324+00:00"
+    "posted_at": "2026-12-15T14:18:31.899324+00:00",
+    "composite_id": "1523656500824745_122110618845566276"
+  },
+  {
+    "channel": "ed",
+    "page_id": "1514664931722380",
+    "post_id": "1500145462069194",
+    "account_group": "acc2",
+    "broll_urls": [
+      "https://cdn.pixabay.com/video/2019/08/21/26192-357512350_medium.mp4",
+      "https://cdn.pixabay.com/video/2015/12/04/1544-148219704_medium.mp4",
+      "https://cdn.pixabay.com/video/2023/08/20/176991-856259248_medium.mp4",
+      "https://cdn.pixabay.com/video/2022/12/15/143065-781991129_medium.mp4",
+      "https://cdn.pixabay.com/video/2015/08/08/32-135714191_medium.mp4",
+      "https://cdn.pixabay.com/video/2024/07/11/220752_medium.mp4"
+    ],
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/ed_1797345126.mp4",
+    "story_url": "https://www.npr.org/2026/12/15/nx-s1-6068285/health-care-cost-control-indiana",
+    "article_url": "https://mwnwire.live/articles/how-indiana-businesses-got-republicans-and-democrats-to-tackle-h-68c049.html?utm_source=fb_ed&utm_medium=reel_comment&utm_campaign=ed&utm_content=question_hook",
+    "title": "How Indiana businesses got Republicans and Democrats to tackle hospital prices",
+    "category": "US & Canada",
+    "variant": "timeline_chronicle",
+    "hook": "Indiana Lawmakers Threaten Hospital Tax Status to Lower Prices",
+    "hook_narration": "Indiana businesses just teamed up with both parties to stop hospitals from overcharging your family for basic care.",
+    "duration_sec": 35.88,
+    "pacing": "fast_flash",
+    "outro_style": "household_impact",
+    "caption_style": "question_hook",
+    "comment_style": "binary_debate",
+    "video_variant": "timeline_chronicle",
+    "bgm_file": "general_briefing.mp3",
+    "bgm_source": "local",
+    "bgm_mood": "tech_economy",
+    "first_comment_text": "The state is essentially telling hospitals to lower prices or start paying millions in taxes. Does this help families or risk the quality of care? Full breakdown here",
+    "linkless_trust_comment": true,
+    "has_link": false,
+    "link_skipped_warmup": true,
+    "video_state": "PUBLISHED",
+    "scheduled_publish_time": "",
+    "deferred_comment_status": "",
+    "deferred_comment_due_at": "",
+    "posted_at": "2026-12-15T14:33:30.810126+00:00"
   }
 ]
