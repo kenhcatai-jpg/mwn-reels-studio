@@ -91,6 +91,7 @@ def _query_gsc(
         "startDate": start_date,
         "endDate": end_date,
         "rowLimit": row_limit,
+        "dataState": "all",
     }
     if dimensions:
         body["dimensions"] = dimensions
