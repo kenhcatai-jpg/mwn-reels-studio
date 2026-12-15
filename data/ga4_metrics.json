@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T00:11:38+07:00",
+  "updated_at": "2026-12-16T02:11:50+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
@@ -1187,14 +1187,14 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 25,
-      "engaged_sessions": 8,
-      "avg_duration_sec": 10.38,
-      "event_count": 104,
+      "sessions": 14,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 9.85,
+      "event_count": 57,
       "conversions": 0,
-      "custom_conversions": 4,
+      "custom_conversions": 2,
       "elesurvivor_clicks": 0,
-      "newsletter_signups": 4,
+      "newsletter_signups": 2,
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
@@ -1271,14 +1271,14 @@
       "alerts_state_changes": 0
     },
     "fb_mwnd": {
-      "sessions": 0,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "sessions": 11,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 11.06,
+      "event_count": 47,
       "conversions": 0,
-      "custom_conversions": 0,
+      "custom_conversions": 2,
       "elesurvivor_clicks": 0,
-      "newsletter_signups": 0,
+      "newsletter_signups": 2,
       "pwa_install_clicks": 0,
       "alerts_state_changes": 0
     },
