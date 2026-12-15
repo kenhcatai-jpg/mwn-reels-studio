@@ -1,7 +1,8 @@
-name: Daily 2x Instagram Reels (@mwnwire)
+name: Daily 3x Instagram Reels (@mwnwire - Synced Folded World)
 
 on:
-  # Scheduled via cron-job.org (MWN 15 - Job 9045388) at 04:00 & 20:00 VN
+  # Primary: auto-dispatched by folded-world-queue.yml after publishing (00:30, 06:30, 20:00 VN)
+  # Safety-net cron: cron-job.org (MWN 15 - Job 9045388) at 01:30, 07:30, 21:30 VN with max_age_hours=3
   workflow_dispatch:
     inputs:
       immediate:
@@ -16,6 +17,16 @@ on:
         required: false
       test_cover_url:
         description: "Test creating an unpublished Reel container with cover_url (does not publish)"
+        type: string
+        default: ""
+        required: false
+      max_age_hours:
+        description: "Only consider Folded World episodes published within the last N hours (empty = no limit)"
+        type: string
+        default: ""
+        required: false
+      episode:
+        description: "Optional exact Folded World episode name to publish"
         type: string
         default: ""
         required: false
@@ -46,17 +57,25 @@ jobs:
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           GH_TOKEN: ${{ github.token }}
+          INPUT_MAX_AGE_HOURS: ${{ inputs.max_age_hours }}
+          INPUT_EPISODE: ${{ inputs.episode }}
         run: |
           if [ -n "${{ inputs.test_cover_url }}" ]; then
             python3 scripts/post_instagram.py --test-cover-url "${{ inputs.test_cover_url }}"
           else
-            ARGS=""
+            ARGS=()
             if [ "${{ inputs.dry_run }}" = "true" ]; then
-              ARGS="$ARGS --dry-run"
+              ARGS+=(--dry-run)
             elif [ "${{ inputs.immediate }}" = "true" ]; then
-              ARGS="$ARGS --no-jitter"
+              ARGS+=(--no-jitter)
             fi
-            python3 scripts/post_instagram.py $ARGS
+            if [ -n "$INPUT_MAX_AGE_HOURS" ]; then
+              ARGS+=(--max-age-hours "$INPUT_MAX_AGE_HOURS")
+            fi
+            if [ -n "$INPUT_EPISODE" ]; then
+              ARGS+=(--episode "$INPUT_EPISODE")
+            fi
+            python3 scripts/post_instagram.py "${ARGS[@]}"
           fi
       - name: Commit updated Instagram post log
         run: |

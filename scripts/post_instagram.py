@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-IG_MAX_PER_DAY = 2
+IG_MAX_PER_DAY = 3
 IG_MAX_COVER_BYTES = 8 * 1024 * 1024
 TARGET_IG_USERNAME = "mwnwire"
 TARGET_IG_USER_ID = "29548820724745424"
@@ -396,6 +396,8 @@ def select_candidates(
     ig_source_queue: list[dict] | None = None,
     learning_ctx: dict | None = None,
     folded_world_episodes: list[dict] | None = None,
+    max_age_hours: float = 0.0,
+    target_episode: str = "",
 ) -> list[dict]:
     posted_video_urls = set()
     posted_assets = set()
@@ -420,10 +422,20 @@ def select_candidates(
                 posted_story_urls.add(clean_story)
     posted_titles = {normalize_title(p.get("title", "")) for p in ig_posted if p.get("title")}
 
+    now_utc = datetime.now(timezone.utc)
     priority0: list[dict] = []
     for ep in reversed(folded_world_episodes or []):
         if not isinstance(ep, dict):
             continue
+        ep_name = str(ep.get("episode") or "").strip()
+        if target_episode and ep_name != target_episode:
+            continue
+        dt = parse_iso_utc(ep.get("published_at"))
+        if max_age_hours > 0:
+            if dt is None:
+                continue
+            if (now_utc - dt).total_seconds() > max_age_hours * 3600.0:
+                continue
         video_url = str(ep.get("fb_video_url") or "").strip()
         size = int(ep.get("bytes") or 0)
         if not video_url.startswith("http") or size < 1_000_000:
@@ -446,7 +458,6 @@ def select_candidates(
         if title and normalize_title(title) in posted_titles:
             continue
 
-        dt = parse_iso_utc(ep.get("published_at"))
         epoch_s = int(dt.timestamp()) if dt else int(time.time())
         low_title = title.lower()
         if any(k in low_title for k in ("stock", "market", "economy", "bank", "merger", "billion", "trillion", "tariff", "trade")):
@@ -872,6 +883,17 @@ def main():
     ap.add_argument("--no-jitter", action="store_true", help="Skip 1-12 min random jitter")
     ap.add_argument("--max-per-run", type=int, default=1, help="Max Reels to publish in this run (capped by IG_MAX_PER_DAY)")
     ap.add_argument(
+        "--max-age-hours",
+        type=float,
+        default=0.0,
+        help="Only consider Folded World episodes published within the last N hours (0 = no limit)",
+    )
+    ap.add_argument(
+        "--episode",
+        default="",
+        help="Optional exact Folded World episode name to publish",
+    )
+    ap.add_argument(
         "--test-cover-url",
         default="",
         help="Create an unpublished Reels container with cover_url and wait for FINISHED (does not publish)",
@@ -1002,6 +1024,8 @@ def main():
         ig_source_queue,
         learning_ctx=learning_ctx,
         folded_world_episodes=folded_world_episodes,
+        max_age_hours=args.max_age_hours,
+        target_episode=args.episode.strip(),
     )
     if not candidates:
         print("[IG] No eligible new Folded World episodes found in data/folded_world_episodes.json. Exiting cleanly.")
