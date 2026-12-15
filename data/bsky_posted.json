@@ -713,5 +713,16 @@
     "style": "wire_sharp",
     "text": "Red Hat is launching a new migration toolkit to move enterprise customers off Microsoft’s Hyper-V and onto its OpenShift platform. The expansion signals an aggressive play by the IBM-owned firm to capture server workloads beyond the VMware ecosystem.",
     "posted_at": "2026-12-15T15:40:47.026409+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4q3rqno6c2w",
+    "cid": "bafyreigkft7yeeo4v3mb2zcyddnkaftylwmutjxhtxbdd2tlzmhovl2b6e",
+    "story_url": "https://www.nytimes.com/2026/12/15/us/politics/data-center-wars-coming-to-the-early-states-of-2028-democratic-primary.html",
+    "article_url": "https://mwnwire.live/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_us_canada&utm_content=wire_sharp",
+    "title": "An Ad Campaign Urges Democrats Not to Be the Anti-Data-Center Party",
+    "category": "US & Canada",
+    "style": "wire_sharp",
+    "text": "The New York Times reports a coalition of industry advocates is launching a major ad campaign to stop 2028 Democratic primary candidates from campaigning against data center expansion. The push aims to reframe massive server farms as vital economic engines.",
+    "posted_at": "2026-12-15T18:36:23.850493+00:00"
   }
 ]
