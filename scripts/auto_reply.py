@@ -809,7 +809,19 @@ def extract_composio_result(resp: dict) -> tuple[bool, dict, str]:
     return ok, (tool_resp.get("data") or {}), str(err)
 
 
+def is_ig_missing_object_error(msg: str) -> bool:
+    low = (msg or "").lower()
+    return (
+        "does not exist" in low
+        or '"error_subcode":33' in low
+        or '"error_subcode": 33' in low
+        or "subcode 33" in low
+    )
+
+
 def is_ig_permission_error(msg: str) -> bool:
+    if is_ig_missing_object_error(msg):
+        return False
     low = (msg or "").lower()
     return any(
         k in low
@@ -1095,7 +1107,7 @@ def process_instagram(comp_key: str, seen: set[str], seen_list: list, mark_seen,
                 account=account_id,
             )
             cok, cdata, cerr = extract_composio_result(c_resp)
-            if not cok and not is_ig_permission_error(cerr):
+            if not cok and not is_ig_permission_error(cerr) and not is_ig_missing_object_error(cerr):
                 # Retry without nested replies field in case Graph API rejects it
                 c_resp = mcp_exec_account(
                     comp_key,
@@ -1110,6 +1122,9 @@ def process_instagram(comp_key: str, seen: set[str], seen_list: list, mark_seen,
                 cok, cdata, cerr = extract_composio_result(c_resp)
 
             if not cok:
+                if is_ig_missing_object_error(cerr):
+                    print(f"[IG SKIP] Media {mid} does not exist or was deleted (code 100/33) — continuing scan.")
+                    continue
                 if is_ig_permission_error(cerr):
                     print(f"[IG PERMISSION WARN] Cannot read comments (missing instagram_manage_comments?): {cerr[:220]}")
                     return 0

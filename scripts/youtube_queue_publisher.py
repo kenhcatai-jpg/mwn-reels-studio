@@ -1659,7 +1659,9 @@ def main() -> int:
                 comment_id = None
                 comment_error = None
                 if not args.skip_first_comment and first_comment_text:
-                    if eff_privacy == "private":
+                    if ep_format == "9:16":
+                        print("[YOUTUBE] Skipping first comment on YouTube Shorts (9:16 comments disabled by policy).")
+                    elif eff_privacy == "private":
                         print("[YOUTUBE] Skipping first comment on scheduled private video (YouTube blocks comments until public).")
                     else:
                         current_step = "post_first_comment"

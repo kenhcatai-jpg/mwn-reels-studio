@@ -1247,11 +1247,7 @@ def main() -> int:
 
                 yt_comment_id = ""
                 if yt_meta.get("first_comment"):
-                    try:
-                        yt_comment_id = post_youtube_first_comment(session, yt_auth, yt_video_id, yt_meta["first_comment"])
-                        print(f"[YT COMMENT] Posted comment_id={yt_comment_id or 'unknown'}")
-                    except Exception as exc:
-                        print(f"[YT COMMENT WARN] Non-fatal comment error: {exc}")
+                    print("[YT COMMENT] Skipping first comment on YouTube Shorts (disabled by policy).")
 
                 now_iso = utc_now_iso()
                 rec["yt_published"] = True
