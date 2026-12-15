@@ -642,6 +642,9 @@ def fetch_reel_metrics(comp_key: str, p: dict, page_tok_cache: dict) -> dict:
     return metrics
 
 
+MIN_VIEWS_FOR_WINNER = 30
+
+
 def compute_scores(m: dict) -> dict:
     views = m["views"]
     initial_plays = m["initial_plays"] or views
@@ -650,7 +653,7 @@ def compute_scores(m: dict) -> dict:
     retention_3s = round(min(1.0, m["views_3s"] / initial_plays), 4) if (m["views_3s"] > 0 and initial_plays > 0) else 0.0
     watch_ratio = round(min(1.5, avg_watch_s / duration_sec), 4) if (avg_watch_s > 0 and duration_sec > 0) else 0.0
     replay_rate = round(m["replays"] / initial_plays, 4) if (m["replays"] > 0 and initial_plays > 0) else 0.0
-    engagement_rate = (m["likes"] * 2 + m["comments"] * 6 + m["clicks"] * 3) / max(views, 1)
+    engagement_rate = (m["likes"] * 2 + m["comments"] * 6 + m["clicks"] * 3) / max(views, MIN_VIEWS_FOR_WINNER)
 
     if avg_watch_s > 0 or m["views_3s"] > 0:
         quality = (
@@ -691,15 +694,17 @@ def pick_winner(items: list[dict], field: str, valid_set: set, default_val: str,
             counts[val] += 1
     if not weighted:
         return default_val
-    return max(weighted.keys(), key=lambda k: (weighted[k], counts[k]))
+    return max(weighted.keys(), key=lambda k: (weighted[k] / max(counts[k], 1), counts[k]))
 
 
 def summarize_group(items: list[dict], valid_caps: set, valid_coms: set, defaults: dict) -> dict:
-    ranked = sorted(items, key=lambda x: x["score"], reverse=True)
+    qualified = [it for it in items if int(it.get("views") or 0) >= MIN_VIEWS_FOR_WINNER]
+    rank_pool = qualified if qualified else items
+    ranked = sorted(rank_pool, key=lambda x: x["score"], reverse=True)
     top_n = ranked[:max(3, min(5, len(ranked)))]
 
     cap_winner = pick_winner(top_n, "caption_style", valid_caps, defaults["caption_style"])
-    com_items = [it for it in items if it.get("comment_style") in VALID_COMMENT_STYLES]
+    com_items = [it for it in rank_pool if it.get("comment_style") in VALID_COMMENT_STYLES]
     if com_items and any(float(it.get("comment_score") or 0.0) > 0 for it in com_items):
         com_winner = pick_winner(com_items, "comment_style", VALID_COMMENT_STYLES, defaults["comment_style"], score_field="comment_score")
     elif com_items:

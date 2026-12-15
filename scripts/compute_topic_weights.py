@@ -15,6 +15,7 @@ Consumed by:
 from __future__ import annotations
 
 import json
+import math
 import re
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -27,6 +28,9 @@ VN_TZ = timezone(timedelta(hours=7))
 ALL_CATEGORIES = [
     "Readiness",
     "Earth",
+    "Personal Finance",
+    "Economy",
+    "Markets",
     "Business",
     "US & Canada",
     "Innovation",
@@ -38,9 +42,12 @@ ALL_CATEGORIES = [
 KEYWORD_CAT_RULES = [
     ("Readiness", re.compile(r"(blackout|power-outage|grid|72-hour|survival|generator|emergency-water|go-bag|preparedness|alerts)", re.I)),
     ("Earth", re.compile(r"(storm|hurricane|tornado|blizzard|wildfire|flood|weather|freeze|heatwave|earthquake|climate)", re.I)),
-    ("Business", re.compile(r"(fed|rate|inflation|market|stock|tariff|economy|oil|bank|recession|job|gdp|tesla|merger)", re.I)),
-    ("Innovation", re.compile(r"(ai|chatgpt|claude|nvidia|cyber|space|spacex|chip|semiconductor|tech|apple|google|openai)", re.I)),
+    ("Personal Finance", re.compile(r"(mortgage|401k|retirement|credit-card|credit-score|student-loan|social-security|tax-refund|tax-bracket|household-budget|savings-rate|personal-finance|insurance-rate)", re.I)),
+    ("Economy", re.compile(r"(gdp|cpi|inflation|fed|federal-reserve|interest-rate|rate-cut|unemployment|jobs-report|tariff|recession|treasury-yield|economy)", re.I)),
+    ("Markets", re.compile(r"(stock|stocks|s-p-500|sp500|dow-jones|nasdaq|wall-street|equity|bond-yield|bitcoin|crypto|oil-price|gold-price|market-rally)", re.I)),
+    ("Business", re.compile(r"(market|oil|bank|tesla|merger|earnings|layoff|revenue|startup|corporate)", re.I)),
     ("US & Canada", re.compile(r"(trump|senate|congress|scotus|supreme-court|white-house|pentagon|fbi|us-|washington|texas|california|florida)", re.I)),
+    ("Innovation", re.compile(r"(ai|chatgpt|claude|nvidia|cyber|space|spacex|chip|semiconductor|tech|apple|google|openai)", re.I)),
     ("Sport", re.compile(r"(nfl|nba|mlb|pitcher|olympic|soccer|football|baseball|basketball|ufc|golf)", re.I)),
     ("Culture", re.compile(r"(star|actor|movie|film|book|music|streaming|hollywood|chef|tv|chicago-med)", re.I)),
 ]
@@ -171,6 +178,7 @@ def compute_weights(
     slug_cat_map = slug_cat_map or {}
     cat_stats = {
         c: {
+            "page_count": 0,
             "sessions": 0,
             "engaged_sessions": 0,
             "avg_duration_sec": 0.0,
@@ -180,6 +188,7 @@ def compute_weights(
             "pwa_install_clicks": 0,
             "scroll_events": 0,
             "raw_score": 0.0,
+            "norm_score": 0.0,
         }
         for c in ALL_CATEGORIES
     }
@@ -194,6 +203,7 @@ def compute_weights(
         if cat not in cat_stats:
             cat = "World"
         st = cat_stats[cat]
+        st["page_count"] += 1
         sess = int(pg.get("sessions") or 0)
         eng = int(pg.get("engaged_sessions") or 0)
         dur = float(pg.get("average_session_duration") or 0.0)
@@ -235,30 +245,41 @@ def compute_weights(
         if c in cat_stats:
             cat_stats[c]["raw_score"] += 1.5
 
-    # Normalize category multipliers to [0.85, 1.65] (safe bounds so no category starves)
-    max_raw = max((v["raw_score"] for v in cat_stats.values()), default=0.0)
+    # Normalize category multipliers by per-page average * volume factor to [0.90, 1.60]
+    for st in cat_stats.values():
+        pc = int(st.get("page_count") or 0)
+        if pc > 0:
+            avg_page_score = st["raw_score"] / pc
+            vol_factor = 0.70 + 0.30 * min(1.0, math.log1p(pc) / 2.5)
+            st["norm_score"] = round(avg_page_score * vol_factor, 2)
+        else:
+            st["norm_score"] = 0.0
+
+    max_norm = max((v["norm_score"] for v in cat_stats.values()), default=0.0)
     category_weights = {}
     category_breakdown = []
     for cat in ALL_CATEGORIES:
         st = cat_stats[cat]
         avg_d = round(st["duration_weighted_sum"] / st["sessions"], 1) if st["sessions"] > 0 else 0.0
-        if max_raw > 0:
-            norm = st["raw_score"] / max_raw
+        if max_norm > 0:
+            norm = st["norm_score"] / max_norm
             mult = round(0.90 + norm * 0.70, 2)  # 0.90 -> 1.60
         else:
-            mult = 1.15 if cat in ("Readiness", "Earth", "Business") else 1.0
+            mult = 1.15 if cat in ("Readiness", "Earth", "Personal Finance", "Economy", "Business") else 1.0
         category_weights[cat] = mult
         category_breakdown.append({
             "category": cat,
             "weight": mult,
+            "page_count": st["page_count"],
             "sessions": st["sessions"],
             "engaged_sessions": st["engaged_sessions"],
             "avg_duration_sec": avg_d,
             "conversions": st["elesurvivor_clicks"] + st["lead_events"] + st["pwa_install_clicks"],
+            "norm_score": st["norm_score"],
             "score": round(st["raw_score"], 2),
         })
 
-    category_breakdown.sort(key=lambda x: (x["score"], x["weight"]), reverse=True)
+    category_breakdown.sort(key=lambda x: (x["norm_score"], x["score"], x["weight"]), reverse=True)
     top_converting_pages.sort(key=lambda x: (x["conversions"], x["score"]), reverse=True)
 
     # Channel referrer summary from web_health

@@ -120,7 +120,15 @@ def prune_json_targets(root: Path, retention_days: int, max_items: int, dry_run:
     # 1. List-of-dicts JSON logs
     list_targets = [
         ("data/posted_reels.json", ("posted_at",)),
+        ("data/posted_reels_acc2.json", ("posted_at",)),
+        ("data/posted_reels_acc3.json", ("posted_at",)),
         ("data/bsky_posted.json", ("posted_at",)),
+        ("data/tg_posted.json", ("posted_at",)),
+        ("data/ig_posted.json", ("posted_at",)),
+        ("data/pinterest_posted.json", ("posted_at", "created_at")),
+        ("data/ig_source_queue.json", ("queued_at", "created_at", "posted_at")),
+        ("data/folded_world_episodes.json", ("posted_at", "published_at", "updated_at", "created_at")),
+        ("data/fb_graphicnovel_episodes.json", ("posted_at", "published_at", "updated_at", "created_at")),
     ]
     for rel, keys in list_targets:
         p = root / rel
@@ -235,7 +243,53 @@ def prune_json_targets(root: Path, retention_days: int, max_items: int, dry_run:
                 f"utm_rows {u_before}->{len(data.get('utm_rows') or [])} (changed={changed})"
             )
 
+    # 8. Dict-wrapped log arrays (followup_c2_log, youtube_episodes, youtube_metrics)
+    dict_list_targets = [
+        ("data/followup_c2_log.json", "posted", ("posted_at", "at", "created_at")),
+        ("data/youtube_episodes.json", "episodes", ("posted_at", "published_at", "updated_at", "created_at")),
+        ("data/youtube_metrics.json", "daily_28d", ("date",)),
+    ]
+    for rel, list_key, ts_keys in dict_list_targets:
+        p = root / rel
+        if not p.exists():
+            continue
+        raw = p.read_text(encoding="utf-8")
+        data = json.loads(raw)
+        if isinstance(data, dict) and isinstance(data.get(list_key), list):
+            before = len(data[list_key])
+            data[list_key] = prune_timestamped_records(
+                data[list_key], ts_keys=ts_keys, retention_days=retention_days, max_items=max_items
+            )
+            changed = _save_if_changed(p, data, raw, dry_run)
+            reports.append(f"{rel} ({list_key}): {before}->{len(data[list_key])} (changed={changed})")
+
     return reports
+
+
+def cleanup_ig_covers(root: Path, max_age_days: int, dry_run: bool) -> str:
+    covers_dir = root / "data" / "ig_covers"
+    if not covers_dir.exists() or not covers_dir.is_dir():
+        return "data/ig_covers/: absent"
+    cutoff = time.time() - max_age_days * 86400.0
+    removed = 0
+    for f in covers_dir.rglob("*"):
+        if not f.is_file():
+            continue
+        try:
+            if f.stat().st_mtime < cutoff:
+                if not dry_run:
+                    f.unlink(missing_ok=True)
+                removed += 1
+        except Exception:
+            pass
+    if not dry_run:
+        for d in sorted(covers_dir.rglob("*"), reverse=True):
+            if d.is_dir():
+                try:
+                    d.rmdir()
+                except OSError:
+                    pass
+    return f"data/ig_covers/: {removed} file(s) older than {max_age_days}d"
 
 
 def cleanup_temp_dirs(root: Path, temp_max_age_days: int, dry_run: bool) -> list[str]:
@@ -311,6 +365,7 @@ def main() -> None:
         print(f"  {line}")
     for line in cleanup_temp_dirs(root, args.temp_max_age_days, args.dry_run):
         print(f"  {line}")
+    print(f"  {cleanup_ig_covers(root, args.temp_max_age_days, args.dry_run)}")
     print(f"  {cleanup_release_assets(args.release_max_age_days, args.dry_run)}")
 
 

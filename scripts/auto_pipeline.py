@@ -1357,33 +1357,59 @@ def build_broll_exclusions(
 def post_first_comment(comp_key: str, ck: str, page_id: str, pid: str, cmsg: str, orig_delay: int, posted: list, posted_path: Path):
     target_obj_id = pid
     try:
-        gp = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": page_id, "limit": 3})
+        gp = mcp_exec(comp_key, "FACEBOOK_GET_PAGE_POSTS", {"page_id": page_id, "limit": 5})
         gtxt = gp.get("result", {}).get("content", [{}])[0].get("text", "")
         gposts = json.loads(gtxt)["data"]["results"][0]["response"]["data"].get("data", [])
+        assigned_cids = {str(r.get("composite_id") or "") for r in posted if r.get("post_id") != pid and r.get("composite_id")}
+        matched_gpid = ""
         for gp_item in gposts:
             gpid = str(gp_item.get("id", ""))
-            ct = gp_item.get("created_time", "")
-            if gpid.startswith(f"{page_id}_") and ct:
-                age_sec = abs(time.time() - datetime.fromisoformat(ct.replace("Z", "+00:00").replace("+0000", "+00:00")).timestamp())
-                if age_sec < 3600:
-                    target_obj_id = gpid
-                    for rec in reversed(posted):
-                        if rec.get("post_id") == pid:
-                            rec["composite_id"] = gpid
-                            break
-                    posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
-                    posted_path.write_text(json.dumps(posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                    print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
-                    break
+            if gpid == f"{page_id}_{pid}":
+                matched_gpid = gpid
+                break
+        if not matched_gpid:
+            recent_matches = []
+            for gp_item in gposts:
+                gpid = str(gp_item.get("id", ""))
+                ct = gp_item.get("created_time", "")
+                if gpid.startswith(f"{page_id}_") and gpid not in assigned_cids and ct:
+                    age_sec = abs(time.time() - datetime.fromisoformat(ct.replace("Z", "+00:00").replace("+0000", "+00:00")).timestamp())
+                    if age_sec < 900:
+                        recent_matches.append((age_sec, gpid))
+            if recent_matches and (len(recent_matches) == 1 or len(gposts) == 1):
+                recent_matches.sort(key=lambda x: x[0])
+                matched_gpid = recent_matches[0][1]
+        if matched_gpid:
+            target_obj_id = matched_gpid
+            disk_posted = _load_json_safe(posted_path, posted)
+            if not isinstance(disk_posted, list):
+                disk_posted = list(posted)
+            for lst in (disk_posted, posted):
+                for rec in reversed(lst):
+                    if rec.get("post_id") == pid:
+                        rec["composite_id"] = matched_gpid
+                        break
+            disk_posted = prune_timestamped_records(disk_posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
+            posted_path.write_text(json.dumps(disk_posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"[{ck.upper()}] Resolved author composite object_id={target_obj_id}")
     except Exception as e:
         print(f"[{ck.upper()}] [COMPOSITE ID WARN] {e}")
 
+    abort_markers = (
+        "400", "401", "403", "spam", "rate limit", "frequency",
+        "restricted", "blocked", "temporarily",
+        '"code": 368', '"code": 32', '"code": 4', '"code": 190', '"code": 200', '"code": 10',
+    )
     for retry_wait in (0, 20, 30):
         if retry_wait:
             time.sleep(retry_wait)
         cres = mcp_exec(comp_key, "FACEBOOK_CREATE_COMMENT", {"page_id": page_id, "object_id": target_obj_id, "message": cmsg})
         if is_composio_success(cres):
             print(f"[{ck.upper()}] [COMMENT OK] posted as author ({target_obj_id}) after ~{orig_delay}s")
+            return
+        cres_low = json.dumps(cres, ensure_ascii=False).lower()
+        if any(m in cres_low for m in abort_markers):
+            print(f"[{ck.upper()}] [COMMENT ABORT] Permanent/anti-spam error — stopping retries to protect account: {cres_low[:260]}")
             return
         if target_obj_id != pid:
             target_obj_id = pid
@@ -2215,12 +2241,13 @@ def main():
 
                 if not post_id:
                     print(f"  [PUBLISH ERROR DETAIL] {ck.upper()}: {err_detail}")
-                    perm_markers = (
+                    no_retry_markers = (
                         "oauth", "token", "expired", "permission", "restricted",
                         "blocked", "spam", "policy", "401", "403",
+                        "timeout", "timed out", "readtimeout", "gateway timeout", "504",
                         'code": 190', 'code": 200', 'code": 10',
                     )
-                    if not any(m in err_detail.lower() for m in perm_markers):
+                    if not any(m in err_detail.lower() for m in no_retry_markers):
                         print(f"  [PUBLISH RETRY] {ck.upper()} retrying once in 15s...")
                         time.sleep(15)
                         if sched_delay_min > 0:
@@ -2243,9 +2270,6 @@ def main():
                     clean_comment = ""
                     linkless_trust = False
                     link_skipped_warmup = False
-                    clean_comment = ""
-                    link_skipped_warmup = False
-                    linkless_trust = False
                     has_link = False
                     link_prob = warmup["link_comment_prob"]
                     if warmup.get("ramp"):
@@ -2343,6 +2367,14 @@ def main():
                     posted = prune_timestamped_records(posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
                     posted_path.write_text(json.dumps(posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                     commit_and_push_posted_log_ci(posted_path, [queue_path])
+                    reloaded = _load_json_safe(posted_path, posted)
+                    if isinstance(reloaded, list):
+                        posted[:] = reloaded
+                        known_pids = {str(r.get("post_id") or "") for r in all_posted if isinstance(r, dict)}
+                        for r in reloaded:
+                            if isinstance(r, dict) and str(r.get("post_id") or "") not in known_pids:
+                                all_posted.append(r)
+                                known_pids.add(str(r.get("post_id") or ""))
                 else:
                     print(f"  [PUBLISH FAILED] {ck.upper()} returned empty post_id; skipping posted_reels.json log")
 

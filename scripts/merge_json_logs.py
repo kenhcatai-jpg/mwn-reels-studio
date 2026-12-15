@@ -8,7 +8,57 @@ import sys
 from pathlib import Path
 from typing import Any
 
-IDENTITY_KEYS = ("post_id", "episode", "video_id", "id", "article_url", "video_url", "url")
+IDENTITY_KEYS = (
+    "post_id", "ig_media_id", "message_id", "comment_id",
+    "episode", "video_id", "asset_name", "id",
+    "article_url", "video_url", "url",
+)
+
+DEFERRED_STATUS_RANK = {
+    "": 0, "pending": 1, "retrying": 2,
+    "skipped": 3, "failed": 3, "failed_permanent": 3, "posted": 4,
+}
+GENERIC_STATUS_RANK = {
+    "": 0, "pending": 1, "queued": 1, "ready": 2, "processing": 2,
+    "scheduled": 3, "skipped": 3, "failed": 3, "posted": 4, "published": 4, "done": 4,
+}
+BOOL_OR_KEYS = {
+    "comment_posted", "first_comment_posted", "c2_posted",
+    "fb_published", "yt_published", "published", "done",
+}
+PRESERVE_NONEMPTY_KEYS = {
+    "composite_id", "comment_id", "fb_comment_id", "deferred_comment_posted_at",
+    "telegram_url", "ig_media_id", "post_id", "fb_post_id",
+}
+
+
+def _merge_record_dicts(base_item: dict, local_item: dict) -> dict:
+    merged = dict(base_item)
+    for k, local_val in local_item.items():
+        if local_val is None:
+            continue
+        base_val = merged.get(k)
+        if k in BOOL_OR_KEYS:
+            merged[k] = bool(base_val) or bool(local_val)
+        elif k in PRESERVE_NONEMPTY_KEYS:
+            if str(local_val).strip() or not str(base_val or "").strip():
+                merged[k] = local_val
+        elif k == "deferred_comment_status":
+            b_rank = DEFERRED_STATUS_RANK.get(str(base_val or "").strip().lower(), 0)
+            l_rank = DEFERRED_STATUS_RANK.get(str(local_val or "").strip().lower(), 0)
+            if l_rank >= b_rank:
+                merged[k] = local_val
+        elif k == "status":
+            b_str = str(base_val or "").strip().lower()
+            l_str = str(local_val or "").strip().lower()
+            if b_str in GENERIC_STATUS_RANK and l_str in GENERIC_STATUS_RANK:
+                if GENERIC_STATUS_RANK[l_str] >= GENERIC_STATUS_RANK[b_str]:
+                    merged[k] = local_val
+            else:
+                merged[k] = local_val
+        else:
+            merged[k] = local_val
+    return merged
 
 
 def _item_key(item: Any) -> str:
@@ -29,10 +79,7 @@ def _merge_lists(base_list: list[Any], local_list: list[Any]) -> list[Any]:
             idx = index_by_key[key]
             base_item = merged[idx]
             if isinstance(base_item, dict) and isinstance(local_item, dict):
-                merged[idx] = {
-                    **base_item,
-                    **{k: v for k, v in local_item.items() if v is not None},
-                }
+                merged[idx] = _merge_record_dicts(base_item, local_item)
             else:
                 merged[idx] = local_item
         else:
@@ -55,6 +102,26 @@ def _merge_json(base: Any, local: Any) -> Any:
     return local
 
 
+def _load_published_story_urls() -> set[str]:
+    urls: set[str] = set()
+    for rel in ("data/posted_reels.json", "data/posted_reels_acc2.json", "data/posted_reels_acc3.json"):
+        p = Path(rel)
+        if not p.exists():
+            continue
+        try:
+            items = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(items, list):
+            for it in items:
+                if isinstance(it, dict):
+                    for k in ("story_url", "article_url", "url"):
+                        v = str(it.get(k) or "").strip()
+                        if v:
+                            urls.add(v)
+    return urls
+
+
 def merge_file(backup_dir: Path, rel_path: str) -> None:
     backup_file = backup_dir / rel_path
     if not backup_file.exists():
@@ -68,7 +135,14 @@ def merge_file(backup_dir: Path, rel_path: str) -> None:
 
     local_data = json.loads(backup_file.read_text(encoding="utf-8"))
     base_data = json.loads(target_file.read_text(encoding="utf-8"))
-    merged = _merge_json(base_data, local_data)
+    if Path(rel_path).name == "ai_queue.json" and isinstance(local_data, list):
+        published_urls = _load_published_story_urls()
+        merged = [
+            it for it in local_data
+            if not (isinstance(it, dict) and any(str(it.get(k) or "").strip() in published_urls for k in ("story_url", "article_url", "url")))
+        ]
+    else:
+        merged = _merge_json(base_data, local_data)
     target_file.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 

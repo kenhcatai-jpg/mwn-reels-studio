@@ -1341,42 +1341,22 @@ BGM_DIR = Path(__file__).resolve().parent.parent / "assets" / "bgm"
 
 CHANNEL_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "mwn": (
-        ("breaking_news.mp3", ("breaking_news",)),
         ("mwn_urgent_02.mp3", ("breaking_news", "tension_weather")),
-        ("mwn_brief_03.mp3", ("general_briefing", "tech_economy")),
-        ("mwn_pulse_04.mp3", ("investigative", "breaking_news")),
+        ("mwn_pulse_04.mp3", ("investigative", "breaking_news", "tech_economy", "general_briefing")),
     ),
     "atw": (
-        ("tech_economy.mp3", ("tech_economy",)),
-        ("atw_doc_02.mp3", ("investigative", "general_briefing")),
-        ("atw_signal_03.mp3", ("tech_economy", "breaking_news")),
         ("atw_world_04.mp3", ("general_briefing", "tension_weather")),
+        ("atw_doc_02.mp3", ("investigative", "tech_economy", "breaking_news")),
     ),
     "msp": (
-        ("investigative.mp3", ("investigative",)),
-        ("msp_brief_02.mp3", ("general_briefing", "breaking_news")),
-        ("msp_market_03.mp3", ("tech_economy", "general_briefing")),
         ("msp_deep_04.mp3", ("investigative", "tension_weather")),
+        ("msp_brief_02.mp3", ("general_briefing", "breaking_news", "tech_economy")),
     ),
     "sd": (
-        ("general_briefing.mp3", ("general_briefing",)),
-        ("sd_ambient_02.mp3", ("general_briefing", "tech_economy")),
         ("sd_cinema_03.mp3", ("tension_weather", "breaking_news")),
-        ("sd_calm_04.mp3", ("investigative", "general_briefing")),
+        ("sd_ambient_02.mp3", ("general_briefing", "tech_economy", "investigative")),
     ),
 }
-
-
-def _validate_disjoint_bgm_pools() -> None:
-    seen: dict[str, str] = {}
-    for ch_key, entries in CHANNEL_BGM_POOLS.items():
-        for fname, _ in entries:
-            if fname in seen:
-                raise ValueError(f"Duplicate BGM '{fname}' shared between '{seen[fname]}' and '{ch_key}'")
-            seen[fname] = ch_key
-
-
-_validate_disjoint_bgm_pools()
 
 
 def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
@@ -1408,28 +1388,24 @@ def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
 FALLBACK_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "am": (
         ("tech_economy.mp3", ("tech_economy", "general_briefing", "investigative")),
-        ("investigative.mp3", ("breaking_news", "investigative")),
-        ("general_briefing.mp3", ("general_briefing", "tech_economy")),
+        ("mwn_brief_03.mp3", ("general_briefing", "tech_economy", "breaking_news")),
     ),
     "sr": (
         ("tension_weather.mp3", ("tension_weather", "breaking_news")),
-        ("breaking_news.mp3", ("tension_weather", "investigative")),
+        ("breaking_news.mp3", ("tension_weather", "investigative", "breaking_news")),
         ("breaking_news_alt.mp3", ("tension_weather", "general_briefing")),
     ),
     "ed": (
         ("general_briefing.mp3", ("tech_economy", "general_briefing")),
-        ("tech_economy.mp3", ("tech_economy", "investigative")),
-        ("sd_calm_04.mp3", ("general_briefing", "investigative")),
+        ("investigative.mp3", ("general_briefing", "investigative", "breaking_news")),
     ),
     "ss": (
         ("atw_signal_03.mp3", ("tech_economy", "breaking_news")),
-        ("tech_economy.mp3", ("tech_economy", "general_briefing")),
-        ("atw_doc_02.mp3", ("investigative", "general_briefing")),
+        ("usfd_flash_02.mp3", ("tech_economy", "general_briefing", "investigative")),
     ),
     "cc": (
         ("msp_market_03.mp3", ("tech_economy", "general_briefing")),
-        ("msp_brief_02.mp3", ("general_briefing", "breaking_news")),
-        ("sd_calm_04.mp3", ("investigative", "general_briefing")),
+        ("sd_calm_04.mp3", ("investigative", "general_briefing", "breaking_news")),
     ),
     "hg": (
         ("agw_grid_03.mp3", ("tension_weather", "general_briefing")),
@@ -1437,11 +1413,23 @@ FALLBACK_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
         ("agw_watch_04.mp3", ("tension_weather", "investigative")),
     ),
     "pc": (
-        ("general_briefing.mp3", ("general_briefing", "tech_economy")),
-        ("investigative.mp3", ("investigative", "breaking_news")),
-        ("sd_ambient_02.mp3", ("general_briefing", "investigative")),
+        ("usfd_dispatch_03.mp3", ("general_briefing", "tech_economy")),
+        ("usfd_alert_04.mp3", ("investigative", "breaking_news", "tension_weather")),
     ),
 }
+
+
+def _validate_disjoint_bgm_pools() -> None:
+    seen: dict[str, str] = {}
+    for pool_map in (CHANNEL_BGM_POOLS, FALLBACK_BGM_POOLS):
+        for ch_key, entries in pool_map.items():
+            for fname, _ in entries:
+                if fname in seen:
+                    raise ValueError(f"Duplicate BGM '{fname}' shared between '{seen[fname]}' and '{ch_key}'")
+                seen[fname] = ch_key
+
+
+_validate_disjoint_bgm_pools()
 
 
 def select_bgm_track(seed_text: str, channel_key: str = "", variation_seed: str = "") -> tuple[str, Path]:
