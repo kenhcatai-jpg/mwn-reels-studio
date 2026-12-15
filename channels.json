@@ -343,11 +343,14 @@
     ]
   },
   "mwnd": {
-    "enabled": true,
+    "enabled": false,
     "account_group": "acc2",
     "composio_key_env": "COMPOSIO_API_KEY_ACC2",
     "dedup_group": "cluster2",
-    "pipeline_mode": "graphic_novel_queue",
+    "pipeline_mode": "disabled",
+    "legacy_pipeline_mode": "graphic_novel_queue",
+    "legacy_pipeline_disabled_at": "2026-12-16",
+    "legacy_pipeline_note": "Graphic Novel Drive queue removed 2026-12-16; page connection preserved for new video source.",
     "name": "MWN Dispatch",
     "badge": "MWN DISPATCH",
     "default_kicker": "GRAPHIC BRIEF",

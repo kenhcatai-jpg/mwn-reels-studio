@@ -31,7 +31,7 @@
 | `am` | Atlas Macro | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `bf_emma` | `AM` | Global macro, geopolitics, tariffs, energy chokepoints |
 | `sr` | Stormline Ready | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `am_fenrir` | `SR` | U.S. severe weather, storm tracks, grid & home readiness |
 | `ed` | Everyday Dollar | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `af_sarah` | `ED` | U.S. household cost of living, bills, taxes, mortgages, recalls |
-| `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `graphic_novel_queue` (Gemini Drive) | `MWN DISPATCH` | Graphic Novel 9:16 Reels via `MWN_Facebook_GraphicNovel_Queue` (100% first-comment article link) |
+| `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `disabled` (pending new video source) | `MWN DISPATCH` | Page connection preserved (`1655842717605731`); legacy Graphic Novel Drive queue removed 2026-12-16 |
 | `ss` | Silicon Shift | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_michael` | `TECH SHIFT` | AI, semiconductors, cybersecurity & Big Tech impact |
 | `cc` | Clear Cents Daily | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `af_nicole` | `MONEY BRIEF` | U.S. prices, bills, rates, housing & household finance |
 | `hg` | Home Grid Guide | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_onyx` | `GRID GUIDE` | U.S. power grid, outages, severe weather & 72h readiness |

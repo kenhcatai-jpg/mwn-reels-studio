@@ -40,7 +40,7 @@ from composio_auth import (  # noqa: E402
     resolve_composio_key,
     resolve_live_page_id,
 )
-from fb_graphicnovel_queue_publisher import (  # noqa: E402
+from drive_queue_common import (  # noqa: E402
     append_json_record,
     check_url_http_200,
     cleanup_old_release_assets,

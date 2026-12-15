@@ -1867,7 +1867,7 @@ def main():
         if ch_grp in paused_groups and not args.dry_run:
             print(f"[{ck.upper()}] [PAUSED] Skipping {ck.upper()} (account_group={ch_grp} paused in ops_rules.json)")
             continue
-        if channels[ck].get("pipeline_mode") in ("graphic_novel_queue", "folded_world_queue"):
+        if channels[ck].get("pipeline_mode") in ("graphic_novel_queue", "folded_world_queue", "disabled"):
             print(f"[{ck.upper()}] [SKIP] Skipping {ck.upper()} (pipeline_mode={channels[ck].get('pipeline_mode')}; handled by dedicated queue publisher)")
             continue
         ch_list.append(ck)
