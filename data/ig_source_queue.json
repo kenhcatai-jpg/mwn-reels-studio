@@ -76,5 +76,15 @@
     "category": "US & Canada",
     "episode": "SH004",
     "created_at": "2026-12-15T09:08:08.387260+00:00"
+  },
+  {
+    "source": "graphic_novel",
+    "asset_name": "gn_GN_2026-12-15_Slot1.mp4",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/gn_GN_2026-12-15_Slot1.mp4",
+    "title": "GN_2026-12-15_Slot1",
+    "category": "US & Canada",
+    "hook": "",
+    "episode": "GN_2026-12-15_Slot1",
+    "created_at": "2026-12-15T11:22:43.252381+00:00"
   }
 ]

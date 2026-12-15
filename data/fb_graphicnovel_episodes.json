@@ -96,5 +96,19 @@
     "sha256": "2aa14b1107d7bb9fc9475a5ef0b688ed1a634c86659cd4f435a8cf8302605ecd",
     "bytes": 35690998,
     "published_at": "2026-12-14T22:20:37.218523+00:00"
+  },
+  {
+    "episode": "GN_2026-12-15_Slot1",
+    "channel": "mwnd",
+    "page_id": "1655842717605731",
+    "post_id": "1942838866725611",
+    "comment_id": "1942838866725611_2259393357977282",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GN_2026-12-15_Slot1.mp4",
+    "article_url": "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=gn_2026_12_15_slot1",
+    "caption": "U.S. energy groups just warned the Department of Energy that sudden bans on foreign grid hardware could stretch storm blackouts from hours into days—because replacement transformers cannot be built overnight.\n\nIf the power drops this winter, do you have a 72-hour plan for phones, a weather radio, CPAP/medical gear, and safe 20-foot generator clearance?\n\nFull Home Backup Power Checklist is in the pinned comment below. 👇\n\n#MWNDispatch #PowerOutage #EmergencyPreparedness #HomeBackupPower #WinterStormSafety",
+    "first_comment": "Read the full DOE Grid Supply Risks & 72-Hour Home Backup Power Checklist here: https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=gn_2026_12_15_slot1",
+    "sha256": "15039944e91e0eac7e94f0c7177b5324a430b1e4a23debf3612b02473206fd07",
+    "bytes": 22962988,
+    "published_at": "2026-12-15T11:22:43.727479+00:00"
   }
 ]
