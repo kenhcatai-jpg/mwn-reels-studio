@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T22:44:37+07:00",
+  "updated_at": "2026-12-15T23:29:21+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,9 +11,9 @@
       "start_date": "2026-12-08",
       "end_date": "2026-12-15",
       "clicks": 37,
-      "impressions": 1353,
+      "impressions": 1356,
       "ctr": 2.73,
-      "position": 11.2,
+      "position": 11.3,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -438,9 +438,9 @@
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 22,
+          "impressions": 23,
           "ctr": 0.0,
-          "position": 13.9
+          "position": 14.7
         },
         {
           "query": "mwn network",
@@ -564,9 +564,9 @@
         {
           "query": "sap ecc end of life 2027",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 73.5
+          "position": 76.3
         },
         {
           "query": "sap ecc end of maintenance",
@@ -702,18 +702,18 @@
           "position": 41.0
         },
         {
+          "query": "too much spending",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 73.0
+        },
+        {
           "query": "u.s.china race creates leaves rest world",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
           "position": 8.0
-        },
-        {
-          "query": "uncrustables banned",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 96.0
         }
       ],
       "top_pages": [
@@ -809,9 +809,9 @@
           "page": "https://mwnwire.live/about.html",
           "path": "/about.html",
           "clicks": 0,
-          "impressions": 31,
+          "impressions": 32,
           "ctr": 0.0,
-          "position": 22.2
+          "position": 22.6
         },
         {
           "page": "https://mwnwire.live/alerts.html",
@@ -1126,6 +1126,14 @@
           "position": 39.2
         },
         {
+          "page": "https://mwnwire.live/articles/are-you-already-spending-too-much-here-s-how-to-stop-43bf54.html",
+          "path": "/articles/are-you-already-spending-too-much-here-s-how-to-stop-43bf54.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 73.0
+        },
+        {
           "page": "https://mwnwire.live/articles/as-democrats-look-to-2028-the-center-left-seems-to-dominate-thei-b5a3e5.html",
           "path": "/articles/as-democrats-look-to-2028-the-center-left-seems-to-dominate-thei-b5a3e5.html",
           "clicks": 0,
@@ -1265,9 +1273,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 54,
+          "impressions": 55,
           "ctr": 0.0,
-          "position": 38.7
+          "position": 39.5
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
@@ -1508,14 +1516,6 @@
           "impressions": 6,
           "ctr": 0.0,
           "position": 21.8
-        },
-        {
-          "page": "https://mwnwire.live/articles/oof-tech-really-got-expensive-this-year-bde031.html",
-          "path": "/articles/oof-tech-really-got-expensive-this-year-bde031.html",
-          "clicks": 0,
-          "impressions": 4,
-          "ctr": 0.0,
-          "position": 7.2
         }
       ]
     },
@@ -1524,9 +1524,9 @@
       "start_date": "2026-11-17",
       "end_date": "2026-12-15",
       "clicks": 38,
-      "impressions": 1524,
+      "impressions": 1527,
       "ctr": 2.49,
-      "position": 10.6,
+      "position": 10.7,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -1958,9 +1958,9 @@
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 31,
+          "impressions": 32,
           "ctr": 0.0,
-          "position": 18.0
+          "position": 18.4
         },
         {
           "query": "mwn network",
@@ -2091,9 +2091,9 @@
         {
           "query": "sap ecc end of life 2027",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 73.5
+          "position": 76.3
         },
         {
           "query": "sap ecc end of maintenance",
@@ -2330,9 +2330,9 @@
           "page": "https://mwnwire.live/about.html",
           "path": "/about.html",
           "clicks": 0,
-          "impressions": 37,
+          "impressions": 38,
           "ctr": 0.0,
-          "position": 19.4
+          "position": 19.7
         },
         {
           "page": "https://mwnwire.live/alerts.html",
@@ -2647,6 +2647,14 @@
           "position": 39.2
         },
         {
+          "page": "https://mwnwire.live/articles/are-you-already-spending-too-much-here-s-how-to-stop-43bf54.html",
+          "path": "/articles/are-you-already-spending-too-much-here-s-how-to-stop-43bf54.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 73.0
+        },
+        {
           "page": "https://mwnwire.live/articles/as-democrats-look-to-2028-the-center-left-seems-to-dominate-thei-b5a3e5.html",
           "path": "/articles/as-democrats-look-to-2028-the-center-left-seems-to-dominate-thei-b5a3e5.html",
           "clicks": 0,
@@ -2802,9 +2810,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 54,
+          "impressions": 55,
           "ctr": 0.0,
-          "position": 38.7
+          "position": 39.5
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
@@ -3021,14 +3029,6 @@
           "impressions": 9,
           "ctr": 0.0,
           "position": 11.4
-        },
-        {
-          "page": "https://mwnwire.live/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html",
-          "path": "/articles/noaa-advances-the-future-of-fire-detection-9f33c7.html",
-          "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 8.3
         }
       ]
     }
