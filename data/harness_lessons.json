@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-15T19:57:00+07:00",
+  "project": "mwn-reels-studio / mwnwire.live",
+  "principle": "Evidence-backed Lesson Ledger: every MWN guardrail maps to a verified production root cause across Web SEO, Facebook Reels, and Video Rendering.",
+  "lessons": [
+    {
+      "id": "gsc_datastate_all",
+      "surface": "web_seo",
+      "rule": "Always include \"dataState\": \"all\" in scripts/fetch_gsc.py searchanalytics.query payloads so fresh-hour GSC data is not silently omitted.",
+      "root_cause": "Omitting dataState=\"all\" dropped recent 24-48h GSC clicks and impressions during rapid US news cycles.",
+      "enforced_in": [
+        "scripts/fetch_gsc.py"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "verify_http200_sitemap_url",
+      "surface": "web_seo",
+      "rule": "Always verify public article URLs against sitemap.xml and HTTP 200 before posting social links or Telegram alerts; never publish internal /readiness/... draft paths.",
+      "root_cause": "Sharing unverified or internal /readiness/... URLs sent users and crawlers to 404 pages.",
+      "enforced_in": [
+        "scripts/post_telegram.py",
+        "scripts/update_web_health.py",
+        "kenhcatai-jpg.github.io/scripts/write_articles.py"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "min_450w_article_body",
+      "surface": "web_seo",
+      "rule": "Flag and reject thin articles under 450 words before publishing to mwnwire.live.",
+      "root_cause": "Thin news rewrites under 450 words underperformed in Google Discover/GSC indexing and lowered engaged session time.",
+      "enforced_in": [
+        "kenhcatai-jpg.github.io/scripts/editorial_guard.py:check_article_quality",
+        "kenhcatai-jpg.github.io/scripts/write_articles.py"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "two_internal_links_per_article",
+      "surface": "web_seo",
+      "rule": "Require at least 2 contextual internal links per article pointing to /alerts/ or /guides/ (plus related article) woven naturally mid-body.",
+      "root_cause": "Orphaned articles without /alerts/ or /guides/ links failed to pass PageRank or route readers to state alert hubs.",
+      "enforced_in": [
+        "data/ops_rules.json:seo_rules.internal_links_per_article",
+        "kenhcatai-jpg.github.io/scripts/write_articles.py:inject_contextual_internal_links"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "elesurvivor_box_only_on_readiness",
+      "surface": "web_seo",
+      "rule": "Render contextual EleSurvivor gear boxes ONLY on weather, power grid, or emergency readiness posts (and allowed channels); never inject gear promos onto unrelated news.",
+      "root_cause": "Placing survival gear boxes on general politics/business posts hurt editorial credibility and CTR.",
+      "enforced_in": [
+        "data/ops_rules.json:brand_hygiene.allow_elesurvivor_only_on_readiness",
+        "scripts/ops_rules.py"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "no_external_url_in_fb_caption",
+      "surface": "fb_reels",
+      "rule": "Keep Facebook Reels captions strictly URL-free; place article links only in the deferred first/pinned comment.",
+      "root_cause": "External URLs in Reel captions triggered Meta reach suppression and account-level spam flags.",
+      "enforced_in": [
+        "data/ops_rules.json:brand_hygiene.allow_urls_in_reel_caption",
+        "scripts/ops_rules.py",
+        "scripts/auto_pipeline.py",
+        "scripts/followup_comment2.py"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "fb_reach_protection_threshold",
+      "surface": "fb_reels",
+      "rule": "If 7d_avg_reach drops below 50 for 3 consecutive days on a page, automatically throttle max daily posts (<=2) and link_comment_prob (0.25).",
+      "root_cause": "Continuing full 4x/day cadence and high link-comment probability during low-reach slumps compounded Meta distribution penalties.",
+      "enforced_in": [
+        "data/ops_rules.json:facebook_reels_policy.reach_protection",
+        "scripts/auto_pipeline.py",
+        "scripts/analyze_top3.py"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "no_zoompan_use_affine_bicubic",
+      "surface": "video",
+      "rule": "Never use FFmpeg zoompan for Ken Burns / motion pan-zoom on 9:16 video; use smooth affine/crop/scale with bicubic interpolation.",
+      "root_cause": "FFmpeg zoompan integer coordinate rounding caused visible frame jitter and micro-stutter on text-heavy 9:16 Reels/Shorts.",
+      "enforced_in": [
+        "scripts/render_reel.py",
+        "news-reel pipeline"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "mpegts_clean_concat",
+      "surface": "video",
+      "rule": "Normalize clip SAR/FPS/audio sample rate and concatenate video segments cleanly via intermediate MPEG-TS (.ts) streams before final MP4 mux.",
+      "root_cause": "Direct MP4 demuxer concat on heterogeneous B-roll clips caused A/V desync and timestamp discontinuities.",
+      "enforced_in": [
+        "scripts/render_reel.py",
+        "news-reel pipeline"
+      ],
+      "added_at": "2026-12-15",
+      "active": true
+    }
+  ]
+}

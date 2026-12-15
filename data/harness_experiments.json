@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-15T19:57:00+07:00",
+  "principle": "Propose -> Probe -> Compose (80/20 KPI Loop): maximum 1 active 1-variable experiment per surface, evaluated over 72h-7d against real GA4/GSC/FB/YT KPIs.",
+  "policy": {
+    "max_active_per_surface": 1,
+    "allowed_surfaces": [
+      "web_seo",
+      "fb_reels",
+      "youtube"
+    ],
+    "eval_window_hours_range": [
+      72,
+      168
+    ],
+    "allowed_statuses": [
+      "probing",
+      "promoted",
+      "reverted"
+    ]
+  },
+  "surfaces": {
+    "web_seo": {
+      "active_experiment": {
+        "id": "EXP_WEB_001",
+        "surface": "web_seo",
+        "component": "internal_linking_and_cluster_angle",
+        "hypothesis": "Adding 2 contextual mid-body internal links to state /alerts/ and /guides/ on Readiness & Personal Finance posts increases 7d GA4 engaged_sessions and GSC clicks vs. single-article news baseline.",
+        "change_spec": "Enforce 2 contextual internal links (/alerts/ + /guides/ or related article) and >=450w concrete household-impact lead on mwnwire.live Readiness & Finance posts.",
+        "started_at": "2026-12-15T19:57:00+07:00",
+        "eval_window_hours": 168,
+        "target_kpi": "gsc_7d_clicks_and_ga4_engaged_sessions",
+        "baseline_snapshot": {
+          "captured_at": "2026-12-15T17:14:40+07:00",
+          "gsc_7d": {
+            "clicks": 37,
+            "impressions": 1346,
+            "ctr_pct": 2.75,
+            "position": 11.2
+          },
+          "ga4_7d": {
+            "total_views": 330,
+            "engaged_sessions": 128,
+            "avg_session_duration_sec": 34.48,
+            "elesurvivor_clicks": 1,
+            "lead_events": 26
+          }
+        },
+        "promote_criteria": "7d GSC clicks >=45 (+20%) OR GA4 engaged_sessions >=150 with avg_session_duration_sec >=38s after 7 days.",
+        "revert_criteria": "7d GSC clicks drop >20% (<30) AND GA4 quick_bounce_pages rises above 20% of active pages.",
+        "status": "probing"
+      }
+    },
+    "fb_reels": {
+      "active_experiment": {
+        "id": "EXP_FB_001",
+        "surface": "fb_reels",
+        "component": "hook_and_deferred_comment_timing",
+        "hypothesis": "Using concrete US number-first 3-second visual hooks with URL-free captions and 4-8m deferred first-comment links increases 7d_avg_reach across active acc2/acc3 pages without triggering reach_protection.",
+        "change_spec": "Keep acc1 paused; on acc2/acc3 lead captions with concrete US household numbers, zero external URLs in caption, and deferred link comment only when 7d_avg_reach >=50.",
+        "started_at": "2026-12-15T19:57:00+07:00",
+        "eval_window_hours": 96,
+        "target_kpi": "fb_7d_avg_reach",
+        "baseline_snapshot": {
+          "captured_at": "2026-12-15T17:03:09+07:00",
+          "source": "data/metrics_history.json",
+          "daily_reach_total": 2719,
+          "daily_views_total": 3008,
+          "tracked_pages": 13,
+          "avg_daily_reach_per_page": 209.15
+        },
+        "promote_criteria": "Active acc2/acc3 median 7d_avg_reach >=250 and zero pages trigger 3-day <50 reach_protection over 96h.",
+        "revert_criteria": "Any active acc2/acc3 page drops below 7d_avg_reach <50 for 3 consecutive days or Meta rate-limit occurs.",
+        "status": "probing"
+      }
+    },
+    "youtube": {
+      "active_experiment": {
+        "id": "EXP_YT_001",
+        "surface": "youtube",
+        "component": "opening_30s_retention_hook",
+        "hypothesis": "Opening Shorts/videos with an immediate conflict/number stake in the first 2.5s and clean affine/bicubic motion raises avg_view_duration_sec toward 30s+ retention.",
+        "change_spec": "Eliminate generic intro greetings; lead frame 1 with high-contrast 3-5 word alert hook and concrete US impact figure.",
+        "started_at": "2026-12-15T19:57:00+07:00",
+        "eval_window_hours": 168,
+        "target_kpi": "yt_avg_view_duration_sec_and_30s_retention",
+        "baseline_snapshot": {
+          "captured_at": "2026-12-15T08:25:20+07:00",
+          "source": "data/youtube_metrics.json",
+          "views_28d": 876,
+          "avg_view_duration_sec_28d": 24,
+          "avg_view_percentage_28d": 66.86,
+          "subscribers_total": 1
+        },
+        "promote_criteria": "28d avg_view_duration_sec >=28s (toward 30s retention target) with avg_view_percentage >=68% after 7 days.",
+        "revert_criteria": "avg_view_duration_sec drops below 20s or avg_view_percentage drops below 55% over 7 days.",
+        "status": "probing"
+      }
+    }
+  },
+  "history": []
+}
