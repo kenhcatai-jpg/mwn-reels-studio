@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-15T20:11:38+07:00",
+  "updated_at": "2026-12-15T22:11:51+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 331,
-    "total_sessions": 303,
+    "total_views": 332,
+    "total_sessions": 304,
     "total_engaged_sessions": 128,
-    "avg_session_duration_sec": 34.38,
+    "avg_session_duration_sec": 34.26,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 74,
-      "sessions": 59,
+      "screen_page_views": 75,
+      "sessions": 60,
       "engaged_sessions": 11,
-      "average_session_duration": 32.07,
+      "average_session_duration": 31.53,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1591,10 +1591,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 36,
+      "sessions": 37,
       "engaged_sessions": 31,
-      "avg_duration_sec": 85.88,
-      "event_count": 227,
+      "avg_duration_sec": 83.56,
+      "event_count": 230,
       "conversions": 0
     },
     {
@@ -1793,14 +1793,14 @@
       "engaged_sessions": 5
     },
     {
+      "state": "California",
+      "sessions": 6,
+      "engaged_sessions": 2
+    },
+    {
       "state": "Alabama",
       "sessions": 6,
       "engaged_sessions": 1
-    },
-    {
-      "state": "California",
-      "sessions": 5,
-      "engaged_sessions": 2
     },
     {
       "state": "Georgia",
