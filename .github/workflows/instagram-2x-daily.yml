@@ -5,6 +5,11 @@ on:
   # Safety-net cron: cron-job.org (MWN 15 - Job 9045388) at 01:30, 07:30, 21:30 VN with max_age_hours=3
   workflow_dispatch:
     inputs:
+      force_instagram:
+        description: "Override temporary pause until Instagram migrates to dedicated Acc2 Composio account"
+        type: boolean
+        default: false
+        required: false
       immediate:
         description: "Skip natural jitter and post immediately"
         type: boolean
@@ -39,7 +44,9 @@ permissions:
   contents: write
 
 jobs:
+  # Paused by default until Instagram migrates off Acc1 COMPOSIO_API_KEY to a dedicated Acc2 account
   post-instagram:
+    if: ${{ inputs.force_instagram == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -59,14 +66,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INPUT_MAX_AGE_HOURS: ${{ inputs.max_age_hours }}
           INPUT_EPISODE: ${{ inputs.episode }}
+          INPUT_TEST_COVER_URL: ${{ inputs.test_cover_url }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_IMMEDIATE: ${{ inputs.immediate }}
         run: |
-          if [ -n "${{ inputs.test_cover_url }}" ]; then
-            python3 scripts/post_instagram.py --test-cover-url "${{ inputs.test_cover_url }}"
+          if [ -n "$INPUT_TEST_COVER_URL" ]; then
+            python3 scripts/post_instagram.py --test-cover-url "$INPUT_TEST_COVER_URL"
           else
             ARGS=()
-            if [ "${{ inputs.dry_run }}" = "true" ]; then
+            if [ "$INPUT_DRY_RUN" = "true" ]; then
               ARGS+=(--dry-run)
-            elif [ "${{ inputs.immediate }}" = "true" ]; then
+            elif [ "$INPUT_IMMEDIATE" = "true" ]; then
               ARGS+=(--no-jitter)
             fi
             if [ -n "$INPUT_MAX_AGE_HOURS" ]; then
@@ -78,6 +88,7 @@ jobs:
             python3 scripts/post_instagram.py "${ARGS[@]}"
           fi
       - name: Commit updated Instagram post log
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

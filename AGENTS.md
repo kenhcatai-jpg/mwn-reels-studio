@@ -8,11 +8,11 @@ Before editing any script, workflow, template, or data schema in `kenhcatai-jpg/
 
 ## Non-Negotiable Rules (Auto-Reject if Violated)
 
-1. **Strict Cluster Auth Isolation (Fail-Closed)**:
+1. **Strict Brand-Group Auth Isolation (Fail-Closed)**:
 
-   * Never fall back across clusters (`COMPOSIO_API_KEY_ACC3` / `COMPOSIO_API_KEY_ACC2` / `COMPOSIO_API_KEY`).
+   * Never fall back across brand groups (`COMPOSIO_API_KEY_ACC3` / `COMPOSIO_API_KEY_ACC2` / `COMPOSIO_API_KEY`).
 
-   * Never inject `COMPOSIO_API_KEY` (Cluster 1, paused until `2027-01-12`) into `daily-reels-acc2.yml` (Cluster 2) or `daily-reels-acc3.yml` (Cluster 3, active).
+   * Never inject `COMPOSIO_API_KEY` (Group 1, paused until `2027-01-12`) into `daily-reels-acc2.yml` (Group 2) or `daily-reels-acc3.yml` (Group 3, active).
 
 2. **Pre-Render `live_pid` Guard**:
 

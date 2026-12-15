@@ -10,6 +10,11 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:
+    from ops_rules import get_comment_paused_account_groups
+except ImportError:
+    from scripts.ops_rules import get_comment_paused_account_groups
+
 COMP_URL = "https://connect.composio.dev/mcp"
 UA = "Mozilla/5.0 (compatible; MWN-Acc3-DeferredComment/1.0)"
 POSTED_LOG = Path(__file__).resolve().parent.parent / "data" / "posted_reels_acc3.json"
@@ -124,7 +129,15 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-age-hours", type=float, default=24.0)
     ap.add_argument("--channel", default="", help="Optional single channel filter (e.g. cc)")
+    ap.add_argument("--force-acc3-comment", action="store_true", help="Override acc3 comments_paused guard")
     args = ap.parse_args()
+
+    force_acc3 = args.force_acc3_comment or (
+        os.environ.get("FORCE_ACC3_COMMENT", "").strip().lower() in ("1", "true", "yes")
+    )
+    if not force_acc3 and "acc3" in get_comment_paused_account_groups():
+        print("[PAUSED] Acc3 comments paused in ops_rules.json — exiting cleanly.")
+        return
 
     comp_key = os.environ.get("COMPOSIO_API_KEY_ACC3", "").strip()
     if not comp_key and not args.dry_run:

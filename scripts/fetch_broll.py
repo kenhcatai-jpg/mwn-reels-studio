@@ -2,7 +2,7 @@
 """
 AI-Vision-Guided Multi-Source Public-Domain & Royalty-Free Video B-Roll Fetcher.
 1. Searches Pixabay, Coverr, NASA (and optional Pexels) using dynamic story keywords.
-2. Uses Gemini 3.5 Flash Lite (multimodal vision + tags) to inspect candidate thumbnails & tags
+2. Uses Gemini Flash multimodal vision + tags to inspect candidate thumbnails & tags
    and pick the single most visually relevant, editorial-grade clip for the story!
 3. Falls back cleanly to keyword-tag overlap scoring if API keys are unavailable.
 """
@@ -13,7 +13,7 @@ UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/craw
 RAW_GKEYS = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")
 GEMINI_KEYS = [k.strip() for k in RAW_GKEYS.split(",") if k.strip()]
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"]))
 
 VERIFIED_FALLBACKS = {
     "mwn": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],

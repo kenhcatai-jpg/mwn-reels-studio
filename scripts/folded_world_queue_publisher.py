@@ -632,7 +632,7 @@ def run_apply_drive_thumbnail(
         thumb_bytes = r.content
         delete_on_both_ok = False
     else:
-        comp_drive = os.environ.get("COMPOSIO_API_KEY", "").strip()
+        comp_drive = ""
         drive_auth = get_gdrive_client(session, comp_drive)
         verify_drive_account(session, drive_auth)
 
@@ -917,8 +917,8 @@ def main() -> int:
         )
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
 
-    # Pre-flight auth checks
-    comp_drive = os.environ.get("COMPOSIO_API_KEY", "").strip()
+    # Pre-flight auth checks (OAuth GDrive only; never fall back to Acc1 Composio key)
+    comp_drive = ""
     drive_auth = get_gdrive_client(session, comp_drive)
     verify_drive_account(session, drive_auth)
 

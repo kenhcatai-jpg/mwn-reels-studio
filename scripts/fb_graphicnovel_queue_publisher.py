@@ -699,8 +699,8 @@ def main() -> int:
 
     session = requests.Session()
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
-    comp_acc1 = os.environ.get("COMPOSIO_API_KEY", "").strip()
-    drive_auth = get_gdrive_client(session, comp_acc1)
+    # OAuth GDrive only; never fall back to Acc1 Composio key
+    drive_auth = get_gdrive_client(session, "")
     verify_drive_account(session, drive_auth)
 
     q_folder_id = find_queue_folder_id(session, drive_auth, args.queue_folder_name, args.queue_folder_id)

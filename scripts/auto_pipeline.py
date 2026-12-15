@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from composio_auth import get_posted_log_path, load_all_posted_reels, resolve_composio_key, resolve_live_page_id
-from ops_rules import load_ops_rules
+from ops_rules import get_comment_paused_account_groups, get_paused_account_groups, load_ops_rules
 
 OPS_RULES = load_ops_rules()
 
@@ -38,7 +38,7 @@ RELEASE_TAG = "reels-media"
 RAW_KEYS = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")
 GEMINI_KEYS = list(dict.fromkeys(k.strip() for k in RAW_KEYS.split(",") if k.strip()))
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite"]))
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"]))
 KEY_IDX = {m: 0 for m in GEMINI_MODELS}
 
 
@@ -1820,6 +1820,13 @@ def main():
     used_titles_this_run = set()
     used_variants_this_run = set()
     ALL_VARIANTS = ["breaking_explainer", "timeline_chronicle", "versus_conflict", "stat_flash"]
+    force_acc1 = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
+    paused_groups = get_paused_account_groups(OPS_RULES)
+    comment_paused_groups = get_comment_paused_account_groups(OPS_RULES)
+    if force_acc1:
+        paused_groups.discard("acc1")
+        comment_paused_groups.discard("acc1")
+
     ch_list = []
     for ck in raw_ch_list:
         if ck not in channels:
@@ -1827,6 +1834,10 @@ def main():
             continue
         if channels[ck].get("enabled", True) is False:
             print(f"[{ck.upper()}] [DISABLED] Skipping {ck.upper()} (enabled=false in channels.json)")
+            continue
+        ch_grp = str(channels[ck].get("account_group") or "acc1").strip().lower()
+        if ch_grp in paused_groups and not args.dry_run:
+            print(f"[{ck.upper()}] [PAUSED] Skipping {ck.upper()} (account_group={ch_grp} paused in ops_rules.json)")
             continue
         if channels[ck].get("pipeline_mode") in ("graphic_novel_queue", "folded_world_queue"):
             print(f"[{ck.upper()}] [SKIP] Skipping {ck.upper()} (pipeline_mode={channels[ck].get('pipeline_mode')}; handled by dedicated queue publisher)")
@@ -2232,6 +2243,9 @@ def main():
                     clean_comment = ""
                     linkless_trust = False
                     link_skipped_warmup = False
+                    clean_comment = ""
+                    link_skipped_warmup = False
+                    linkless_trust = False
                     has_link = False
                     link_prob = warmup["link_comment_prob"]
                     if warmup.get("ramp"):
@@ -2240,19 +2254,13 @@ def main():
                         delay_s = random.randint(min(d_lo, d_hi), max(d_lo, d_hi))
                     else:
                         delay_s = resolve_comment_delay_sec(ch)
-                    if link_prob <= 0.0:
-                        if ck in ("sd", "msp", "am", "sr", "ed", "ss", "cc", "hg", "pc"):
-                            clean_comment = build_linkless_discussion_comment(first_comment, story)
-                            target_ts = time.time() + delay_s
-                            if sched_ts is None:
-                                pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
-                            linkless_trust = True
-                            link_skipped_warmup = True
-                            if sched_ts is None:
-                                print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
-                        else:
-                            link_skipped_warmup = True
-                            print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
+                    ch_grp = str(ch.get("account_group") or "acc1").strip().lower()
+                    if ch_grp in comment_paused_groups:
+                        link_skipped_warmup = True
+                        print(f"  [COMMENTS PAUSED] Skipping Comment #1 for {ck.upper()} (account_group={ch_grp} comments_paused in ops_rules.json)")
+                    elif link_prob <= 0.0:
+                        link_skipped_warmup = True
+                        print(f"  [WARMUP CLEAN] Skipping automated Comment #1 for {ck.upper()} (prob={link_prob}) — zero self-comment spam")
                     elif (not warmup.get("ramp")) and should_use_linkless_trust_comment(story, ck, outro_key):
                         clean_comment = build_linkless_discussion_comment(first_comment, story)
                         target_ts = time.time() + delay_s
@@ -2288,18 +2296,8 @@ def main():
                         if sched_ts is None:
                             print(f"  [COMMENT QUEUED] will post in {delay_s}s (~{delay_s/60:.1f}m) for natural timing")
                     else:
-                        if ck in ("sd", "msp", "am", "sr", "ed", "ss", "cc", "hg", "pc"):
-                            clean_comment = build_linkless_discussion_comment(first_comment, story)
-                            target_ts = time.time() + delay_s
-                            if sched_ts is None:
-                                pending_comments.append((target_ts, ck, live_pid, post_id, clean_comment, delay_s, ch_comp_key))
-                            linkless_trust = True
-                            link_skipped_warmup = True
-                            if sched_ts is None:
-                                print(f"  [WARMUP CLEAN] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m) for {ck.upper()}")
-                        else:
-                            link_skipped_warmup = True
-                            print(f"  [WARMUP] Skipping first-comment outbound link for {ck.upper()} (prob={link_prob})")
+                        link_skipped_warmup = True
+                        print(f"  [WARMUP CLEAN] Skipping automated Comment #1 for {ck.upper()} (prob={link_prob}) — zero self-comment spam")
                     deferred_due_at = ""
                     if sched_ts is not None and clean_comment:
                         deferred_due_at = datetime.fromtimestamp(sched_ts + delay_s, timezone.utc).isoformat()

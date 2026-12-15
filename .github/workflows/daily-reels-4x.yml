@@ -55,10 +55,12 @@ jobs:
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GDRIVE_BGM_FOLDER_ID: ${{ vars.GDRIVE_BGM_FOLDER_ID || secrets.GDRIVE_BGM_FOLDER_ID }}
+          INPUT_CHANNELS: ${{ inputs.channels }}
+          INPUT_IMMEDIATE: ${{ inputs.immediate }}
         run: |
-          CHS="${{ inputs.channels }}"
+          CHS="$INPUT_CHANNELS"
           if [ -z "$CHS" ]; then CHS="mwn,atw,msp,sd"; fi
-          if [ "${{ inputs.immediate }}" = "true" ]; then
+          if [ "$INPUT_IMMEDIATE" = "true" ]; then
             python3 scripts/auto_pipeline.py --account-group acc1 --channels "$CHS" --jitter-max-sec 0 --page-stagger-min-sec 180 --page-stagger-max-sec 300 --min-gap-hours 0
           else
             python3 scripts/auto_pipeline.py --account-group acc1 --channels "$CHS" --jitter-max-sec 600 --page-stagger-min-sec 900 --page-stagger-max-sec 1500 --min-gap-hours 0

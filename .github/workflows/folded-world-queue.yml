@@ -63,7 +63,6 @@ concurrency:
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   publish-folded-world-queue:
@@ -78,7 +77,6 @@ jobs:
         run: pip install --quiet requests
       - name: Publish ready Folded World episode (FB Reels + YT Shorts)
         env:
-          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -90,29 +88,37 @@ jobs:
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID: ${{ vars.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID || secrets.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID }}
+          INPUT_FIX_FB_COMMENT_POST_ID: ${{ inputs.fix_fb_comment_post_id }}
+          INPUT_THUMB_FILE_ID: ${{ inputs.thumb_file_id }}
+          INPUT_THUMB_YT_VIDEO_ID: ${{ inputs.thumb_yt_video_id }}
+          INPUT_THUMB_FB_POST_ID: ${{ inputs.thumb_fb_post_id }}
+          INPUT_TEST_THUMBNAIL: ${{ inputs.test_thumbnail }}
+          INPUT_PLATFORM: ${{ inputs.platform || 'both' }}
+          INPUT_PRIVACY_STATUS: ${{ inputs.privacy_status || 'public' }}
+          INPUT_SKIP_JITTER: ${{ inputs.skip_jitter }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ -n "${{ inputs.fix_fb_comment_post_id }}" ]; then
+          if [ -n "$INPUT_FIX_FB_COMMENT_POST_ID" ]; then
             python3 scripts/folded_world_queue_publisher.py \
-              --fix-fb-comment-post-id "${{ inputs.fix_fb_comment_post_id }}"
-          elif [ -n "${{ inputs.thumb_file_id }}" ]; then
+              --fix-fb-comment-post-id "$INPUT_FIX_FB_COMMENT_POST_ID"
+          elif [ -n "$INPUT_THUMB_FILE_ID" ]; then
             python3 scripts/folded_world_queue_publisher.py \
-              --apply-drive-thumb-file-id "${{ inputs.thumb_file_id }}" \
-              --thumb-yt-video-id "${{ inputs.thumb_yt_video_id }}" \
-              --thumb-fb-post-id "${{ inputs.thumb_fb_post_id }}"
-          elif [ "${{ inputs.test_thumbnail }}" = "true" ]; then
+              --apply-drive-thumb-file-id "$INPUT_THUMB_FILE_ID" \
+              --thumb-yt-video-id "$INPUT_THUMB_YT_VIDEO_ID" \
+              --thumb-fb-post-id "$INPUT_THUMB_FB_POST_ID"
+          elif [ "$INPUT_TEST_THUMBNAIL" = "true" ]; then
             python3 scripts/folded_world_queue_publisher.py --test-thumbnail-latest
           else
-            ARGS="--platform ${{ inputs.platform || 'both' }} --privacy-status ${{ inputs.privacy_status || 'public' }}"
-            if [ "${{ inputs.skip_jitter }}" = "true" ]; then
-              ARGS="$ARGS --skip-jitter"
+            ARGS=(--platform "${INPUT_PLATFORM:-both}" --privacy-status "${INPUT_PRIVACY_STATUS:-public}")
+            if [ "$INPUT_SKIP_JITTER" = "true" ]; then
+              ARGS+=(--skip-jitter)
             fi
-            if [ "${{ inputs.dry_run }}" = "true" ]; then
-              ARGS="$ARGS --dry-run"
+            if [ "$INPUT_DRY_RUN" = "true" ]; then
+              ARGS+=(--dry-run)
             fi
-            python3 scripts/folded_world_queue_publisher.py $ARGS
+            python3 scripts/folded_world_queue_publisher.py "${ARGS[@]}"
           fi
       - name: Commit updated Folded World episode logs
-        id: commit_logs
         if: always()
         run: |
           git config user.name "github-actions[bot]"
@@ -135,14 +141,9 @@ jobs:
             git add data/ig_covers
           fi
           if ! git diff --cached --quiet; then
-            FW_EPISODE_CHANGED="false"
-            if ! git diff --cached --quiet -- data/folded_world_episodes.json; then
-              FW_EPISODE_CHANGED="true"
-            fi
             git commit -m "$MSG"
             for i in 1 2 3 4 5; do
               if git pull --rebase --autostash origin main && git push origin main; then
-                echo "episode_committed=${FW_EPISODE_CHANGED}" >> "$GITHUB_OUTPUT"
                 break
               fi
               git rebase --abort 2>/dev/null || true
@@ -161,7 +162,6 @@ jobs:
                 git commit -m "$MSG"
               fi
               if git push origin main; then
-                echo "episode_committed=${FW_EPISODE_CHANGED}" >> "$GITHUB_OUTPUT"
                 break
               fi
               if [ "$i" -eq 5 ]; then
@@ -170,20 +170,4 @@ jobs:
               fi
               sleep $((i * 5))
             done
-          fi
-      - name: Trigger synced Instagram Reel (@mwnwire)
-        if: success() && steps.commit_logs.outputs.episode_committed == 'true' && inputs.dry_run != true && inputs.test_thumbnail != true && inputs.thumb_file_id == '' && inputs.fix_fb_comment_post_id == '' && inputs.platform != 'yt'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          HTTP_CODE=$(curl -s -o /tmp/ig_dispatch_resp.txt -w "%{http_code}" -X POST \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/instagram-2x-daily.yml/dispatches" \
-            -d '{"ref":"main","inputs":{"immediate":"false","max_age_hours":"4"}}')
-          echo "[FW->IG] Dispatched instagram-2x-daily.yml -> HTTP ${HTTP_CODE}"
-          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
-            echo "[FW->IG WARN] Dispatch returned HTTP ${HTTP_CODE} (cron safety-net will catch up):"
-            cat /tmp/ig_dispatch_resp.txt || true
           fi

@@ -111,8 +111,14 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         or (("youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts")) and ("folded" in s or "folded" in m))
     ):
         return "yt_fw"
-    for ch in TRACKED_UTM_CHANNELS:
-        if s == ch or s.startswith(f"{ch}_") or ch in s:
+    if s in TRACKED_UTM_CHANNELS:
+        return s
+    ordered_channels = sorted(TRACKED_UTM_CHANNELS, key=len, reverse=True)
+    for ch in ordered_channels:
+        if s.startswith(f"{ch}_"):
+            return ch
+    for ch in ordered_channels:
+        if ch in s:
             return ch
     if "bluesky" in s or "bsky" in s:
         return "bsky"

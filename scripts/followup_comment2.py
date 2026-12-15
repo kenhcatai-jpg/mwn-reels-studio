@@ -368,6 +368,28 @@ def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc
             except Exception:
                 pass
         return False
+    if isinstance(ramp, list):
+        launch_raw = str(ch.get("launch_date") or "").strip()
+        if not launch_raw:
+            return False
+        try:
+            launch_dt = datetime.strptime(launch_raw, "%Y-%m-%d").date()
+            today_vn_dt = now_utc.astimezone(timezone(timedelta(hours=7))).date()
+            day_num = max(1, (today_vn_dt - launch_dt).days + 1)
+        except Exception:
+            return False
+        if day_num <= 7:
+            return True
+        for stage_cfg in ramp:
+            if not isinstance(stage_cfg, dict):
+                continue
+            lo = int(stage_cfg.get("min_day") or 1)
+            hi = int(stage_cfg.get("max_day") or 9999)
+            if lo <= day_num <= hi:
+                stage_name = str(stage_cfg.get("stage") or "").strip().lower()
+                link_prob = float(stage_cfg.get("link_comment_prob") or 0.0)
+                return stage_name == "warmup_d1_7" or link_prob <= 0.15
+        return False
     if ramp:
         return False
     today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
@@ -471,7 +493,9 @@ def run_followup_c2(
             daily_counts[ck] = daily_counts.get(ck, 0) + 1
 
     include_paused = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
-    paused_groups = set() if include_paused else get_comment_paused_account_groups()
+    paused_groups = get_comment_paused_account_groups()
+    if include_paused:
+        paused_groups.discard("acc1")
 
     all_posts = load_all_posts(data_dir, channels_cfg)
     posts_by_channel_24h: dict[str, list[dict]] = {}
