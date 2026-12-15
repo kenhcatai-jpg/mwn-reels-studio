@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-16T02:11:50+07:00",
+  "updated_at": "2026-12-16T04:11:43+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 292,
-    "total_sessions": 272,
-    "total_engaged_sessions": 112,
-    "avg_session_duration_sec": 28.19,
+    "total_views": 293,
+    "total_sessions": 273,
+    "total_engaged_sessions": 113,
+    "avg_session_duration_sec": 28.18,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -534,6 +534,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 15.46,
       "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/apple-delays-watch-features-that-overheard-more-than-wearers-bar-63a4b7.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 26.39,
+      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1142,9 +1155,9 @@
       {
         "page_path": "/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html",
         "slug": "broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4",
-        "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient",
-        "category": "Innovation",
-        "desk": "MWN Tech & Silicon Valley Desk",
+        "title": "Broadcom thinks AI labs can’t afford to run GPUs, because custom chips are more efficient — MWN",
+        "category": "General",
+        "desk": "MWN Wire",
         "install_clicks": 1,
         "app_installed": 0,
         "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
@@ -1161,7 +1174,7 @@
         "app_installed": 0,
         "articles": 1
       },
-      "Innovation": {
+      "General": {
         "install_clicks": 1,
         "app_installed": 0,
         "articles": 1
@@ -1169,17 +1182,12 @@
     },
     "by_desk": {
       "MWN Wire": {
-        "install_clicks": 1,
+        "install_clicks": 2,
         "app_installed": 0,
-        "articles": 1
+        "articles": 2
       },
       "MWN Washington & National Desk": {
         "install_clicks": 2,
-        "app_installed": 0,
-        "articles": 1
-      },
-      "MWN Tech & Silicon Valley Desk": {
-        "install_clicks": 1,
         "app_installed": 0,
         "articles": 1
       }
@@ -1271,10 +1279,10 @@
       "alerts_state_changes": 0
     },
     "fb_mwnd": {
-      "sessions": 11,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 11.06,
-      "event_count": 47,
+      "sessions": 12,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 12.34,
+      "event_count": 53,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -1470,10 +1478,10 @@
     {
       "source": "fb_mwnd",
       "medium": "reel_comment",
-      "sessions": 11,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 11.06,
-      "event_count": 47,
+      "sessions": 12,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 12.34,
+      "event_count": 53,
       "conversions": 0
     },
     {
@@ -1561,8 +1569,8 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 53,
-      "engaged_sessions": 12
+      "sessions": 54,
+      "engaged_sessions": 13
     },
     {
       "state": "North Carolina",
