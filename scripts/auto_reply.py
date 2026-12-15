@@ -24,9 +24,9 @@ from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
 try:
-    from ops_rules import get_paused_account_groups
+    from ops_rules import get_comment_paused_account_groups
 except Exception:
-    def get_paused_account_groups(*args, **kwargs):
+    def get_comment_paused_account_groups(*args, **kwargs):
         return set()
 from ops_rules import load_ops_rules
 
@@ -414,7 +414,7 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
     channels = json.loads(channels_path.read_text(encoding="utf-8"))
 
     include_paused = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
-    paused_groups = set() if include_paused else get_paused_account_groups()
+    paused_groups = set() if include_paused else get_comment_paused_account_groups()
     if paused_groups:
         print(f"[AUTO-REPLY] Skipping paused clusters: {sorted(paused_groups)}")
 

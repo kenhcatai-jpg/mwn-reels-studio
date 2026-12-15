@@ -23,9 +23,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from composio_auth import load_all_posted_reels, resolve_composio_key
 try:
-    from ops_rules import get_paused_account_groups
+    from ops_rules import get_comment_paused_account_groups
 except Exception:
-    def get_paused_account_groups(*args, **kwargs):
+    def get_comment_paused_account_groups(*args, **kwargs):
         return set()
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
@@ -471,7 +471,7 @@ def run_followup_c2(
             daily_counts[ck] = daily_counts.get(ck, 0) + 1
 
     include_paused = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
-    paused_groups = set() if include_paused else get_paused_account_groups()
+    paused_groups = set() if include_paused else get_comment_paused_account_groups()
 
     all_posts = load_all_posts(data_dir, channels_cfg)
     posts_by_channel_24h: dict[str, list[dict]] = {}

@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      force_acc3_comment:
+        description: "Override acc3 comment pause guard (paused until 2026-12-19)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: mwn-acc3-deferred-comment
@@ -18,6 +23,7 @@ permissions:
 
 jobs:
   post-deferred-comments-acc3:
+    if: ${{ inputs.force_acc3_comment == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

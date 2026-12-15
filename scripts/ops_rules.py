@@ -116,3 +116,22 @@ def get_paused_account_groups(rules: dict | None = None, today_iso: str | None =
         if not until or today <= until:
             paused.add(str(grp).strip().lower())
     return paused
+
+
+def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:
+    """Return lowercase account_group names paused for comments (full pause or comments_paused)."""
+    cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
+    today = today_iso or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    paused = get_paused_account_groups(rules=cfg_rules, today_iso=today)
+    clusters = cfg_rules.get("clusters") or {}
+    if not isinstance(clusters, dict):
+        return paused
+    for grp, cfg in clusters.items():
+        if not isinstance(cfg, dict):
+            continue
+        if cfg.get("comments_paused") is not True:
+            continue
+        until = str(cfg.get("comments_paused_until") or "").strip()
+        if not until or today <= until:
+            paused.add(str(grp).strip().lower())
+    return paused
