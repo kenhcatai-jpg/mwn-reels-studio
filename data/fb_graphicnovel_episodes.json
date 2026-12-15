@@ -124,5 +124,19 @@
     "sha256": "f9562a1267b3dd42564b506ae3971ab0fc6db5f8a9533cbbbd4abc574b291d53",
     "bytes": 25701176,
     "published_at": "2026-12-15T16:21:25.993649+00:00"
+  },
+  {
+    "episode": "GN_2026-12-16_Slot3",
+    "channel": "mwnd",
+    "page_id": "1655842717605731",
+    "post_id": "911853655318343",
+    "comment_id": "911853655318343_1569086505066547",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GN_2026-12-16_Slot3.mp4",
+    "article_url": "https://mwnwire.live/articles/how-indiana-businesses-got-republicans-and-democrats-to-tackle-h-68c049.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=gn_2026_12_16_slot3",
+    "caption": "In a rare bipartisan push, Indiana lawmakers just put major hospital networks on notice: exceed state-mandated price caps, and risk losing your tax-exempt status.\n\nUnified local businesses helped break the political gridlock as rising premiums and deductibles squeezed both employers and families.\n\nShould your state tie hospital tax breaks to fair price caps? Read the full report in the pinned comment below. 👇\n\n#MWNDispatch #HealthcareCosts #HospitalBills #USFamilyBudget #IndianaNews",
+    "first_comment": "Should your state tie hospital tax-exempt status to fair price caps? Read the full report on Indiana's bipartisan hospital pricing law here: https://mwnwire.live/articles/how-indiana-businesses-got-republicans-and-democrats-to-tackle-h-68c049.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=gn_2026_12_16_slot3",
+    "sha256": "783227e13fa44e5ca745f9278e8b1f6aebccd801586fd043edacb4fee174d256",
+    "bytes": 27920706,
+    "published_at": "2026-12-15T22:35:58.266820+00:00"
   }
 ]

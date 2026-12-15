@@ -96,5 +96,15 @@
     "hook": "",
     "episode": "GN_2026-12-15_Slot2",
     "created_at": "2026-12-15T16:21:25.338717+00:00"
+  },
+  {
+    "source": "graphic_novel",
+    "asset_name": "gn_GN_2026-12-16_Slot3.mp4",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/gn_GN_2026-12-16_Slot3.mp4",
+    "title": "GN_2026-12-16_Slot3",
+    "category": "US & Canada",
+    "hook": "",
+    "episode": "GN_2026-12-16_Slot3",
+    "created_at": "2026-12-15T22:36:37.473701+00:00"
   }
 ]
