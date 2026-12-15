@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-13T17:25:18.522469+00:00",
+  "updated_at": "2026-12-15T03:32:45.794367+00:00",
   "learning_status": "active",
-  "followers_count": 44,
-  "posts_count": 82,
+  "followers_count": 51,
+  "posts_count": 94,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -33,6 +33,11 @@
       "at": "2026-12-13T17:25:18.500289+00:00",
       "followers": 44,
       "posts": 82
+    },
+    {
+      "at": "2026-12-15T03:32:45.754653+00:00",
+      "followers": 51,
+      "posts": 94
     }
   ],
   "top_style": "wire_sharp",
