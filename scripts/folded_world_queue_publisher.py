@@ -633,7 +633,7 @@ def run_apply_drive_thumbnail(
         thumb_bytes = r.content
         delete_on_both_ok = False
     else:
-        comp_drive = ""
+        comp_drive = os.environ.get("GDRIVE_COMPOSIO_API_KEY", "").strip()
         drive_auth = get_gdrive_client(session, comp_drive)
         verify_drive_account(session, drive_auth)
 
@@ -928,8 +928,8 @@ def main() -> int:
     if args.platform == "both" and fb_ops_paused:
         print(f"[OPS_RULES] Account group '{fw_group}' (fw) is paused in ops_rules.json — pausing Facebook step; YouTube step remains enabled.")
 
-    # Pre-flight auth checks (OAuth GDrive only; never fall back to Acc1 Composio key)
-    comp_drive = ""
+    # Pre-flight auth checks (OAuth GDrive first; fall back to dedicated GDRIVE_COMPOSIO_API_KEY, Drive-only)
+    comp_drive = os.environ.get("GDRIVE_COMPOSIO_API_KEY", "").strip()
     drive_auth = get_gdrive_client(session, comp_drive)
     verify_drive_account(session, drive_auth)
 

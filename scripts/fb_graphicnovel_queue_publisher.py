@@ -745,8 +745,9 @@ def main() -> int:
 
     session = requests.Session()
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
-    # OAuth GDrive only; never fall back to Acc1 Composio key
-    drive_auth = get_gdrive_client(session, "")
+    # OAuth GDrive first; fall back to dedicated GDRIVE_COMPOSIO_API_KEY (Drive-only, never used for FB)
+    comp_drive = os.environ.get("GDRIVE_COMPOSIO_API_KEY", "").strip()
+    drive_auth = get_gdrive_client(session, comp_drive)
     verify_drive_account(session, drive_auth)
 
     q_folder_id = find_queue_folder_id(session, drive_auth, args.queue_folder_name, args.queue_folder_id)
