@@ -964,7 +964,48 @@ def main() -> int:
         )
         return 0
 
-    folder, files = ready_list[0]
+    episodes = load_episodes_log(EPISODES_LOG_PATH)
+    selected: tuple[dict[str, Any], list[dict[str, Any]]] | None = None
+    cleaned_duplicates: list[str] = []
+    for cand_folder, cand_files in ready_list:
+        cand_name = str(cand_folder.get("name") or cand_folder["id"])
+        cand_id = str(cand_folder["id"])
+        existing = find_existing_episode(episodes, cand_name, cand_id)
+        need_fb = args.platform in ("both", "fb") and not bool(existing and existing.get("fb_published"))
+        need_yt = args.platform in ("both", "yt") and not bool(existing and existing.get("yt_published"))
+        if not need_fb and not need_yt:
+            if not args.dry_run and existing and existing.get("fb_published") and existing.get("yt_published"):
+                try:
+                    drive_delete_folder(session, drive_auth, cand_id)
+                    print(f"[DRIVE] Auto-cleaned duplicate already-published folder '{cand_name}' ({cand_id})")
+                except Exception as exc:
+                    print(f"[DRIVE WARN] Could not delete duplicate folder '{cand_name}' ({cand_id}): {exc}")
+            else:
+                print(f"[QUEUE] Skipping already-published duplicate '{cand_name}' ({cand_id})")
+            cleaned_duplicates.append(cand_name)
+            continue
+        selected = (cand_folder, cand_files)
+        break
+
+    if selected is None:
+        payload = {
+            "status": "idle",
+            "reason": "All _READY.txt episodes were already published (duplicates skipped/cleaned).",
+            "cleaned_duplicates": cleaned_duplicates,
+            "pending_without_ready": pending_without_ready,
+            "verified_fb_page_id": fb_page_id or None,
+            "verified_yt_channel_id": yt_info.get("channel_id") if yt_info else None,
+            "timestamp": utc_now_iso(),
+        }
+        emit_json_result(payload)
+        write_step_summary(
+            "### Folded World Queue — Idle (Duplicates Cleaned)\n"
+            f"- **Cleaned/skipped duplicates:** {', '.join(cleaned_duplicates) if cleaned_duplicates else 'none'}\n"
+            f"- **Pending without `_READY.txt`:** {', '.join(pending_without_ready) if pending_without_ready else 'none'}"
+        )
+        return 0
+
+    folder, files = selected
     ep_name = str(folder.get("name") or folder["id"])
     folder_id = str(folder["id"])
     print(f"[QUEUE] Processing episode: {ep_name} ({folder_id})")
@@ -1000,7 +1041,6 @@ def main() -> int:
     yt_article_url = str(yt_raw_meta.get("article_url") or meta.get("article_url") or fb_article_url).strip()
     yt_meta = build_yt_meta(yt_raw_meta, meta, ep_name, yt_article_url)
 
-    episodes = load_episodes_log(EPISODES_LOG_PATH)
     rec = find_existing_episode(episodes, ep_name, folder_id) or {
         "episode": ep_name,
         "episode_folder_id": folder_id,
