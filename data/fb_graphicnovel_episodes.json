@@ -110,5 +110,19 @@
     "sha256": "15039944e91e0eac7e94f0c7177b5324a430b1e4a23debf3612b02473206fd07",
     "bytes": 22962988,
     "published_at": "2026-12-15T11:22:43.727479+00:00"
+  },
+  {
+    "episode": "GN_2026-12-15_Slot2",
+    "channel": "mwnd",
+    "page_id": "1655842717605731",
+    "post_id": "2368520370572300",
+    "comment_id": "2368520370572300_1147484944568283",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GN_2026-12-15_Slot2.mp4",
+    "article_url": "https://mwnwire.live/articles/apple-delays-watch-features-that-overheard-more-than-wearers-bar-63a4b7.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=gn_2026_12_15_slot2",
+    "caption": "Apple quietly pulled two new Watch features—Live Rewind and Siri Recap—from watchOS 27.3 after U.S. state authorities warned they keep your wrist microphone listening all day.\n\nEven if you opt in, family and friends across the dinner table never consented—a real legal risk in two-party consent states.\n\nWould you allow an always-on microphone on your wrist at home? Read the full report in the pinned comment below. 👇\n\n#MWNDispatch #AppleWatch #HomePrivacy #TechNews #ConsumerRights",
+    "first_comment": "Would you turn on an always-listening smartwatch in your home? Read the full report on Apple's watchOS 27.3 privacy delay here: https://mwnwire.live/articles/apple-delays-watch-features-that-overheard-more-than-wearers-bar-63a4b7.html?utm_source=fb_mwnd&utm_medium=reel_comment&utm_campaign=gn_2026_12_15_slot2",
+    "sha256": "f9562a1267b3dd42564b506ae3971ab0fc6db5f8a9533cbbbd4abc574b291d53",
+    "bytes": 25701176,
+    "published_at": "2026-12-15T16:21:25.993649+00:00"
   }
 ]
