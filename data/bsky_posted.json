@@ -691,5 +691,16 @@
     "style": "stakes_brief",
     "text": "Nvidia CEO Jensen Huang will skip the G20 dinner hosted by President-elect Donald Trump, a high-profile absence as other tech titans gather to court the incoming administration. The move distances the world's most valuable chipmaker from the gala. #Nvidia",
     "posted_at": "2026-12-15T03:45:31.747654+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4phwpoy4b2u",
+    "cid": "bafyreihz7yv6auzjsxpoxjocgoehb4hzoywndeluztnpfijpgulitpavji",
+    "story_url": "https://www.cbsnews.com/news/nvidia-ai-chips-china-military/",
+    "article_url": "https://mwnwire.live/articles/banned-nvidia-chips-now-powering-some-chinese-defense-projects-67091e.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_us_canada&utm_content=wire_sharp",
+    "title": "Banned Nvidia chips now powering some Chinese defense projects",
+    "category": "US & Canada",
+    "style": "wire_sharp",
+    "text": "Nvidia AI chips restricted by U.S. export controls are powering Chinese national defense projects despite federal trade bans. The discovery exposes critical gaps in enforcement that could undermine the Pentagon's strategic edge in military technology.",
+    "posted_at": "2026-12-15T12:41:15.830368+00:00"
   }
 ]
