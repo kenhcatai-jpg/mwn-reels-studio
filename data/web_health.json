@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-15T08:11:18+07:00",
+  "updated_at": "2026-12-15T10:11:20+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 164,
+    "ttfb_ms": 209,
     "seo_score": 100,
-    "published_articles": 387,
-    "sitemap_urls": 383,
+    "published_articles": 391,
+    "sitemap_urls": 387,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 164
+        "ms": 209
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 157,
-        "detail": "383 URL"
+        "ms": 236,
+        "detail": "387 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 309
+        "ms": 191
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 134,
+        "ms": 203,
         "detail": "20 mục"
       },
       {
@@ -144,10 +144,10 @@
     {
       "date": "2026-12-15",
       "status_code": 200,
-      "ttfb_ms": 164,
+      "ttfb_ms": 209,
       "seo_score": 100,
-      "published_articles": 387,
-      "sitemap_urls": 383
+      "published_articles": 391,
+      "sitemap_urls": 387
     }
   ],
   "traffic": {
@@ -605,8 +605,8 @@
       },
       {
         "date": "2026-12-15",
-        "visits": 6,
-        "pageviews": 6
+        "visits": 7,
+        "pageviews": 7
       },
       {
         "date": "2026-12-16",
@@ -683,7 +683,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 43
+        "visits": 44
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -712,7 +712,7 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 42
+        "visits": 43
       },
       {
         "source": "YouTube",
@@ -767,7 +767,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 258
+        "visits": 259
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -915,12 +915,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-15T08:11:36+07:00",
+    "updated_at": "2026-12-15T10:11:40+07:00",
     "summary": {
-      "total_views": 328,
-      "total_sessions": 300,
+      "total_views": 329,
+      "total_sessions": 301,
       "total_engaged_sessions": 126,
-      "avg_session_duration_sec": 34.57,
+      "avg_session_duration_sec": 34.48,
       "scroll_events": 103,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,

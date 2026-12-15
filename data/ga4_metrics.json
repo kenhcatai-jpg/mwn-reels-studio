@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-15T08:11:36+07:00",
+  "updated_at": "2026-12-15T10:11:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 328,
-    "total_sessions": 300,
+    "total_views": 329,
+    "total_sessions": 301,
     "total_engaged_sessions": 126,
-    "avg_session_duration_sec": 34.57,
+    "avg_session_duration_sec": 34.48,
     "scroll_events": 103,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -1087,6 +1087,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 7.17,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/thomas-markle-sr-pleads-not-guilty-in-child-sex-abuse-material-c-d076ea.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -1209,19 +1222,6 @@
       "sessions": 1,
       "engaged_sessions": 0,
       "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 8.39,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1587,10 +1587,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 41,
+      "sessions": 42,
       "engaged_sessions": 27,
-      "avg_duration_sec": 20.76,
-      "event_count": 193,
+      "avg_duration_sec": 20.41,
+      "event_count": 197,
       "conversions": 0
     },
     {
