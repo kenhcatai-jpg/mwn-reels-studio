@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-15T10:11:20+07:00",
+  "updated_at": "2026-12-15T12:11:20+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 209,
+    "ttfb_ms": 126,
     "seo_score": 100,
     "published_articles": 391,
     "sitemap_urls": 387,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 209
+        "ms": 126
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 236,
+        "ms": 263,
         "detail": "387 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 191
+        "ms": 127
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 203,
+        "ms": 118,
         "detail": "20 mục"
       },
       {
@@ -144,7 +144,7 @@
     {
       "date": "2026-12-15",
       "status_code": 200,
-      "ttfb_ms": 209,
+      "ttfb_ms": 126,
       "seo_score": 100,
       "published_articles": 391,
       "sitemap_urls": 387
@@ -915,20 +915,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-15T10:11:40+07:00",
+    "updated_at": "2026-12-15T12:11:46+07:00",
     "summary": {
-      "total_views": 329,
-      "total_sessions": 301,
-      "total_engaged_sessions": 126,
+      "total_views": 330,
+      "total_sessions": 302,
+      "total_engaged_sessions": 128,
       "avg_session_duration_sec": 34.48,
-      "scroll_events": 103,
+      "scroll_events": 104,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
       "pwa_install_clicks": 5,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 28,
+      "deep_read_pages": 29,
       "quick_bounce_pages": 3
     },
     "top_quality_pages": [
@@ -936,7 +936,7 @@
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "screen_page_views": 47,
         "sessions": 45,
-        "engaged_sessions": 31,
+        "engaged_sessions": 32,
         "average_session_duration": 73.92,
         "scroll_events": 35,
         "outbound_clicks": 0,
@@ -1300,7 +1300,7 @@
       {
         "state": "Texas",
         "sessions": 15,
-        "engaged_sessions": 3
+        "engaged_sessions": 4
       },
       {
         "state": "New York",

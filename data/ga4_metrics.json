@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-15T10:11:40+07:00",
+  "updated_at": "2026-12-15T12:11:46+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 329,
-    "total_sessions": 301,
-    "total_engaged_sessions": 126,
+    "total_views": 330,
+    "total_sessions": 302,
+    "total_engaged_sessions": 128,
     "avg_session_duration_sec": 34.48,
-    "scroll_events": 103,
+    "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
     "pwa_install_clicks": 5,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 28,
+    "deep_read_pages": 29,
     "quick_bounce_pages": 3
   },
   "pages": [
@@ -24,7 +24,7 @@
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
       "screen_page_views": 47,
       "sessions": 45,
-      "engaged_sessions": 31,
+      "engaged_sessions": 32,
       "average_session_duration": 73.92,
       "scroll_events": 35,
       "outbound_clicks": 0,
@@ -728,6 +728,19 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 29.16,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/we-don-t-need-cowardly-public-figures-china-celebrities-urged-to-cad368.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 33.61,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1578,10 +1591,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 35,
-      "engaged_sessions": 30,
-      "avg_duration_sec": 87.38,
-      "event_count": 222,
+      "sessions": 36,
+      "engaged_sessions": 31,
+      "avg_duration_sec": 85.88,
+      "event_count": 227,
       "conversions": 0
     },
     {
@@ -1597,9 +1610,9 @@
       "source": "(direct)",
       "medium": "(none)",
       "sessions": 88,
-      "engaged_sessions": 22,
+      "engaged_sessions": 23,
       "avg_duration_sec": 59.48,
-      "event_count": 417,
+      "event_count": 418,
       "conversions": 0
     },
     {
@@ -1648,6 +1661,15 @@
       "conversions": 0
     },
     {
+      "source": "(not set)",
+      "medium": "(not set)",
+      "sessions": 6,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 6.0,
+      "event_count": 18,
+      "conversions": 0
+    },
+    {
       "source": "m.facebook.com",
       "medium": "referral",
       "sessions": 34,
@@ -1657,30 +1679,12 @@
       "conversions": 0
     },
     {
-      "source": "(not set)",
-      "medium": "(not set)",
-      "sessions": 6,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 3.66,
-      "event_count": 13,
-      "conversions": 0
-    },
-    {
       "source": "fb_agw",
       "medium": "social",
       "sessions": 4,
       "engaged_sessions": 1,
       "avg_duration_sec": 7.76,
       "event_count": 13,
-      "conversions": 0
-    },
-    {
-      "source": "(direct)",
-      "medium": "(none)",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 14.08,
-      "event_count": 6,
       "conversions": 0
     },
     {
@@ -1766,7 +1770,7 @@
     {
       "state": "Texas",
       "sessions": 15,
-      "engaged_sessions": 3
+      "engaged_sessions": 4
     },
     {
       "state": "New York",
