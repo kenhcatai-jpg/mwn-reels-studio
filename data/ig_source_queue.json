@@ -67,5 +67,14 @@
     "hook": "",
     "episode": "GN_2026-12-15_Slot3",
     "created_at": "2026-12-14T22:20:36.673868+00:00"
+  },
+  {
+    "source": "youtube_shorts",
+    "asset_name": "yt_sh_SH004_20261215.mp4",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/yt_sh_SH004_20261215.mp4",
+    "title": "DOE Grid Supply Risks Could Delay U.S. Blackout Repairs #Shorts",
+    "category": "US & Canada",
+    "episode": "SH004",
+    "created_at": "2026-12-15T09:08:08.387260+00:00"
   }
 ]
