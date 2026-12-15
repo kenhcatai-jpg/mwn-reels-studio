@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T17:14:38+07:00",
+  "updated_at": "2026-12-15T22:44:34+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -94,8 +94,8 @@
   "channel_signals": {
     "facebook": 142,
     "bluesky": 0,
-    "youtube": 32,
-    "search": 43
+    "youtube": 33,
+    "search": 44
   },
   "top_pages": [
     {
