@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-16T04:11:43+07:00",
+  "updated_at": "2026-12-16T06:11:37+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 293,
-    "total_sessions": 273,
-    "total_engaged_sessions": 113,
-    "avg_session_duration_sec": 28.18,
-    "scroll_events": 104,
+    "total_views": 301,
+    "total_sessions": 277,
+    "total_engaged_sessions": 117,
+    "avg_session_duration_sec": 28.29,
+    "scroll_events": 105,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
     "pwa_install_clicks": 4,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 23,
+    "deep_read_pages": 25,
     "quick_bounce_pages": 2
   },
   "pages": [
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 66,
-      "sessions": 52,
-      "engaged_sessions": 8,
-      "average_session_duration": 27.78,
+      "screen_page_views": 67,
+      "sessions": 53,
+      "engaged_sessions": 9,
+      "average_session_duration": 27.6,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -372,6 +372,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/jensen-huang-nvidias-c-e-o-wont-be-among-the-billionaires-at-the-42dbf6.html",
+      "screen_page_views": 3,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 84.57,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
       "screen_page_views": 3,
       "sessions": 3,
@@ -443,6 +456,32 @@
       "engaged_sessions": 1,
       "average_session_duration": 15.26,
       "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/how-indiana-businesses-got-republicans-and-democrats-to-tackle-h-68c049.html",
+      "screen_page_views": 2,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 5.94,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",
+      "screen_page_views": 2,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 34.62,
+      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1433,10 +1472,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 77,
-      "engaged_sessions": 19,
-      "avg_duration_sec": 35.58,
-      "event_count": 364,
+      "sessions": 78,
+      "engaged_sessions": 20,
+      "avg_duration_sec": 36.96,
+      "event_count": 387,
       "conversions": 0
     },
     {
@@ -1487,10 +1526,10 @@
     {
       "source": "(not set)",
       "medium": "(not set)",
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 2,
-      "avg_duration_sec": 6.0,
-      "event_count": 18,
+      "avg_duration_sec": 5.14,
+      "event_count": 19,
       "conversions": 0
     },
     {

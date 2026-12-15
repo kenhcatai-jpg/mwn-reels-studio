@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-16T04:11:23+07:00",
+  "updated_at": "2026-12-16T06:11:19+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 230,
+    "ttfb_ms": 200,
     "seo_score": 100,
     "published_articles": 402,
     "sitemap_urls": 345,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 230
+        "ms": 200
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 245,
+        "ms": 131,
         "detail": "345 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 70
+        "ms": 185
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 243,
+        "ms": 196,
         "detail": "20 mục"
       },
       {
@@ -152,7 +152,7 @@
     {
       "date": "2026-12-16",
       "status_code": 200,
-      "ttfb_ms": 230,
+      "ttfb_ms": 200,
       "seo_score": 100,
       "published_articles": 402,
       "sitemap_urls": 345
@@ -618,8 +618,8 @@
       },
       {
         "date": "2026-12-16",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 4,
+        "pageviews": 4
       }
     ],
     "fb_daily": [
@@ -691,11 +691,11 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 45
+        "visits": 46
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 185
+        "visits": 188
       },
       {
         "name": "Direct",
@@ -720,7 +720,7 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 44
+        "visits": 45
       },
       {
         "source": "YouTube",
@@ -758,24 +758,24 @@
         "visits": 5
       },
       {
+        "source": "bsky",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 4
+      },
+      {
         "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
         "visits": 3
-      },
-      {
-        "source": "PWA",
-        "channel": "Referral",
-        "visits": 2
       }
     ],
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 71
+        "visits": 73
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 263
+        "visits": 265
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -786,7 +786,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 164
+        "visits": 168
       },
       {
         "code": "VN",
@@ -923,20 +923,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-16T04:11:43+07:00",
+    "updated_at": "2026-12-16T06:11:37+07:00",
     "summary": {
-      "total_views": 293,
-      "total_sessions": 273,
-      "total_engaged_sessions": 113,
-      "avg_session_duration_sec": 28.18,
-      "scroll_events": 104,
+      "total_views": 301,
+      "total_sessions": 277,
+      "total_engaged_sessions": 117,
+      "avg_session_duration_sec": 28.29,
+      "scroll_events": 105,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
       "pwa_install_clicks": 4,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 23,
+      "deep_read_pages": 25,
       "quick_bounce_pages": 2
     },
     "top_quality_pages": [
@@ -955,10 +955,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 66,
-        "sessions": 52,
-        "engaged_sessions": 8,
-        "average_session_duration": 27.78,
+        "screen_page_views": 67,
+        "sessions": 53,
+        "engaged_sessions": 9,
+        "average_session_duration": 27.6,
         "scroll_events": 5,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
