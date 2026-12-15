@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-15T23:29:16+07:00",
+  "updated_at": "2026-12-16T00:11:38+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 332,
-    "total_sessions": 304,
-    "total_engaged_sessions": 128,
-    "avg_session_duration_sec": 34.26,
+    "total_views": 292,
+    "total_sessions": 272,
+    "total_engaged_sessions": 112,
+    "avg_session_duration_sec": 28.19,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
-    "pwa_install_clicks": 5,
+    "pwa_install_clicks": 4,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 29,
-    "quick_bounce_pages": 3
+    "deep_read_pages": 23,
+    "quick_bounce_pages": 2
   },
   "pages": [
     {
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 75,
-      "sessions": 60,
-      "engaged_sessions": 11,
-      "average_session_duration": 31.53,
+      "screen_page_views": 66,
+      "sessions": 52,
+      "engaged_sessions": 8,
+      "average_session_duration": 27.78,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -48,10 +48,10 @@
     },
     {
       "page_path": "/alerts.html",
-      "screen_page_views": 15,
-      "sessions": 10,
-      "engaged_sessions": 5,
-      "average_session_duration": 139.02,
+      "screen_page_views": 11,
+      "sessions": 9,
+      "engaged_sessions": 4,
+      "average_session_duration": 14.23,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -74,10 +74,10 @@
     },
     {
       "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-      "screen_page_views": 4,
-      "sessions": 4,
+      "screen_page_views": 3,
+      "sessions": 3,
       "engaged_sessions": 3,
-      "average_session_duration": 43.51,
+      "average_session_duration": 58.01,
       "scroll_events": 3,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -105,32 +105,6 @@
       "engaged_sessions": 2,
       "average_session_duration": 11.77,
       "scroll_events": 4,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/2-guardians-pitchers-convicted-in-gambling-conspiracy-case-eedc03.html",
-      "screen_page_views": 4,
-      "sessions": 4,
-      "engaged_sessions": 2,
-      "average_session_duration": 29.62,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/chicago-med-star-marlyne-barrett-dies-aged-48-71184f.html",
-      "screen_page_views": 3,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "average_session_duration": 286.64,
-      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -320,19 +294,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "average_session_duration": 30.91,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/texas-virtual-power-plant-pilot-how-home-battery-plans-protect-u-91a02b.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -443,32 +404,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 10.0,
       "scroll_events": 3,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 16.57,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 1,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/christians-unite-against-ais-potential-threats-to-humanity-1c567f.html",
-      "screen_page_views": 2,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 8.95,
-      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -606,37 +541,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/winter-blackout-readiness-how-u-s-households-can-survive-72-hour-e3b46b.html",
-      "screen_page_views": 2,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 161.29,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/chinese-chef-s-u-s-death-sparks-outrage-in-china-as-asian-stars-780de6.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 35.09,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/dusty-baker-bruce-bochy-elected-to-baseball-s-hall-of-fame-5005a4.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 56.63,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -664,32 +573,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 13.76,
       "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 12.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/texas-has-a-plan-to-commercialize-advanced-nuclear-f82e65.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 7.31,
-      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -763,19 +646,6 @@
     },
     {
       "page_path": "/articles/ai-may-have-become-dangerously-radioactive-microsoft-president-w-b3e567.html",
-      "screen_page_views": 3,
-      "sessions": 3,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/texas-approves-500m-gas-plant-for-meta-what-it-means-for-u-s-pow-d610bf.html",
       "screen_page_views": 3,
       "sessions": 3,
       "engaged_sessions": 0,
@@ -884,19 +754,6 @@
       "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 3.18,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1204,19 +1061,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/ice-weakened-training-protocols-as-it-ramped-up-hiring-report-fi-c53a8d.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1256,21 +1100,8 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/with-increased-food-costs-and-snap-cuts-food-banks-see-rise-in-d-04f87d.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/editorial-policy.html",
-      "screen_page_views": 1,
+      "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
+      "screen_page_views": 0,
       "sessions": 1,
       "engaged_sessions": 0,
       "average_session_duration": 0.0,
@@ -1283,7 +1114,7 @@
     }
   ],
   "pwa_metrics": {
-    "install_clicks": 5,
+    "install_clicks": 4,
     "app_installed": 0,
     "return_sessions": 0,
     "standalone_opens": 0,
@@ -1317,16 +1148,6 @@
         "install_clicks": 1,
         "app_installed": 0,
         "url": "https://mwnwire.live/articles/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-c-6f18d4.html"
-      },
-      {
-        "page_path": "/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html",
-        "slug": "chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6",
-        "title": "Chinese chef's US death sparks outrage in China as Asian stars pay tribute — MWN",
-        "category": "General",
-        "desk": "MWN Wire",
-        "install_clicks": 1,
-        "app_installed": 0,
-        "url": "https://mwnwire.live/articles/chinese-chef-s-us-death-sparks-outrage-in-china-as-asian-stars-p-780de6.html"
       }
     ],
     "by_category": {
@@ -1344,18 +1165,13 @@
         "install_clicks": 1,
         "app_installed": 0,
         "articles": 1
-      },
-      "General": {
-        "install_clicks": 1,
-        "app_installed": 0,
-        "articles": 1
       }
     },
     "by_desk": {
       "MWN Wire": {
-        "install_clicks": 2,
+        "install_clicks": 1,
         "app_installed": 0,
-        "articles": 2
+        "articles": 1
       },
       "MWN Washington & National Desk": {
         "install_clicks": 2,
@@ -1371,10 +1187,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 26,
-      "engaged_sessions": 9,
-      "avg_duration_sec": 11.19,
-      "event_count": 108,
+      "sessions": 25,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 10.38,
+      "event_count": 104,
       "conversions": 0,
       "custom_conversions": 4,
       "elesurvivor_clicks": 0,
@@ -1383,10 +1199,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 15,
-      "engaged_sessions": 7,
-      "avg_duration_sec": 13.36,
-      "event_count": 62,
+      "sessions": 14,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 12.09,
+      "event_count": 58,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -1527,10 +1343,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 87.05,
-      "event_count": 4,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1591,64 +1407,64 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 37,
-      "engaged_sessions": 31,
-      "avg_duration_sec": 83.56,
-      "event_count": 230,
+      "sessions": 36,
+      "engaged_sessions": 30,
+      "avg_duration_sec": 85.55,
+      "event_count": 226,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 42,
-      "engaged_sessions": 27,
-      "avg_duration_sec": 20.41,
-      "event_count": 197,
+      "sessions": 39,
+      "engaged_sessions": 25,
+      "avg_duration_sec": 19.74,
+      "event_count": 186,
       "conversions": 0
     },
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 89,
-      "engaged_sessions": 23,
-      "avg_duration_sec": 58.87,
-      "event_count": 423,
+      "sessions": 77,
+      "engaged_sessions": 19,
+      "avg_duration_sec": 35.58,
+      "event_count": 364,
       "conversions": 0
     },
     {
       "source": "fb_usfd",
       "medium": "reel_comment",
-      "sessions": 16,
+      "sessions": 14,
       "engaged_sessions": 7,
-      "avg_duration_sec": 18.9,
-      "event_count": 67,
+      "avg_duration_sec": 21.6,
+      "event_count": 61,
       "conversions": 0
     },
     {
       "source": "fb_atw",
       "medium": "reel_comment",
-      "sessions": 15,
-      "engaged_sessions": 7,
-      "avg_duration_sec": 13.36,
-      "event_count": 62,
+      "sessions": 14,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 12.09,
+      "event_count": 58,
       "conversions": 0
     },
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
-      "sessions": 15,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 11.29,
-      "event_count": 61,
+      "sessions": 14,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 9.85,
+      "event_count": 57,
       "conversions": 0
     },
     {
       "source": "fb_agw",
       "medium": "reel_comment",
-      "sessions": 14,
+      "sessions": 12,
       "engaged_sessions": 5,
-      "avg_duration_sec": 11.06,
-      "event_count": 52,
+      "avg_duration_sec": 12.9,
+      "event_count": 46,
       "conversions": 0
     },
     {
@@ -1672,10 +1488,10 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 34,
+      "sessions": 31,
       "engaged_sessions": 1,
-      "avg_duration_sec": 1.38,
-      "event_count": 107,
+      "avg_duration_sec": 1.51,
+      "event_count": 98,
       "conversions": 0
     },
     {
@@ -1685,15 +1501,6 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 7.76,
       "event_count": 13,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "referral",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 87.05,
-      "event_count": 4,
       "conversions": 0
     },
     {
@@ -1754,23 +1561,28 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 60,
-      "engaged_sessions": 13
+      "sessions": 53,
+      "engaged_sessions": 12
     },
     {
       "state": "North Carolina",
-      "sessions": 24,
-      "engaged_sessions": 13
+      "sessions": 23,
+      "engaged_sessions": 12
     },
     {
       "state": "Virginia",
-      "sessions": 18,
+      "sessions": 15,
       "engaged_sessions": 1
     },
     {
       "state": "Texas",
-      "sessions": 15,
+      "sessions": 14,
       "engaged_sessions": 4
+    },
+    {
+      "state": "Iowa",
+      "sessions": 9,
+      "engaged_sessions": 0
     },
     {
       "state": "New York",
@@ -1778,28 +1590,23 @@
       "engaged_sessions": 5
     },
     {
-      "state": "Illinois",
-      "sessions": 8,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "Iowa",
-      "sessions": 8,
-      "engaged_sessions": 0
-    },
-    {
       "state": "Tennessee",
       "sessions": 7,
       "engaged_sessions": 5
     },
     {
-      "state": "California",
+      "state": "Alabama",
       "sessions": 6,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "California",
+      "sessions": 5,
       "engaged_sessions": 2
     },
     {
-      "state": "Alabama",
-      "sessions": 6,
+      "state": "Illinois",
+      "sessions": 5,
       "engaged_sessions": 1
     },
     {
