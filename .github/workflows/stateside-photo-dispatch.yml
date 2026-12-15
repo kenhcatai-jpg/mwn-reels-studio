@@ -55,15 +55,18 @@ jobs:
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INPUT_MODE: ${{ inputs.mode || 'full' }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_IMMEDIATE: ${{ inputs.immediate }}
         run: |
-          ARGS="--mode ${{ inputs.mode || 'full' }}"
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
+          ARGS=(--mode "${INPUT_MODE:-full}")
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
           fi
-          if [ "${{ inputs.immediate }}" = "true" ]; then
-            ARGS="$ARGS --immediate"
+          if [ "$INPUT_IMMEDIATE" = "true" ]; then
+            ARGS+=(--immediate)
           fi
-          python3 scripts/post_stateside_photo.py $ARGS
+          python3 scripts/post_stateside_photo.py "${ARGS[@]}"
       - name: Commit updated Stateside Dispatch state
         if: always()
         run: |

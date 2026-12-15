@@ -37,8 +37,9 @@ jobs:
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
           FORCE_ACC1: ${{ inputs.force_acc1 && 'true' || '' }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
             python3 scripts/followup_comment2.py --dry-run
           else
             python3 scripts/followup_comment2.py

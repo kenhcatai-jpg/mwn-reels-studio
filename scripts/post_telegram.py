@@ -14,6 +14,7 @@ import html
 import json
 import os
 import re
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -139,6 +140,16 @@ def priority_tier(story: dict) -> int:
     return 1
 
 
+def with_telegram_utm(url: str, campaign: str, content: str) -> str:
+    parts = urllib.parse.urlsplit(url)
+    q = dict(urllib.parse.parse_qsl(parts.query, keep_blank_values=True))
+    q["utm_source"] = "telegram"
+    q["utm_medium"] = "channel"
+    q["utm_campaign"] = campaign
+    q["utm_content"] = content
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, urllib.parse.urlencode(q), parts.fragment))
+
+
 def format_message(story: dict, article_url: str, summary: str) -> tuple[str, str]:
     cat = (story.get("category") or "").strip()
     is_alert = cat in ("Readiness", "Earth") or bool(ALERT_RE.search(f"{story.get('title', '')} {summary}"))
@@ -147,12 +158,15 @@ def format_message(story: dict, article_url: str, summary: str) -> tuple[str, st
 
     title_html = html.escape((story.get("title") or "").strip(), quote=False)
     summary_html = html.escape(summary, quote=False)
+    slug = Path(urllib.parse.urlsplit(article_url).path).stem[:60] or "article"
+    tracked_article_url = with_telegram_utm(article_url, "tg_alert" if is_alert else "tg_briefing", slug)
+    tracked_alerts_url = with_telegram_utm(f"{SITE_BASE}/alerts.html", "tg_alerts_cta", "footer")
 
     parts = [tag_html, f"<b>{title_html}</b>"]
     if summary_html:
         parts.append(summary_html)
-    parts.append(f'🔗 Full report: <a href="{article_url}">{article_url}</a>')
-    parts.append("📡 Live 50-state NWS alerts &amp; 72-hour blackout tool: https://mwnwire.live/alerts.html")
+    parts.append(f'🔗 Full report: <a href="{html.escape(tracked_article_url, quote=True)}">{html.escape(article_url, quote=False)}</a>')
+    parts.append(f'📡 Live 50-state NWS alerts &amp; 72-hour blackout tool: <a href="{html.escape(tracked_alerts_url, quote=True)}">https://mwnwire.live/alerts.html</a>')
     return "\n\n".join(parts), tag_label
 
 

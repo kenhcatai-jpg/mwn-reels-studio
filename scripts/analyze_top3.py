@@ -1219,16 +1219,20 @@ def main():
             candidates.append((p, age_h))
             window_note = "18h-7d (with 6h-18h fallback for newer channels)"
 
+    ig_scored: list[dict] = []
+    ig_scored_14d: list[dict] = []
+    ig_reply_records: list[dict] = []
+
     if not candidates:
         print("No active-channel posted Reels in the 6h-7d evaluation window.")
         build_evolution_memory(
-        Path("data"),
-        channels_cfg=channels_cfg,
-        ops_rules=ops_rules,
-        dry_run=args.dry_run,
-        no_write=args.no_write,
-        ig_scored_14d=ig_scored_14d,
-    )
+            Path("data"),
+            channels_cfg=channels_cfg,
+            ops_rules=ops_rules,
+            dry_run=args.dry_run,
+            no_write=args.no_write,
+            ig_scored_14d=ig_scored_14d,
+        )
         return
 
     try:
@@ -1297,9 +1301,6 @@ def main():
     global_reply_sum = summarize_replies(reply_records, default_reply_style)
 
     # Instagram (@mwnwire) isolated metrics & reply learning (never affects FB global)
-    ig_scored: list[dict] = []
-    ig_scored_14d: list[dict] = []
-    ig_reply_records: list[dict] = []
     ig_posted_path = Path("data/ig_posted.json")
     ig_posted_items: list[dict] = []
     if ig_posted_path.exists():

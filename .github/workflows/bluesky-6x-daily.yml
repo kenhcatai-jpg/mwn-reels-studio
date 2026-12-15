@@ -32,8 +32,9 @@ jobs:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
+          INPUT_IMMEDIATE: ${{ inputs.immediate }}
         run: |
-          if [ "${{ inputs.immediate }}" = "true" ]; then
+          if [ "$INPUT_IMMEDIATE" = "true" ]; then
             python3 scripts/post_bluesky.py
           else
             python3 scripts/post_bluesky.py --jitter-max-sec 900
@@ -43,6 +44,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 scripts/post_telegram.py
       - name: Commit updated Bluesky post log
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

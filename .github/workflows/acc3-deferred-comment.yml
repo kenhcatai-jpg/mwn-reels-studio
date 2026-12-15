@@ -34,8 +34,9 @@ jobs:
       - name: Post due deferred Comment #1 for Cluster 3
         env:
           COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
             python3 scripts/acc3_deferred_comment.py --dry-run
           else
             python3 scripts/acc3_deferred_comment.py

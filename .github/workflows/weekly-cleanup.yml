@@ -28,14 +28,15 @@ jobs:
       - name: Run 90-day JSON prune & temp media cleanup
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
             python3 scripts/cleanup_storage.py --dry-run
           else
             python3 scripts/cleanup_storage.py
           fi
       - name: Commit pruned JSON logs
-        if: inputs.dry_run != true
+        if: always() && inputs.dry_run != true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

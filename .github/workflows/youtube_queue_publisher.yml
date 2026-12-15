@@ -59,22 +59,22 @@ jobs:
           GDRIVE_QUEUE_FOLDER_ID: ${{ secrets.GDRIVE_QUEUE_FOLDER_ID }}
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GH_TOKEN: ${{ github.token }}
+          INPUT_SKIP_JITTER: ${{ inputs.skip_jitter }}
+          INPUT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          INPUT_FORMAT_FILTER: ${{ inputs.format_filter }}
         run: |
-          ARGS=""
-          if [ "${{ inputs.skip_jitter }}" = "true" ]; then
-            ARGS="$ARGS --skip-jitter"
+          ARGS=()
+          if [ "$INPUT_SKIP_JITTER" = "true" ]; then
+            ARGS+=(--skip-jitter)
           fi
-          PRIVACY="${{ inputs.privacy_status }}"
-          if [ -z "$PRIVACY" ]; then
-            PRIVACY="public"
+          PRIVACY="${INPUT_PRIVACY_STATUS:-public}"
+          ARGS+=(--privacy-status "$PRIVACY")
+          if [ -n "$INPUT_FORMAT_FILTER" ]; then
+            ARGS+=(--format-filter "$INPUT_FORMAT_FILTER")
           fi
-          ARGS="$ARGS --privacy-status $PRIVACY"
-          FMT="${{ inputs.format_filter }}"
-          if [ -n "$FMT" ]; then
-            ARGS="$ARGS --format-filter $FMT"
-          fi
-          python3 scripts/youtube_queue_publisher.py $ARGS
+          python3 scripts/youtube_queue_publisher.py "${ARGS[@]}"
       - name: Commit updated youtube_episodes.json
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

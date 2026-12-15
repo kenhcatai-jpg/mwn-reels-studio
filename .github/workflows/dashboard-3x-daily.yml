@@ -44,6 +44,7 @@ jobs:
           python3 scripts/compute_topic_weights.py
           python3 scripts/fetch_gsc.py
       - name: Commit updated metrics history
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
