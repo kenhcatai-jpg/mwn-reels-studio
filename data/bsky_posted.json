@@ -779,5 +779,16 @@
     "style": "tension_point",
     "text": "What does 2027 hold for the economy? Experts predict 6 key issues. U.S. Full report and key takeaways below 👇",
     "posted_at": "2026-12-16T15:38:40.171077+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4smfqaxef2c",
+    "cid": "bafyreiagfsbgv5fdqawlzux2pf2dzpnjx4tbfm3baugxhq4heoymieu3fy",
+    "story_url": "https://www.theregister.com/systems/2026/12/16/gimlet-labs-serves-up-nvidia-gpus-on-cerebras-dinner-plate-sized-chips-for-super-fast-inference/5316845",
+    "article_url": "https://mwnwire.live/articles/gimlet-labs-serves-up-nvidia-gpus-on-cerebras-dinner-plate-sized-9d1d19.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "Gimlet Labs serves up Nvidia GPUs on Cerebras' dinner-plate-sized chips for super-fast inference",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "Gimlet Labs is clocking record speeds of 1,600 tokens per second by pairing Nvidia GPUs with Cerebras Systems massive wafer-sized chips. This hybrid setup aims to solve the lag bottleneck for Meta’s largest AI models. How this hardware split works below 👇",
+    "posted_at": "2026-12-16T18:39:29.239592+00:00"
   }
 ]

@@ -378,5 +378,15 @@
     "category": "Earth",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-16T15:38:41.821121+00:00"
+  },
+  {
+    "message_id": 42,
+    "telegram_url": "https://t.me/mwnwire/42",
+    "story_url": "https://www.cbsnews.com/news/democrats-ai-data-center-tax-utility-bills/",
+    "article_url": "https://mwnwire.live/articles/democrats-want-to-tax-ai-data-centers-as-utility-bills-climb-6c7753.html",
+    "title": "Democrats want to tax AI data centers as utility bills climb",
+    "category": "US & Canada",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-16T18:39:31.102014+00:00"
   }
 ]
