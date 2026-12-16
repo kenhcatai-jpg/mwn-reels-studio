@@ -549,7 +549,7 @@ def publish_reel_via_composio(
                 }
             ]
         },
-        timeout=180,
+        timeout=300,
     )
     results = (res.get("data") or {}).get("results") or []
     if not results:
