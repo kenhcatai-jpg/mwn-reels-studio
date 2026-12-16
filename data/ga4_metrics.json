@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-16T08:11:36+07:00",
+  "updated_at": "2026-12-16T10:11:35+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 305,
-    "total_sessions": 272,
+    "total_views": 308,
+    "total_sessions": 275,
     "total_engaged_sessions": 109,
-    "avg_session_duration_sec": 28.97,
+    "avg_session_duration_sec": 28.7,
     "scroll_events": 108,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 47,
-      "sessions": 45,
+      "screen_page_views": 48,
+      "sessions": 46,
       "engaged_sessions": 32,
-      "average_session_duration": 73.92,
+      "average_session_duration": 72.32,
       "scroll_events": 35,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -892,6 +892,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/meta-is-ripping-books-apart-to-scan-them-in-a-desperate-bid-to-c-a2a4f7.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 6.7,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/new-401-k-rule-opens-door-to-investing-in-riskier-assets-3e6a69.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -1369,10 +1382,10 @@
       "alerts_state_changes": 0
     },
     "fb_fw": {
-      "sessions": 1,
+      "sessions": 2,
       "engaged_sessions": 0,
-      "avg_duration_sec": 5.0,
-      "event_count": 4,
+      "avg_duration_sec": 6.7,
+      "event_count": 9,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1493,19 +1506,19 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 37,
+      "sessions": 38,
       "engaged_sessions": 30,
-      "avg_duration_sec": 83.34,
-      "event_count": 232,
+      "avg_duration_sec": 81.15,
+      "event_count": 234,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 39,
+      "sessions": 40,
       "engaged_sessions": 25,
-      "avg_duration_sec": 19.74,
-      "event_count": 186,
+      "avg_duration_sec": 19.37,
+      "event_count": 190,
       "conversions": 0
     },
     {
@@ -1626,21 +1639,21 @@
       "conversions": 0
     },
     {
+      "source": "fb_fw",
+      "medium": "social",
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 6.7,
+      "event_count": 9,
+      "conversions": 0
+    },
+    {
       "source": "fb_ed",
       "medium": "reel_comment",
       "sessions": 1,
       "engaged_sessions": 0,
       "avg_duration_sec": 8.73,
       "event_count": 6,
-      "conversions": 0
-    },
-    {
-      "source": "fb_fw",
-      "medium": "social",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 5.0,
-      "event_count": 4,
       "conversions": 0
     },
     {
@@ -1666,7 +1679,7 @@
     },
     {
       "state": "Texas",
-      "sessions": 15,
+      "sessions": 16,
       "engaged_sessions": 4
     },
     {
@@ -1676,7 +1689,7 @@
     },
     {
       "state": "Iowa",
-      "sessions": 10,
+      "sessions": 11,
       "engaged_sessions": 1
     },
     {

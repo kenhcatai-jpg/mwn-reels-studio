@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-16T08:11:19+07:00",
+  "updated_at": "2026-12-16T10:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 54,
+    "ttfb_ms": 211,
     "seo_score": 100,
-    "published_articles": 403,
-    "sitemap_urls": 346,
+    "published_articles": 406,
+    "sitemap_urls": 349,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 54
+        "ms": 211
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 68,
-        "detail": "346 URL"
+        "ms": 73,
+        "detail": "349 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 57
+        "ms": 73
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 92,
+        "ms": 234,
         "detail": "20 mục"
       },
       {
@@ -152,10 +152,10 @@
     {
       "date": "2026-12-16",
       "status_code": 200,
-      "ttfb_ms": 54,
+      "ttfb_ms": 211,
       "seo_score": 100,
-      "published_articles": 403,
-      "sitemap_urls": 346
+      "published_articles": 406,
+      "sitemap_urls": 349
     }
   ],
   "traffic": {
@@ -927,12 +927,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-16T08:11:36+07:00",
+    "updated_at": "2026-12-16T10:11:35+07:00",
     "summary": {
-      "total_views": 305,
-      "total_sessions": 272,
+      "total_views": 308,
+      "total_sessions": 275,
       "total_engaged_sessions": 109,
-      "avg_session_duration_sec": 28.97,
+      "avg_session_duration_sec": 28.7,
       "scroll_events": 108,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -946,10 +946,10 @@
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 47,
-        "sessions": 45,
+        "screen_page_views": 48,
+        "sessions": 46,
         "engaged_sessions": 32,
-        "average_session_duration": 73.92,
+        "average_session_duration": 72.32,
         "scroll_events": 35,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1173,10 +1173,10 @@
         "alerts_state_changes": 0
       },
       "fb_fw": {
-        "sessions": 1,
+        "sessions": 2,
         "engaged_sessions": 0,
-        "avg_duration_sec": 5.0,
-        "event_count": 4,
+        "avg_duration_sec": 6.7,
+        "event_count": 9,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1306,7 +1306,7 @@
       },
       {
         "state": "Texas",
-        "sessions": 15,
+        "sessions": 16,
         "engaged_sessions": 4
       },
       {
@@ -1316,7 +1316,7 @@
       },
       {
         "state": "Iowa",
-        "sessions": 10,
+        "sessions": 11,
         "engaged_sessions": 1
       },
       {
