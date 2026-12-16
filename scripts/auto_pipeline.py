@@ -1770,6 +1770,7 @@ def main():
         pass
     publish_attempts = 0
     publish_successes = 0
+    channel_errors = 0
     ap = argparse.ArgumentParser()
     ap.add_argument("--account-group", choices=["all", "acc1", "acc2", "acc3"], default="all")
     ap.add_argument("--channels", default="mwn,atw,msp,sd")
@@ -2192,7 +2193,7 @@ def main():
             clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
             full_hl = script.get("title") or (script.get("scenes") or [{}])[0].get("headline", "") or story["title"]
             article_id = str(script.get("slug") or script.get("article_id") or script.get("id") or script.get("url") or "").strip()
-            acct_salt = str(ch_cfg.get("account_group") or "acc1").strip().lower()
+            acct_salt = str(ch.get("account_group") or "acc1").strip().lower()
             seed_basis = f"{acct_salt}:{ck}:{article_id or full_hl or script_path.stem}"
             bgm_mood = classify_audio_mood(full_hl or script_path.stem, ck)
             cross_cluster_posted = load_all_posted_reels(Path("data"))
@@ -2403,6 +2404,7 @@ def main():
 
 
         except Exception as exc:
+            channel_errors += 1
             print(f"[{ck.upper()}] [CHANNEL ERROR] {exc}")
     if os.environ.get("GH_TOKEN") and not args.dry_run:
         cleanup_old_release_assets(max_age_hours=24)
@@ -2422,8 +2424,11 @@ def main():
             except Exception as exc:
                 print(f"[{ck.upper()}] [COMMENT ERROR] {exc}")
 
-    if not args.dry_run and publish_attempts > 0 and publish_successes == 0:
-        print(f"[PIPELINE FAILED] 0/{publish_attempts} attempted channels published successfully.")
+    if not args.dry_run and publish_successes == 0 and (publish_attempts > 0 or channel_errors > 0):
+        print(
+            f"[PIPELINE FAILED] 0/{publish_attempts} attempted channels published successfully "
+            f"(channel_errors={channel_errors})."
+        )
         sys.exit(1)
 
 
