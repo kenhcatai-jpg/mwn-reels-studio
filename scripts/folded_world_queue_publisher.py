@@ -49,13 +49,19 @@ from drive_queue_common import (  # noqa: E402
     drive_download_bytes,
     drive_list_files,
     drive_stream_to_file,
+    ensure_utm,
+    extract_first_url,
     find_queue_folder_id,
     get_gdrive_client,
     post_first_comment,
     publish_reel_via_composio,
+    resolve_platform_thumbnails,
     sanitize_caption,
     scan_ready_episodes,
+    select_ig_thumbnail_file,
+    select_thumbnail_file,
     sort_part_files,
+    upload_fb_reel_thumbnail,
     upload_mp4_to_release,
     utc_now_iso,
     verify_drive_account,
@@ -66,9 +72,10 @@ from ops_rules import get_comment_paused_account_groups, get_paused_account_grou
 from youtube_queue_publisher import (  # noqa: E402
     MAX_THUMBNAIL_BYTES,
     post_youtube_first_comment,
-    select_thumbnail_file,
     upload_youtube_thumbnail_resumable,
+    upload_youtube_thumbnail_verified,
     upload_youtube_video_resumable,
+    wait_for_youtube_video_processed,
 )
 
 DEFAULT_QUEUE_FOLDER_ID = "1Q0Bdk3myxe9DgOc2H-gR86SMsfuEGHxg"
@@ -79,49 +86,6 @@ IG_MAX_COVER_BYTES = 8 * 1024 * 1024  # 8 MB Instagram cover limit
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
 YOUTUBE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
-
-
-def select_ig_thumbnail_file(files: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """Select dedicated Instagram cover image (thumbnail_ig.*) from Drive episode files."""
-    candidates = [
-        f for f in files
-        if f.get("mimeType") != "application/vnd.google-apps.folder"
-    ]
-    patterns = [
-        lambda n: n == "thumbnail_ig.jpg" or n.endswith("_thumbnail_ig.jpg"),
-        lambda n: n == "thumbnail_ig.jpeg" or n.endswith("_thumbnail_ig.jpeg"),
-        lambda n: n == "thumbnail_ig.png" or n.endswith("_thumbnail_ig.png"),
-    ]
-    for pred in patterns:
-        for f in candidates:
-            if pred((f.get("name") or "").lower()):
-                return f
-    return None
-
-
-def resolve_platform_thumbnails(files: list[dict[str, Any]]) -> dict[str, Any]:
-    """Resolve platform-specific cover files: IG prefers thumbnail_ig.*, FB/YT use thumbnail.*."""
-    default_thumb = select_thumbnail_file(files)
-    ig_dedicated = select_ig_thumbnail_file(files)
-    if ig_dedicated:
-        ig_thumb_file = ig_dedicated
-        ig_source = "dedicated"
-        ig_thumbnail_used = str(ig_dedicated.get("name") or "thumbnail_ig.jpg")
-    elif default_thumb:
-        ig_thumb_file = default_thumb
-        ig_source = "fallback"
-        ig_thumbnail_used = str(default_thumb.get("name") or "thumbnail.jpg")
-    else:
-        ig_thumb_file = None
-        ig_source = "none"
-        ig_thumbnail_used = None
-    return {
-        "fb_thumb_file": default_thumb,
-        "yt_thumb_file": default_thumb,
-        "ig_thumb_file": ig_thumb_file,
-        "ig_source": ig_source,
-        "ig_thumbnail_used": ig_thumbnail_used,
-    }
 
 
 def ensure_jpeg_bytes(raw_bytes: bytes, src_filename: str) -> bytes:
@@ -230,68 +194,6 @@ def get_fw_youtube_auth(session: requests.Session) -> tuple[dict[str, str], dict
     }
 
 
-def wait_for_youtube_video_processed(
-    session: requests.Session,
-    yt_auth: dict[str, Any],
-    video_id: str,
-    max_wait_sec: int = 180,
-    poll_sec: int = 10,
-    settle_sec: int = 15,
-) -> str:
-    """Wait until YouTube finishes transcoding the uploaded Short before setting custom thumbnail."""
-    deadline = time.time() + max_wait_sec
-    while time.time() < deadline:
-        try:
-            resp = session.get(
-                "https://www.googleapis.com/youtube/v3/videos",
-                params={"part": "status,processingDetails", "id": video_id},
-                headers={"Authorization": f"Bearer {yt_auth['token']}", "Accept": "application/json"},
-                timeout=20,
-            )
-            if resp.status_code == 200:
-                items = resp.json().get("items") or []
-                if items:
-                    item = items[0]
-                    proc_status = str(item.get("processingDetails", {}).get("processingStatus") or "")
-                    upload_status = str(item.get("status", {}).get("uploadStatus") or "")
-                    if proc_status == "succeeded" or upload_status == "processed":
-                        print(
-                            f"[YT PROCESS] video_id={video_id} ready "
-                            f"(upload={upload_status}, processing={proc_status}); settling {settle_sec}s..."
-                        )
-                        time.sleep(settle_sec)
-                        return "processed"
-                    if proc_status in ("failed", "terminated"):
-                        print(f"[YT PROCESS WARN] video_id={video_id} processing={proc_status}; continuing anyway")
-                        return proc_status
-        except Exception as exc:
-            print(f"[YT PROCESS WARN] poll error for {video_id}: {exc}")
-        time.sleep(poll_sec)
-    print(f"[YT PROCESS WARN] video_id={video_id} still processing after {max_wait_sec}s; proceeding")
-    return "timeout"
-
-
-def upload_youtube_thumbnail_verified(
-    session: requests.Session,
-    yt_auth: dict[str, Any],
-    video_id: str,
-    thumb_path: Path,
-    thumb_mime: str,
-) -> None:
-    """Upload YouTube thumbnail and retry once if Shorts vertical thumbnail (sardefault/oardefault) is not generated."""
-    upload_youtube_thumbnail_resumable(session, yt_auth, video_id, thumb_path, thumb_mime)
-    time.sleep(10)
-    for variant in ("sardefault.jpg", "oardefault.jpg"):
-        try:
-            if session.head(f"https://i.ytimg.com/vi/{video_id}/{variant}", timeout=10).status_code == 200:
-                return
-        except Exception:
-            pass
-    print("[YT THUMBNAIL] Vertical Shorts thumb (sardefault/oardefault) not ready yet; retrying thumbnails.set in 20s...")
-    time.sleep(20)
-    upload_youtube_thumbnail_resumable(session, yt_auth, video_id, thumb_path, thumb_mime)
-
-
 def resolve_fw_facebook(channels: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
     ch_cfg = channels.get("fw") or {}
     if not ch_cfg:
@@ -338,30 +240,21 @@ def save_episode_record(record: dict[str, Any], path: Path = EPISODES_LOG_PATH) 
     path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def find_existing_episode(items: list[dict[str, Any]], ep_name: str, folder_id: str) -> dict[str, Any] | None:
+def find_existing_episode(
+    items: list[dict[str, Any]],
+    ep_name: str,
+    folder_id: str,
+    sha256: str = "",
+) -> dict[str, Any] | None:
+    norm_sha = (sha256 or "").strip().lower()
     for it in items:
-        if (folder_id and it.get("episode_folder_id") == folder_id) or (ep_name and it.get("episode") == ep_name):
+        if (
+            (folder_id and it.get("episode_folder_id") == folder_id)
+            or (ep_name and it.get("episode") == ep_name)
+            or (norm_sha and str(it.get("sha256") or "").strip().lower() == norm_sha)
+        ):
             return dict(it)
     return None
-
-
-def ensure_utm(url: str, source: str, medium: str, campaign: str, overwrite: bool = False) -> str:
-    clean = re.sub(r"[.,!?;:]+$", "", (url or "").strip())
-    if not clean:
-        return ""
-    if not overwrite and "utm_source=" in clean.lower():
-        return clean
-    parsed = urllib.parse.urlparse(clean)
-    q = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
-    q["utm_source"] = [source]
-    q["utm_medium"] = [medium]
-    q["utm_campaign"] = [campaign]
-    return urllib.parse.urlunparse(parsed._replace(query=urllib.parse.urlencode(q, doseq=True)))
-
-
-def extract_first_url(text: str) -> str:
-    m = URL_RE.search(text or "")
-    return re.sub(r"[.,!?;:]+$", "", m.group(0)) if m else ""
 
 
 def build_fb_comment(
@@ -463,80 +356,6 @@ def build_yt_meta(
         "scheduled_publish_at": str(yt_meta.get("scheduled_publish_at") or root_meta.get("scheduled_publish_at") or ""),
         "first_comment": first_comment,
     }
-
-
-def upload_fb_reel_thumbnail(
-    session: requests.Session,
-    comp_key: str,
-    page_id: str,
-    post_id: str,
-    thumb_path: Path,
-    thumb_mime: str = "image/jpeg",
-) -> dict[str, Any]:
-    """Attempt to set a custom thumbnail on a Facebook Reel via Graph API."""
-    thumb_bytes = thumb_path.read_bytes()
-    attempts: list[dict[str, Any]] = []
-
-    # 1. Try extracting Page Access Token via Composio Proxy GET /me/accounts
-    page_token = ""
-    try:
-        acc_resp = composio_mcp_call(
-            session,
-            comp_key,
-            "COMPOSIO_PROXY_EXECUTE",
-            {
-                "toolkit_slug": "facebook",
-                "method": "GET",
-                "endpoint": "https://graph.facebook.com/v22.0/me/accounts?fields=id,name,access_token",
-            },
-        )
-        pdata = (acc_resp.get("data") or {}).get("data") or acc_resp.get("data") or {}
-        if isinstance(pdata, dict):
-            rows = pdata.get("data") or []
-        elif isinstance(pdata, list):
-            rows = pdata
-        else:
-            rows = []
-        for row in rows:
-            if isinstance(row, dict) and str(row.get("id") or "") == str(page_id):
-                page_token = str(row.get("access_token") or "").strip()
-                break
-        if page_token:
-            resp = session.post(
-                f"https://graph.facebook.com/v22.0/{post_id}/thumbnails",
-                data={"is_preferred": "true", "access_token": page_token},
-                files={"source": (thumb_path.name, thumb_bytes, thumb_mime)},
-                timeout=60,
-            )
-            if 200 <= resp.status_code < 300:
-                return {"ok": True, "method": "graph_multipart", "status": resp.status_code, "detail": resp.text[:400]}
-            attempts.append({"method": "graph_multipart", "status": resp.status_code, "detail": resp.text[:500]})
-        else:
-            attempts.append({"method": "graph_multipart", "detail": "page_access_token not returned by /me/accounts"})
-    except Exception as exc:
-        attempts.append({"method": "graph_multipart", "detail": str(exc)[:400]})
-
-    # 2. Fallback: direct COMPOSIO_PROXY_EXECUTE POST /{post_id}/thumbnails
-    try:
-        proxy_resp = composio_mcp_call(
-            session,
-            comp_key,
-            "COMPOSIO_PROXY_EXECUTE",
-            {
-                "toolkit_slug": "facebook",
-                "method": "POST",
-                "endpoint": f"https://graph.facebook.com/v22.0/{post_id}/thumbnails",
-                "parameters": [{"name": "is_preferred", "type": "query", "value": "true"}],
-            },
-        )
-        p_status = (proxy_resp.get("data") or {}).get("status")
-        if isinstance(p_status, int) and 200 <= p_status < 300:
-            return {"ok": True, "method": "composio_proxy", "status": p_status, "detail": json.dumps(proxy_resp, ensure_ascii=False)[:400]}
-        attempts.append({"method": "composio_proxy", "status": p_status, "detail": json.dumps(proxy_resp, ensure_ascii=False)[:500]})
-    except Exception as exc:
-        attempts.append({"method": "composio_proxy", "detail": str(exc)[:400]})
-
-    return {"ok": False, "attempts": attempts}
 
 
 def inspect_fb_reel_schema_thumb_params(session: requests.Session, comp_key: str) -> dict[str, Any]:
@@ -751,9 +570,9 @@ def run_fix_fb_comment(session: requests.Session, target_post_id: str) -> int:
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     fw_cfg = channels.get("fw") or {}
     comp_key = resolve_composio_key(fw_cfg)
-    page_id = str(fw_cfg.get("page_id") or "").strip()
+    page_id = resolve_live_page_id(comp_key, fw_cfg) if comp_key else ""
     if not comp_key or not page_id:
-        raise RuntimeError("Missing Composio key or page_id for fw in channels.json")
+        raise RuntimeError("Missing Composio key or live page_id for fw")
 
     episodes = load_episodes_log(EPISODES_LOG_PATH)
     if not episodes:
@@ -1052,7 +871,7 @@ def main() -> int:
     yt_article_url = str(yt_raw_meta.get("article_url") or meta.get("article_url") or fb_article_url).strip()
     yt_meta = build_yt_meta(yt_raw_meta, meta, ep_name, yt_article_url)
 
-    rec = find_existing_episode(episodes, ep_name, folder_id) or {
+    rec = find_existing_episode(episodes, ep_name, folder_id, sha256=expected_sha256) or {
         "episode": ep_name,
         "episode_folder_id": folder_id,
         "fb_published": False,
@@ -1066,6 +885,22 @@ def main() -> int:
         "bytes": 0,
         "published_at": None,
     }
+    sha_need_fb = (args.platform in ("both", "fb")) and (not fb_ops_paused) and (not bool(rec.get("fb_published")))
+    sha_need_yt = (args.platform in ("both", "yt")) and (not bool(rec.get("yt_published")))
+    if not sha_need_fb and not sha_need_yt:
+        print(f"[QUEUE] Skipping SHA-256 duplicate '{ep_name}' ({expected_sha256[:12]}): already published.")
+        if not args.dry_run and rec.get("fb_published") and rec.get("yt_published"):
+            try:
+                drive_delete_folder(session, drive_auth, folder_id)
+                print(f"[DRIVE] Auto-cleaned SHA-256 duplicate folder '{ep_name}' ({folder_id})")
+            except Exception as exc:
+                print(f"[DRIVE WARN] Could not delete duplicate folder '{ep_name}': {exc}")
+        emit_json_result({
+            "status": "idle",
+            "reason": f"Episode '{ep_name}' matches already-published sha256 {expected_sha256[:12]}.",
+            "timestamp": utc_now_iso(),
+        })
+        return 0
 
     with tempfile.TemporaryDirectory(prefix="fw_queue_") as tmpdir:
         tmp_path = Path(tmpdir)
@@ -1187,6 +1022,31 @@ def main() -> int:
                 post_id = publish_reel_via_composio(session, fb_comp_key, fb_page_id, video_url, fb_title, fb_caption)
                 print(f"[FB PUBLISHED] post_id={post_id}")
 
+                now_iso = utc_now_iso()
+                rec["fb_published"] = True
+                rec["fb_post_id"] = post_id
+                rec["fb_video_url"] = video_url
+                rec["published_at"] = rec.get("published_at") or now_iso
+                save_episode_record(rec, EPISODES_LOG_PATH)
+
+                acc2_log_path = get_posted_log_path("acc2", Path("data"))
+                append_json_record(
+                    acc2_log_path,
+                    {
+                        "channel": "fw",
+                        "page_id": fb_page_id,
+                        "post_id": post_id,
+                        "account_group": "acc2",
+                        "video_url": video_url,
+                        "article_url": fb_article_url,
+                        "title": fb_title,
+                        "first_comment_text": "",
+                        "has_link": False,
+                        "source": "folded_world_queue",
+                        "posted_at": now_iso,
+                    },
+                )
+
                 fb_thumb_ok = False
                 if thumb_path and thumb_path.exists():
                     try:
@@ -1199,6 +1059,7 @@ def main() -> int:
                     except Exception as exc:
                         print(f"[FB THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
                 rec["fb_thumbnail_ok"] = fb_thumb_ok
+                save_episode_record(rec, EPISODES_LOG_PATH)
 
                 comment_id = ""
                 if fb_comment and fb_comment_paused:
@@ -1206,36 +1067,25 @@ def main() -> int:
                     fb_comment = ""
                     fb_has_link = False
                 elif fb_comment:
-                    comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
-                    print(f"[FB COMMENT] Waiting {comment_delay}s (warmup={in_warmup}, has_link={fb_has_link})...")
-                    time.sleep(comment_delay)
-                    comment_id = post_first_comment(session, fb_comp_key, fb_page_id, post_id, fb_comment)
-                    print(f"[FB COMMENT] Posted comment_id={comment_id or 'unknown'}")
-
-                now_iso = utc_now_iso()
-                rec["fb_published"] = True
-                rec["fb_post_id"] = post_id
-                rec["fb_comment_id"] = comment_id or None
-                rec["fb_video_url"] = video_url
-                rec["published_at"] = rec.get("published_at") or now_iso
-                save_episode_record(rec, EPISODES_LOG_PATH)
-
-                append_json_record(
-                    get_posted_log_path("acc2", Path("data")),
-                    {
-                        "channel": "fw",
-                        "page_id": fb_page_id,
-                        "post_id": post_id,
-                        "account_group": "acc2",
-                        "video_url": video_url,
-                        "article_url": fb_article_url,
-                        "title": fb_title,
-                        "first_comment_text": fb_comment,
-                        "has_link": fb_has_link,
-                        "source": "folded_world_queue",
-                        "posted_at": now_iso,
-                    },
-                )
+                    try:
+                        comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
+                        print(f"[FB COMMENT] Waiting {comment_delay}s (warmup={in_warmup}, has_link={fb_has_link})...")
+                        time.sleep(comment_delay)
+                        comment_id = post_first_comment(session, fb_comp_key, fb_page_id, post_id, fb_comment)
+                        print(f"[FB COMMENT] Posted comment_id={comment_id or 'unknown'}")
+                        rec["fb_comment_id"] = comment_id or None
+                        save_episode_record(rec, EPISODES_LOG_PATH)
+                        if acc2_log_path.exists():
+                            acc2_items = json.loads(acc2_log_path.read_text(encoding="utf-8"))
+                            if isinstance(acc2_items, list):
+                                for item in reversed(acc2_items):
+                                    if isinstance(item, dict) and str(item.get("post_id") or "") == str(post_id):
+                                        item["first_comment_text"] = fb_comment
+                                        item["has_link"] = bool(fb_has_link)
+                                        break
+                                acc2_log_path.write_text(json.dumps(acc2_items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    except Exception as c_exc:
+                        print(f"[FB COMMENT WARN] Non-fatal comment error after publish (post_id={post_id}): {c_exc}")
             except Exception as exc:
                 fb_error = str(exc)
                 print(f"[FB ERROR] {fb_error}", file=sys.stderr)
@@ -1253,6 +1103,17 @@ def main() -> int:
                 )
                 print(f"[YT PUBLISHED] video_id={yt_video_id} (https://youtu.be/{yt_video_id})")
 
+                now_iso = utc_now_iso()
+                rec["yt_published"] = True
+                rec["yt_video_id"] = yt_video_id
+                rec["yt_watch_url"] = f"https://youtu.be/{yt_video_id}"
+                rec["yt_comment_id"] = None
+                rec["yt_title"] = yt_meta["title"]
+                rec["utm_campaign"] = "folded_world"
+                rec["format"] = "9:16"
+                rec["published_at"] = rec.get("published_at") or now_iso
+                save_episode_record(rec, EPISODES_LOG_PATH)
+
                 yt_thumb_ok = False
                 if thumb_path and thumb_path.exists():
                     try:
@@ -1264,19 +1125,9 @@ def main() -> int:
                         print(f"[YT THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
                 rec["yt_thumbnail_ok"] = yt_thumb_ok
 
-                yt_comment_id = ""
                 if yt_meta.get("first_comment"):
                     print("[YT COMMENT] Skipping first comment on YouTube Shorts (disabled by policy).")
 
-                now_iso = utc_now_iso()
-                rec["yt_published"] = True
-                rec["yt_video_id"] = yt_video_id
-                rec["yt_watch_url"] = f"https://youtu.be/{yt_video_id}"
-                rec["yt_comment_id"] = yt_comment_id or None
-                rec["yt_title"] = yt_meta["title"]
-                rec["utm_campaign"] = "folded_world"
-                rec["format"] = "9:16"
-                rec["published_at"] = rec.get("published_at") or now_iso
                 save_episode_record(rec, EPISODES_LOG_PATH)
             except Exception as exc:
                 yt_error = str(exc)

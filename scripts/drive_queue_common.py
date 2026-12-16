@@ -380,6 +380,85 @@ def sort_part_files(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [pair[1] for pair in matched]
 
 
+def select_thumbnail_file(files: list[dict[str, Any]]) -> dict[str, Any] | None:
+    candidates = [
+        f for f in files
+        if f.get("mimeType") != "application/vnd.google-apps.folder"
+    ]
+    patterns = [
+        lambda n: n.endswith("_thumbnail.jpg") or n == "thumbnail.jpg",
+        lambda n: n.endswith("_thumbnail.jpeg") or n == "thumbnail.jpeg",
+        lambda n: n.endswith("_thumbnail.png") or n == "thumbnail.png",
+    ]
+    for pred in patterns:
+        for f in candidates:
+            if pred((f.get("name") or "").lower()):
+                return f
+    return None
+
+
+def select_ig_thumbnail_file(files: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Select dedicated Instagram cover image (thumbnail_ig.*) from Drive episode files."""
+    candidates = [
+        f for f in files
+        if f.get("mimeType") != "application/vnd.google-apps.folder"
+    ]
+    patterns = [
+        lambda n: n == "thumbnail_ig.jpg" or n.endswith("_thumbnail_ig.jpg"),
+        lambda n: n == "thumbnail_ig.jpeg" or n.endswith("_thumbnail_ig.jpeg"),
+        lambda n: n == "thumbnail_ig.png" or n.endswith("_thumbnail_ig.png"),
+    ]
+    for pred in patterns:
+        for f in candidates:
+            if pred((f.get("name") or "").lower()):
+                return f
+    return None
+
+
+def resolve_platform_thumbnails(files: list[dict[str, Any]]) -> dict[str, Any]:
+    """Resolve platform-specific cover files: IG prefers thumbnail_ig.*, FB/YT use thumbnail.*."""
+    default_thumb = select_thumbnail_file(files)
+    ig_dedicated = select_ig_thumbnail_file(files)
+    if ig_dedicated:
+        ig_thumb_file = ig_dedicated
+        ig_source = "dedicated"
+        ig_thumbnail_used = str(ig_dedicated.get("name") or "thumbnail_ig.jpg")
+    elif default_thumb:
+        ig_thumb_file = default_thumb
+        ig_source = "fallback"
+        ig_thumbnail_used = str(default_thumb.get("name") or "thumbnail.jpg")
+    else:
+        ig_thumb_file = None
+        ig_source = "none"
+        ig_thumbnail_used = None
+    return {
+        "fb_thumb_file": default_thumb,
+        "yt_thumb_file": default_thumb,
+        "ig_thumb_file": ig_thumb_file,
+        "ig_source": ig_source,
+        "ig_thumbnail_used": ig_thumbnail_used,
+    }
+
+
+def ensure_utm(url: str, source: str, medium: str, campaign: str, overwrite: bool = False) -> str:
+    clean = re.sub(r"[.,!?;:]+$", "", (url or "").strip())
+    if not clean:
+        return ""
+    if not overwrite and "utm_source=" in clean.lower():
+        return clean
+    parsed = urllib.parse.urlparse(clean)
+    q = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+    q["utm_source"] = [source]
+    q["utm_medium"] = [medium]
+    q["utm_campaign"] = [campaign]
+    return urllib.parse.urlunparse(parsed._replace(query=urllib.parse.urlencode(q, doseq=True)))
+
+
+def extract_first_url(text: str) -> str:
+    m = URL_RE.search(text or "")
+    return re.sub(r"[.,!?;:]+$", "", m.group(0)) if m else ""
+
+
 def sanitize_caption(caption: str) -> str:
     cleaned = URL_RE.sub("", caption or "")
     cleaned = re.sub(r"[ \t]+", " ", cleaned)
@@ -479,12 +558,113 @@ def publish_reel_via_composio(
     return post_id
 
 
-def post_first_comment(
+def get_fb_page_access_token(
+    session: requests.Session,
+    comp_key: str,
+    page_id: str,
+) -> str:
+    """Resolve Page Access Token for page_id via Composio Facebook connection."""
+    try:
+        acc_resp = composio_mcp_call(
+            session,
+            comp_key,
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "facebook",
+                "method": "GET",
+                "endpoint": "https://graph.facebook.com/v22.0/me/accounts?fields=id,name,access_token",
+            },
+        )
+        pdata = (acc_resp.get("data") or {}).get("data") or acc_resp.get("data") or {}
+        if isinstance(pdata, dict):
+            rows = pdata.get("data") or []
+        elif isinstance(pdata, list):
+            rows = pdata
+        else:
+            rows = []
+        for row in rows:
+            if isinstance(row, dict) and str(row.get("id") or "").strip() == str(page_id).strip():
+                tok = str(row.get("access_token") or "").strip()
+                if tok:
+                    return tok
+    except Exception:
+        pass
+
+    try:
+        pages_res = composio_mcp_call(
+            session,
+            comp_key,
+            "COMPOSIO_MULTI_EXECUTE_TOOL",
+            {"tools": [{"tool_slug": "FACEBOOK_LIST_MANAGED_PAGES", "arguments": {"fields": "id,name,access_token", "limit": 100}}]},
+        )
+        raw_pages = (((pages_res.get("data") or {}).get("results") or [{}])[0].get("response") or {}).get("data") or {}
+        rows = raw_pages.get("data") or [] if isinstance(raw_pages, dict) else (raw_pages if isinstance(raw_pages, list) else [])
+        for row in rows:
+            if isinstance(row, dict) and str(row.get("id") or "").strip() == str(page_id).strip():
+                tok = str(row.get("access_token") or "").strip()
+                if tok:
+                    return tok
+    except Exception:
+        pass
+    return ""
+
+
+def upload_fb_reel_thumbnail(
     session: requests.Session,
     comp_key: str,
     page_id: str,
     post_id: str,
-    message: str,
+    thumb_path: Path,
+    thumb_mime: str = "image/jpeg",
+) -> dict[str, Any]:
+    """Attempt to set a custom thumbnail on a Facebook Reel via Graph API."""
+    thumb_bytes = thumb_path.read_bytes()
+    attempts: list[dict[str, Any]] = []
+
+    try:
+        page_token = get_fb_page_access_token(session, comp_key, page_id)
+        if page_token:
+            resp = session.post(
+                f"https://graph.facebook.com/v22.0/{post_id}/thumbnails",
+                data={"is_preferred": "true", "access_token": page_token},
+                files={"source": (thumb_path.name, thumb_bytes, thumb_mime)},
+                timeout=60,
+            )
+            if 200 <= resp.status_code < 300:
+                return {"ok": True, "method": "graph_multipart", "status": resp.status_code, "detail": resp.text[:400]}
+            attempts.append({"method": "graph_multipart", "status": resp.status_code, "detail": resp.text[:500]})
+        else:
+            attempts.append({"method": "graph_multipart", "detail": "page_access_token not returned by /me/accounts"})
+    except Exception as exc:
+        attempts.append({"method": "graph_multipart", "detail": str(exc)[:400]})
+
+    try:
+        proxy_resp = composio_mcp_call(
+            session,
+            comp_key,
+            "COMPOSIO_PROXY_EXECUTE",
+            {
+                "toolkit_slug": "facebook",
+                "method": "POST",
+                "endpoint": f"https://graph.facebook.com/v22.0/{post_id}/thumbnails",
+                "parameters": [{"name": "is_preferred", "type": "query", "value": "true"}],
+            },
+        )
+        p_status = (proxy_resp.get("data") or {}).get("status")
+        if isinstance(p_status, int) and 200 <= p_status < 300:
+            return {"ok": True, "method": "composio_proxy", "status": p_status, "detail": json.dumps(proxy_resp, ensure_ascii=False)[:400]}
+        attempts.append({"method": "composio_proxy", "status": p_status, "detail": json.dumps(proxy_resp, ensure_ascii=False)[:500]})
+    except Exception as exc:
+        attempts.append({"method": "composio_proxy", "detail": str(exc)[:400]})
+
+    return {"ok": False, "attempts": attempts}
+
+
+def _resolve_fb_target_object_id(
+    session: requests.Session,
+    comp_key: str,
+    page_id: str,
+    post_id: str,
 ) -> str:
     target_obj_id = post_id
     try:
@@ -492,7 +672,7 @@ def post_first_comment(
             session,
             comp_key,
             "COMPOSIO_MULTI_EXECUTE_TOOL",
-            {"tools": [{"tool_slug": "FACEBOOK_GET_PAGE_POSTS", "arguments": {"page_id": page_id, "limit": 3}}]},
+            {"tools": [{"tool_slug": "FACEBOOK_GET_PAGE_POSTS", "arguments": {"page_id": page_id, "limit": 5}}]},
         )
         rows = (((gp.get("data") or {}).get("results") or [{}])[0].get("response") or {}).get("data", {}).get("data") or []
         suffix = post_id.split("_")[-1]
@@ -503,6 +683,17 @@ def post_first_comment(
                 break
     except Exception as exc:
         print(f"[WARN] Could not resolve Page post object_id, using {post_id}: {exc}")
+    return target_obj_id
+
+
+def post_first_comment(
+    session: requests.Session,
+    comp_key: str,
+    page_id: str,
+    post_id: str,
+    message: str,
+) -> str:
+    target_obj_id = _resolve_fb_target_object_id(session, comp_key, page_id, post_id)
 
     cres = composio_mcp_call(
         session,
@@ -524,6 +715,61 @@ def post_first_comment(
     return cid
 
 
+def post_first_comment_verified(
+    session: requests.Session,
+    comp_key: str,
+    page_id: str,
+    post_id: str,
+    message: str,
+    required_substring: str = "",
+) -> str:
+    """Post Facebook Comment #1 as the Page, fallback to direct Graph API if needed, and verify."""
+    cid = ""
+    try:
+        cid = post_first_comment(session, comp_key, page_id, post_id, message)
+    except Exception as exc:
+        print(f"[WARN] Composio FACEBOOK_CREATE_COMMENT failed, trying Graph API fallback: {exc}")
+
+    page_token = get_fb_page_access_token(session, comp_key, page_id)
+    if not cid:
+        if not page_token:
+            raise RuntimeError(f"Facebook Comment #1 failed on post_id={post_id}: empty comment_id and no Page Access Token.")
+        target_obj_id = _resolve_fb_target_object_id(session, comp_key, page_id, post_id)
+        candidates = [target_obj_id] if target_obj_id == post_id else [target_obj_id, post_id]
+        last_err = ""
+        for obj_id in candidates:
+            resp = session.post(
+                f"https://graph.facebook.com/v22.0/{obj_id}/comments",
+                data={"message": message, "access_token": page_token},
+                timeout=30,
+            )
+            if resp.status_code == 200:
+                cid = str(resp.json().get("id") or "").strip()
+                if cid:
+                    break
+            last_err = f"HTTP {resp.status_code}: {resp.text[:400]}"
+        if not cid:
+            raise RuntimeError(f"Facebook Comment #1 failed on post_id={post_id}: {last_err}")
+
+    if page_token and required_substring:
+        verify_resp = session.get(
+            f"https://graph.facebook.com/v22.0/{cid}",
+            params={"fields": "id,message", "access_token": page_token},
+            timeout=30,
+        )
+        if verify_resp.status_code != 200:
+            raise RuntimeError(
+                f"Facebook Comment #1 verification failed for comment_id={cid} "
+                f"({verify_resp.status_code}): {verify_resp.text[:300]}"
+            )
+        verified_msg = str(verify_resp.json().get("message") or "")
+        if required_substring not in verified_msg:
+            raise RuntimeError(
+                f"Verified Facebook Comment #1 ({cid}) missing required link '{required_substring}': {verified_msg[:300]}"
+            )
+    return cid
+
+
 def append_json_record(path: Path, record: dict[str, Any], max_items: int = 1000) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     items: list[dict[str, Any]] = []
@@ -535,6 +781,40 @@ def append_json_record(path: Path, record: dict[str, Any], max_items: int = 1000
         except Exception:
             items = []
     items.append(record)
+    if len(items) > max_items:
+        items = items[-max_items:]
+    path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def upsert_posted_reel_record(path: Path, record: dict[str, Any], max_items: int = 1000) -> None:
+    """Insert or update a posted reel record keyed by (channel, post_id) to avoid duplicates on retry."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    items: list[dict[str, Any]] = []
+    if path.exists():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                items = [x for x in loaded if isinstance(x, dict)]
+        except Exception:
+            items = []
+    post_id = str(record.get("post_id") or "").strip()
+    channel = str(record.get("channel") or "").strip()
+    idx = next(
+        (
+            i for i, it in enumerate(items)
+            if post_id and str(it.get("post_id") or "").strip() == post_id
+            and (not channel or str(it.get("channel") or "").strip() == channel)
+        ),
+        None,
+    )
+    if idx is not None:
+        merged = dict(items[idx])
+        for k, v in record.items():
+            if v is not None:
+                merged[k] = v
+        items[idx] = merged
+    else:
+        items.append(record)
     if len(items) > max_items:
         items = items[-max_items:]
     path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

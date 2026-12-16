@@ -1867,7 +1867,7 @@ def main():
         if ch_grp in paused_groups and not args.dry_run:
             print(f"[{ck.upper()}] [PAUSED] Skipping {ck.upper()} (account_group={ch_grp} paused in ops_rules.json)")
             continue
-        if channels[ck].get("pipeline_mode") in ("graphic_novel_queue", "folded_world_queue", "disabled"):
+        if channels[ck].get("pipeline_mode") in ("graphic_novel_queue", "folded_world_queue", "youtube_shorts_queue", "disabled"):
             print(f"[{ck.upper()}] [SKIP] Skipping {ck.upper()} (pipeline_mode={channels[ck].get('pipeline_mode')}; handled by dedicated queue publisher)")
             continue
         ch_list.append(ck)
@@ -2192,13 +2192,19 @@ def main():
             clips = sorted(p for p in out_dir.glob(f"{ck}_broll_*.mp4") if p.stat().st_size > 180_000)
             full_hl = script.get("title") or (script.get("scenes") or [{}])[0].get("headline", "") or story["title"]
             article_id = str(script.get("slug") or script.get("article_id") or script.get("id") or script.get("url") or "").strip()
-            seed_basis = f"{ck}:{article_id or full_hl or script_path.stem}"
+            acct_salt = str(ch_cfg.get("account_group") or "acc1").strip().lower()
+            seed_basis = f"{acct_salt}:{ck}:{article_id or full_hl or script_path.stem}"
             bgm_mood = classify_audio_mood(full_hl or script_path.stem, ck)
+            cross_cluster_posted = load_all_posted_reels(Path("data"))
+            seen_pids = {str(r.get("post_id") or "") for r in cross_cluster_posted if isinstance(r, dict) and r.get("post_id")}
+            for r in posted:
+                if isinstance(r, dict) and str(r.get("post_id") or "") not in seen_pids:
+                    cross_cluster_posted.append(r)
             drive_bgm_path, bgm_source = bgm_resolver.resolve_for_channel(
                 ck,
                 full_hl or script_path.stem,
                 seed_basis,
-                posted,
+                cross_cluster_posted,
                 out_dir,
                 mood=bgm_mood,
             )

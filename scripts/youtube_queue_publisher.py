@@ -23,6 +23,7 @@ import json
 import os
 import random
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -33,6 +34,34 @@ from pathlib import Path
 from typing import Any
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from composio_auth import (  # noqa: E402
+    get_posted_log_path,
+    resolve_composio_key,
+    resolve_live_page_id,
+)
+from drive_queue_common import (  # noqa: E402
+    cleanup_old_release_assets,
+    ensure_utm,
+    extract_first_url,
+    post_first_comment_verified,
+    publish_reel_via_composio,
+    resolve_platform_thumbnails,
+    sanitize_caption,
+    select_thumbnail_file,
+    upload_fb_reel_thumbnail,
+    upload_mp4_to_release,
+    upsert_posted_reel_record,
+)
+from ops_rules import get_comment_paused_account_groups, get_paused_account_groups  # noqa: E402
+
+MWND_CHANNEL_KEY = "mwnd"
+MWND_UTM_SOURCE = "fb_mwnd"
+MWND_UTM_MEDIUM = "reels_comment"
+MWND_UTM_CAMPAIGN = "mwn_dispatch"
+MWN_REQUIRED_DOMAIN = "mwnwire.live"
+URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
 
 GDRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
 GDRIVE_ABOUT_URL = "https://www.googleapis.com/drive/v3/about"
@@ -72,7 +101,7 @@ def format_success_summary(payload: dict[str, Any]) -> str:
     published = payload.get("published")
     if isinstance(published, list) and len(published) > 1:
         lines = [
-            f"### YouTube Queue Publisher — Success ({len(published)} episodes)",
+            f"### MWN Queue Publisher — Success ({len(published)} episodes)",
             f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
             f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
             "",
@@ -80,11 +109,14 @@ def format_success_summary(payload: dict[str, Any]) -> str:
         for item in published:
             lines.extend([
                 f"#### `{item.get('episode')}` (`{item.get('format')}`)",
-                f"- **Video ID:** `{item.get('video_id')}` | **Privacy:** `{item.get('privacy_status')}`",
-                f"- **Watch URL:** {item.get('watch_url')}",
-                f"- **First Comment ID:** `{item.get('comment_id') or 'skipped'}`",
-                f"- **Drive Folder Deleted:** `{item.get('drive_deleted')}`",
+                f"- **YouTube Video ID:** `{item.get('video_id') or 'N/A'}` | **Privacy:** `{item.get('privacy_status') or 'N/A'}` | **YT Thumb:** `{item.get('yt_thumbnail_ok')}`",
+                f"- **Watch URL:** {item.get('watch_url') or 'N/A'}",
             ])
+            if item.get("format") == "9:16":
+                lines.append(
+                    f"- **FB MWN Dispatch:** `post_id={item.get('fb_post_id') or 'N/A'}` | **FB Thumb:** `{item.get('fb_thumbnail_ok')}` | **FB Comment ID:** `{item.get('fb_comment_id') or 'N/A'}`"
+                )
+            lines.append(f"- **Drive Folder Deleted:** `{item.get('drive_deleted')}`")
             if item.get("related_video_id"):
                 lines.append(
                     f"- **Attach Related Video (`{item.get('related_video_id')}`):** {item.get('studio_url')}"
@@ -92,19 +124,28 @@ def format_success_summary(payload: dict[str, Any]) -> str:
             lines.append("")
         return "\n".join(lines)
     lines = [
-        "### YouTube Queue Publisher — Success",
+        "### MWN Queue Publisher — Success",
         f"- **Episode:** `{payload.get('episode')}` (`{payload.get('format') or '16:9'}`)",
-        f"- **Channel:** `{payload.get('channel')}`",
-        f"- **Video ID:** `{payload.get('video_id')}`",
-        f"- **Privacy:** `{payload.get('privacy_status')}`",
-        f"- **Studio URL:** {payload.get('studio_url')}",
-        f"- **Watch URL:** {payload.get('watch_url')}",
-        f"- **Thumbnail:** `{payload.get('thumbnail_file')}`",
-        f"- **First Comment ID:** `{payload.get('comment_id') or 'skipped'}`",
+        f"- **Channel:** `{payload.get('channel') or '@mwnwire'}`",
+        f"- **YouTube Video ID:** `{payload.get('video_id') or 'N/A'}`",
+        f"- **Privacy:** `{payload.get('privacy_status') or 'N/A'}`",
+        f"- **Studio URL:** {payload.get('studio_url') or 'N/A'}",
+        f"- **Watch URL:** {payload.get('watch_url') or 'N/A'}",
+        f"- **Thumbnail:** `{payload.get('thumbnail_file')}` (YT OK: `{payload.get('yt_thumbnail_ok')}`)",
+        f"- **First Comment ID (YT):** `{payload.get('comment_id') or 'skipped'}`",
+    ]
+    if payload.get("format") == "9:16":
+        lines.extend([
+            f"- **FB MWN Dispatch Post ID:** `{payload.get('fb_post_id') or 'N/A'}`",
+            f"- **FB Thumbnail OK:** `{payload.get('fb_thumbnail_ok')}`",
+            f"- **FB Comment #1 ID:** `{payload.get('fb_comment_id') or 'N/A'}` (has_link: `{payload.get('fb_comment_has_link')}`)",
+            f"- **Article URL:** {payload.get('article_url') or 'N/A'}",
+        ])
+    lines.extend([
         f"- **Drive Folder Deleted:** `{payload.get('drive_deleted')}`",
         f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
         f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
-    ]
+    ])
     if payload.get("related_video_id"):
         lines.append(
             f"- **Attach Related Video (`{payload.get('related_video_id')}`):** {payload.get('studio_url')}"
@@ -445,23 +486,6 @@ def sort_part_files(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [pair[1] for pair in matched]
 
 
-def select_thumbnail_file(files: list[dict[str, Any]]) -> dict[str, Any] | None:
-    candidates = [
-        f for f in files
-        if f.get("mimeType") != "application/vnd.google-apps.folder"
-    ]
-    patterns = [
-        lambda n: n.endswith("_thumbnail.jpg") or n == "thumbnail.jpg",
-        lambda n: n.endswith("_thumbnail.jpeg") or n == "thumbnail.jpeg",
-        lambda n: n.endswith("_thumbnail.png") or n == "thumbnail.png",
-    ]
-    for pred in patterns:
-        for f in candidates:
-            if pred((f.get("name") or "").lower()):
-                return f
-    return None
-
-
 def _infer_format(meta: dict[str, Any], episode: str, resolution: str) -> str:
     fmt = str(meta.get("format") or "").strip().lower()
     if "9:16" in fmt or "short" in fmt or "vertical" in fmt:
@@ -544,6 +568,34 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
     first_comment = str(meta.get("first_comment") or meta.get("pinned_comment") or "").strip()
     include_elesurvivor = meta.get("include_elesurvivor")
 
+    fb_obj = meta.get("facebook") if isinstance(meta.get("facebook"), dict) else {}
+    fb_title = str(fb_obj.get("title") or meta.get("fb_title") or "").strip()
+    fb_caption = str(fb_obj.get("caption") or meta.get("fb_caption") or meta.get("caption") or "").strip()
+    fb_first_comment = str(
+        fb_obj.get("first_comment")
+        or fb_obj.get("pinned_comment")
+        or meta.get("fb_first_comment")
+        or ""
+    ).strip()
+
+    raw_article_url = str(
+        fb_obj.get("article_url")
+        or meta.get("article_url")
+        or meta.get("story_url")
+        or ""
+    ).strip()
+    if not raw_article_url:
+        for cand_text in (fb_first_comment, first_comment, description):
+            for match_url in URL_RE.findall(cand_text or ""):
+                cleaned_u = re.sub(r"[.,!?;:]+$", "", match_url)
+                if MWN_REQUIRED_DOMAIN in urllib.parse.urlparse(cleaned_u).netloc.lower():
+                    raw_article_url = cleaned_u
+                    break
+            if raw_article_url:
+                break
+    if not raw_article_url:
+        raw_article_url = extract_first_url(fb_first_comment) or extract_first_url(first_comment)
+
     return {
         "title": title[:100],
         "description": description[:5000],
@@ -569,6 +621,10 @@ def parse_meta_json(raw_bytes: bytes) -> dict[str, Any]:
         "default_audio_language": default_audio_language,
         "contains_synthetic_media": contains_synthetic_media,
         "related_video_id": related_video_id,
+        "fb_title": fb_title,
+        "fb_caption": fb_caption,
+        "fb_first_comment": fb_first_comment,
+        "article_url": raw_article_url,
     }
 
 
@@ -727,20 +783,23 @@ def select_ready_slots(
     max_longform: int = 1,
     max_shorts: int = 1,
     format_filter: str = "all",
-) -> list[tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]]:
-    """Select up to max_longform (16:9) and max_shorts (9:16) ready episodes independently."""
+    platform: str = "both",
+    dry_run: bool = False,
+) -> tuple[list[tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]], list[str]]:
+    """Select up to max_longform (16:9) and max_shorts (9:16) pending/partial episodes; clean completed duplicates."""
     selected: list[tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]] = []
+    cleaned_duplicates: list[str] = []
     longform_count = 0
     shorts_count = 0
-    want_longform = format_filter in ("all", "16:9") and max_longform > 0
+    want_longform = format_filter in ("all", "16:9") and max_longform > 0 and platform in ("both", "yt")
     want_shorts = format_filter in ("all", "9:16") and max_shorts > 0
 
     for folder, files in ready_episodes:
         if (not want_longform or longform_count >= max_longform) and (not want_shorts or shorts_count >= max_shorts):
             break
-        meta_file = next((f for f in files if (f.get("name") or "").lower() == "meta.json"), None)
+        meta_file = next((f for f in files if (f.get("name") or "").lower() in ("meta.json", "metadata.json")), None)
         if not meta_file:
-            print(f"[WARN] Skipping folder '{folder.get('name')}' — missing meta.json")
+            print(f"[WARN] Skipping folder '{folder.get('name')}' — missing meta.json / metadata.json")
             continue
         try:
             meta = parse_meta_json(drive_download_bytes(session, drive_auth, meta_file["id"]))
@@ -749,6 +808,21 @@ def select_ready_slots(
             continue
 
         fmt = meta.get("format") or "16:9"
+        ep_name = str(folder.get("name") or folder["id"])
+        ep_folder_id = str(folder["id"])
+        existing = find_existing_published_episode(ep_name, ep_folder_id, meta)
+        if existing and is_episode_fully_complete(existing, fmt, platform=platform):
+            if not dry_run and is_episode_fully_complete(existing, fmt, platform="both"):
+                try:
+                    drive_delete_folder(session, drive_auth, ep_folder_id)
+                    print(f"[DRIVE] Auto-cleaned already-completed duplicate folder: {ep_name} ({ep_folder_id})")
+                except Exception as cleanup_exc:
+                    print(f"[WARN] Could not delete already-published Drive folder '{ep_name}': {cleanup_exc}")
+            else:
+                print(f"[IDEMPOTENCY] Skipping already-completed episode '{ep_name}'")
+            cleaned_duplicates.append(ep_name)
+            continue
+
         if fmt == "9:16":
             if want_shorts and shorts_count < max_shorts:
                 selected.append((folder, files, meta))
@@ -758,7 +832,7 @@ def select_ready_slots(
                 selected.append((folder, files, meta))
                 longform_count += 1
 
-    return selected
+    return selected, cleaned_duplicates
 
 
 def resolve_youtube_schedule(meta: dict[str, Any], requested_privacy: str = "public") -> tuple[str, str | None]:
@@ -796,28 +870,58 @@ def find_existing_published_episode(
     episodes = data.get("episodes") if isinstance(data, dict) else None
     if not isinstance(episodes, list):
         return None
-    ep_code = (meta.get("episode") or "").strip()
-    if not ep_code and episode_name:
-        ep_code = episode_name.split("_")[0].strip()
+    ep_code = _derive_episode_code(meta, episode_name)
     for item in episodes:
-        if not isinstance(item, dict) or not item.get("video_id"):
+        if not isinstance(item, dict):
+            continue
+        has_any_pub = bool(item.get("video_id") or item.get("yt_published") or item.get("fb_published") or item.get("fb_post_id"))
+        if not has_any_pub:
             continue
         if episode_folder_id and item.get("episode_folder_id") == episode_folder_id:
             return item
-        if ep_code and item.get("episode") == ep_code and item.get("privacy_status") in ("public", "private"):
-            return item
+        if ep_code and item.get("episode") == ep_code:
+            if item.get("fb_published") or item.get("privacy_status") in ("public", "private"):
+                return item
     return None
 
 
+def is_episode_fully_complete(rec: dict[str, Any] | None, ep_format: str, platform: str = "both") -> bool:
+    """Return True only when all required platform steps, thumbnails, and mandatory FB comment link succeeded."""
+    if not isinstance(rec, dict):
+        return False
+    has_yt_vid = bool(rec.get("video_id"))
+    yt_thumb_ok = bool(rec.get("yt_thumbnail_ok", True if (has_yt_vid and "yt_thumbnail_ok" not in rec) else False))
+    yt_ok = has_yt_vid and yt_thumb_ok
+
+    if ep_format != "9:16":
+        return (platform in ("both", "yt")) and yt_ok
+
+    fb_ok = bool(
+        rec.get("fb_published")
+        and rec.get("fb_post_id")
+        and rec.get("fb_thumbnail_ok")
+        and rec.get("fb_comment_id")
+        and rec.get("fb_comment_has_link")
+    )
+    if platform == "both":
+        return yt_ok and fb_ok
+    if platform == "yt":
+        return yt_ok
+    if platform == "fb":
+        return fb_ok
+    return False
+
+
 def record_published_episode(
-    video_id: str,
+    video_id: str | None,
     episode_name: str,
     meta: dict[str, Any],
     channel: str,
     registry_path: Path = Path("data/youtube_episodes.json"),
     episode_folder_id: str = "",
     comment_id: str | None = None,
-) -> None:
+    extra_fields: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     if registry_path.exists():
         try:
@@ -830,40 +934,52 @@ def record_published_episode(
         data = {}
     episodes = data.get("episodes") if isinstance(data.get("episodes"), list) else []
 
-    ep_code = (meta.get("episode") or "").strip()
-    if not ep_code and episode_name:
-        ep_code = episode_name.split("_")[0].strip()
-
+    ep_code = _derive_episode_code(meta, episode_name)
     now_iso = utc_now_iso()
-    record = {
-        "video_id": video_id,
-        "episode": ep_code,
-        "episode_folder_id": episode_folder_id or None,
-        "format": meta.get("format") or "16:9",
-        "parent_episode": meta.get("parent_episode"),
-        "related_video_id": meta.get("related_video_id"),
-        "published_at": meta.get("_effective_publish_at") or now_iso,
-        "uploaded_at": now_iso,
-        "title": meta.get("title") or "",
-        "topic_arc": meta.get("topic_arc") or "",
-        "intro_style": meta.get("intro_style") or "",
-        "stat_card_position": meta.get("stat_card_position") or "",
-        "utm_campaign": meta.get("utm_campaign") or "",
-        "duration_seconds": meta.get("duration_seconds"),
-        "resolution": meta.get("resolution") or "",
-        "privacy_status": meta.get("privacy_status") or "public",
-        "channel": channel,
-        "watch_url": f"https://youtu.be/{video_id}",
-        "first_comment_id": comment_id,
-    }
 
     idx = next(
         (
             i for i, item in enumerate(episodes)
-            if isinstance(item, dict) and item.get("video_id") == video_id
+            if isinstance(item, dict)
+            and (
+                (video_id and item.get("video_id") == video_id)
+                or (episode_folder_id and item.get("episode_folder_id") == episode_folder_id)
+                or (ep_code and item.get("episode") == ep_code)
+            )
         ),
         None,
     )
+    existing = dict(episodes[idx]) if idx is not None and isinstance(episodes[idx], dict) else {}
+    eff_video_id = video_id or existing.get("video_id")
+
+    record = dict(existing)
+    record.update({
+        "video_id": eff_video_id,
+        "yt_published": bool(eff_video_id),
+        "episode": ep_code,
+        "episode_folder_id": episode_folder_id or existing.get("episode_folder_id") or None,
+        "format": meta.get("format") or existing.get("format") or "16:9",
+        "parent_episode": meta.get("parent_episode") or existing.get("parent_episode"),
+        "related_video_id": meta.get("related_video_id") or existing.get("related_video_id"),
+        "published_at": meta.get("_effective_publish_at") or existing.get("published_at") or now_iso,
+        "uploaded_at": existing.get("uploaded_at") or now_iso,
+        "title": meta.get("title") or existing.get("title") or "",
+        "topic_arc": meta.get("topic_arc") or existing.get("topic_arc") or "",
+        "intro_style": meta.get("intro_style") or existing.get("intro_style") or "",
+        "stat_card_position": meta.get("stat_card_position") or existing.get("stat_card_position") or "",
+        "utm_campaign": meta.get("utm_campaign") or existing.get("utm_campaign") or "",
+        "duration_seconds": meta.get("duration_seconds") if meta.get("duration_seconds") is not None else existing.get("duration_seconds"),
+        "resolution": meta.get("resolution") or existing.get("resolution") or "",
+        "privacy_status": meta.get("privacy_status") or existing.get("privacy_status") or "public",
+        "channel": channel or existing.get("channel") or "@mwnwire",
+        "watch_url": f"https://youtu.be/{eff_video_id}" if eff_video_id else existing.get("watch_url"),
+        "first_comment_id": comment_id if comment_id is not None else existing.get("first_comment_id"),
+    })
+    if extra_fields:
+        for k, v in extra_fields.items():
+            if v is not None or k not in record:
+                record[k] = v
+
     if idx is not None:
         episodes[idx] = record
     else:
@@ -873,6 +989,7 @@ def record_published_episode(
     data["channel_handle"] = "@mwnwire"
     data["episodes"] = episodes
     registry_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return record
 
 
 def download_and_prepare_episode(
@@ -885,9 +1002,9 @@ def download_and_prepare_episode(
     if preloaded_meta is not None:
         meta = dict(preloaded_meta)
     else:
-        meta_file = next((f for f in files if (f.get("name") or "").lower() == "meta.json"), None)
+        meta_file = next((f for f in files if (f.get("name") or "").lower() in ("meta.json", "metadata.json")), None)
         if not meta_file:
-            raise RuntimeError("Missing meta.json in episode folder.")
+            raise RuntimeError("Missing meta.json / metadata.json in episode folder.")
         meta = parse_meta_json(drive_download_bytes(session, access_token, meta_file["id"]))
 
     part_files = sort_part_files(files)
@@ -923,25 +1040,20 @@ def download_and_prepare_episode(
         )
     print(f"[VERIFY] SHA-256 verified: {actual_sha256}")
 
-    thumb_file = select_thumbnail_file(files)
-    thumb_name = None
-    thumb_path = None
-    thumb_mime = None
+    thumb_plan = resolve_platform_thumbnails(files)
+    thumb_file = thumb_plan["yt_thumb_file"]
     if not thumb_file:
-        if meta.get("format") == "9:16":
-            print("[THUMBNAIL] No custom thumbnail found for 9:16 Short; proceeding without custom thumbnail.")
-        else:
-            raise RuntimeError("Missing thumbnail image (*_thumbnail.jpg or thumbnail.jpg) in episode folder.")
-    else:
-        thumb_name = thumb_file["name"]
-        thumb_path = work_dir / thumb_name
-        thumb_bytes = drive_download_bytes(session, access_token, thumb_file["id"])
-        if not thumb_bytes or len(thumb_bytes) > MAX_THUMBNAIL_BYTES:
-            raise RuntimeError(
-                f"Thumbnail '{thumb_name}' invalid size ({len(thumb_bytes)} bytes, max {MAX_THUMBNAIL_BYTES})."
-            )
-        thumb_path.write_bytes(thumb_bytes)
-        thumb_mime = "image/png" if thumb_name.lower().endswith(".png") else "image/jpeg"
+        raise RuntimeError("Missing required thumbnail image (thumbnail.jpg or *_thumbnail.jpg) in episode folder.")
+
+    thumb_name = thumb_file["name"]
+    thumb_path = work_dir / thumb_name
+    thumb_bytes = drive_download_bytes(session, access_token, thumb_file["id"])
+    if not thumb_bytes or len(thumb_bytes) > MAX_THUMBNAIL_BYTES:
+        raise RuntimeError(
+            f"Thumbnail '{thumb_name}' invalid size ({len(thumb_bytes)} bytes, max {MAX_THUMBNAIL_BYTES})."
+        )
+    thumb_path.write_bytes(thumb_bytes)
+    thumb_mime = "image/png" if thumb_name.lower().endswith(".png") else "image/jpeg"
 
     return {
         "meta": meta,
@@ -951,6 +1063,7 @@ def download_and_prepare_episode(
         "thumb_path": thumb_path,
         "thumb_name": thumb_name,
         "thumb_mime": thumb_mime,
+        "thumb_plan": thumb_plan,
     }
 
 
@@ -1309,6 +1422,165 @@ def upload_youtube_thumbnail_resumable(
         raise RuntimeError(f"YouTube thumbnail upload failed ({put_resp.status_code}): {put_resp.text[:500]}")
 
 
+def wait_for_youtube_video_processed(
+    session: requests.Session,
+    yt_auth: dict[str, Any],
+    video_id: str,
+    max_wait_sec: int = 180,
+    poll_sec: int = 10,
+    settle_sec: int = 15,
+) -> str:
+    """Wait until YouTube finishes transcoding the uploaded video before setting custom thumbnail."""
+    deadline = time.time() + max_wait_sec
+    endpoint = f"https://www.googleapis.com/youtube/v3/videos?part=status,processingDetails&id={urllib.parse.quote(video_id)}"
+    while time.time() < deadline:
+        try:
+            items = []
+            if yt_auth["mode"] == "oauth":
+                resp = session.get(
+                    "https://www.googleapis.com/youtube/v3/videos",
+                    params={"part": "status,processingDetails", "id": video_id},
+                    headers={"Authorization": f"Bearer {yt_auth['token']}", "Accept": "application/json"},
+                    timeout=20,
+                )
+                if resp.status_code == 200:
+                    items = resp.json().get("items") or []
+            else:
+                res = composio_mcp_call(
+                    session,
+                    yt_auth["comp_key"],
+                    "COMPOSIO_PROXY_EXECUTE",
+                    {"toolkit_slug": "youtube", "method": "GET", "endpoint": endpoint},
+                )
+                pdata = res.get("data") or {}
+                if pdata.get("status") == 200:
+                    items = (pdata.get("data") or {}).get("items") or []
+            if items:
+                item = items[0]
+                proc_status = str(item.get("processingDetails", {}).get("processingStatus") or "")
+                upload_status = str(item.get("status", {}).get("uploadStatus") or "")
+                if proc_status == "succeeded" or upload_status == "processed":
+                    print(
+                        f"[YT PROCESS] video_id={video_id} ready "
+                        f"(upload={upload_status}, processing={proc_status}); settling {settle_sec}s..."
+                    )
+                    time.sleep(settle_sec)
+                    return "processed"
+                if proc_status in ("failed", "terminated"):
+                    print(f"[YT PROCESS WARN] video_id={video_id} processing={proc_status}; continuing anyway")
+                    return proc_status
+        except Exception as exc:
+            print(f"[YT PROCESS WARN] poll error for {video_id}: {exc}")
+        time.sleep(poll_sec)
+    print(f"[YT PROCESS WARN] video_id={video_id} still processing after {max_wait_sec}s; proceeding")
+    return "timeout"
+
+
+def upload_youtube_thumbnail_verified(
+    session: requests.Session,
+    yt_auth: dict[str, Any],
+    video_id: str,
+    thumb_path: Path,
+    thumb_mime: str,
+) -> None:
+    """Upload YouTube thumbnail and retry once if Shorts vertical thumbnail (sardefault/oardefault) is not generated."""
+    upload_youtube_thumbnail_resumable(session, yt_auth, video_id, thumb_path, thumb_mime)
+    time.sleep(10)
+    for variant in ("sardefault.jpg", "oardefault.jpg"):
+        try:
+            if session.head(f"https://i.ytimg.com/vi/{video_id}/{variant}", timeout=10).status_code == 200:
+                return
+        except Exception:
+            pass
+    print("[YT THUMBNAIL] Vertical Shorts thumb (sardefault/oardefault) not ready yet; retrying thumbnails.set in 20s...")
+    time.sleep(20)
+    upload_youtube_thumbnail_resumable(session, yt_auth, video_id, thumb_path, thumb_mime)
+
+
+def resolve_mwnd_facebook(channels: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
+    """Resolve and verify MWN Dispatch ('mwnd') Facebook page_id and acc2 Composio key."""
+    ch_cfg = channels.get(MWND_CHANNEL_KEY)
+    if not isinstance(ch_cfg, dict) or ch_cfg.get("enabled") is False:
+        raise RuntimeError("Channel 'mwnd' (MWN Dispatch) is missing or disabled in channels.json")
+    comp_key = resolve_composio_key(ch_cfg)
+    if not comp_key:
+        raise RuntimeError(
+            f"Missing Composio key for 'mwnd' ({ch_cfg.get('composio_key_env', 'COMPOSIO_API_KEY_ACC2')})"
+        )
+    page_id = resolve_live_page_id(comp_key, ch_cfg)
+    if not page_id:
+        raise RuntimeError("Could not resolve Facebook page_id for 'mwnd' (MWN Dispatch) via COMPOSIO_API_KEY_ACC2")
+    print(f"[FB] Verified MWN Dispatch ('mwnd') page_id={page_id}")
+    return page_id, comp_key, ch_cfg
+
+
+def _is_mwnwire_url(url: str) -> bool:
+    if not url:
+        return False
+    parsed = urllib.parse.urlparse(url)
+    host = parsed.netloc.lower().split(":")[0]
+    return parsed.scheme in ("http", "https") and (host == MWN_REQUIRED_DOMAIN or host.endswith(f".{MWN_REQUIRED_DOMAIN}"))
+
+
+def build_mwnd_fb_payload(meta: dict[str, Any], episode_name: str) -> dict[str, str]:
+    """Build clean FB Reel payload (0 URLs in caption) + mandatory mwnwire.live Comment #1 with UTM."""
+    raw_title = str(meta.get("fb_title") or meta.get("title") or episode_name).strip()
+    fb_title = re.sub(r"(?:\s*#shorts\b)+\s*$", "", raw_title, flags=re.IGNORECASE).strip()[:255] or episode_name[:255]
+
+    raw_caption = str(meta.get("fb_caption") or "").strip()
+    if not raw_caption:
+        base_desc = str(meta.get("description") or "").strip()
+        clean_lines = [
+            ln.strip() for ln in base_desc.splitlines()
+            if ln.strip() and not URL_RE.search(ln) and not ln.strip().startswith("---")
+        ]
+        if clean_lines:
+            raw_caption = "\n".join(clean_lines[:4])
+        else:
+            raw_caption = fb_title
+    fb_caption = sanitize_caption(raw_caption)
+    if not fb_caption:
+        fb_caption = sanitize_caption(fb_title)
+    if URL_RE.search(fb_caption):
+        raise RuntimeError(f"Facebook Reel caption must not contain URLs: {fb_caption[:200]}")
+
+    raw_article_url = str(meta.get("article_url") or "").strip()
+    if not _is_mwnwire_url(raw_article_url):
+        raise RuntimeError(
+            f"9:16 Short '{episode_name}' requires a valid {MWN_REQUIRED_DOMAIN} 'article_url' "
+            f"for mandatory MWN Dispatch Comment #1 (got: '{raw_article_url or 'empty'}')."
+        )
+    utm_url = ensure_utm(
+        raw_article_url,
+        source=MWND_UTM_SOURCE,
+        medium=MWND_UTM_MEDIUM,
+        campaign=MWND_UTM_CAMPAIGN,
+        overwrite=True,
+    )
+
+    raw_comment = str(meta.get("fb_first_comment") or "").strip()
+    if raw_comment:
+        cleaned_comment = sanitize_caption(raw_comment).rstrip()
+        if cleaned_comment.endswith(":"):
+            fb_comment = f"{cleaned_comment} {utm_url}"
+        elif cleaned_comment:
+            fb_comment = f"{cleaned_comment}\n\n{utm_url}"
+        else:
+            fb_comment = f"Read the full report and live updates here: {utm_url}"
+    else:
+        fb_comment = f"Read the full report and live updates here: {utm_url}"
+
+    if utm_url not in fb_comment:
+        raise RuntimeError("Constructed Facebook Comment #1 is missing the required UTM article URL.")
+
+    return {
+        "title": fb_title,
+        "caption": fb_caption,
+        "article_url": utm_url,
+        "comment": fb_comment,
+    }
+
+
 def post_youtube_first_comment(
     session: requests.Session,
     yt_auth: dict[str, str],
@@ -1451,6 +1723,7 @@ def sync_short_to_ig_source_queue(
             "title": str(meta.get("title") or episode_name).strip(),
             "category": str(meta.get("category") or meta.get("topic_arc") or "US & Canada").strip(),
             "episode": ep_code,
+            "article_url": str(meta.get("article_url") or "").strip(),
             "created_at": utc_now_iso(),
         }
         items = [x for x in items if x.get("asset_name") != asset_name]
@@ -1467,91 +1740,121 @@ def sync_short_to_ig_source_queue(
 # ---------------------------------------------------------------------------
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Publish ready episodes from Google Drive MWN_YouTube_Queue to YouTube via Composio.")
-    ap.add_argument("--skip-jitter", action="store_true", help="Run immediately without random 300-1500s delay.")
-    ap.add_argument("--jitter-min-sec", type=int, default=300)
-    ap.add_argument("--jitter-max-sec", type=int, default=1500)
+    ap = argparse.ArgumentParser(description="Publish ready episodes from Google Drive MWN_YouTube_Queue to YouTube (@mwnwire) and Facebook Reels (MWN Dispatch).")
+    ap.add_argument("--skip-jitter", action="store_true", help="Run immediately without random 60-1800s delay.")
+    ap.add_argument("--jitter-min-sec", type=int, default=60)
+    ap.add_argument("--jitter-max-sec", type=int, default=1800)
     ap.add_argument("--queue-folder-name", default=os.environ.get("GDRIVE_QUEUE_FOLDER_NAME", "MWN_YouTube_Queue"))
     ap.add_argument("--queue-folder-id", default=os.environ.get("GDRIVE_QUEUE_FOLDER_ID", ""))
+    ap.add_argument("--platform", choices=["both", "yt", "fb"], default="both", help="Target platform(s) for 9:16 Shorts (16:9 always publishes to YouTube only).")
     ap.add_argument("--privacy-status", choices=["public", "unlisted"], default=(os.environ.get("YOUTUBE_PRIVACY_STATUS") or "public").strip().lower(), help="YouTube video privacy status (default: public; use unlisted for manual review).")
     ap.add_argument("--format-filter", choices=["all", "16:9", "9:16"], default="all", help="Filter which format slots to publish (default: all = up to 1 Longform + 1 Short).")
     ap.add_argument("--max-longform", type=int, default=1, help="Max 16:9 Longform episodes to publish per run (default: 1).")
     ap.add_argument("--max-shorts", type=int, default=1, help="Max 9:16 Shorts episodes to publish per run (default: 1).")
-    ap.add_argument("--skip-first-comment", action="store_true", help="Skip auto-posting the first comment.")
-    ap.add_argument("--dry-run", action="store_true", help="Assemble and verify locally without uploading or deleting.")
+    ap.add_argument("--skip-first-comment", action="store_true", help="Skip auto-posting the YouTube first comment (FB Comment #1 for 9:16 remains mandatory).")
+    ap.add_argument("--dry-run", action="store_true", help="Verify auth, Drive queue, SHA-256, thumbnails & FB payload without uploading or deleting.")
     args = ap.parse_args()
 
-    current_step = "jitter"
+    current_step = "init"
     jitter_seconds = 0
     episode_name = ""
 
     try:
-        if not args.skip_jitter and args.jitter_max_sec > 0:
-            jitter_seconds = random.randint(args.jitter_min_sec, args.jitter_max_sec)
-            print(f"[JITTER] Sleeping {jitter_seconds}s before processing...")
-            time.sleep(jitter_seconds)
-        else:
-            print("[JITTER] Skipped (jitter_seconds=0).")
-
         session = requests.Session()
-        comp_key = (os.environ.get("YOUTUBE_COMPOSIO_API_KEY") or os.environ.get("COMPOSIO_API_KEY") or "").strip()
+        yt_comp_key = (os.environ.get("YOUTUBE_COMPOSIO_API_KEY") or os.environ.get("COMPOSIO_API_KEY") or "").strip()
+        gdrive_comp_key = (os.environ.get("GDRIVE_COMPOSIO_API_KEY") or yt_comp_key).strip()
+
+        channels_path = Path("channels.json")
+        channels = json.loads(channels_path.read_text(encoding="utf-8")) if channels_path.exists() else {}
+        mwnd_group = str((channels.get(MWND_CHANNEL_KEY) or {}).get("account_group") or "acc2").strip().lower()
+        fb_ops_paused = mwnd_group in get_paused_account_groups()
+        fb_comment_paused = mwnd_group in get_comment_paused_account_groups()
 
         current_step = "gdrive_auth"
-        drive_auth = get_gdrive_client(session, comp_key)
+        drive_auth = get_gdrive_client(session, gdrive_comp_key)
         drive_email = verify_drive_account(session, drive_auth)
-
-        current_step = "gdrive_scan"
-        queue_id = find_queue_folder_id(session, drive_auth, args.queue_folder_name, args.queue_folder_id)
-        ready_episodes, pending_without_ready = scan_ready_episodes(session, drive_auth, queue_id)
-        selected_slots = select_ready_slots(
-            session,
-            drive_auth,
-            ready_episodes,
-            max_longform=args.max_longform,
-            max_shorts=args.max_shorts,
-            format_filter=args.format_filter,
-        ) if ready_episodes else []
-
-        if not selected_slots:
-            print(f"[QUEUE] No matching _READY.txt episodes found in '{args.queue_folder_name}' (filter={args.format_filter}). Pending subfolders without _READY.txt: {pending_without_ready}.")
-            payload = {
-                "status": "no_ready_episodes",
-                "drive_email": drive_email,
-                "queue_folder": args.queue_folder_name,
-                "format_filter": args.format_filter,
-                "ready_count": len(ready_episodes),
-                "selected_count": 0,
-                "pending_folders_without_ready": pending_without_ready,
-                "telegram_notified": False,
-                "jitter_seconds": jitter_seconds,
-                "timestamp": utc_now_iso(),
-            }
-            emit_json_result(payload)
-            pending_str = ", ".join(f"`{name}`" for name in pending_without_ready) if pending_without_ready else "_none_"
-            write_step_summary(
-                "\n".join([
-                    "### YouTube Queue Publisher — Idle (No Matching `_READY.txt`)",
-                    f"- **Drive Account:** `{drive_email}`",
-                    f"- **Queue Folder:** `{args.queue_folder_name}` (filter: `{args.format_filter}`)",
-                    f"- **Pending Subfolders (missing `_READY.txt`):** {pending_str}",
-                    f"- **Jitter (s):** `{jitter_seconds}`",
-                    f"- **Timestamp (UTC):** `{payload['timestamp']}`",
-                ])
-            )
-            return 0
 
         yt_auth: dict[str, str] | None = None
         yt_account: dict[str, str] | None = None
-        if not args.dry_run:
+        if args.platform in ("both", "yt"):
             current_step = "resolve_youtube_account"
-            yt_auth = get_youtube_client(session, comp_key)
+            yt_auth = get_youtube_client(session, yt_comp_key)
             yt_account = resolve_youtube_account(session, yt_auth)
             print(
                 f"[YOUTUBE] Selected account: {yt_account['id']} "
                 f"({yt_account['channel_title']} / {yt_account['custom_url']})"
             )
 
+        fb_page_id = ""
+        fb_comp_key = ""
+        want_fb = args.platform in ("both", "fb") and args.format_filter in ("all", "9:16")
+        if want_fb and not fb_ops_paused:
+            current_step = "resolve_mwnd_facebook"
+            fb_page_id, fb_comp_key, _ = resolve_mwnd_facebook(channels)
+        elif want_fb and fb_ops_paused:
+            print(f"[OPS_RULES] Account group '{mwnd_group}' (mwnd) is paused in ops_rules.json — FB step will be skipped.")
+
+        current_step = "gdrive_scan"
+        queue_id = find_queue_folder_id(session, drive_auth, args.queue_folder_name, args.queue_folder_id)
+        ready_episodes, pending_without_ready = scan_ready_episodes(session, drive_auth, queue_id)
+        selected_slots, cleaned_duplicates = select_ready_slots(
+            session,
+            drive_auth,
+            ready_episodes,
+            max_longform=args.max_longform,
+            max_shorts=args.max_shorts,
+            format_filter=args.format_filter,
+            platform=args.platform,
+            dry_run=args.dry_run,
+        ) if ready_episodes else ([], [])
+
+        if not selected_slots:
+            print(f"[QUEUE] No pending _READY.txt episodes found in '{args.queue_folder_name}' (filter={args.format_filter}). Pending without _READY.txt: {pending_without_ready}.")
+            payload = {
+                "status": "dry_run_ok" if args.dry_run else "no_ready_episodes",
+                "drive_email": drive_email,
+                "queue_folder": args.queue_folder_name,
+                "format_filter": args.format_filter,
+                "platform": args.platform,
+                "verified_yt_channel": (yt_account or {}).get("custom_url") or (yt_account or {}).get("channel_id"),
+                "verified_fb_page_id": fb_page_id or None,
+                "fb_ops_paused": fb_ops_paused,
+                "fb_comment_paused": fb_comment_paused,
+                "ready_count": len(ready_episodes),
+                "cleaned_duplicates": cleaned_duplicates,
+                "selected_count": 0,
+                "pending_folders_without_ready": pending_without_ready,
+                "jitter_seconds": 0,
+                "timestamp": utc_now_iso(),
+            }
+            emit_json_result(payload)
+            pending_str = ", ".join(f"`{name}`" for name in pending_without_ready) if pending_without_ready else "_none_"
+            write_step_summary(
+                "\n".join([
+                    f"### MWN Queue Publisher — {'Dry Run OK (Queue Idle)' if args.dry_run else 'Idle (No Pending `_READY.txt`)'}",
+                    f"- **Drive Account:** `{drive_email}`",
+                    f"- **Verified YT Channel:** `{(yt_account or {}).get('custom_url') or 'skipped'}` (`{(yt_account or {}).get('channel_id') or ''}`)",
+                    f"- **Verified FB `mwnd` Page ID:** `{fb_page_id or 'skipped'}`",
+                    f"- **Queue Folder:** `{args.queue_folder_name}` (filter: `{args.format_filter}`, platform: `{args.platform}`)",
+                    f"- **Pending Subfolders (missing `_READY.txt`):** {pending_str}",
+                    f"- **Timestamp (UTC):** `{payload['timestamp']}`",
+                ])
+            )
+            return 0
+
+        if args.dry_run:
+            print("[JITTER] Skipped (dry_run=true).")
+        elif not args.skip_jitter and args.jitter_max_sec > 0:
+            current_step = "jitter"
+            jitter_seconds = random.randint(args.jitter_min_sec, args.jitter_max_sec)
+            print(f"[JITTER] Sleeping {jitter_seconds}s (~{jitter_seconds / 60:.1f} min) before processing...")
+            time.sleep(jitter_seconds)
+        else:
+            print("[JITTER] Skipped (jitter_seconds=0).")
+
         slot_results: list[dict[str, Any]] = []
+        any_error = False
+
         for folder, files, preloaded_meta in selected_slots:
             episode_name = str(folder.get("name") or folder.get("id"))
             episode_folder_id = str(folder["id"])
@@ -1569,34 +1872,16 @@ def main() -> int:
                 first_comment_text = build_first_comment_text(
                     prepared["meta"], episode_name, parent_watch_url=parent_watch_url
                 )
+                fb_payload = build_mwnd_fb_payload(prepared["meta"], episode_name) if ep_format == "9:16" else None
 
                 existing = find_existing_published_episode(episode_name, episode_folder_id, prepared["meta"])
-                if existing:
-                    print(
-                        f"[IDEMPOTENCY] Episode '{episode_name}' already published as "
-                        f"video_id={existing['video_id']}. Skipping duplicate upload."
-                    )
-                    drive_deleted = False
-                    if not args.dry_run:
-                        try:
-                            drive_delete_folder(session, drive_auth, episode_folder_id)
-                            drive_deleted = True
-                            print(f"[DRIVE] Cleaned up already-published folder: {episode_name} ({episode_folder_id})")
-                        except Exception as cleanup_exc:
-                            print(f"[WARN] Could not delete already-published Drive folder: {cleanup_exc}")
-                    slot_results.append({
-                        "status": "skipped_already_published",
-                        "episode": episode_name,
-                        "episode_folder_id": episode_folder_id,
-                        "format": ep_format,
-                        "video_id": existing["video_id"],
-                        "watch_url": existing.get("watch_url") or f"https://youtu.be/{existing['video_id']}",
-                        "drive_deleted": drive_deleted,
-                    })
-                    continue
+                rec: dict[str, Any] = dict(existing) if isinstance(existing, dict) else {}
 
                 if args.dry_run:
-                    eff_priv, eff_pub = resolve_youtube_schedule(prepared["meta"], args.privacy_status)
+                    eff_priv, eff_pub = resolve_youtube_schedule(
+                        prepared["meta"],
+                        args.privacy_status if not (ep_format == "9:16" and args.platform == "both") else "public",
+                    )
                     slot_results.append({
                         "status": "dry_run_ok",
                         "episode": episode_name,
@@ -1610,114 +1895,318 @@ def main() -> int:
                         "utm_campaign": prepared["meta"].get("utm_campaign"),
                         "parent_watch_url": parent_watch_url,
                         "first_comment_preview": first_comment_text,
+                        "fb_payload_preview": fb_payload,
+                        "already_yt_published": bool(rec.get("video_id")),
+                        "already_fb_published": bool(rec.get("fb_published")),
                         "drive_deleted": False,
                     })
                     continue
 
-                assert yt_auth is not None
-                assert yt_account is not None
-                current_step = "upload_youtube_video"
-                privacy_status = args.privacy_status
-                video_id = upload_youtube_video_resumable(
-                    session, yt_auth, prepared["mp4_path"], prepared["meta"], privacy_status=privacy_status
+                yt_error: str | None = None
+                fb_error: str | None = None
+                comment_error: str | None = None
+                channel_label = (
+                    (yt_account or {}).get("custom_url")
+                    or (yt_account or {}).get("channel_title")
+                    or (yt_account or {}).get("id")
+                    or "@mwnwire"
                 )
-                eff_privacy = prepared["meta"].get("_effective_privacy_status") or privacy_status
-                eff_publish_at = prepared["meta"].get("_effective_publish_at")
-                print(f"[YOUTUBE] Video uploaded ({ep_format}, {eff_privacy}, publishAt={eff_publish_at}): video_id={video_id}")
-                related_vid = prepared["meta"].get("related_video_id")
-                studio_edit_url = f"https://studio.youtube.com/video/{video_id}/edit"
-                if ep_format == "9:16" and related_vid:
-                    print(
-                        f"[YOUTUBE][SHORTS RELATED VIDEO] Open Studio to attach related_video_id={related_vid}: "
-                        f"{studio_edit_url}"
-                    )
 
-                # Record immediately after video upload so partial failures never cause duplicate uploads
-                channel_label = yt_account.get("custom_url") or yt_account.get("channel_title") or yt_account["id"]
-                prepared["meta"]["privacy_status"] = eff_privacy
-                record_published_episode(
-                    video_id,
-                    episode_name,
-                    prepared["meta"],
-                    channel_label,
-                    episode_folder_id=episode_folder_id,
-                )
-                print(f"[REGISTRY] Recorded {video_id} in data/youtube_episodes.json")
-
-                thumbnail_error = None
-                if prepared["thumb_path"] and prepared["thumb_mime"]:
-                    current_step = "upload_youtube_thumbnail"
+                # 1. YouTube Upload + Thumbnail (+ Comment for 16:9)
+                if args.platform in ("both", "yt"):
                     try:
-                        upload_youtube_thumbnail_resumable(
-                            session, yt_auth, video_id, prepared["thumb_path"], prepared["thumb_mime"]
-                        )
-                        print(f"[YOUTUBE] Thumbnail uploaded for video_id={video_id}")
-                    except Exception as thumb_exc:
-                        thumbnail_error = str(thumb_exc)
-                        print(f"[WARN] Thumbnail upload failed after video uploaded (non-fatal): {thumbnail_error}")
-
-                comment_id = None
-                comment_error = None
-                if not args.skip_first_comment and first_comment_text:
-                    if ep_format == "9:16":
-                        print("[YOUTUBE] Skipping first comment on YouTube Shorts (9:16 comments disabled by policy).")
-                    elif eff_privacy == "private":
-                        print("[YOUTUBE] Skipping first comment on scheduled private video (YouTube blocks comments until public).")
-                    else:
-                        current_step = "post_first_comment"
-                        try:
-                            comment_id = post_youtube_first_comment(session, yt_auth, video_id, first_comment_text)
-                            print(f"[YOUTUBE] First comment posted for video_id={video_id}: comment_id={comment_id}")
-                            record_published_episode(
+                        video_id = str(rec.get("video_id") or "").strip()
+                        if not video_id:
+                            current_step = "upload_youtube_video"
+                            if ep_format == "9:16" and args.platform == "both" and prepared["meta"].get("scheduled_publish_at"):
+                                print("[YOUTUBE] Ignoring scheduled_publish_at for 9:16 dual-platform Short so YT & FB publish together.")
+                                prepared["meta"]["scheduled_publish_at"] = ""
+                            video_id = upload_youtube_video_resumable(
+                                session, yt_auth, prepared["mp4_path"], prepared["meta"], privacy_status=args.privacy_status
+                            )
+                            eff_privacy = prepared["meta"].get("_effective_privacy_status") or args.privacy_status
+                            eff_publish_at = prepared["meta"].get("_effective_publish_at")
+                            print(f"[YOUTUBE] Video uploaded ({ep_format}, {eff_privacy}, publishAt={eff_publish_at}): video_id={video_id}")
+                            prepared["meta"]["privacy_status"] = eff_privacy
+                            rec = record_published_episode(
                                 video_id,
                                 episode_name,
                                 prepared["meta"],
                                 channel_label,
                                 episode_folder_id=episode_folder_id,
-                                comment_id=comment_id,
+                                extra_fields={"yt_thumbnail_ok": bool(rec.get("yt_thumbnail_ok", False))},
                             )
-                        except Exception as cmt_exc:
-                            comment_error = str(cmt_exc)
-                            print(f"[WARN] First comment failed (non-fatal): {comment_error}")
+                            print(f"[REGISTRY] Recorded {video_id} in data/youtube_episodes.json")
+                        else:
+                            print(f"[YOUTUBE SKIP] Already uploaded as video_id={video_id}")
 
-                if ep_format == "9:16":
+                        eff_privacy = str(rec.get("privacy_status") or args.privacy_status)
+                        eff_publish_at = prepared["meta"].get("_effective_publish_at")
+                        related_vid = prepared["meta"].get("related_video_id")
+                        if ep_format == "9:16" and related_vid:
+                            print(
+                                f"[YOUTUBE][SHORTS RELATED VIDEO] Open Studio to attach related_video_id={related_vid}: "
+                                f"https://studio.youtube.com/video/{video_id}/edit"
+                            )
+
+                        if not rec.get("yt_thumbnail_ok"):
+                            current_step = "upload_youtube_thumbnail"
+                            if ep_format == "9:16":
+                                wait_for_youtube_video_processed(session, yt_auth, video_id)
+                                upload_youtube_thumbnail_verified(
+                                    session, yt_auth, video_id, prepared["thumb_path"], prepared["thumb_mime"]
+                                )
+                            else:
+                                try:
+                                    upload_youtube_thumbnail_resumable(
+                                        session, yt_auth, video_id, prepared["thumb_path"], prepared["thumb_mime"]
+                                    )
+                                except Exception as first_thumb_exc:
+                                    print(f"[YT THUMBNAIL] Retrying 16:9 thumbnail in 15s: {first_thumb_exc}")
+                                    time.sleep(15)
+                                    upload_youtube_thumbnail_resumable(
+                                        session, yt_auth, video_id, prepared["thumb_path"], prepared["thumb_mime"]
+                                    )
+                            print(f"[YOUTUBE] Thumbnail verified/uploaded for video_id={video_id}")
+                            rec = record_published_episode(
+                                video_id,
+                                episode_name,
+                                prepared["meta"],
+                                channel_label,
+                                episode_folder_id=episode_folder_id,
+                                extra_fields={"yt_thumbnail_ok": True},
+                            )
+
+                        if not args.skip_first_comment and first_comment_text and not rec.get("first_comment_id"):
+                            if ep_format == "9:16":
+                                print("[YOUTUBE] Skipping first comment on YouTube Shorts (9:16 comments disabled by policy).")
+                            elif eff_privacy == "private":
+                                print("[YOUTUBE] Skipping first comment on scheduled private video (YouTube blocks comments until public).")
+                            else:
+                                current_step = "post_first_comment"
+                                try:
+                                    yt_cmt_id = post_youtube_first_comment(session, yt_auth, video_id, first_comment_text)
+                                    print(f"[YOUTUBE] First comment posted for video_id={video_id}: comment_id={yt_cmt_id}")
+                                    rec = record_published_episode(
+                                        video_id,
+                                        episode_name,
+                                        prepared["meta"],
+                                        channel_label,
+                                        episode_folder_id=episode_folder_id,
+                                        comment_id=yt_cmt_id,
+                                    )
+                                except Exception as cmt_exc:
+                                    comment_error = str(cmt_exc)
+                                    print(f"[WARN] YT first comment failed (non-fatal): {comment_error}")
+                    except Exception as exc:
+                        yt_error = str(exc)
+                        any_error = True
+                        print(f"[YT ERROR] {yt_error}", file=sys.stderr)
+                        traceback.print_exc()
+
+                # 2. Facebook Reels (MWN Dispatch / mwnd / acc2) for 9:16
+                if ep_format == "9:16" and args.platform in ("both", "fb"):
+                    if fb_ops_paused:
+                        fb_error = f"Account group '{mwnd_group}' (mwnd) paused in ops_rules.json"
+                        any_error = True
+                        print(f"[OPS_RULES] {fb_error}")
+                    else:
+                        try:
+                            assert fb_payload is not None
+                            fb_post_id = str(rec.get("fb_post_id") or "").strip()
+                            fb_video_url = str(rec.get("fb_video_url") or "").strip()
+
+                            if not (rec.get("fb_published") and fb_post_id):
+                                current_step = "fb_publish_reel"
+                                article_resp = session.head(fb_payload["article_url"], allow_redirects=True, timeout=20)
+                                if article_resp.status_code >= 400:
+                                    article_resp = session.get(fb_payload["article_url"], allow_redirects=True, timeout=20)
+                                if article_resp.status_code >= 400:
+                                    raise RuntimeError(
+                                        f"Article URL did not return HTTP 200 ({article_resp.status_code}): {fb_payload['article_url']}"
+                                    )
+                                print(f"[FB LINK CHECK] {fb_payload['article_url']} -> HTTP {article_resp.status_code}")
+
+                                cleanup_old_release_assets(max_age_hours=24)
+                                ep_code_safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", _derive_episode_code(prepared["meta"], episode_name) or episode_name).strip("_") or "mwn_short"
+                                date_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
+                                fb_mp4_path = work_dir / f"mwn_sh_{ep_code_safe}_{date_tag}.mp4"
+                                shutil.copy2(prepared["mp4_path"], fb_mp4_path)
+                                fb_video_url = upload_mp4_to_release(fb_mp4_path)
+                                print(f"[FB UPLOAD] Release asset URL: {fb_video_url}")
+
+                                fb_post_id = publish_reel_via_composio(
+                                    session, fb_comp_key, fb_page_id, fb_video_url, fb_payload["title"], fb_payload["caption"]
+                                )
+                                print(f"[FB PUBLISHED] MWN Dispatch post_id={fb_post_id}")
+                                now_iso = utc_now_iso()
+                                rec = record_published_episode(
+                                    rec.get("video_id"),
+                                    episode_name,
+                                    prepared["meta"],
+                                    channel_label,
+                                    episode_folder_id=episode_folder_id,
+                                    extra_fields={
+                                        "fb_published": True,
+                                        "fb_post_id": fb_post_id,
+                                        "fb_video_url": fb_video_url,
+                                        "fb_thumbnail_ok": bool(rec.get("fb_thumbnail_ok", False)),
+                                        "fb_comment_has_link": bool(rec.get("fb_comment_has_link", False)),
+                                        "article_url": fb_payload["article_url"],
+                                    },
+                                )
+                                upsert_posted_reel_record(
+                                    get_posted_log_path(mwnd_group, Path("data")),
+                                    {
+                                        "channel": MWND_CHANNEL_KEY,
+                                        "page_id": fb_page_id,
+                                        "post_id": fb_post_id,
+                                        "account_group": mwnd_group,
+                                        "video_url": fb_video_url,
+                                        "article_url": fb_payload["article_url"],
+                                        "title": fb_payload["title"],
+                                        "first_comment_text": "",
+                                        "has_link": False,
+                                        "source": "youtube_shorts_queue",
+                                        "posted_at": now_iso,
+                                    },
+                                )
+                            else:
+                                print(f"[FB SKIP] Reel already published as post_id={fb_post_id}")
+
+                            if fb_post_id and not rec.get("fb_thumbnail_ok"):
+                                current_step = "fb_upload_thumbnail"
+                                fb_t_res = upload_fb_reel_thumbnail(
+                                    session, fb_comp_key, fb_page_id, fb_post_id, prepared["thumb_path"], prepared["thumb_mime"]
+                                )
+                                if not fb_t_res.get("ok"):
+                                    raise RuntimeError(f"Facebook Reel 9:16 thumbnail upload failed: {json.dumps(fb_t_res, ensure_ascii=False)[:500]}")
+                                print(f"[FB THUMBNAIL] Uploaded {prepared['thumb_name']} via {fb_t_res.get('method')}")
+                                rec = record_published_episode(
+                                    rec.get("video_id"),
+                                    episode_name,
+                                    prepared["meta"],
+                                    channel_label,
+                                    episode_folder_id=episode_folder_id,
+                                    extra_fields={"fb_thumbnail_ok": True},
+                                )
+
+                            if fb_post_id and not (rec.get("fb_comment_id") and rec.get("fb_comment_has_link")):
+                                if fb_comment_paused:
+                                    raise RuntimeError(f"Comments paused for '{mwnd_group}' in ops_rules.json; cannot post mandatory FB Comment #1.")
+                                current_step = "fb_post_comment"
+                                comment_delay = 30 if args.skip_jitter else random.randint(180, 300)
+                                print(f"[FB COMMENT] Waiting {comment_delay}s before posting mandatory Comment #1 with mwnwire.live link...")
+                                time.sleep(comment_delay)
+                                fb_cmt_id = post_first_comment_verified(
+                                    session,
+                                    fb_comp_key,
+                                    fb_page_id,
+                                    fb_post_id,
+                                    fb_payload["comment"],
+                                    required_substring=fb_payload["article_url"],
+                                )
+                                print(f"[FB COMMENT] Verified Comment #1 posted: comment_id={fb_cmt_id}")
+                                rec = record_published_episode(
+                                    rec.get("video_id"),
+                                    episode_name,
+                                    prepared["meta"],
+                                    channel_label,
+                                    episode_folder_id=episode_folder_id,
+                                    extra_fields={
+                                        "fb_comment_id": fb_cmt_id,
+                                        "fb_comment_has_link": True,
+                                        "article_url": fb_payload["article_url"],
+                                    },
+                                )
+                                upsert_posted_reel_record(
+                                    get_posted_log_path(mwnd_group, Path("data")),
+                                    {
+                                        "channel": MWND_CHANNEL_KEY,
+                                        "page_id": fb_page_id,
+                                        "post_id": fb_post_id,
+                                        "account_group": mwnd_group,
+                                        "video_url": fb_video_url,
+                                        "article_url": fb_payload["article_url"],
+                                        "title": fb_payload["title"],
+                                        "first_comment_text": fb_payload["comment"],
+                                        "has_link": True,
+                                        "source": "youtube_shorts_queue",
+                                        "posted_at": utc_now_iso(),
+                                    },
+                                )
+                        except Exception as exc:
+                            fb_error = str(exc)
+                            any_error = True
+                            print(f"[FB ERROR] {fb_error}", file=sys.stderr)
+                            traceback.print_exc()
+
+                # 3. Sync 9:16 Short to data/ig_source_queue.json (non-fatal)
+                if ep_format == "9:16" and not rec.get("ig_synced"):
                     sync_short_to_ig_source_queue(session, prepared["mp4_path"], prepared["meta"], episode_name)
+                    rec = record_published_episode(
+                        rec.get("video_id"),
+                        episode_name,
+                        prepared["meta"],
+                        channel_label,
+                        episode_folder_id=episode_folder_id,
+                        extra_fields={"ig_synced": True},
+                    )
 
-            current_step = "gdrive_cleanup"
-            drive_delete_folder(session, drive_auth, episode_folder_id)
-            print(f"[DRIVE] Deleted episode folder: {episode_name} ({episode_folder_id})")
+            # 4. Strict Drive cleanup ONLY when all required platforms + thumbnails + mandatory FB comment succeed
+            drive_deleted = False
+            ready_to_delete = is_episode_fully_complete(rec, ep_format, platform="both" if ep_format == "9:16" else "yt")
+            if ready_to_delete and args.platform == "both":
+                current_step = "gdrive_cleanup"
+                drive_delete_folder(session, drive_auth, episode_folder_id)
+                drive_deleted = True
+                print(f"[DRIVE] Deleted episode folder after full verification: {episode_name} ({episode_folder_id})")
+            elif ready_to_delete and args.platform != "both":
+                print(f"[DRIVE] Keeping Drive folder '{episode_name}' (--platform={args.platform}, not 'both').")
+            else:
+                print(f"[DRIVE] Keeping Drive folder '{episode_name}' because one or more required steps did not complete.")
 
+            vid_final = rec.get("video_id")
+            slot_status = "success" if (not yt_error and not fb_error) else "partial_or_failed"
             slot_results.append({
-                "status": "success",
+                "status": slot_status,
                 "episode": episode_name,
                 "episode_folder_id": episode_folder_id,
                 "format": ep_format,
-                "video_id": video_id,
-                "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
-                "watch_url": f"https://youtu.be/{video_id}",
-                "privacy_status": eff_privacy,
-                "publish_at": eff_publish_at,
+                "video_id": vid_final,
+                "studio_url": f"https://studio.youtube.com/video/{vid_final}/edit" if vid_final else None,
+                "watch_url": f"https://youtu.be/{vid_final}" if vid_final else None,
+                "privacy_status": rec.get("privacy_status"),
                 "channel": channel_label,
                 "thumbnail_file": prepared["thumb_name"],
-                "thumbnail_error": thumbnail_error,
-                "comment_id": comment_id,
+                "yt_thumbnail_ok": bool(rec.get("yt_thumbnail_ok")),
+                "yt_error": yt_error,
+                "comment_id": rec.get("first_comment_id"),
                 "comment_error": comment_error,
+                "fb_published": bool(rec.get("fb_published")),
+                "fb_post_id": rec.get("fb_post_id"),
+                "fb_thumbnail_ok": bool(rec.get("fb_thumbnail_ok")),
+                "fb_comment_id": rec.get("fb_comment_id"),
+                "fb_comment_has_link": bool(rec.get("fb_comment_has_link")),
+                "fb_error": fb_error,
+                "article_url": rec.get("article_url"),
                 "utm_campaign": prepared["meta"].get("utm_campaign"),
                 "parent_watch_url": parent_watch_url,
-                "related_video_id": related_vid,
-                "drive_deleted": True,
+                "related_video_id": prepared["meta"].get("related_video_id"),
+                "drive_deleted": drive_deleted,
             })
 
         primary = slot_results[0]
         payload = dict(primary)
         payload["published"] = slot_results
         payload["published_count"] = len(slot_results)
+        payload["cleaned_duplicates"] = cleaned_duplicates
         payload["jitter_seconds"] = jitter_seconds
         payload["timestamp"] = utc_now_iso()
         emit_json_result(payload)
-        if not args.dry_run and any(r.get("status") == "success" for r in slot_results):
+        if not args.dry_run and any(r.get("status") in ("success", "partial_or_failed") for r in slot_results):
             write_step_summary(format_success_summary(payload))
-        return 0
+        return 1 if any_error else 0
 
     except Exception as exc:
         tb_str = traceback.format_exc()

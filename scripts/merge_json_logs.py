@@ -16,15 +16,16 @@ IDENTITY_KEYS = (
 
 DEFERRED_STATUS_RANK = {
     "": 0, "pending": 1, "retrying": 2,
-    "skipped": 3, "failed": 3, "failed_permanent": 3, "posted": 4,
+    "skipped": 3, "failed": 3, "failed_permanent": 3, "expired": 3, "posted": 4,
 }
 GENERIC_STATUS_RANK = {
     "": 0, "pending": 1, "queued": 1, "ready": 2, "processing": 2,
-    "scheduled": 3, "skipped": 3, "failed": 3, "posted": 4, "published": 4, "done": 4,
+    "scheduled": 3, "skipped": 3, "failed": 3, "expired": 3, "posted": 4, "published": 4, "done": 4,
 }
 BOOL_OR_KEYS = {
     "comment_posted", "first_comment_posted", "c2_posted",
     "fb_published", "yt_published", "published", "done",
+    "yt_thumbnail_ok", "fb_thumbnail_ok", "fb_comment_has_link",
 }
 PRESERVE_NONEMPTY_KEYS = {
     "composite_id", "comment_id", "fb_comment_id", "deferred_comment_posted_at",
@@ -94,8 +95,12 @@ def _merge_json(base: Any, local: Any) -> Any:
     if isinstance(base, dict) and isinstance(local, dict):
         merged = dict(base)
         for key, local_val in local.items():
+            if local_val is None and key in merged and merged[key] is not None:
+                continue
             if key in merged and isinstance(merged[key], list) and isinstance(local_val, list):
                 merged[key] = _merge_lists(merged[key], local_val)
+            elif key in merged and isinstance(merged[key], dict) and isinstance(local_val, dict):
+                merged[key] = _merge_json(merged[key], local_val)
             else:
                 merged[key] = local_val
         return merged

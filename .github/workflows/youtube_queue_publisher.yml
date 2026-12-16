@@ -1,12 +1,26 @@
-name: YouTube Queue Publisher
+name: YouTube + MWN Dispatch Queue Publisher
 
 on:
   workflow_dispatch:
     inputs:
       skip_jitter:
-        description: "Skip random 5-25 min natural jitter (set true for manual testing)"
+        description: "Skip random 1-30 min natural jitter (set true for manual testing)"
         type: boolean
         default: false
+        required: false
+      dry_run:
+        description: "Verify auth, Drive queue, SHA-256, thumbnail & FB payload without publishing or deleting"
+        type: boolean
+        default: false
+        required: false
+      platform:
+        description: "Target platform(s) for 9:16 Shorts (16:9 always publishes to YouTube only)"
+        type: choice
+        options:
+          - both
+          - yt
+          - fb
+        default: both
         required: false
       privacy_status:
         description: "YouTube privacy status (public for scheduled cron, unlisted for manual review)"
@@ -36,7 +50,7 @@ permissions:
 jobs:
   publish-youtube-queue:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,12 +58,14 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: pip install --quiet requests
-      - name: Publish ready YouTube episode from Google Drive
+      - name: Publish ready episode(s) from Google Drive (YT + MWN Dispatch)
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
+          GDRIVE_COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           YOUTUBE_COMPOSIO_API_KEY: ${{ secrets.YOUTUBE_COMPOSIO_API_KEY }}
           YOUTUBE_COMPOSIO_ACCOUNT: ${{ secrets.YOUTUBE_COMPOSIO_ACCOUNT }}
           GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
@@ -60,12 +76,17 @@ jobs:
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GH_TOKEN: ${{ github.token }}
           INPUT_SKIP_JITTER: ${{ inputs.skip_jitter }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_PLATFORM: ${{ inputs.platform || 'both' }}
           INPUT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           INPUT_FORMAT_FILTER: ${{ inputs.format_filter }}
         run: |
-          ARGS=()
+          ARGS=(--platform "${INPUT_PLATFORM:-both}")
           if [ "$INPUT_SKIP_JITTER" = "true" ]; then
             ARGS+=(--skip-jitter)
+          fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
           fi
           PRIVACY="${INPUT_PRIVACY_STATUS:-public}"
           ARGS+=(--privacy-status "$PRIVACY")
@@ -73,12 +94,12 @@ jobs:
             ARGS+=(--format-filter "$INPUT_FORMAT_FILTER")
           fi
           python3 scripts/youtube_queue_publisher.py "${ARGS[@]}"
-      - name: Commit updated youtube_episodes.json
+      - name: Commit updated episode & posted reels logs
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          FILES="data/youtube_episodes.json data/ig_source_queue.json"
+          FILES="data/youtube_episodes.json data/ig_source_queue.json data/posted_reels_acc2.json"
           MSG="chore(youtube): record published episode metadata $(date -u +'%Y-%m-%d %H:%M UTC')"
           BACKUP_DIR="/tmp/local_json_backup"
           rm -rf "$BACKUP_DIR"
