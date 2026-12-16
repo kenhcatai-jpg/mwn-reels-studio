@@ -338,5 +338,15 @@
     "category": "Earth",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-15T21:39:28.513319+00:00"
+  },
+  {
+    "message_id": 38,
+    "telegram_url": "https://t.me/mwnwire/38",
+    "story_url": "https://www.cbsnews.com/news/ai-data-center-financing-fears-fed-rates-nscale/",
+    "article_url": "https://mwnwire.live/articles/5-reasons-investors-are-freaking-out-about-ai-and-fleeing-stocks-1d92dc.html",
+    "title": "5 reasons investors are freaking out about AI and fleeing stocks",
+    "category": "US & Canada",
+    "tag": "📰 MWN BRIEFING",
+    "posted_at": "2026-12-16T00:42:37.022525+00:00"
   }
 ]
