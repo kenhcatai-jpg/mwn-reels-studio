@@ -521,55 +521,6 @@ def get_page_token(comp_key: str) -> tuple[str, dict]:
     raise RuntimeError(f"Page '{PAGE_NAME}' (id={PAGE_ID}) not found in Composio managed pages.")
 
 
-def _notify_day7_event(msg: str, summary_title: str, dry_run: bool, is_warning: bool = False) -> None:
-    print("\n" + "=" * 72)
-    print(msg)
-    print("=" * 72 + "\n")
-    if os.getenv("GITHUB_ACTIONS") == "true":
-        level = "warning" if is_warning else "notice"
-        print(f"::{level}::{msg}")
-        summary_path = os.getenv("GITHUB_STEP_SUMMARY")
-        if summary_path:
-            try:
-                with open(summary_path, "a", encoding="utf-8") as sf:
-                    sf.write(f"\n### {summary_title}\n- {msg}\n")
-            except Exception:
-                pass
-
-    tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    tg_chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-    if tg_token and tg_chat and not dry_run:
-        try:
-            http_json(
-                f"https://api.telegram.org/bot{tg_token}/sendMessage",
-                data={"chat_id": tg_chat, "text": msg},
-                timeout=15,
-            )
-            print("[DAY7] Telegram notification sent.")
-        except Exception as e:
-            print(f"[DAY7 WARN] Telegram send failed: {str(e)[:140]}")
-
-
-def _read_page_profile_fields(page_token: str) -> tuple[bool, dict, str]:
-    qs = urllib.parse.urlencode({"fields": "id,name,website,emails", "access_token": page_token})
-    url = f"https://graph.facebook.com/v22.0/{PAGE_ID}?{qs}"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            return True, json.loads(resp.read().decode("utf-8")), ""
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")[:300]
-        return False, {}, f"HTTP {e.code}: {body}"
-    except Exception as e:
-        return False, {}, str(e)[:200]
-
-
-def _profile_fields_match(data: dict) -> bool:
-    website = str(data.get("website") or "").strip().rstrip("/").lower()
-    emails = {str(e).strip().lower() for e in (data.get("emails") or [])}
-    return website in {"https://mwnwire.live", "http://mwnwire.live", "mwnwire.live"} and "contact@mwnwire.live" in emails
-
-
 def build_utm_url(article_url: str, topic: str = "", hook_style: str = "") -> str:
     params = dict(UTM_PARAMS)
     parts = [re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_") for x in (topic, hook_style) if x]

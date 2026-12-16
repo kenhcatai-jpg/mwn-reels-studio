@@ -487,9 +487,9 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
             latest_dt = datetime.fromtimestamp(fp.stat().st_mtime, tz=timezone.utc)
 
         age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
-        if key == "instagram" and "acc1" in paused_groups and age_h > ok_h:
+        if key == "instagram" and "instagram" in paused_groups and age_h > ok_h:
             st = "paused"
-        elif key == "followup_c2" and {"acc1", "acc3"}.issubset(comment_paused_groups) and age_h > ok_h:
+        elif key == "followup_c2" and {"acc1", "acc2", "acc3"}.issubset(comment_paused_groups) and age_h > ok_h:
             st = "paused"
         elif age_h <= ok_h:
             st = "ok"
