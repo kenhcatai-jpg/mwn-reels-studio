@@ -93,6 +93,11 @@ def load_episodes_data(repo_dir: Path, no_fetch: bool, logger: Logger) -> dict[s
     """Fetch origin/main non-interactively and read data/youtube_episodes.json."""
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
+    no_window_kwargs: dict[str, Any] = (
+        {"creationflags": subprocess.CREATE_NO_WINDOW}
+        if os.name == "nt" and hasattr(subprocess, "CREATE_NO_WINDOW")
+        else {}
+    )
 
     if not no_fetch:
         try:
@@ -103,6 +108,7 @@ def load_episodes_data(repo_dir: Path, no_fetch: bool, logger: Logger) -> dict[s
                 text=True,
                 timeout=30,
                 check=False,
+                **no_window_kwargs,
             )
             if res.returncode == 0:
                 logger.log("[GIT] Fetched origin/main successfully.")
@@ -120,6 +126,7 @@ def load_episodes_data(repo_dir: Path, no_fetch: bool, logger: Logger) -> dict[s
                 encoding="utf-8",
                 timeout=15,
                 check=False,
+                **no_window_kwargs,
             )
             if show_res.returncode == 0 and show_res.stdout.strip():
                 logger.log("[DATA] Loaded data/youtube_episodes.json from origin/main.")
@@ -210,7 +217,7 @@ def find_pending_shorts(
     return pending
 
 
-def launch_persistent_browser(playwright: Any, profile_dir: Path, headless: bool) -> BrowserContext:
+def launch_persistent_browser(playwright: Any, profile_dir: Path, headless: bool = False) -> BrowserContext:
     profile_dir.mkdir(parents=True, exist_ok=True)
     return playwright.chromium.launch_persistent_context(
         user_data_dir=str(profile_dir),
@@ -449,7 +456,7 @@ def run_attach(args: argparse.Namespace) -> int:
         logger.log(f"[QUEUE] Found {len(pending)} pending Short(s): {[p['short_id'] for p in pending]}")
 
         with sync_playwright() as p:
-            ctx = launch_persistent_browser(p, args.profile_dir, headless=not args.headed)
+            ctx = launch_persistent_browser(p, args.profile_dir, headless=bool(args.headless))
             try:
                 page = ctx.pages[0] if ctx.pages else ctx.new_page()
                 for item in pending:
@@ -495,7 +502,17 @@ def main() -> int:
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--login", action="store_true", help="Open headed Chrome to sign into @mwnwire and save session.")
     mode.add_argument("--run", action="store_true", help="Attach Related video for pending Shorts.")
-    ap.add_argument("--headed", action="store_true", help="Show browser window during --run.")
+    browser_mode = ap.add_mutually_exclusive_group()
+    browser_mode.add_argument(
+        "--headless",
+        action="store_true",
+        help="Run browser in headless mode during --run (default is headed).",
+    )
+    browser_mode.add_argument(
+        "--headed",
+        action="store_true",
+        help="Show browser window during --run (default behavior; kept for compatibility).",
+    )
     ap.add_argument("--force", action="store_true", help="Re-check Shorts even if already recorded in state file.")
     ap.add_argument("--video-id", default="", help="Only process a specific Short video ID.")
     ap.add_argument("--no-fetch", action="store_true", help="Read local data/youtube_episodes.json without git fetch.")

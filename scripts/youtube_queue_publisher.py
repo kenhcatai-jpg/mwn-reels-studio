@@ -409,7 +409,7 @@ def enrich_youtube_description(
     episode_name: str,
     registry_path: Path = Path("data/youtube_episodes.json"),
 ) -> tuple[str, str | None]:
-    """Ensure standardized UTM footer links and Shorts parent_episode link exist in description."""
+    """Ensure standardized UTM footer links for 16:9 Longform, or URL-free Shorts description for 9:16."""
     desc = str(meta.get("description") or "").strip()
     fmt = meta.get("format") or "16:9"
     medium = "youtube_shorts" if fmt == "9:16" else "youtube_longform"
@@ -422,6 +422,25 @@ def enrich_youtube_description(
             parent_watch_url = resolve_parent_watch_url(meta.get("parent_episode"), registry_path=registry_path)
         if not parent_watch_url and meta.get("related_video_id"):
             parent_watch_url = f"https://youtu.be/{meta['related_video_id']}"
+
+        # YouTube Shorts policy: strip ALL URLs and omit header/footer/UTM links;
+        # keep only clean editorial/debate text + #Shorts.
+        cleaned_lines: list[str] = []
+        for ln in desc.splitlines():
+            had_url = bool(URL_RE.search(ln))
+            ln_clean = URL_RE.sub("", ln)
+            ln_clean = re.sub(r"[ \t]{2,}", " ", ln_clean).strip()
+            if had_url and (not ln_clean or re.match(r"^.{1,80}[:\-–—|]$", ln_clean)):
+                continue
+            cleaned_lines.append(ln_clean)
+        desc = "\n".join(cleaned_lines)
+        desc = re.sub(r"(?im)^(?:full breakdown|read more|source)\s*:?\s*$", "", desc)
+        desc = re.sub(r"(?ims)\n*---\s*\nMeridian World News \(MWN\) Resources:\s*$", "", desc)
+        desc = re.sub(r"\n{3,}", "\n\n", desc).strip()
+        if "#shorts" not in desc.lower():
+            desc = f"{desc}\n\n#Shorts".strip() if desc else "#Shorts"
+        meta["description"] = desc[:5000]
+        return meta["description"], parent_watch_url
 
     utm_qs = f"utm_source=youtube&utm_medium={urllib.parse.quote(medium)}&utm_campaign={urllib.parse.quote(campaign)}"
     alerts_url = f"https://mwnwire.live/alerts.html?{utm_qs}"
@@ -474,11 +493,13 @@ def build_first_comment_text(
     episode_name: str,
     parent_watch_url: str | None = None,
 ) -> str:
+    fmt = meta.get("format") or "16:9"
+    if fmt == "9:16":
+        return ""
     custom = str(meta.get("first_comment") or "").strip()
     if custom:
         return custom[:1000]
-    fmt = meta.get("format") or "16:9"
-    medium = "youtube_shorts_comment" if fmt == "9:16" else "youtube_longform_comment"
+    medium = "youtube_longform_comment"
     campaign = _derive_utm_campaign(meta, episode_name)
     utm_qs = f"utm_source=youtube&utm_medium={urllib.parse.quote(medium)}&utm_campaign={urllib.parse.quote(campaign)}"
     alerts_url = f"https://mwnwire.live/alerts.html?{utm_qs}"
@@ -493,12 +514,6 @@ def build_first_comment_text(
     else:
         prompt_q = "What is the biggest impact you are seeing in your state right now — share your perspective below."
 
-    if fmt == "9:16" and parent_watch_url:
-        return (
-            f"{prompt_q}\n\n"
-            f"Watch the full briefing: {parent_watch_url}\n"
-            f"Free live U.S. weather alerts & offline 72h blackout tool: {alerts_url}"
-        )
     return (
         f"{prompt_q}\n\n"
         f"Free live U.S. severe weather alerts & offline 72-hour blackout tool: {alerts_url}\n"
