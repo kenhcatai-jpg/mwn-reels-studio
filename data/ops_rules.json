@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-17",
   "company": {
     "name": "Meridian World News",
     "hub_domain": "mwnwire.live",
@@ -13,8 +13,11 @@
   "clusters": {
     "acc1": {
       "status": "paused",
-      "paused_until": "2027-01-12",
-      "pause_reason": "Scheduled account cooldown",
+      "paused_until": "2027-01-14",
+      "auto_reopen_date": "2027-01-15",
+      "sd_photo_paused_until": "2027-01-24",
+      "allowed_slots_vn": [0, 5, 8, 20],
+      "pause_reason": "Scheduled account cooldown (auto-reopen 2027-01-15 VN: d1-5 1/day random slots -> d6-10 2/day random slots -> d11+ full)",
       "composio_key_env": "COMPOSIO_API_KEY",
       "dedup_group": "cluster1",
       "posted_log_path": "data/posted_reels.json",

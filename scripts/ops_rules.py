@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Safe loader for data/ops_rules.json with built-in fallback defaults."""
+import argparse
 import copy
+import itertools
 import json
-from datetime import datetime, timezone
+import os
+import random
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+VN_TZ = timezone(timedelta(hours=7))
 
 DEFAULT_OPS_RULES: dict = {
     "schema_version": "1.0.0",
@@ -113,9 +119,9 @@ def load_ops_rules(path: str | Path | None = None) -> dict:
 
 
 def get_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:
-    """Return lowercase account_group names currently paused in ops_rules.json."""
+    """Return lowercase account_group names currently paused in ops_rules.json (VN date by default)."""
     cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
-    today = today_iso or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = today_iso or datetime.now(VN_TZ).strftime("%Y-%m-%d")
     clusters = cfg_rules.get("clusters") or {}
     paused: set[str] = set()
     if not isinstance(clusters, dict):
@@ -142,7 +148,7 @@ def get_fw_youtube_shorts_pacing(rules: dict | None = None) -> dict:
 def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:
     """Return lowercase account_group names paused for comments (full pause or comments_paused)."""
     cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
-    today = today_iso or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = today_iso or datetime.now(VN_TZ).strftime("%Y-%m-%d")
     paused = get_paused_account_groups(rules=cfg_rules, today_iso=today)
     clusters = cfg_rules.get("clusters") or {}
     if not isinstance(clusters, dict):
@@ -158,9 +164,136 @@ def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str 
     return paused
 
 
-def get_fw_youtube_shorts_pacing(rules: dict | None = None) -> dict:
-    """Return pacing config for Folded World (@FoldedWorldv1) YouTube Shorts."""
+def is_sd_photo_paused(rules: dict | None = None, today_iso: str | None = None) -> bool:
+    """Return True if Stateside Dispatch photo pipeline should stay paused (acc1 paused or within sd_photo_paused_until)."""
     cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
-    yt_policy = cfg_rules.get("youtube_shorts_policy") or {}
-    fw = yt_policy.get("folded_world") if isinstance(yt_policy, dict) else {}
-    return dict(fw) if isinstance(fw, dict) else {}
+    today = today_iso or datetime.now(VN_TZ).strftime("%Y-%m-%d")
+    if "acc1" in get_paused_account_groups(rules=cfg_rules, today_iso=today):
+        return True
+    acc1_cfg = (cfg_rules.get("clusters") or {}).get("acc1") or {}
+    if not isinstance(acc1_cfg, dict):
+        return False
+    sd_until = str(acc1_cfg.get("sd_photo_paused_until") or "").strip()
+    if sd_until and today <= sd_until:
+        return True
+    return False
+
+
+def resolve_vn_slot_index(now_utc: datetime, allowed_hours: list[int]) -> int:
+    """Return the index in allowed_hours closest (circular 24h) to the current VN hour."""
+    if not allowed_hours:
+        return 0
+    if now_utc.tzinfo is None:
+        now_utc = now_utc.replace(tzinfo=timezone.utc)
+    now_vn = now_utc.astimezone(VN_TZ)
+    hour_f = now_vn.hour + now_vn.minute / 60.0
+    best_idx = 0
+    best_dist = 999.0
+    for idx, h in enumerate(allowed_hours):
+        diff = abs(hour_f - float(h))
+        dist = min(diff, 24.0 - diff)
+        if dist < best_dist:
+            best_dist = dist
+            best_idx = idx
+    return best_idx
+
+
+def compute_daily_random_slots(
+    today_vn: str,
+    channels: list[str],
+    allowed_hours: list[int],
+    max_daily_posts: int,
+    group_key: str = "acc1",
+) -> dict[str, list[int]]:
+    """Deterministically assign random slot indices per channel for a given VN date."""
+    sorted_chs = sorted({str(c).strip().lower() for c in channels if str(c).strip()})
+    n_slots = len(allowed_hours)
+    k = max(0, min(int(max_daily_posts), n_slots))
+    if n_slots == 0 or k == 0:
+        return {ck: [] for ck in sorted_chs}
+    if k >= n_slots:
+        return {ck: list(range(n_slots)) for ck in sorted_chs}
+
+    rng = random.Random(f"mwn-slot-plan:{group_key}:{today_vn}:k{k}")
+    if k == 1 and len(sorted_chs) <= n_slots:
+        perm = list(range(n_slots))
+        rng.shuffle(perm)
+        return {ck: [perm[i]] for i, ck in enumerate(sorted_chs)}
+
+    if k == 2 and len(sorted_chs) == n_slots and n_slots <= 6:
+        perm1 = list(range(n_slots))
+        rng.shuffle(perm1)
+        derangements = [
+            p for p in itertools.permutations(range(n_slots))
+            if all(p[i] != perm1[i] for i in range(n_slots))
+        ]
+        perm2 = rng.choice(derangements)
+        return {ck: sorted([perm1[i], perm2[i]]) for i, ck in enumerate(sorted_chs)}
+
+    return {ck: sorted(rng.sample(range(n_slots), k)) for ck in sorted_chs}
+
+
+def should_run_in_current_slot(
+    ck: str,
+    today_vn: str,
+    now_utc: datetime,
+    cluster_channels: list[str],
+    allowed_hours: list[int],
+    max_daily_posts: int,
+    posted_today: int,
+    group_key: str = "acc1",
+) -> tuple[bool, dict]:
+    """Check if channel ck should post in the current VN slot (with catch-up on final slots)."""
+    slot_idx = resolve_vn_slot_index(now_utc, allowed_hours)
+    plan = compute_daily_random_slots(
+        today_vn, cluster_channels, allowed_hours, max_daily_posts, group_key=group_key
+    )
+    assigned = plan.get(ck.strip().lower(), [])
+    needed = max(0, int(max_daily_posts) - int(posted_today))
+    remaining_slots = max(1, len(allowed_hours) - slot_idx)
+    if needed <= 0:
+        return (False, {"reason": "daily_quota_reached", "slot_idx": slot_idx, "assigned": assigned})
+    if slot_idx in assigned:
+        return (True, {"reason": "assigned_slot", "slot_idx": slot_idx, "assigned": assigned})
+    if remaining_slots <= needed:
+        return (True, {"reason": "catchup_slot", "slot_idx": slot_idx, "assigned": assigned})
+    return (False, {"reason": "not_assigned_slot", "slot_idx": slot_idx, "assigned": assigned})
+
+
+def _run_gate_cli() -> int:
+    parser = argparse.ArgumentParser(description="Check ops_rules.json pause gates for CI workflows.")
+    parser.add_argument("--gate", choices=["acc1", "sd_photo"], required=True)
+    parser.add_argument("--date", default="", help="Override VN date YYYY-MM-DD")
+    parser.add_argument("--github-output", default="", help="Path to GITHUB_OUTPUT file")
+    args = parser.parse_args()
+
+    rules = load_ops_rules()
+    today_vn = args.date.strip() or datetime.now(VN_TZ).strftime("%Y-%m-%d")
+    force_acc1 = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
+    acc1_cfg = (rules.get("clusters") or {}).get("acc1") or {}
+    paused_until = str(acc1_cfg.get("paused_until") or "").strip()
+    sd_until = str(acc1_cfg.get("sd_photo_paused_until") or "").strip()
+
+    if force_acc1:
+        should_run = True
+        reason = "FORCE_ACC1=true override"
+    elif args.gate == "acc1":
+        paused = "acc1" in get_paused_account_groups(rules=rules, today_iso=today_vn)
+        should_run = not paused
+        reason = f"acc1 paused_until={paused_until or 'indefinite'}" if paused else f"acc1 auto-reopened (paused_until={paused_until})"
+    else:
+        paused = is_sd_photo_paused(rules=rules, today_iso=today_vn)
+        should_run = not paused
+        reason = f"sd_photo paused (paused_until={paused_until}, sd_photo_paused_until={sd_until})" if paused else f"sd_photo active (sd_photo_paused_until={sd_until})"
+
+    val = "true" if should_run else "false"
+    print(f"[OPS_GATE] gate={args.gate} vn_date={today_vn} should_run={val} ({reason})")
+    out_path = args.github_output.strip() or os.environ.get("GITHUB_OUTPUT", "").strip()
+    if out_path:
+        with open(out_path, "a", encoding="utf-8") as fh:
+            fh.write(f"should_run={val}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_run_gate_cli())

@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from composio_auth import get_posted_log_path, load_all_posted_reels, resolve_composio_key, resolve_live_page_id
-from ops_rules import get_comment_paused_account_groups, get_paused_account_groups, load_ops_rules
+from ops_rules import get_comment_paused_account_groups, get_paused_account_groups, load_ops_rules, should_run_in_current_slot
 
 OPS_RULES = load_ops_rules()
 
@@ -1521,9 +1521,19 @@ def _check_reach_protection(ck: str, ch: dict, live_pid: str = "", now_utc: date
     return (low_days >= consec_trigger, avg_7d, sample_n, low_days)
 
 
-def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None = None, live_pid: str = "") -> dict:
+def get_warmup_state(
+    ch: dict,
+    posted: list,
+    ck: str,
+    now_utc: datetime | None = None,
+    live_pid: str = "",
+    cluster_channels: list[str] | None = None,
+    ignore_slot_schedule: bool = False,
+) -> dict:
     """Computes daily post cap, comment delay, and outbound-link comment probability (supports ramp_schedule & legacy warmup)."""
     now_utc = now_utc or datetime.now(timezone.utc)
+    if now_utc.tzinfo is None:
+        now_utc = now_utc.replace(tzinfo=timezone.utc)
     rp = (OPS_RULES.get("facebook_reels_policy") or {}).get("reach_protection") or {}
     prot_max_daily = int(rp.get("protective_max_daily_posts", 2))
     prot_link_prob = float(rp.get("protective_link_comment_prob", 0.25))
@@ -1532,9 +1542,13 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
     ramp_schedule = ch.get("ramp_schedule")
     launch_date_str = str(ch.get("launch_date") or "").strip()
     if isinstance(ramp_schedule, list) and ramp_schedule and launch_date_str:
+        use_vn_tz = str(ch.get("ramp_timezone") or "").strip().lower() in ("asia/ho_chi_minh", "vn", "utc+7")
+        vn_tz = timezone(timedelta(hours=7))
+        now_local = now_utc.astimezone(vn_tz) if use_vn_tz else now_utc
+        today_local_str = now_local.strftime("%Y-%m-%d")
         try:
             launch_d = date.fromisoformat(launch_date_str)
-            days_since_launch = (now_utc.date() - launch_d).days
+            days_since_launch = (now_local.date() - launch_d).days
             day_index = max(1, days_since_launch + 1)
         except Exception:
             days_since_launch = 0
@@ -1544,11 +1558,27 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
             if int(st.get("min_day", 1)) <= day_index <= int(st.get("max_day", 9999)):
                 stage = st
                 break
-        today_utc_str = now_utc.strftime("%Y-%m-%d")
-        recent_today = sum(
-            1 for item in posted
-            if item.get("channel") == ck and str(item.get("posted_at") or "").startswith(today_utc_str)
-        )
+        if use_vn_tz:
+            recent_today = 0
+            for item in posted:
+                if item.get("channel") != ck:
+                    continue
+                ts_raw = str(item.get("posted_at") or "").strip()
+                if not ts_raw:
+                    continue
+                try:
+                    ts = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+                    if ts.tzinfo is None:
+                        ts = ts.replace(tzinfo=timezone.utc)
+                    if ts.astimezone(vn_tz).strftime("%Y-%m-%d") == today_local_str:
+                        recent_today += 1
+                except Exception:
+                    continue
+        else:
+            recent_today = sum(
+                1 for item in posted
+                if item.get("channel") == ck and str(item.get("posted_at") or "").startswith(today_local_str)
+            )
         max_daily = int(stage.get("max_daily_posts") or 2)
         link_prob = float(stage.get("link_comment_prob", 0.15))
         min_7d = stage.get("min_7d_avg_reach")
@@ -1570,7 +1600,9 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
                 f"[RAMP] {ck.upper()} day={day_index} stage={stage.get('stage')}: "
                 f"max_daily={max_daily}, link_prob={link_prob}"
             )
-        rp_applied = bool(rp_triggered and days_since_launch >= 7)
+        skip_rp_until = str(ch.get("skip_reach_protection_until") or "").strip()
+        rp_grace = bool(skip_rp_until and today_local_str <= skip_rp_until)
+        rp_applied = bool(rp_triggered and days_since_launch >= 7 and not rp_grace)
         if rp_applied:
             max_daily = min(max_daily, prot_max_daily)
             link_prob = min(link_prob, prot_link_prob)
@@ -1578,14 +1610,47 @@ def get_warmup_state(ch: dict, posted: list, ck: str, now_utc: datetime | None =
                 f"[REACH-PROTECTION] {ck.upper()} 7d_avg_reach={rp_avg_7d:.1f} (n={rp_n}, low_days={rp_days}) "
                 f"-> capping max_daily_posts={max_daily}, link_comment_prob={link_prob}"
             )
+        skip = recent_today >= max_daily
+        skip_reason = "daily_quota_reached" if skip else ""
+        if not skip and stage.get("random_slot_mode") is True and not ignore_slot_schedule:
+            ch_grp = str(ch.get("account_group") or "acc1").strip().lower()
+            allowed_hours = (
+                ch.get("allowed_slots_vn")
+                or ((OPS_RULES.get("clusters") or {}).get(ch_grp) or {}).get("allowed_slots_vn")
+                or [0, 5, 8, 20]
+            )
+            grp_channels = (
+                cluster_channels
+                or ((OPS_RULES.get("clusters") or {}).get(ch_grp) or {}).get("channels")
+                or [ck]
+            )
+            allowed_now, slot_info = should_run_in_current_slot(
+                ck,
+                today_local_str,
+                now_utc,
+                grp_channels,
+                [int(h) for h in allowed_hours],
+                max_daily,
+                recent_today,
+                group_key=ch_grp,
+            )
+            print(
+                f"[SLOT-PLAN] {ck.upper()} vn_date={today_local_str} slot={slot_info['slot_idx']} "
+                f"assigned={slot_info['assigned']} reason={slot_info['reason']}"
+            )
+            if not allowed_now:
+                skip = True
+                skip_reason = str(slot_info.get("reason") or "not_assigned_slot")
         return {
             "active": True,
             "ramp": True,
             "reach_protection": rp_applied,
             "day_index": day_index,
+            "stage": str(stage.get("stage") or ""),
             "max_daily_posts": max_daily,
             "recent_24h": recent_today,
-            "skip": recent_today >= max_daily,
+            "skip": skip,
+            "skip_reason": skip_reason,
             "link_comment_prob": link_prob,
             "comment_delay_min_sec": int(stage.get("comment_delay_min_sec") or 300),
             "comment_delay_max_sec": int(stage.get("comment_delay_max_sec") or 600),
@@ -1780,6 +1845,7 @@ def main():
     ap.add_argument("--page-stagger-max-sec", type=int, default=1500)
     ap.add_argument("--min-gap-hours", type=float, default=0.0)
     ap.add_argument("--schedule-delay-min", type=int, default=0, help="If > 0, publish Reels as SCHEDULED N minutes ahead (min 15 enforced)")
+    ap.add_argument("--ignore-slot-schedule", action="store_true", help="Bypass per-day random slot filtering")
     args = ap.parse_args()
 
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
@@ -1875,8 +1941,10 @@ def main():
     ch_list = order_channels_niche_first(ch_list)
     print(f"Channel allocation order (niche-first): {', '.join(c.upper() for c in ch_list)}")
     bgm_resolver = DriveBGMResolver.from_env() if not args.dry_run else DriveBGMResolver.inactive("dry_run")
+    published_or_attempted_idx = 0
     for ci, ck in enumerate(ch_list):
         ch = channels[ck]
+        ch_grp = str(ch.get("account_group") or "acc1").strip().lower()
         ch_comp_key = resolve_composio_key(ch)
         if not ch_comp_key and not args.dry_run:
             print(f"[{ck.upper()}] [AUTH ERROR] Missing secret {ch.get('composio_key_env', 'COMPOSIO_API_KEY')} for {ck}; skipping")
@@ -1885,14 +1953,23 @@ def main():
         if not live_pid and not args.dry_run:
             print(f"[{ck.upper()}] [PAGE_ID ERROR] Could not resolve live Graph API page_id for {ch.get('name', ck)}; skipping before render")
             continue
-        warmup = get_warmup_state(ch, posted, ck, live_pid=live_pid)
+        grp_channels = ((OPS_RULES.get("clusters") or {}).get(ch_grp) or {}).get("channels")
+        warmup = get_warmup_state(
+            ch,
+            posted,
+            ck,
+            live_pid=live_pid,
+            cluster_channels=grp_channels,
+            ignore_slot_schedule=(args.ignore_slot_schedule or force_acc1),
+        )
         if warmup["skip"]:
+            reason = warmup.get("skip_reason") or "daily_quota_reached"
             print(
-                f"[{ck.upper()}] [WARMUP/RAMP] Skipping {ck.upper()}: "
+                f"[{ck.upper()}] [WARMUP/RAMP] Skipping {ck.upper()} ({reason}): "
                 f"{warmup['recent_24h']}/{warmup['max_daily_posts']} posts today"
             )
             continue
-        if ci > 0 and args.page_stagger_max_sec > 0 and not args.dry_run:
+        if published_or_attempted_idx > 0 and args.page_stagger_max_sec > 0 and not args.dry_run:
             lo = min(args.page_stagger_min_sec, args.page_stagger_max_sec)
             st_s = random.randint(max(0, lo), args.page_stagger_max_sec)
             print(f"Staggering next page by {st_s}s (~{st_s/60:.1f}m)...")
@@ -1903,6 +1980,7 @@ def main():
                 if rem_sleep <= 0:
                     break
                 time.sleep(min(20.0, rem_sleep))
+        published_or_attempted_idx += 1
         try:
             live_feed_texts = (
                 fetch_recent_page_feed_texts(ch_comp_key, live_pid, limit=15)

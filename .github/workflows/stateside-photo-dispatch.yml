@@ -1,11 +1,11 @@
 name: Stateside Dispatch — Isolated Photo Pipeline
 
 on:
-  # schedule: disabled — acc1 paused until 2027-01-12 (Meta 30-day restriction)
+  # schedule: disabled — acc1 photo dispatch paused until 2027-01-24 (auto-reopen 2027-01-25 VN full stage)
   workflow_dispatch:
     inputs:
       force_acc1:
-        description: "Override acc1 pause guard (paused until 2027-01-12)"
+        description: "Override acc1 pause guard (paused until 2027-01-24)"
         required: false
         default: false
         type: boolean
@@ -39,17 +39,24 @@ permissions:
 
 jobs:
   stateside-photo-dispatch:
-    if: ${{ inputs.force_acc1 == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+      - name: Check Stateside Dispatch photo auto-reopen gate (VN date)
+        id: sd_gate
+        env:
+          FORCE_ACC1: ${{ inputs.force_acc1 == true && 'true' || '' }}
+        run: python3 scripts/ops_rules.py --gate sd_photo
       - uses: actions/setup-python@v5
+        if: steps.sd_gate.outputs.should_run == 'true'
         with:
           python-version: "3.11"
       - name: Install Pillow for Infographic/Checklist cards
+        if: steps.sd_gate.outputs.should_run == 'true'
         run: pip install pillow
       - name: Run Stateside Dispatch photo pipeline
+        if: steps.sd_gate.outputs.should_run == 'true'
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           FORCE_ACC1: ${{ inputs.force_acc1 == true && 'true' || '' }}
@@ -69,7 +76,7 @@ jobs:
           fi
           python3 scripts/post_stateside_photo.py "${ARGS[@]}"
       - name: Commit updated Stateside Dispatch state
-        if: always() && inputs.dry_run != true
+        if: always() && inputs.dry_run != true && steps.sd_gate.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

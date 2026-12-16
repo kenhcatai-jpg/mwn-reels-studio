@@ -19,6 +19,18 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:
+    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups
+except Exception:
+    try:
+        from scripts.ops_rules import get_comment_paused_account_groups, get_paused_account_groups
+    except Exception:
+        def get_paused_account_groups(rules=None, today_iso=None):
+            return set()
+
+        def get_comment_paused_account_groups(rules=None, today_iso=None):
+            return set()
+
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_URL = "https://mwnwire.live"
 VN_TZ = timezone(timedelta(hours=7))
@@ -361,14 +373,10 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
     if ops_path.exists():
         try:
             ops_data = json.loads(ops_path.read_text(encoding="utf-8"))
-            for grp, gcfg in (ops_data.get("clusters") or {}).items():
-                if not isinstance(gcfg, dict):
-                    continue
-                if str(gcfg.get("status") or "").lower() == "paused":
-                    paused_groups.add(str(grp).lower())
-                    comment_paused_groups.add(str(grp).lower())
-                elif gcfg.get("comments_paused"):
-                    comment_paused_groups.add(str(grp).lower())
+            if isinstance(ops_data, dict):
+                today_vn_iso = now_utc.astimezone(VN_TZ).strftime("%Y-%m-%d")
+                paused_groups = get_paused_account_groups(rules=ops_data, today_iso=today_vn_iso)
+                comment_paused_groups = get_comment_paused_account_groups(rules=ops_data, today_iso=today_vn_iso)
         except Exception:
             pass
 

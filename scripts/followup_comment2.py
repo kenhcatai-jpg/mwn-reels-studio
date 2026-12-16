@@ -375,18 +375,20 @@ def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc
             day_num = max(1, (today_vn_dt - launch_dt).days + 1)
         except Exception:
             return False
-        if day_num <= 7:
-            return True
         for stage_cfg in ramp:
             if not isinstance(stage_cfg, dict):
                 continue
             lo = int(stage_cfg.get("min_day") or 1)
             hi = int(stage_cfg.get("max_day") or 9999)
             if lo <= day_num <= hi:
+                if stage_cfg.get("allow_c2_during_stage") is True:
+                    return False
+                if day_num <= 7:
+                    return True
                 stage_name = str(stage_cfg.get("stage") or "").strip().lower()
                 link_prob = float(stage_cfg.get("link_comment_prob") or 0.0)
                 return stage_name == "warmup_d1_7" or link_prob <= 0.15
-        return False
+        return day_num <= 7
     if ramp:
         return False
     today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")

@@ -21,7 +21,47 @@
       "highlight": "#FDE047",
       "sub_bg": "#090E1A",
       "sub_accent": "#38BDF8"
-    }
+    },
+    "launch_date": "2027-01-15",
+    "ramp_timezone": "Asia/Ho_Chi_Minh",
+    "allowed_slots_vn": [0, 5, 8, 20],
+    "skip_reach_protection_until": "2027-02-05",
+    "link_comment_prob": 1.0,
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 5,
+        "max_daily_posts": 1,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": true,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_d1_5"
+      },
+      {
+        "min_day": 6,
+        "max_day": 10,
+        "max_daily_posts": 2,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": true,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_d6_10"
+      },
+      {
+        "min_day": 11,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_full_d11_plus"
+      }
+    ]
   },
   "atw": {
     "enabled": true,
@@ -49,7 +89,47 @@
       "sub_bg": "#040914",
       "sub_accent": "#22D3EE"
     },
-    "niche_rule": "ONLY AI, semiconductors/chips, Big Tech (Nvidia, OpenAI, Anthropic, Apple, Google, Meta, Microsoft, Tesla), data centers, cybersecurity, robotics, or how major tech shifts impact U.S. jobs and consumer costs. STRICTLY REJECT sports, celebrity gossip, or non-tech politics."
+    "niche_rule": "ONLY AI, semiconductors/chips, Big Tech (Nvidia, OpenAI, Anthropic, Apple, Google, Meta, Microsoft, Tesla), data centers, cybersecurity, robotics, or how major tech shifts impact U.S. jobs and consumer costs. STRICTLY REJECT sports, celebrity gossip, or non-tech politics.",
+    "launch_date": "2027-01-15",
+    "ramp_timezone": "Asia/Ho_Chi_Minh",
+    "allowed_slots_vn": [0, 5, 8, 20],
+    "skip_reach_protection_until": "2027-02-05",
+    "link_comment_prob": 1.0,
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 5,
+        "max_daily_posts": 1,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": true,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_d1_5"
+      },
+      {
+        "min_day": 6,
+        "max_day": 10,
+        "max_daily_posts": 2,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": true,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_d6_10"
+      },
+      {
+        "min_day": 11,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_full_d11_plus"
+      }
+    ]
   },
   "msp": {
     "enabled": true,
@@ -89,9 +169,48 @@
       "sub_accent": "#34D399"
     },
     "niche_rule": "ONLY U.S. & global economy, Wall Street/markets, Federal Reserve & interest rates, inflation, grocery/gas/consumer prices, jobs & layoffs, housing/mortgages, tariffs & trade, energy/oil prices, corporate earnings, taxes, or personal finance shifts that directly impact American wallets, paychecks, and cost of living. STRICTLY REJECT sports, celebrity gossip, pure weather/grid outages (covered by Stormline Ready / Stateside Dispatch), pure AI/gadget reviews without financial or market stakes (covered by ATW), or graphic crime/war casualties.",
-    "link_comment_prob": 0.5,
+    "link_comment_prob": 1.0,
     "comment_delay_min_sec": 180,
-    "comment_delay_max_sec": 900
+    "comment_delay_max_sec": 900,
+    "launch_date": "2027-01-15",
+    "ramp_timezone": "Asia/Ho_Chi_Minh",
+    "allowed_slots_vn": [0, 5, 8, 20],
+    "skip_reach_protection_until": "2027-02-05",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 5,
+        "max_daily_posts": 1,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": true,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_d1_5"
+      },
+      {
+        "min_day": 6,
+        "max_day": 10,
+        "max_daily_posts": 2,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": true,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_d6_10"
+      },
+      {
+        "min_day": 11,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_full_d11_plus"
+      }
+    ]
   },
   "sd": {
     "enabled": true,
@@ -122,12 +241,52 @@
       "sub_accent": "#34D399"
     },
     "niche_rule": "ONLY U.S. or North America extreme weather (storms, hurricanes, tornadoes, blizzards, floods, heatwaves, wildfires), power outages and grid reliability (ERCOT, PJM, power lines, transformers), electric/utility bill spikes and electric rate changes by state, emergency alerts (FEMA, NWS, NOAA, evacuations), family safety, water/food/heating disruptions, or practical household survival and readiness. STRICTLY REJECT foreign local disasters without U.S. impact, partisan politics, elections, sports, celebrity gossip, or graphic crime/war casualties.",
-    "warmup_until": "2026-12-31",
+    "warmup_until": "",
     "warmup_max_daily_posts": 3,
     "warmup_no_link_until": "",
-    "warmup_link_comment_prob": 0.3,
+    "warmup_link_comment_prob": 1.0,
+    "link_comment_prob": 1.0,
     "comment_delay_min_sec": 300,
-    "comment_delay_max_sec": 600
+    "comment_delay_max_sec": 600,
+    "launch_date": "2027-01-15",
+    "ramp_timezone": "Asia/Ho_Chi_Minh",
+    "allowed_slots_vn": [0, 5, 8, 20],
+    "skip_reach_protection_until": "2027-02-05",
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 5,
+        "max_daily_posts": 1,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": true,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_d1_5"
+      },
+      {
+        "min_day": 6,
+        "max_day": 10,
+        "max_daily_posts": 2,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": true,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_d6_10"
+      },
+      {
+        "min_day": 11,
+        "max_day": 9999,
+        "max_daily_posts": 4,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": true,
+        "stage": "reopen_full_d11_plus"
+      }
+    ]
   },
   "am": {
     "enabled": true,

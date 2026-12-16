@@ -24,7 +24,7 @@ from pathlib import Path
 
 from composio_auth import resolve_composio_key, resolve_live_page_id
 try:
-    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups
+    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups, is_sd_photo_paused
 except Exception as _ops_exc:
     print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
 
@@ -33,6 +33,9 @@ except Exception as _ops_exc:
 
     def get_comment_paused_account_groups(*args, **kwargs):
         return {"acc1"}
+
+    def is_sd_photo_paused(*args, **kwargs):
+        return True
 
 try:
     from PIL import Image, ImageDraw, ImageFont
@@ -1221,11 +1224,14 @@ def main() -> int:
     if sd_group in get_paused_account_groups() and not (sd_group == "acc1" and force_acc1):
         print(f"[OPS_RULES] Account group '{sd_group}' (sd) is paused in ops_rules.json — skipping Stateside Dispatch.")
         return 0
+    if sd_group == "acc1" and is_sd_photo_paused() and not force_acc1:
+        print("[OPS_RULES] Stateside Dispatch photo pipeline paused during acc1 reopen ramp (until sd_photo_paused_until) — skipping.")
+        return 0
     comments_paused = (sd_group in get_comment_paused_account_groups()) and not (sd_group == "acc1" and force_acc1)
 
     default_delay_min = int(sd_cfg.get("comment_delay_min_sec") or 300)
     default_delay_max = int(sd_cfg.get("comment_delay_max_sec") or 600)
-    sd_link_prob = float(sd_cfg.get("warmup_link_comment_prob", 0.30))
+    sd_link_prob = float(sd_cfg.get("link_comment_prob", sd_cfg.get("warmup_link_comment_prob", 0.30)))
 
     parser = argparse.ArgumentParser(description="Stateside Dispatch isolated photo pipeline")
     parser.add_argument("--dry-run", action="store_true", help="Verify connection, day plan, and article selection without posting")

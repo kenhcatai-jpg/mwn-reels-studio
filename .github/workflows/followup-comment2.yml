@@ -1,11 +1,11 @@
 name: Selective 6-12h Follow-up Comment #2 (FB)
 
 on:
-  # schedule: disabled — acc1 paused until 2027-01-12 (Meta 30-day restriction)
+  # schedule: disabled — acc1 cooldown until 2027-01-14 (auto-reopen 2027-01-15 VN)
   workflow_dispatch:
     inputs:
       force_acc1:
-        description: "Override acc1 pause guard (paused until 2027-01-12)"
+        description: "Override acc1 pause guard (paused until 2027-01-14)"
         required: false
         default: false
         type: boolean
