@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -308,13 +309,13 @@ def cleanup_ig_covers(root: Path, max_age_days: int, dry_run: bool) -> str:
                     for it in items:
                         if not isinstance(it, dict):
                             continue
-                        dt = _parse_ts(it.get(ts_key))
-                        if not dt:
+                        ts = parse_record_timestamp(it, ts_keys=(ts_key,))
+                        if ts is None:
                             continue
                         for k in ("ig_thumbnail_used", "cover_url"):
                             v = str(it.get(k) or "").strip()
                             if v:
-                                known_ts[Path(v.split("?")[0]).name.lower()] = dt.timestamp()
+                                known_ts[Path(v.split("?")[0]).name.lower()] = ts
             except Exception:
                 pass
 
