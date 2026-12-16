@@ -23,11 +23,12 @@ on:
         default: both
         required: false
       privacy_status:
-        description: "YouTube privacy status (public for scheduled cron, unlisted for manual review)"
+        description: "YouTube privacy status (public for scheduled cron, unlisted/private for manual review)"
         type: choice
         options:
           - public
           - unlisted
+          - private
         default: public
         required: false
       format_filter:
@@ -63,7 +64,6 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           GDRIVE_COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           YOUTUBE_COMPOSIO_API_KEY: ${{ secrets.YOUTUBE_COMPOSIO_API_KEY }}
@@ -95,7 +95,7 @@ jobs:
           fi
           python3 scripts/youtube_queue_publisher.py "${ARGS[@]}"
       - name: Commit updated episode & posted reels logs
-        if: always()
+        if: always() && inputs.dry_run != true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

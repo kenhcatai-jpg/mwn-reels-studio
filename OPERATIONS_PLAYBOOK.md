@@ -14,7 +14,7 @@
   - **Newsletter / Retention**: Beehiiv email capture + welcome sequence.
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
 - **Distribution Channels**:
-  - **Facebook Reels & Photo Posts**: 13 Fanpages across 3 independent brand groups (`acc1`: `mwn, atw, msp, sd` — **currently `paused_until: 2027-01-12`** for scheduled cooldown; `acc2`: `am, sr, ed, fw` active, `mwnd` disabled pending new video source; `acc3`: `ss, cc, hg, pc` active).
+  - **Facebook Reels & Photo Posts**: 13 Fanpages across 3 independent brand groups (`acc1`: `mwn, atw, msp, sd` — **currently `paused_until: 2027-01-12`** for scheduled cooldown; `acc2`: `am, sr, ed, fw` active, `mwnd` active via `youtube_shorts_queue` dual-publish from `MWN_YouTube_Queue`; `acc3`: `ss, cc, hg, pc` active).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts; 70% Weather/Grid/Incidents + 30% US Breaking/Policy & Tech/Economy; 50-track `BGM_Library` on Drive).
   - **Bluesky**: `@mwnwire.live` (`data/bsky_strategy.json`).
 
@@ -31,7 +31,7 @@
 | `am` | Atlas Macro | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `bf_emma` | `AM` | Global macro, geopolitics, tariffs, energy chokepoints |
 | `sr` | Stormline Ready | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `am_fenrir` | `SR` | U.S. severe weather, storm tracks, grid & home readiness |
 | `ed` | Everyday Dollar | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `af_sarah` | `ED` | U.S. household cost of living, bills, taxes, mortgages, recalls |
-| `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `disabled` (pending new video source) | `MWN DISPATCH` | Page connection preserved (`1655842717605731`); legacy Graphic Novel Drive queue removed 2026-12-16 |
+| `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `MWN DISPATCH` | Page `1655842717605731` active via `youtube_shorts_queue` (`MWN_YouTube_Queue` 9:16 Shorts dual-publish with `@mwnwire`, 3x/day via external cron `9037938`) |
 | `fw` | Folded World | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `FOLDED WORLD` | Handcrafted 2.5D papercraft 60s US politics, tech & economy explainers |
 | `ss` | Silicon Shift | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_michael` | `TECH SHIFT` | AI, semiconductors, cybersecurity & Big Tech impact |
 | `cc` | Clear Cents Daily | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `af_nicole` | `MONEY BRIEF` | U.S. prices, bills, rates, housing & household finance |

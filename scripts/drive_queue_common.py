@@ -54,7 +54,7 @@ def composio_mcp_call(
     comp_key: str,
     tool_name: str,
     arguments: dict[str, Any],
-    timeout: int = 60,
+    timeout: int = 120,
 ) -> dict[str, Any]:
     payload = {
         "jsonrpc": "2.0",
@@ -247,6 +247,7 @@ def scan_ready_episodes(
     session: requests.Session,
     drive_auth: dict[str, str],
     queue_folder_id: str,
+    ignored_names: set[str] | None = None,
 ) -> tuple[list[tuple[dict[str, Any], list[dict[str, Any]]]], list[str]]:
     children = drive_list_files(
         session,
@@ -254,9 +255,12 @@ def scan_ready_episodes(
         q=f"'{queue_folder_id}' in parents and trashed = false",
         order_by="createdTime asc",
     )
+    ignored_lower = {
+        name.lower() for name in (ignored_names if ignored_names is not None else IGNORED_QUEUE_NAMES)
+    }
     subfolders = [
         item for item in children
-        if item.get("name", "").lower() not in IGNORED_QUEUE_NAMES
+        if item.get("name", "").lower() not in ignored_lower
         and item.get("mimeType") == "application/vnd.google-apps.folder"
     ]
     subfolders.sort(key=lambda x: (x.get("createdTime") or "", x.get("name") or ""))
