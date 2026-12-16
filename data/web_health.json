@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-16T23:29:04+07:00",
+  "updated_at": "2026-12-17T00:11:28+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 129,
+    "ttfb_ms": 75,
     "seo_score": 100,
     "published_articles": 419,
     "sitemap_urls": 362,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 129
+        "ms": 75
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 278,
+        "ms": 66,
         "detail": "362 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 122
+        "ms": 61
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 71,
+        "ms": 61,
         "detail": "20 mục"
       },
       {
@@ -153,6 +153,14 @@
       "date": "2026-12-16",
       "status_code": 200,
       "ttfb_ms": 129,
+      "seo_score": 100,
+      "published_articles": 419,
+      "sitemap_urls": 362
+    },
+    {
+      "date": "2026-12-17",
+      "status_code": 200,
+      "ttfb_ms": 75,
       "seo_score": 100,
       "published_articles": 419,
       "sitemap_urls": 362
@@ -927,30 +935,30 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-16T23:29:22+07:00",
+    "updated_at": "2026-12-17T00:11:43+07:00",
     "summary": {
-      "total_views": 310,
-      "total_sessions": 277,
-      "total_engaged_sessions": 109,
-      "avg_session_duration_sec": 28.49,
-      "scroll_events": 108,
+      "total_views": 286,
+      "total_sessions": 253,
+      "total_engaged_sessions": 104,
+      "avg_session_duration_sec": 30.3,
+      "scroll_events": 104,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
-      "pwa_install_clicks": 4,
+      "pwa_install_clicks": 2,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 25,
-      "quick_bounce_pages": 2
+      "deep_read_pages": 24,
+      "quick_bounce_pages": 1
     },
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 48,
-        "sessions": 46,
-        "engaged_sessions": 32,
-        "average_session_duration": 72.32,
-        "scroll_events": 35,
+        "screen_page_views": 46,
+        "sessions": 44,
+        "engaged_sessions": 31,
+        "average_session_duration": 74.9,
+        "scroll_events": 34,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 4,
@@ -959,10 +967,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 69,
-        "sessions": 55,
-        "engaged_sessions": 9,
-        "average_session_duration": 26.6,
+        "screen_page_views": 64,
+        "sessions": 50,
+        "engaged_sessions": 8,
+        "average_session_duration": 28.82,
         "scroll_events": 5,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -994,19 +1002,6 @@
         "elesurvivor_clicks": 0,
         "lead_events": 0,
         "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-        "screen_page_views": 3,
-        "sessions": 3,
-        "engaged_sessions": 3,
-        "average_session_duration": 58.01,
-        "scroll_events": 3,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 2,
         "pwa_app_installed": 0
       },
       {
@@ -1073,14 +1068,27 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 2,
+        "average_session_duration": 29.65,
+        "scroll_events": 2,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 14,
+        "sessions": 13,
         "engaged_sessions": 5,
-        "avg_duration_sec": 9.85,
-        "event_count": 57,
+        "avg_duration_sec": 10.61,
+        "event_count": 54,
         "conversions": 0,
         "custom_conversions": 2,
         "elesurvivor_clicks": 0,
@@ -1089,10 +1097,10 @@
         "alerts_state_changes": 0
       },
       "fb_atw": {
-        "sessions": 14,
+        "sessions": 12,
         "engaged_sessions": 6,
-        "avg_duration_sec": 12.09,
-        "event_count": 58,
+        "avg_duration_sec": 14.11,
+        "event_count": 52,
         "conversions": 0,
         "custom_conversions": 2,
         "elesurvivor_clicks": 0,
@@ -1296,17 +1304,17 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 54,
-        "engaged_sessions": 13
-      },
-      {
-        "state": "North Carolina",
-        "sessions": 23,
+        "sessions": 44,
         "engaged_sessions": 12
       },
       {
+        "state": "North Carolina",
+        "sessions": 20,
+        "engaged_sessions": 11
+      },
+      {
         "state": "Texas",
-        "sessions": 16,
+        "sessions": 15,
         "engaged_sessions": 4
       },
       {
@@ -1316,7 +1324,7 @@
       },
       {
         "state": "Iowa",
-        "sessions": 11,
+        "sessions": 10,
         "engaged_sessions": 1
       },
       {
@@ -1350,11 +1358,6 @@
         "engaged_sessions": 2
       },
       {
-        "state": "Colorado",
-        "sessions": 4,
-        "engaged_sessions": 1
-      },
-      {
         "state": "Nebraska",
         "sessions": 3,
         "engaged_sessions": 2
@@ -1365,27 +1368,22 @@
         "engaged_sessions": 1
       },
       {
-        "state": "District of Columbia",
+        "state": "Maryland",
+        "sessions": 2,
+        "engaged_sessions": 2
+      },
+      {
+        "state": "New Jersey",
         "sessions": 2,
         "engaged_sessions": 2
       }
     ],
     "pwa_metrics": {
-      "install_clicks": 4,
+      "install_clicks": 2,
       "app_installed": 0,
       "return_sessions": 0,
       "standalone_opens": 0,
       "top_articles": [
-        {
-          "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-          "slug": "fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b",
-          "title": "Fallen Pearl Harbor sailor finally identified and returned home, now buried with his parents",
-          "category": "US & Canada",
-          "desk": "MWN Washington & National Desk",
-          "install_clicks": 2,
-          "app_installed": 0,
-          "url": "https://mwnwire.live/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html"
-        },
         {
           "page_path": "/alerts.html",
           "slug": "",
@@ -1413,11 +1411,6 @@
           "app_installed": 0,
           "articles": 1
         },
-        "US & Canada": {
-          "install_clicks": 2,
-          "app_installed": 0,
-          "articles": 1
-        },
         "General": {
           "install_clicks": 1,
           "app_installed": 0,
@@ -1429,11 +1422,6 @@
           "install_clicks": 2,
           "app_installed": 0,
           "articles": 2
-        },
-        "MWN Washington & National Desk": {
-          "install_clicks": 2,
-          "app_installed": 0,
-          "articles": 1
         }
       }
     }
