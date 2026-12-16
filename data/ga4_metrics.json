@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-16T22:11:44+07:00",
+  "updated_at": "2026-12-16T23:29:22+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 309,
-    "total_sessions": 276,
+    "total_views": 310,
+    "total_sessions": 277,
     "total_engaged_sessions": 109,
-    "avg_session_duration_sec": 28.59,
+    "avg_session_duration_sec": 28.49,
     "scroll_events": 108,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 68,
-      "sessions": 54,
+      "screen_page_views": 69,
+      "sessions": 55,
       "engaged_sessions": 9,
-      "average_session_duration": 27.09,
+      "average_session_duration": 26.6,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1524,10 +1524,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 79,
+      "sessions": 80,
       "engaged_sessions": 20,
-      "avg_duration_sec": 36.49,
-      "event_count": 390,
+      "avg_duration_sec": 36.04,
+      "event_count": 393,
       "conversions": 0
     },
     {
@@ -1703,12 +1703,12 @@
       "engaged_sessions": 5
     },
     {
-      "state": "Alabama",
-      "sessions": 6,
+      "state": "Illinois",
+      "sessions": 7,
       "engaged_sessions": 1
     },
     {
-      "state": "Illinois",
+      "state": "Alabama",
       "sessions": 6,
       "engaged_sessions": 1
     },

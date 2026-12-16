@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T15:17:30+07:00",
+  "updated_at": "2026-12-16T23:17:19+07:00",
   "baseline_date": "2026-12-16",
   "pages": {
     "1531460410046280": {
@@ -2132,6 +2132,18 @@
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-15"
+        },
+        "1523656500824745_122111091903566276": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
+        },
+        "1523656500824745_122111017641566276": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
@@ -2143,15 +2155,15 @@
           "last_seen": "2026-12-16"
         },
         "1523656500824745_122108752965566276": {
-          "reach": 275,
-          "views": 295,
+          "reach": 278,
+          "views": 298,
           "engagement": 0,
           "created_date": "2026-12-11",
           "last_seen": "2026-12-16"
         },
         "1523656500824745_122108551461566276": {
-          "reach": 203,
-          "views": 227,
+          "reach": 204,
+          "views": 228,
           "engagement": 0,
           "created_date": "2026-12-10",
           "last_seen": "2026-12-16"
@@ -2311,15 +2323,15 @@
           "last_seen": "2026-12-16"
         },
         "1523656500824745_122110245789566276": {
-          "reach": 309,
-          "views": 359,
+          "reach": 310,
+          "views": 360,
           "engagement": 0,
           "created_date": "2026-12-14",
           "last_seen": "2026-12-16"
         },
         "1523656500824745_122110345209566276": {
           "reach": 212,
-          "views": 228,
+          "views": 229,
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-16"
@@ -2333,9 +2345,23 @@
         },
         "1523656500824745_122110618845566276": {
           "reach": 192,
-          "views": 207,
+          "views": 208,
           "engagement": 0,
           "created_date": "2026-12-15",
+          "last_seen": "2026-12-16"
+        },
+        "1523656500824745_122111091903566276": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1523656500824745_122111017641566276": {
+          "reach": 213,
+          "views": 227,
+          "engagement": 0,
+          "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
         }
       }
@@ -2546,6 +2572,18 @@
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-15"
+        },
+        "1515558098297111_122112616077567680": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
+        },
+        "1515558098297111_122112514407567680": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
@@ -2739,17 +2777,31 @@
           "last_seen": "2026-12-16"
         },
         "1515558098297111_122111825835567680": {
-          "reach": 238,
+          "reach": 239,
           "views": 264,
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-16"
         },
         "1515558098297111_122112072333567680": {
-          "reach": 38,
-          "views": 39,
+          "reach": 39,
+          "views": 40,
           "engagement": 0,
           "created_date": "2026-12-15",
+          "last_seen": "2026-12-16"
+        },
+        "1515558098297111_122112616077567680": {
+          "reach": 2,
+          "views": 2,
+          "engagement": 0,
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1515558098297111_122112514407567680": {
+          "reach": 28,
+          "views": 33,
+          "engagement": 0,
+          "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
         }
       }
@@ -2967,6 +3019,18 @@
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-15"
+        },
+        "1514664931722380_122115064047555376": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
+        },
+        "1514664931722380_122114997705555376": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
@@ -3178,6 +3242,20 @@
           "views": 1,
           "engagement": 0,
           "created_date": "2026-12-15",
+          "last_seen": "2026-12-16"
+        },
+        "1514664931722380_122115064047555376": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1514664931722380_122114997705555376": {
+          "reach": 25,
+          "views": 25,
+          "engagement": 0,
+          "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
         }
       }
@@ -3407,6 +3485,12 @@
           "views": 0,
           "engagement": 0,
           "created_date": "2026-12-16"
+        },
+        "1655842717605731_122111148057567256": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
@@ -3432,8 +3516,8 @@
           "last_seen": "2026-12-16"
         },
         "1655842717605731_122109537375567256": {
-          "reach": 55,
-          "views": 63,
+          "reach": 56,
+          "views": 64,
           "engagement": 0,
           "created_date": "2026-12-12",
           "last_seen": "2026-12-16"
@@ -3481,8 +3565,8 @@
           "last_seen": "2026-12-16"
         },
         "1655842717605731_122106662187567256": {
-          "reach": 15,
-          "views": 18,
+          "reach": 16,
+          "views": 20,
           "engagement": 0,
           "created_date": "2026-12-08",
           "last_seen": "2026-12-16"
@@ -3558,8 +3642,8 @@
           "last_seen": "2026-12-15"
         },
         "1655842717605731_122109735957567256": {
-          "reach": 9,
-          "views": 14,
+          "reach": 10,
+          "views": 15,
           "engagement": 0,
           "created_date": "2026-12-13",
           "last_seen": "2026-12-16"
@@ -3621,15 +3705,22 @@
           "last_seen": "2026-12-16"
         },
         "1655842717605731_122110880391567256": {
-          "reach": 12,
-          "views": 14,
+          "reach": 13,
+          "views": 15,
           "engagement": 0,
           "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
         },
         "1655842717605731_122110908573567256": {
-          "reach": 54,
-          "views": 58,
+          "reach": 87,
+          "views": 99,
+          "engagement": 0,
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1655842717605731_122111148057567256": {
+          "reach": 1,
+          "views": 4,
           "engagement": 0,
           "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
@@ -3702,6 +3793,18 @@
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-15"
+        },
+        "1438934415976685_122115301359556351": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
+        },
+        "1438934415976685_122115254511556351": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
@@ -3755,17 +3858,31 @@
           "last_seen": "2026-12-16"
         },
         "1438934415976685_122114777943556351": {
-          "reach": 157,
-          "views": 172,
+          "reach": 158,
+          "views": 174,
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-16"
         },
         "1438934415976685_122114951817556351": {
-          "reach": 13,
-          "views": 13,
+          "reach": 16,
+          "views": 16,
           "engagement": 0,
           "created_date": "2026-12-15",
+          "last_seen": "2026-12-16"
+        },
+        "1438934415976685_122115301359556351": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1438934415976685_122115254511556351": {
+          "reach": 1,
+          "views": 1,
+          "engagement": 0,
+          "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
         }
       }
@@ -3836,26 +3953,38 @@
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-15"
+        },
+        "1392553343951123_122116605705557775": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
+        },
+        "1392553343951123_122116527129557775": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
         "1392553343951123_122114777187557775": {
-          "reach": 210,
-          "views": 223,
+          "reach": 211,
+          "views": 224,
           "engagement": 0,
           "created_date": "2026-12-13",
           "last_seen": "2026-12-16"
         },
         "1392553343951123_2133158440655129": {
-          "reach": 1,
-          "views": 2,
+          "reach": 2,
+          "views": 3,
           "engagement": 0,
           "created_date": "2026-12-13",
           "last_seen": "2026-12-16"
         },
         "1392553343951123_122114765595557775": {
-          "reach": 1,
-          "views": 1,
+          "reach": 2,
+          "views": 2,
           "engagement": 0,
           "created_date": "2026-12-13",
           "last_seen": "2026-12-16"
@@ -3896,10 +4025,24 @@
           "last_seen": "2026-12-16"
         },
         "1392553343951123_122116005765557775": {
+          "reach": 1,
+          "views": 1,
+          "engagement": 0,
+          "created_date": "2026-12-15",
+          "last_seen": "2026-12-16"
+        },
+        "1392553343951123_122116605705557775": {
           "reach": 0,
           "views": 0,
           "engagement": 0,
-          "created_date": "2026-12-15",
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1392553343951123_122116527129557775": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
         }
       }
@@ -3970,6 +4113,18 @@
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-15"
+        },
+        "1452019097996971_122114677269557982": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
+        },
+        "1452019097996971_122114610999557982": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
@@ -3982,7 +4137,7 @@
         },
         "1452019097996971_2277204189517764": {
           "reach": 1,
-          "views": 1,
+          "views": 2,
           "engagement": 0,
           "created_date": "2026-12-13",
           "last_seen": "2026-12-16"
@@ -4030,10 +4185,24 @@
           "last_seen": "2026-12-16"
         },
         "1452019097996971_122114275353557982": {
-          "reach": 164,
-          "views": 170,
+          "reach": 165,
+          "views": 171,
           "engagement": 0,
           "created_date": "2026-12-15",
+          "last_seen": "2026-12-16"
+        },
+        "1452019097996971_122114677269557982": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1452019097996971_122114610999557982": {
+          "reach": 1,
+          "views": 1,
+          "engagement": 0,
+          "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
         }
       }
@@ -4104,6 +4273,18 @@
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-15"
+        },
+        "1530560513468874_122110569357569613": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
+        },
+        "1530560513468874_122110506849569613": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
@@ -4157,8 +4338,8 @@
           "last_seen": "2026-12-16"
         },
         "1530560513468874_122109800853569613": {
-          "reach": 155,
-          "views": 169,
+          "reach": 157,
+          "views": 171,
           "engagement": 2,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-16"
@@ -4168,6 +4349,20 @@
           "views": 21,
           "engagement": 0,
           "created_date": "2026-12-15",
+          "last_seen": "2026-12-16"
+        },
+        "1530560513468874_122110569357569613": {
+          "reach": 1,
+          "views": 1,
+          "engagement": 0,
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1530560513468874_122110506849569613": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16",
           "last_seen": "2026-12-16"
         }
       }
@@ -4237,6 +4432,12 @@
           "views": 0,
           "engagement": 0,
           "created_date": "2026-12-16"
+        },
+        "1509029975620907_122114781135562600": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "created_date": "2026-12-16"
         }
       },
       "latest_lifetime": {
@@ -4276,29 +4477,36 @@
           "last_seen": "2026-12-16"
         },
         "1509029975620907_122113935801562600": {
-          "reach": 15,
-          "views": 29,
+          "reach": 16,
+          "views": 30,
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-16"
         },
         "1509029975620907_122114119593562600": {
-          "reach": 248,
-          "views": 276,
+          "reach": 249,
+          "views": 277,
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-16"
         },
         "1509029975620907_122114346009562600": {
-          "reach": 306,
-          "views": 356,
+          "reach": 308,
+          "views": 360,
           "engagement": 0,
           "created_date": "2026-12-15",
           "last_seen": "2026-12-16"
         },
         "1509029975620907_122114509365562600": {
           "reach": 6,
-          "views": 6,
+          "views": 7,
+          "engagement": 0,
+          "created_date": "2026-12-16",
+          "last_seen": "2026-12-16"
+        },
+        "1509029975620907_122114781135562600": {
+          "reach": 0,
+          "views": 0,
           "engagement": 0,
           "created_date": "2026-12-16",
           "last_seen": "2026-12-16"

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T15:32:06+07:00",
+  "updated_at": "2026-12-16T23:29:27+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,8 +11,8 @@
       "start_date": "2026-12-09",
       "end_date": "2026-12-16",
       "clicks": 38,
-      "impressions": 1347,
-      "ctr": 2.82,
+      "impressions": 1373,
+      "ctr": 2.77,
       "position": 12.1,
       "top_queries": [
         {
@@ -142,6 +142,13 @@
           "position": 66.0
         },
         {
+          "query": "eastern washington emergency alerts today northern idaho active emergency updates spokane va facility operational status",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 3.0
+        },
+        {
           "query": "ecc 2028",
           "clicks": 0,
           "impressions": 1,
@@ -226,11 +233,18 @@
           "position": 4.0
         },
         {
-          "query": "geothermal+liabilities",
+          "query": "geothermal technical due diligence",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 2.0
+          "position": 4.0
+        },
+        {
+          "query": "geothermal+liabilities",
+          "clicks": 0,
+          "impressions": 2,
+          "ctr": 0.0,
+          "position": 4.5
         },
         {
           "query": "geothermal+mortgage",
@@ -700,20 +714,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 92.0
-        },
-        {
-          "query": "sap r3 support end date",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 79.0
-        },
-        {
-          "query": "senator hawley introduces a data center moratorium bill, the first from a republican | techcrunch",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 5.0
         }
       ],
       "top_pages": [
@@ -721,17 +721,17 @@
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "clicks": 26,
-          "impressions": 389,
-          "ctr": 6.68,
+          "impressions": 394,
+          "ctr": 6.6,
           "position": 4.9
         },
         {
           "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "clicks": 2,
-          "impressions": 21,
-          "ctr": 9.52,
-          "position": 6.7
+          "impressions": 23,
+          "ctr": 8.7,
+          "position": 6.6
         },
         {
           "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
@@ -745,9 +745,9 @@
           "page": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "clicks": 2,
-          "impressions": 77,
-          "ctr": 2.6,
-          "position": 6.9
+          "impressions": 78,
+          "ctr": 2.56,
+          "position": 6.8
         },
         {
           "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
@@ -761,9 +761,9 @@
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
-          "impressions": 68,
-          "ctr": 1.47,
-          "position": 9.6
+          "impressions": 69,
+          "ctr": 1.45,
+          "position": 9.8
         },
         {
           "page": "https://mwnwire.live/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
@@ -777,9 +777,9 @@
           "page": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
           "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
           "clicks": 1,
-          "impressions": 36,
-          "ctr": 2.78,
-          "position": 11.4
+          "impressions": 37,
+          "ctr": 2.7,
+          "position": 12.4
         },
         {
           "page": "https://mwnwire.live/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
@@ -897,9 +897,9 @@
           "page": "https://mwnwire.live/alerts/idaho.html",
           "path": "/alerts/idaho.html",
           "clicks": 0,
-          "impressions": 1,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 10.0
+          "position": 5.8
         },
         {
           "page": "https://mwnwire.live/alerts/illinois.html",
@@ -1105,9 +1105,9 @@
           "page": "https://mwnwire.live/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "path": "/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "clicks": 0,
-          "impressions": 29,
+          "impressions": 31,
           "ctr": 0.0,
-          "position": 4.9
+          "position": 4.8
         },
         {
           "page": "https://mwnwire.live/articles/a-group-that-reviews-civil-rights-era-cold-cases-could-be-shut-d-4da4c2.html",
@@ -1169,7 +1169,7 @@
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
           "path": "/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 6,
           "ctr": 0.0,
           "position": 6.0
         },
@@ -1177,9 +1177,9 @@
           "page": "https://mwnwire.live/articles/australian-minister-likens-cyberattacks-to-wildfires-manageable-080d68.html",
           "path": "/articles/australian-minister-likens-cyberattacks-to-wildfires-manageable-080d68.html",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 4.5
+          "position": 5.0
         },
         {
           "page": "https://mwnwire.live/articles/behold-a-blue-screen-of-bus-stop-c5c3e7.html",
@@ -1257,15 +1257,15 @@
           "page": "https://mwnwire.live/articles/david-attenborough-working-on-first-childrens-book-about-the-rea-bf7e90.html",
           "path": "/articles/david-attenborough-working-on-first-childrens-book-about-the-rea-bf7e90.html",
           "clicks": 0,
-          "impressions": 9,
+          "impressions": 10,
           "ctr": 0.0,
-          "position": 11.1
+          "position": 10.6
         },
         {
           "page": "https://mwnwire.live/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
           "path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 5,
           "ctr": 0.0,
           "position": 5.8
         },
@@ -1297,9 +1297,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 68,
+          "impressions": 69,
           "ctr": 0.0,
-          "position": 39.4
+          "position": 39.9
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
@@ -1321,9 +1321,9 @@
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 6,
           "ctr": 0.0,
-          "position": 4.2
+          "position": 4.7
         },
         {
           "page": "https://mwnwire.live/articles/ex-trump-adviser-john-bolton-jailed-for-mishandling-classified-m-5cc186.html",
@@ -1353,9 +1353,9 @@
           "page": "https://mwnwire.live/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
           "path": "/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
           "clicks": 0,
-          "impressions": 16,
+          "impressions": 17,
           "ctr": 0.0,
-          "position": 4.8
+          "position": 4.6
         },
         {
           "page": "https://mwnwire.live/articles/french-right-winger-lisnard-shakes-up-presidential-race-and-chal-aa2761.html",
@@ -1524,8 +1524,8 @@
       "start_date": "2026-11-18",
       "end_date": "2026-12-16",
       "clicks": 39,
-      "impressions": 1612,
-      "ctr": 2.42,
+      "impressions": 1638,
+      "ctr": 2.38,
       "position": 11.2,
       "top_queries": [
         {
@@ -1669,6 +1669,13 @@
           "position": 66.0
         },
         {
+          "query": "eastern washington emergency alerts today northern idaho active emergency updates spokane va facility operational status",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 3.0
+        },
+        {
           "query": "ecc 2028",
           "clicks": 0,
           "impressions": 1,
@@ -1753,11 +1760,18 @@
           "position": 4.0
         },
         {
-          "query": "geothermal+liabilities",
+          "query": "geothermal technical due diligence",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 2.0
+          "position": 4.0
+        },
+        {
+          "query": "geothermal+liabilities",
+          "clicks": 0,
+          "impressions": 2,
+          "ctr": 0.0,
+          "position": 4.5
         },
         {
           "query": "geothermal+mortgage",
@@ -2213,20 +2227,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 78.0
-        },
-        {
-          "query": "sap is-u end of maintenance",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 5.0
-        },
-        {
-          "query": "sap powerdesigner end of life",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 3.0
         }
       ],
       "top_pages": [
@@ -2234,17 +2234,17 @@
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "clicks": 26,
-          "impressions": 389,
-          "ctr": 6.68,
+          "impressions": 394,
+          "ctr": 6.6,
           "position": 4.9
         },
         {
           "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "clicks": 2,
-          "impressions": 21,
-          "ctr": 9.52,
-          "position": 6.7
+          "impressions": 23,
+          "ctr": 8.7,
+          "position": 6.6
         },
         {
           "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
@@ -2258,9 +2258,9 @@
           "page": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "clicks": 2,
-          "impressions": 77,
-          "ctr": 2.6,
-          "position": 6.9
+          "impressions": 78,
+          "ctr": 2.56,
+          "position": 6.8
         },
         {
           "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
@@ -2274,9 +2274,9 @@
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
-          "impressions": 68,
-          "ctr": 1.47,
-          "position": 9.6
+          "impressions": 69,
+          "ctr": 1.45,
+          "position": 9.8
         },
         {
           "page": "https://mwnwire.live/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
@@ -2290,9 +2290,9 @@
           "page": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
           "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
           "clicks": 1,
-          "impressions": 36,
-          "ctr": 2.78,
-          "position": 11.4
+          "impressions": 37,
+          "ctr": 2.7,
+          "position": 12.4
         },
         {
           "page": "https://mwnwire.live/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
@@ -2418,9 +2418,9 @@
           "page": "https://mwnwire.live/alerts/idaho.html",
           "path": "/alerts/idaho.html",
           "clicks": 0,
-          "impressions": 1,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 10.0
+          "position": 5.8
         },
         {
           "page": "https://mwnwire.live/alerts/illinois.html",
@@ -2626,7 +2626,7 @@
           "page": "https://mwnwire.live/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "path": "/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "clicks": 0,
-          "impressions": 73,
+          "impressions": 75,
           "ctr": 0.0,
           "position": 4.8
         },
@@ -2698,7 +2698,7 @@
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
           "path": "/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 6,
           "ctr": 0.0,
           "position": 6.0
         },
@@ -2706,9 +2706,9 @@
           "page": "https://mwnwire.live/articles/australian-minister-likens-cyberattacks-to-wildfires-manageable-080d68.html",
           "path": "/articles/australian-minister-likens-cyberattacks-to-wildfires-manageable-080d68.html",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 4.5
+          "position": 5.0
         },
         {
           "page": "https://mwnwire.live/articles/behold-a-blue-screen-of-bus-stop-c5c3e7.html",
@@ -2802,15 +2802,15 @@
           "page": "https://mwnwire.live/articles/david-attenborough-working-on-first-childrens-book-about-the-rea-bf7e90.html",
           "path": "/articles/david-attenborough-working-on-first-childrens-book-about-the-rea-bf7e90.html",
           "clicks": 0,
-          "impressions": 9,
+          "impressions": 10,
           "ctr": 0.0,
-          "position": 11.1
+          "position": 10.6
         },
         {
           "page": "https://mwnwire.live/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
           "path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 5,
           "ctr": 0.0,
           "position": 5.8
         },
@@ -2850,9 +2850,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 68,
+          "impressions": 69,
           "ctr": 0.0,
-          "position": 39.4
+          "position": 39.9
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
@@ -2874,9 +2874,9 @@
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 6,
           "ctr": 0.0,
-          "position": 4.2
+          "position": 4.7
         },
         {
           "page": "https://mwnwire.live/articles/ex-trump-adviser-john-bolton-jailed-for-mishandling-classified-m-5cc186.html",
@@ -2906,7 +2906,7 @@
           "page": "https://mwnwire.live/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
           "path": "/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
           "clicks": 0,
-          "impressions": 146,
+          "impressions": 147,
           "ctr": 0.0,
           "position": 3.8
         },
