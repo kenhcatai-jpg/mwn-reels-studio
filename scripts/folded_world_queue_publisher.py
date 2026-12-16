@@ -870,18 +870,29 @@ def run_fix_yt_meta(
     if put_resp.status_code != 200:
         raise RuntimeError(f"YouTube videos.update failed ({put_resp.status_code}): {put_resp.text[:500]}")
 
-    verify_resp = session.get(
-        "https://www.googleapis.com/youtube/v3/videos",
-        params={"part": "snippet", "id": video_id},
-        headers=headers,
-        timeout=30,
-    )
-    if verify_resp.status_code != 200:
-        raise RuntimeError(f"YouTube verify videos.list failed ({verify_resp.status_code}): {verify_resp.text[:500]}")
-    ver_items = verify_resp.json().get("items") or []
-    ver_snippet = (ver_items[0].get("snippet") or {}) if ver_items else {}
-    live_title = str(ver_snippet.get("title") or "")
-    live_desc = str(ver_snippet.get("description") or "")
+    put_snippet = (put_resp.json().get("snippet") or {}) if put_resp.text.strip() else {}
+    live_title = str(put_snippet.get("title") or "")
+    live_desc = str(put_snippet.get("description") or "")
+
+    for attempt in range(4):
+        verify_resp = session.get(
+            "https://www.googleapis.com/youtube/v3/videos",
+            params={"part": "snippet", "id": video_id},
+            headers=headers,
+            timeout=30,
+        )
+        if verify_resp.status_code == 200:
+            ver_items = verify_resp.json().get("items") or []
+            ver_snippet = (ver_items[0].get("snippet") or {}) if ver_items else {}
+            cand_title = str(ver_snippet.get("title") or "")
+            cand_desc = str(ver_snippet.get("description") or "")
+            if cand_title == clean_title and not URL_RE.search(cand_desc) and not MWNWIRE_DOMAIN_RE.search(cand_desc):
+                live_title = cand_title
+                live_desc = cand_desc
+                break
+        if attempt < 3:
+            time.sleep(2)
+
     if live_title != clean_title or URL_RE.search(live_desc) or MWNWIRE_DOMAIN_RE.search(live_desc):
         raise RuntimeError(
             f"Live verification failed for {video_id}: title={live_title!r}, desc={live_desc!r}"

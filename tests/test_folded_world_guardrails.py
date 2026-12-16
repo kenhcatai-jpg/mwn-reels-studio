@@ -1,9 +1,19 @@
 import json
 import sys
 import tempfile
+import types
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+try:
+    import requests  # noqa: F401
+except ImportError:
+    _req_stub = types.ModuleType("requests")
+    _req_stub.Session = type("Session", (), {})
+    _req_stub.Response = type("Response", (), {})
+    _req_stub.RequestException = Exception
+    sys.modules["requests"] = _req_stub
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
