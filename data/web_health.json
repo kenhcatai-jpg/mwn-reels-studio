@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-17T02:11:21+07:00",
+  "updated_at": "2026-12-17T04:11:26+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 205,
+    "ttfb_ms": 165,
     "seo_score": 100,
     "published_articles": 420,
     "sitemap_urls": 363,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 205
+        "ms": 165
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 237,
+        "ms": 183,
         "detail": "363 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 325
+        "ms": 135
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 243,
+        "ms": 146,
         "detail": "20 mục"
       },
       {
@@ -160,7 +160,7 @@
     {
       "date": "2026-12-17",
       "status_code": 200,
-      "ttfb_ms": 205,
+      "ttfb_ms": 165,
       "seo_score": 100,
       "published_articles": 420,
       "sitemap_urls": 363
@@ -626,8 +626,8 @@
       },
       {
         "date": "2026-12-17",
-        "visits": 1,
-        "pageviews": 1
+        "visits": 3,
+        "pageviews": 3
       }
     ],
     "fb_daily": [
@@ -697,7 +697,7 @@
       },
       {
         "date": "2026-12-16",
-        "visits": 3
+        "visits": 5
       }
     ],
     "channels": [
@@ -707,7 +707,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 197
+        "visits": 199
       },
       {
         "name": "Direct",
@@ -720,13 +720,13 @@
     ],
     "referrers": [
       {
-        "source": "Direct",
-        "channel": "Direct",
-        "visits": 86
-      },
-      {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
+        "visits": 87
+      },
+      {
+        "source": "Direct",
+        "channel": "Direct",
         "visits": 86
       },
       {
@@ -755,12 +755,12 @@
         "visits": 10
       },
       {
-        "source": "fb_usfd",
+        "source": "fb_mwnd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 9
+        "visits": 10
       },
       {
-        "source": "fb_mwnd",
+        "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
         "visits": 9
       },
@@ -787,7 +787,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 276
+        "visits": 278
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -798,7 +798,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 181
+        "visits": 182
       },
       {
         "code": "VN",
@@ -813,7 +813,7 @@
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 34
+        "visits": 35
       },
       {
         "code": "CA",
@@ -935,12 +935,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-17T02:11:39+07:00",
+    "updated_at": "2026-12-17T04:11:46+07:00",
     "summary": {
-      "total_views": 289,
-      "total_sessions": 256,
-      "total_engaged_sessions": 105,
-      "avg_session_duration_sec": 30.05,
+      "total_views": 290,
+      "total_sessions": 257,
+      "total_engaged_sessions": 106,
+      "avg_session_duration_sec": 29.99,
       "scroll_events": 104,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -1181,10 +1181,10 @@
         "alerts_state_changes": 0
       },
       "fb_fw": {
-        "sessions": 2,
-        "engaged_sessions": 0,
-        "avg_duration_sec": 6.7,
-        "event_count": 9,
+        "sessions": 3,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 8.88,
+        "event_count": 14,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1353,13 +1353,13 @@
         "engaged_sessions": 2
       },
       {
-        "state": "Georgia",
+        "state": "Nebraska",
         "sessions": 4,
-        "engaged_sessions": 2
+        "engaged_sessions": 3
       },
       {
-        "state": "Nebraska",
-        "sessions": 3,
+        "state": "Georgia",
+        "sessions": 4,
         "engaged_sessions": 2
       },
       {

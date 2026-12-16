@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-17T02:11:39+07:00",
+  "updated_at": "2026-12-17T04:11:46+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 289,
-    "total_sessions": 256,
-    "total_engaged_sessions": 105,
-    "avg_session_duration_sec": 30.05,
+    "total_views": 290,
+    "total_sessions": 257,
+    "total_engaged_sessions": 106,
+    "avg_session_duration_sec": 29.99,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -567,6 +567,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 9.35,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/trump-administration-escalates-pressure-on-cubas-leadership-to-t-b55c31.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -1087,19 +1100,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 5.44,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1271,10 +1271,10 @@
       "alerts_state_changes": 0
     },
     "fb_fw": {
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 6.7,
-      "event_count": 9,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 8.88,
+      "event_count": 14,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1501,6 +1501,15 @@
       "conversions": 0
     },
     {
+      "source": "fb_fw",
+      "medium": "social",
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 8.88,
+      "event_count": 14,
+      "conversions": 0
+    },
+    {
       "source": "fb_sd",
       "medium": "reel_comment",
       "sessions": 1,
@@ -1525,15 +1534,6 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 4.6,
       "event_count": 14,
-      "conversions": 0
-    },
-    {
-      "source": "fb_fw",
-      "medium": "social",
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 6.7,
-      "event_count": 9,
       "conversions": 0
     },
     {
@@ -1607,13 +1607,13 @@
       "engaged_sessions": 2
     },
     {
-      "state": "Georgia",
+      "state": "Nebraska",
       "sessions": 4,
-      "engaged_sessions": 2
+      "engaged_sessions": 3
     },
     {
-      "state": "Nebraska",
-      "sessions": 3,
+      "state": "Georgia",
+      "sessions": 4,
       "engaged_sessions": 2
     },
     {
