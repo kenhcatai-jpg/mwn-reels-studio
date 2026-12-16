@@ -1516,6 +1516,47 @@
     "scheduled_publish_time": "",
     "deferred_comment_status": "",
     "deferred_comment_due_at": "",
-    "posted_at": "2026-12-16T10:38:23.836112+00:00"
+    "posted_at": "2026-12-16T10:38:23.836112+00:00",
+    "composite_id": "1523656500824745_122111017641566276"
+  },
+  {
+    "channel": "sr",
+    "page_id": "1515558098297111",
+    "post_id": "1698259755087059",
+    "account_group": "acc2",
+    "broll_urls": [
+      "https://cdn.pixabay.com/video/2022/12/19/143563-782758316_medium.mp4",
+      "https://cdn.pixabay.com/video/2022/04/06/113086-697454267_medium.mp4",
+      "https://cdn.pixabay.com/video/2015/08/11/305-135918495_medium.mp4",
+      "https://cdn.pixabay.com/video/2023/09/23/181916-867576005_medium.mp4",
+      "https://cdn.pixabay.com/video/2025/06/03/283428_medium.mp4",
+      "https://cdn.pixabay.com/video/2021/09/13/88491-606079589_medium.mp4"
+    ],
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/sr_1797418198.mp4",
+    "story_url": "https://mwnwire.live/readiness/2026-12-12-6537a41a",
+    "article_url": "https://mwnwire.live/articles/how-deep-is-too-deep-to-drive-through-flood-water-d1e920.html?utm_source=fb_sr&utm_medium=reel_comment&utm_campaign=sr&utm_content=question_hook",
+    "title": "Eastern Storm Flash Flood Risk: How Deep Is Too Deep to Drive Through Flood Water",
+    "category": "Readiness",
+    "variant": "timeline_chronicle",
+    "hook": "How Deep Is Too Deep to Drive Through Flood Water?",
+    "hook_narration": "Six inches of moving water is enough to stall your car and leave you stranded.",
+    "duration_sec": 38.94,
+    "pacing": "standard_news",
+    "outro_style": "debate_cliffhanger",
+    "caption_style": "question_hook",
+    "comment_style": "stat_provoke",
+    "video_variant": "timeline_chronicle",
+    "bgm_file": "breaking_news.mp3",
+    "bgm_source": "local",
+    "bgm_mood": "tension_weather",
+    "first_comment_text": "",
+    "linkless_trust_comment": false,
+    "has_link": false,
+    "link_skipped_warmup": true,
+    "video_state": "PUBLISHED",
+    "scheduled_publish_time": "",
+    "deferred_comment_status": "",
+    "deferred_comment_due_at": "",
+    "posted_at": "2026-12-16T10:51:29.885819+00:00"
   }
 ]
