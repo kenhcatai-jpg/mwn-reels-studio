@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T09:08:06.072943+00:00",
+  "updated_at": "2026-12-16T01:13:17.343403+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -125,6 +125,39 @@
       "channel": "@mwnwire",
       "watch_url": "https://youtu.be/3lXugA5-XXI",
       "first_comment_id": null
+    },
+    {
+      "video_id": "g6B84nth8Jc",
+      "yt_published": true,
+      "episode": "SH005",
+      "episode_folder_id": "1LXAmntimURKFRnt6bBEvb8VX1qCqW3Tp",
+      "format": "9:16",
+      "parent_episode": "EP003",
+      "related_video_id": "ABExmUDky3w",
+      "published_at": "2026-12-16T01:08:26.585316+00:00",
+      "uploaded_at": "2026-12-16T01:08:26.585316+00:00",
+      "title": "Your Electric Bill Is Driving a $130B AI Revolt #Shorts",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh005",
+      "duration_seconds": 24.27,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/g6B84nth8Jc",
+      "first_comment_id": null,
+      "sha256": "1ab30b1cf797d87b95337e01f90719b080f4c40dd1d7d3b760b173c99eebea67",
+      "bytes": 43592370,
+      "yt_thumbnail_ok": true,
+      "fb_published": true,
+      "fb_post_id": "1680968173572542",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH005_20261216.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
+      "fb_comment_id": "1680968173572542_1644556396766386",
+      "ig_synced": true
     }
   ]
 }

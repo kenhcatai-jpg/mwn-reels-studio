@@ -106,5 +106,15 @@
     "hook": "",
     "episode": "GN_2026-12-16_Slot3",
     "created_at": "2026-12-15T22:36:37.473701+00:00"
+  },
+  {
+    "source": "youtube_shorts",
+    "asset_name": "yt_sh_SH005_20261216.mp4",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/yt_sh_SH005_20261216.mp4",
+    "title": "Your Electric Bill Is Driving a $130B AI Revolt #Shorts",
+    "category": "Economy",
+    "episode": "SH005",
+    "article_url": "https://mwnwire.live/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
+    "created_at": "2026-12-16T01:13:17.342883+00:00"
   }
 ]
