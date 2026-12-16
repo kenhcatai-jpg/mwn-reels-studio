@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T14:11:38+07:00",
+  "updated_at": "2026-12-16T15:32:02+07:00",
   "overall_status": "ok",
   "social_counts": {
     "bsky_24h": 6,
@@ -25,7 +25,7 @@
       "file": "web_health.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-16T14:11:21+07:00",
+      "updated_at": "2026-12-16T15:31:42+07:00",
       "age_hours": 0.0,
       "detail": "HTTP 200 · SEO 100%"
     },
@@ -35,7 +35,7 @@
       "file": "ga4_metrics.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-16T14:11:38+07:00",
+      "updated_at": "2026-12-16T15:32:02+07:00",
       "age_hours": 0.0,
       "detail": "ok"
     },
@@ -45,9 +45,9 @@
       "file": "metrics_history.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-16T07:17:28+07:00",
-      "age_hours": 6.9,
-      "detail": "6.9h trước"
+      "updated_at": "2026-12-16T15:17:30+07:00",
+      "age_hours": 0.2,
+      "detail": "0.2h trước"
     },
     {
       "key": "youtube",
@@ -56,8 +56,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-16T08:25:18+07:00",
-      "age_hours": 5.8,
-      "detail": "5.8h trước"
+      "age_hours": 7.1,
+      "detail": "7.1h trước"
     },
     {
       "key": "strategy",
@@ -66,8 +66,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-15T10:32:39+07:00",
-      "age_hours": 27.6,
-      "detail": "27.6h trước"
+      "age_hours": 29.0,
+      "detail": "29.0h trước"
     },
     {
       "key": "bluesky",
@@ -76,7 +76,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-16T10:45:33+07:00",
-      "age_hours": 3.4,
+      "age_hours": 4.8,
       "detail": "6 bài/24h · 42 bài/7d"
     },
     {
@@ -86,7 +86,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-16T07:29:30+07:00",
-      "age_hours": 6.7,
+      "age_hours": 8.0,
       "detail": "2 reel/24h · 14 reel/7d"
     },
     {
@@ -96,7 +96,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-16T10:45:34+07:00",
-      "age_hours": 3.4,
+      "age_hours": 4.8,
       "detail": "2 thành viên · 6 bài/24h · 36 bài/7d",
       "members": 2,
       "posts_24h": 6,
@@ -109,7 +109,7 @@
       "status": "paused",
       "critical": false,
       "updated_at": "2026-12-11T12:25:18+07:00",
-      "age_hours": 121.8,
+      "age_hours": 123.1,
       "detail": "6 C2/7d"
     }
   ]
