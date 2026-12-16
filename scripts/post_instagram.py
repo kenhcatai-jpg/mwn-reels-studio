@@ -418,13 +418,20 @@ def select_candidates(
         ep_name = str(ep.get("episode") or "").strip()
         if target_episode and ep_name != target_episode:
             continue
-        dt = parse_iso_utc(ep.get("published_at"))
+        dt_candidates = [
+            d for d in (parse_iso_utc(ep.get("published_at")), parse_iso_utc(ep.get("fb_published_at")))
+            if d is not None
+        ]
+        dt = max(dt_candidates) if dt_candidates else None
         if max_age_hours > 0:
             if dt is None:
                 continue
             if (now_utc - dt).total_seconds() > max_age_hours * 3600.0:
                 continue
         video_url = str(ep.get("fb_video_url") or "").strip()
+        if not video_url and ep_name:
+            safe_ep = re.sub(r"[^A-Za-z0-9_.-]+", "_", ep_name)
+            video_url = f"https://github.com/{REPO_SLUG}/releases/download/auto-reels-media/{safe_ep}.mp4"
         size = int(ep.get("bytes") or 0)
         if not video_url.startswith("http") or size < 1_000_000:
             continue
@@ -807,14 +814,35 @@ def publish_reel(
     cover_url: str = "",
 ) -> tuple[str, str]:
     media_payload = build_reel_media_payload(ig_user_id, video_url, caption, cover_url=cover_url)
-    create_resp = mcp_exec(
-        comp_key,
-        "INSTAGRAM_POST_IG_USER_MEDIA",
-        media_payload,
-        account=account_id,
-        timeout=120,
-    )
-    ok, cdata, err = extract_tool_result(create_resp)
+    ok, cdata, err = False, {}, ""
+    for attempt in range(1, 3):
+        try:
+            create_resp = mcp_exec(
+                comp_key,
+                "INSTAGRAM_POST_IG_USER_MEDIA",
+                media_payload,
+                account=account_id,
+                timeout=120,
+            )
+            ok, cdata, err = extract_tool_result(create_resp)
+            if ok:
+                break
+            err_low = err.lower()
+            if cover_url and ("cover" in err_low or "image" in err_low or "2207006" in err_low or "2207052" in err_low):
+                print(f"[IG WARN] Cover rejected by IG ({err[:180]}); retrying without cover_url...")
+                media_payload.pop("cover_url", None)
+                cover_url = ""
+                continue
+            if is_rate_limit_error(err):
+                break
+            if attempt < 2:
+                print(f"[IG WARN] INSTAGRAM_POST_IG_USER_MEDIA attempt {attempt} failed ({err[:180]}); retrying in 10s...")
+                time.sleep(10)
+        except Exception as exc:
+            err = str(exc)
+            if attempt < 2:
+                print(f"[IG WARN] INSTAGRAM_POST_IG_USER_MEDIA exception ({err[:180]}); retrying in 10s...")
+                time.sleep(10)
     if not ok:
         raise RuntimeError(f"INSTAGRAM_POST_IG_USER_MEDIA failed: {err}")
 
@@ -823,8 +851,9 @@ def publish_reel(
         raise RuntimeError(f"Missing creation_id in response: {json.dumps(cdata)[:400]}")
     print(f"[IG] Container created: creation_id={creation_id}")
 
-    # Poll container status until FINISHED (up to ~180s)
-    deadline = time.time() + 180
+    # Poll container status until FINISHED (up to ~240s)
+    deadline = time.time() + 240
+    final_status = ""
     while time.time() < deadline:
         time.sleep(8)
         st_resp = mcp_exec(
@@ -841,23 +870,39 @@ def publish_reel(
         status_code = str(sdata.get("status_code") or "").upper()
         print(f"[IG] Container status: {status_code or 'UNKNOWN'}")
         if status_code == "FINISHED":
+            final_status = status_code
             break
         if status_code in ("ERROR", "EXPIRED"):
             raise RuntimeError(f"Container failed with status={status_code}: {json.dumps(sdata)[:300]}")
+    if final_status != "FINISHED":
+        raise RuntimeError(f"Container did not reach FINISHED within 240s (creation_id={creation_id})")
 
-    pub_resp = mcp_exec(
-        comp_key,
-        "INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH",
-        {
-            "ig_user_id": ig_user_id,
-            "creation_id": creation_id,
-            "max_wait_seconds": 60,
-            "poll_interval_seconds": 5,
-        },
-        account=account_id,
-        timeout=150,
-    )
-    pok, pdata, perr = extract_tool_result(pub_resp)
+    pok, pdata, perr = False, {}, ""
+    for attempt in range(1, 3):
+        try:
+            pub_resp = mcp_exec(
+                comp_key,
+                "INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH",
+                {
+                    "ig_user_id": ig_user_id,
+                    "creation_id": creation_id,
+                    "max_wait_seconds": 60,
+                    "poll_interval_seconds": 5,
+                },
+                account=account_id,
+                timeout=150,
+            )
+            pok, pdata, perr = extract_tool_result(pub_resp)
+            if pok or is_rate_limit_error(perr):
+                break
+            if attempt < 2:
+                print(f"[IG WARN] INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH attempt {attempt} failed ({perr[:180]}); retrying in 10s...")
+                time.sleep(10)
+        except Exception as exc:
+            perr = str(exc)
+            if attempt < 2:
+                print(f"[IG WARN] INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH exception ({perr[:180]}); retrying in 10s...")
+                time.sleep(10)
     if not pok:
         raise RuntimeError(f"INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH failed: {perr}")
 

@@ -1019,13 +1019,18 @@ def main() -> int:
                 cleanup_old_release_assets(max_age_hours=24)
                 video_url = upload_mp4_to_release(out_mp4)
                 print(f"[FB UPLOAD] Release asset URL: {video_url}")
-                post_id = publish_reel_via_composio(session, fb_comp_key, fb_page_id, video_url, fb_title, fb_caption)
+                rec["fb_video_url"] = video_url
+                save_episode_record(rec, EPISODES_LOG_PATH)
+                post_id = publish_reel_via_composio(
+                    session, fb_comp_key, fb_page_id, video_url, fb_title, fb_caption, mp4_path=out_mp4
+                )
                 print(f"[FB PUBLISHED] post_id={post_id}")
 
                 now_iso = utc_now_iso()
                 rec["fb_published"] = True
                 rec["fb_post_id"] = post_id
                 rec["fb_video_url"] = video_url
+                rec["fb_published_at"] = now_iso
                 rec["published_at"] = rec.get("published_at") or now_iso
                 save_episode_record(rec, EPISODES_LOG_PATH)
 
@@ -1137,10 +1142,19 @@ def main() -> int:
             print(f"[YT SKIP] Already published in prior run (video_id={rec.get('yt_video_id')})")
 
         drive_deleted = False
-        if args.platform == "both" and rec.get("fb_published") and rec.get("yt_published"):
+        if rec.get("fb_published") and rec.get("yt_published"):
             drive_delete_folder(session, drive_auth, folder_id)
             drive_deleted = True
-            print(f"[DRIVE] Deleted episode folder '{ep_name}' ({folder_id})")
+            print(f"[DRIVE] Permanently deleted episode folder '{ep_name}' ({folder_id})")
+            for dup_folder, _ in ready_list:
+                dup_id = str(dup_folder.get("id") or "")
+                dup_name = str(dup_folder.get("name") or "")
+                if dup_id and dup_id != folder_id and dup_name == ep_name:
+                    try:
+                        drive_delete_folder(session, drive_auth, dup_id)
+                        print(f"[DRIVE] Permanently deleted duplicate sibling folder '{dup_name}' ({dup_id})")
+                    except Exception as dup_exc:
+                        print(f"[DRIVE WARN] Could not delete duplicate sibling '{dup_name}' ({dup_id}): {dup_exc}")
 
         has_error = bool(fb_error or yt_error)
         status = (

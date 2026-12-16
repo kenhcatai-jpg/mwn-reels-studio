@@ -523,6 +523,135 @@ def cleanup_old_release_assets(max_age_hours: int = 24) -> None:
         print(f"[WARN] Release cleanup skipped: {exc}")
 
 
+def _normalize_match_text(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+
+def _find_recent_fb_reel(
+    session: requests.Session,
+    page_token: str,
+    page_id: str,
+    title: str,
+    caption: str,
+    max_age_sec: int = 900,
+) -> str:
+    """Check recent Page Reels to recover post_id if Composio timed out after Meta published."""
+    try:
+        resp = session.get(
+            f"https://graph.facebook.com/v22.0/{page_id}/video_reels",
+            params={"fields": "id,description,created_time", "limit": 5, "access_token": page_token},
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            return ""
+        items = (resp.json() or {}).get("data") or []
+        now_ts = time.time()
+        cap_norm = _normalize_match_text(caption)[:50]
+        title_norm = _normalize_match_text(title)
+        for item in items:
+            if not isinstance(item, dict) or not item.get("id"):
+                continue
+            raw_ct = str(item.get("created_time") or "").strip()
+            if raw_ct:
+                try:
+                    ct_iso = raw_ct.replace("Z", "+00:00")
+                    if len(ct_iso) >= 5 and ct_iso[-5] in ("+", "-") and ct_iso[-3] != ":":
+                        ct_iso = f"{ct_iso[:-2]}:{ct_iso[-2:]}"
+                    ct_ts = datetime.fromisoformat(ct_iso).astimezone(timezone.utc).timestamp()
+                    if (now_ts - ct_ts) > max_age_sec:
+                        continue
+                except Exception:
+                    pass
+            desc_norm = _normalize_match_text(str(item.get("description") or ""))
+            if (len(cap_norm) >= 20 and cap_norm in desc_norm) or (len(title_norm) >= 15 and title_norm in desc_norm):
+                return str(item["id"])
+    except Exception:
+        return ""
+    return ""
+
+
+def publish_reel_via_graph_api(
+    session: requests.Session,
+    page_token: str,
+    page_id: str,
+    video_url: str,
+    title: str,
+    caption: str,
+    mp4_path: Path | None = None,
+    attempts: int = 2,
+) -> str:
+    """Publish a Facebook Page Reel directly via Meta Graph API v22.0 3-step upload."""
+    last_exc: Exception | None = None
+    for attempt in range(1, max(1, attempts) + 1):
+        try:
+            start_resp = session.post(
+                f"https://graph.facebook.com/v22.0/{page_id}/video_reels",
+                data={"upload_phase": "start", "access_token": page_token},
+                timeout=60,
+            )
+            if not (200 <= start_resp.status_code < 300):
+                raise RuntimeError(f"Graph video_reels start HTTP {start_resp.status_code}: {start_resp.text[:400]}")
+            start_data = start_resp.json()
+            video_id = str(start_data.get("video_id") or "").strip()
+            if not video_id:
+                raise RuntimeError(f"Graph video_reels start missing video_id: {start_resp.text[:400]}")
+            upload_url = str(start_data.get("upload_url") or f"https://rupload.facebook.com/video-upload/v22.0/{video_id}").strip()
+
+            if mp4_path is not None and mp4_path.exists():
+                file_size = mp4_path.stat().st_size
+                with open(mp4_path, "rb") as fh:
+                    up_resp = session.post(
+                        upload_url,
+                        headers={
+                            "Authorization": f"OAuth {page_token}",
+                            "offset": "0",
+                            "file_size": str(file_size),
+                            "Content-Type": "application/octet-stream",
+                        },
+                        data=fh,
+                        timeout=300,
+                    )
+            else:
+                up_resp = session.post(
+                    upload_url,
+                    headers={
+                        "Authorization": f"OAuth {page_token}",
+                        "file_url": video_url,
+                    },
+                    timeout=300,
+                )
+            if not (200 <= up_resp.status_code < 300):
+                raise RuntimeError(f"Graph video_reels upload HTTP {up_resp.status_code}: {up_resp.text[:400]}")
+            try:
+                up_json = up_resp.json()
+                if isinstance(up_json, dict) and up_json.get("success") is False:
+                    raise RuntimeError(f"Graph video_reels upload returned success=false: {up_resp.text[:400]}")
+            except ValueError:
+                pass
+
+            finish_resp = session.post(
+                f"https://graph.facebook.com/v22.0/{page_id}/video_reels",
+                data={
+                    "access_token": page_token,
+                    "video_id": video_id,
+                    "upload_phase": "finish",
+                    "video_state": "PUBLISHED",
+                    "title": (title or "MWN Reel")[:255],
+                    "description": caption,
+                },
+                timeout=120,
+            )
+            if not (200 <= finish_resp.status_code < 300):
+                raise RuntimeError(f"Graph video_reels finish HTTP {finish_resp.status_code}: {finish_resp.text[:400]}")
+            return video_id
+        except Exception as exc:
+            last_exc = exc
+            if attempt < attempts:
+                print(f"[FB WARN] Graph API Reel attempt {attempt}/{attempts} failed ({exc}); retrying in 10s...")
+                time.sleep(10)
+    raise RuntimeError(f"Graph API Reel publish failed after {attempts} attempts: {last_exc}")
+
+
 def publish_reel_via_composio(
     session: requests.Session,
     comp_key: str,
@@ -530,36 +659,56 @@ def publish_reel_via_composio(
     video_url: str,
     title: str,
     caption: str,
+    mp4_path: Path | None = None,
 ) -> str:
-    res = composio_mcp_call(
-        session,
-        comp_key,
-        "COMPOSIO_MULTI_EXECUTE_TOOL",
-        {
-            "tools": [
-                {
-                    "tool_slug": "FACEBOOK_PUBLISH_PAGE_REEL",
-                    "arguments": {
-                        "page_id": page_id,
-                        "file_url": video_url,
-                        "title": (title or "MWN Reel")[:255],
-                        "description": caption,
-                        "video_state": "PUBLISHED",
-                    },
-                }
-            ]
-        },
-        timeout=300,
-    )
-    results = (res.get("data") or {}).get("results") or []
-    if not results:
-        raise RuntimeError(f"FACEBOOK_PUBLISH_PAGE_REEL returned no results: {json.dumps(res, ensure_ascii=False)[:400]}")
-    r0 = results[0].get("response") or {}
-    pdata = r0.get("data") or {}
-    post_id = str(pdata.get("id") or pdata.get("video_id") or "").strip()
-    if not post_id:
-        raise RuntimeError(f"FACEBOOK_PUBLISH_PAGE_REEL returned empty post_id: {json.dumps(r0, ensure_ascii=False)[:500]}")
-    return post_id
+    try:
+        res = composio_mcp_call(
+            session,
+            comp_key,
+            "COMPOSIO_MULTI_EXECUTE_TOOL",
+            {
+                "tools": [
+                    {
+                        "tool_slug": "FACEBOOK_PUBLISH_PAGE_REEL",
+                        "arguments": {
+                            "page_id": page_id,
+                            "file_url": video_url,
+                            "title": (title or "MWN Reel")[:255],
+                            "description": caption,
+                            "video_state": "PUBLISHED",
+                        },
+                    }
+                ]
+            },
+            timeout=300,
+        )
+        results = (res.get("data") or {}).get("results") or []
+        if not results:
+            raise RuntimeError(f"FACEBOOK_PUBLISH_PAGE_REEL returned no results: {json.dumps(res, ensure_ascii=False)[:400]}")
+        r0 = results[0].get("response") or {}
+        pdata = r0.get("data") or {}
+        post_id = str(pdata.get("id") or pdata.get("video_id") or "").strip()
+        if not post_id:
+            raise RuntimeError(f"FACEBOOK_PUBLISH_PAGE_REEL returned empty post_id: {json.dumps(r0, ensure_ascii=False)[:500]}")
+        return post_id
+    except Exception as exc:
+        print(f"[FB WARN] Composio FACEBOOK_PUBLISH_PAGE_REEL failed ({exc}); checking page for silent publish before Graph API fallback...")
+        page_token = get_fb_page_access_token(session, comp_key, page_id)
+        if not page_token:
+            raise
+        existing_id = _find_recent_fb_reel(session, page_token, page_id, title, caption)
+        if existing_id:
+            print(f"[FB RECOVERED] Found silently published Reel post_id={existing_id}")
+            return existing_id
+        return publish_reel_via_graph_api(
+            session,
+            page_token,
+            page_id,
+            video_url,
+            title,
+            caption,
+            mp4_path=mp4_path,
+        )
 
 
 def get_fb_page_access_token(
