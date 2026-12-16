@@ -1679,5 +1679,18 @@
     "deferred_comment_status": "",
     "deferred_comment_due_at": "",
     "posted_at": "2026-12-16T14:53:06.634308+00:00"
+  },
+  {
+    "channel": "fw",
+    "page_id": "1509029975620907",
+    "post_id": "1862012224834494",
+    "account_group": "acc2",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-16_FW_EP08_Stolen_Nvidia_Chips.mp4",
+    "article_url": "https://mwnwire.live/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html?utm_source=fb_fw&utm_medium=social&utm_campaign=fb_fw",
+    "title": "2026-12-16_FW_EP08_Stolen_Nvidia_Chips",
+    "first_comment_text": "Should $200M semiconductor shipments travel with armored-car escorts? Full story & supply-chain breakdown here: https://mwnwire.live/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html?utm_source=fb_fw&utm_medium=social&utm_campaign=fb_fw",
+    "has_link": true,
+    "source": "folded_world_queue",
+    "posted_at": "2026-12-16T15:02:17.827198+00:00"
   }
 ]

@@ -158,10 +158,10 @@
   {
     "episode": "2026-12-16_FW_EP08_Stolen_Nvidia_Chips",
     "episode_folder_id": "1mGUZTIiEu7gBAp_IMPlGWf9OOWadkXrN",
-    "fb_published": false,
+    "fb_published": true,
     "yt_published": true,
-    "fb_post_id": null,
-    "fb_comment_id": null,
+    "fb_post_id": "1862012224834494",
+    "fb_comment_id": "1862012224834494_2767830507002739",
     "yt_video_id": "_fl4SSekjio",
     "yt_comment_id": null,
     "article_url": "https://mwnwire.live/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
@@ -174,6 +174,9 @@
     "yt_title": "How $200M in Stolen Nvidia Chips Were Found in 2 Semi-Trucks #Shorts",
     "utm_campaign": "folded_world",
     "format": "9:16",
-    "yt_thumbnail_ok": true
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-16_FW_EP08_Stolen_Nvidia_Chips.mp4",
+    "fb_published_at": "2026-12-16T15:02:17.827198+00:00",
+    "fb_thumbnail_ok": true
   }
 ]
