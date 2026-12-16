@@ -790,5 +790,16 @@
     "style": "wire_sharp",
     "text": "Gimlet Labs is clocking record speeds of 1,600 tokens per second by pairing Nvidia GPUs with Cerebras Systems massive wafer-sized chips. This hybrid setup aims to solve the lag bottleneck for Meta’s largest AI models. How this hardware split works below 👇",
     "posted_at": "2026-12-16T18:39:29.239592+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4swbnf3gt2x",
+    "cid": "bafyreic6fmhb7tbcgmpxhxp7tpini6rzwhn7yhy3szlogbjgk7ifpenrda",
+    "story_url": "https://www.cbsnews.com/news/democrats-ai-data-center-tax-utility-bills/",
+    "article_url": "https://mwnwire.live/articles/democrats-want-to-tax-ai-data-centers-as-utility-bills-climb-6c7753.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_us_canada&utm_content=wire_sharp",
+    "title": "Democrats want to tax AI data centers as utility bills climb",
+    "category": "US & Canada",
+    "style": "wire_sharp",
+    "text": "Congressional Democrats are moving to tax AI data centers based on their massive energy consumption as utility bills for residential customers climb nationwide. The proposed levy targets tech giants to offset the cost of grid upgrades. Full breakdown of the plan below 👇",
+    "posted_at": "2026-12-16T21:35:54.182669+00:00"
   }
 ]
