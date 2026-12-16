@@ -16,6 +16,7 @@
 - **Distribution Channels**:
   - **Facebook Reels & Photo Posts**: 13 Fanpages across 3 independent brand groups (`acc1`: `mwn, atw, msp, sd` — **currently `paused_until: 2027-01-12`** for scheduled cooldown; `acc2`: `am, sr, ed, fw` active, `mwnd` active via `youtube_shorts_queue` dual-publish from `MWN_YouTube_Queue`; `acc3`: `ss, cc, hg, pc` active).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts; 70% Weather/Grid/Incidents + 30% US Breaking/Policy & Tech/Economy; 50-track `BGM_Library` on Drive).
+  - **Instagram**: `@mwnwire` (active, synced automatically from `folded-world-queue.yml` with natural 1–12m jitter + safety-net cron `9045388`; independent from `acc1` Facebook/Meta Accounts Center — shares `COMPOSIO_API_KEY` workspace key only, gated solely by `clusters.instagram` in `data/ops_rules.json`).
   - **Bluesky**: `@mwnwire.live` (`data/bsky_strategy.json`).
 
 ---
@@ -41,7 +42,7 @@
 ### Strict Brand Hygiene Rules
 1. **Independent Channel Voice & Brand Separation (`ck != "mwn"`)**: Satellite Reels, scripts, captions, lower-thirds, and Facebook auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. Each page speaks as an independent American creator/brand.
 2. **Zero URLs in Reel Captions**: Outbound links belong **only** in delayed Comment #1 / Comment #2, never inside video captions.
-3. **Zero Cross-Cluster Auth Contamination**: `acc1` workflows must never read `COMPOSIO_API_KEY_ACC2` or `COMPOSIO_API_KEY_ACC3`; `acc2` workflows must never inject `COMPOSIO_API_KEY` or `COMPOSIO_API_KEY_ACC3`; `acc3` workflows must never inject `COMPOSIO_API_KEY` or `COMPOSIO_API_KEY_ACC2`. `resolve_composio_key()` is strictly **fail-closed**.
+3. **Zero Cross-Cluster Auth Contamination**: `acc1` workflows must never read `COMPOSIO_API_KEY_ACC2` or `COMPOSIO_API_KEY_ACC3`; `acc2` workflows must never inject `COMPOSIO_API_KEY` or `COMPOSIO_API_KEY_ACC3`; `acc3` workflows must never inject `COMPOSIO_API_KEY` or `COMPOSIO_API_KEY_ACC2`. `resolve_composio_key()` is strictly **fail-closed**. *(Note: This isolation applies to Facebook clusters; non-Facebook OAuth connectors such as Google Drive via `GDRIVE_COMPOSIO_API_KEY` and Instagram `@mwnwire` only share the `COMPOSIO_API_KEY` workspace for OAuth hosting and are NOT linked to `acc1` Facebook/Meta Accounts Center.)*
 4. **Brand Asset Differentiation**: Every channel keeps a unique Kokoro voice, distinct visual theme/palette, disjoint fallback BGM pool (`_validate_disjoint_bgm_pools()`), and B-roll URL exclusion (`--exclude-urls`).
 
 ---

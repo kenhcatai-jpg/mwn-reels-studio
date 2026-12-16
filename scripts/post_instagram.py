@@ -879,10 +879,10 @@ def main():
     try:
         from ops_rules import get_paused_account_groups
     except Exception as _ops_exc:
-        print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
+        print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1 and instagram.")
 
         def get_paused_account_groups(*args, **kwargs):
-            return {"acc1"}
+            return {"acc1", "instagram"}
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="Verify Composio @mwnwire and preview Reel without publishing")
     ap.add_argument("--no-jitter", action="store_true", help="Skip 1-12 min random jitter")
@@ -905,11 +905,14 @@ def main():
     )
     args = ap.parse_args()
 
+    # NOTE: Instagram (@mwnwire) is NOT linked to Cluster 1 (acc1) Facebook / Meta Accounts Center;
+    # it only shares the Composio workspace API key (COMPOSIO_API_KEY, or optional IG_COMPOSIO_API_KEY).
+    # Gate ONLY on clusters.instagram in data/ops_rules.json — NEVER on acc1.
     dedicated_ig_key = os.environ.get("IG_COMPOSIO_API_KEY", "").strip()
     force_ig = os.environ.get("FORCE_INSTAGRAM", "").strip().lower() in ("1", "true", "yes")
-    ig_paused = "acc1" in get_paused_account_groups()
-    if not dedicated_ig_key and ig_paused and not force_ig and not args.dry_run:
-        print("[OPS_RULES] Instagram (@mwnwire) is paused with acc1 in ops_rules.json (set IG_COMPOSIO_API_KEY or FORCE_INSTAGRAM=true to run).")
+    ig_paused = "instagram" in get_paused_account_groups()
+    if ig_paused and not force_ig and not args.dry_run:
+        print("[OPS_RULES] Instagram (@mwnwire) is paused under clusters.instagram in ops_rules.json (set FORCE_INSTAGRAM=true to override).")
         return
 
     comp_key = (dedicated_ig_key or os.environ.get("COMPOSIO_API_KEY") or "").strip()

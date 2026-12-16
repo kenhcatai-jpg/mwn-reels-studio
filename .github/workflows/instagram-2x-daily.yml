@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       force_instagram:
-        description: "Override temporary pause until Instagram migrates to dedicated Acc2 Composio account"
+        description: "Override pause only if clusters.instagram is paused in data/ops_rules.json"
         type: boolean
         default: false
         required: false
@@ -44,9 +44,9 @@ permissions:
   contents: write
 
 jobs:
-  # Paused by default until Instagram migrates off Acc1 COMPOSIO_API_KEY to a dedicated Acc2 account
+  # NOTE: @mwnwire is NOT linked to Cluster 1 (acc1) Facebook / Meta Accounts Center
+  # (it only shares the Composio workspace key COMPOSIO_API_KEY). Do NOT gate this job on acc1 pause.
   post-instagram:
-    if: ${{ inputs.force_instagram == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -63,6 +63,8 @@ jobs:
       - name: Publish Instagram Reel (@mwnwire)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          IG_COMPOSIO_API_KEY: ${{ secrets.IG_COMPOSIO_API_KEY }}
+          FORCE_INSTAGRAM: ${{ inputs.force_instagram }}
           GH_TOKEN: ${{ github.token }}
           INPUT_MAX_AGE_HOURS: ${{ inputs.max_age_hours }}
           INPUT_EPISODE: ${{ inputs.episode }}

@@ -1297,18 +1297,18 @@ def main():
         except Exception as e:
             print(f"[BSKY WARN] Bluesky auto-reply failed: {str(e)[:220]}")
 
+    # NOTE: Instagram (@mwnwire) is NOT linked to Cluster 1 (acc1) Facebook / Meta Accounts Center;
+    # it only shares the Composio workspace key (COMPOSIO_API_KEY, or optional IG_COMPOSIO_API_KEY).
+    # Gate ONLY on clusters.instagram in ops_rules.json — NEVER on acc1.
     dedicated_ig_key = os.environ.get("IG_COMPOSIO_API_KEY", "").strip()
     force_ig = os.environ.get("FORCE_INSTAGRAM", "").strip().lower() in ("1", "true", "yes")
-    force_acc1 = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
-    ig_paused = "acc1" in (get_paused_account_groups() | get_comment_paused_account_groups())
-    if dedicated_ig_key:
-        ig_comp_key = dedicated_ig_key
-    elif (not ig_paused) or force_acc1 or force_ig:
-        ig_comp_key = comp_key
-    else:
+    ig_paused = "instagram" in (get_paused_account_groups() | get_comment_paused_account_groups())
+    if ig_paused and not force_ig:
         ig_comp_key = ""
         if args.only in ("all", "ig"):
-            print("[IG PAUSED] Skipping Instagram auto-reply because acc1 is paused in ops_rules.json and no dedicated IG_COMPOSIO_API_KEY is set.")
+            print("[IG PAUSED] Skipping Instagram auto-reply because clusters.instagram is paused in ops_rules.json.")
+    else:
+        ig_comp_key = dedicated_ig_key or comp_key
 
     if ig_comp_key and args.only in ("all", "ig"):
         try:

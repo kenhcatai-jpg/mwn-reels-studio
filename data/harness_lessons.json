@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-15T22:21:00+07:00",
+  "updated_at": "2026-12-16T07:22:00+07:00",
   "project": "mwn-reels-studio / mwnwire.live",
   "principle": "Evidence-backed Lesson Ledger: every MWN guardrail maps to a verified production root cause across Web SEO, Facebook Reels, and Video Rendering.",
   "lessons": [
@@ -162,6 +162,21 @@
         "kenhcatai-jpg.github.io/scripts/build_seo.py"
       ],
       "added_at": "2026-12-15",
+      "active": true
+    },
+    {
+      "id": "ig_mwnwire_independent_from_acc1_meta",
+      "surface": "instagram",
+      "rule": "Never pause or block Instagram (@mwnwire) publishing or auto-reply because Cluster 1 (acc1) Facebook is paused. @mwnwire only shares the Composio workspace key (COMPOSIO_API_KEY) and is NOT linked to acc1 Facebook profiles/pages/Meta Accounts Center. Gate Instagram strictly via clusters.instagram in data/ops_rules.json.",
+      "root_cause": "Audits assumed COMPOSIO_API_KEY meant Meta/Facebook cluster 1 ownership and erroneously gated instagram-2x-daily.yml, post_instagram.py, and auto_reply.py on acc1 pause, halting Folded World IG Reels.",
+      "enforced_in": [
+        "data/ops_rules.json:clusters.instagram",
+        "scripts/post_instagram.py",
+        "scripts/auto_reply.py",
+        ".github/workflows/instagram-2x-daily.yml",
+        ".github/workflows/folded-world-queue.yml"
+      ],
+      "added_at": "2026-12-16",
       "active": true
     }
   ]

@@ -14,6 +14,8 @@ Before editing any script, workflow, template, or data schema in `kenhcatai-jpg/
 
    * Never inject `COMPOSIO_API_KEY` (Group 1, paused until `2027-01-12`) into `daily-reels-acc2.yml` (Group 2) or `daily-reels-acc3.yml` (Group 3, active).
 
+   * **Instagram `@mwnwire` & Google Drive Exception (Not Linked to `acc1` Meta)**: Instagram `@mwnwire` (`instagram-2x-daily.yml`, `post_instagram.py`, `auto_reply.py`) and Google Drive (`GDRIVE_COMPOSIO_API_KEY`) only share the `COMPOSIO_API_KEY` workspace for OAuth hosting and are **NOT** linked to Cluster 1 (`acc1`) Facebook profiles/pages or Meta Accounts Center. Pausing `acc1` must **never** pause Instagram; only `clusters.instagram` in `data/ops_rules.json` controls Instagram pause state.
+
 2. **Pre-Render `live_pid` Guard**:
 
    * Always check `if not live_pid and not args.dry_run: continue` right after `resolve_live_page_id()` before rendering any video.

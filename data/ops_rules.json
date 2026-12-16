@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "company": {
     "name": "Meridian World News",
     "hub_domain": "mwnwire.live",
@@ -42,6 +42,14 @@
         "Thời tiết & Lưới điện",
         "Phân tích tổng hợp 60s"
       ]
+    },
+    "instagram": {
+      "status": "active",
+      "independent_from_acc1_meta": true,
+      "username": "mwnwire",
+      "composio_key_env": "COMPOSIO_API_KEY",
+      "optional_dedicated_key_env": "IG_COMPOSIO_API_KEY",
+      "auth_note": "Instagram @mwnwire ONLY shares the Composio workspace API key (COMPOSIO_API_KEY) for convenience; the IG account is NOT linked to Cluster 1 (acc1) Facebook profiles/pages/Meta Accounts Center. Pausing acc1 MUST NOT pause Instagram publishing or Instagram auto-reply."
     }
   },
   "brand_hygiene": {
