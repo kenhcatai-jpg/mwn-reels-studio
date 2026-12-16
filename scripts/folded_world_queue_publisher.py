@@ -28,7 +28,7 @@ import tempfile
 import time
 import traceback
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -68,7 +68,11 @@ from drive_queue_common import (  # noqa: E402
     write_step_summary,
 )
 from followup_comment2 import is_channel_in_nolink_warmup  # noqa: E402
-from ops_rules import get_comment_paused_account_groups, get_paused_account_groups  # noqa: E402
+from ops_rules import (  # noqa: E402
+    get_comment_paused_account_groups,
+    get_fw_youtube_shorts_pacing,
+    get_paused_account_groups,
+)
 from youtube_queue_publisher import (  # noqa: E402
     MAX_THUMBNAIL_BYTES,
     post_youtube_first_comment,
@@ -81,10 +85,14 @@ from youtube_queue_publisher import (  # noqa: E402
 DEFAULT_QUEUE_FOLDER_ID = "1Q0Bdk3myxe9DgOc2H-gR86SMsfuEGHxg"
 EXPECTED_YT_CHANNEL_ID = "UCNnfExCxLPsuV4cZ_C5Emog"
 EPISODES_LOG_PATH = Path("data/folded_world_episodes.json")
+YOUTUBE_METRICS_PATH = Path("data/youtube_metrics.json")
 IG_COVERS_DIR = Path("data/ig_covers")
 IG_MAX_COVER_BYTES = 8 * 1024 * 1024  # 8 MB Instagram cover limit
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
+MWNWIRE_DOMAIN_RE = re.compile(r"\b(?:www\.)?mwnwire\.live(?:/[^\s)]*)?", re.IGNORECASE)
+RAW_FW_EPISODE_TITLE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_FW_")
+YT_TITLE_MAX_CHARS = 65
 YOUTUBE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
 
 
@@ -293,25 +301,163 @@ def build_fb_comment(
     return comment_text.strip(), utm_url, True
 
 
+def validate_and_clean_yt_title(raw_title: str, ep_name: str = "") -> str:
+    """Validate YouTube Shorts title (no ep_name fallback, no raw FW filename, no #Shorts suffix, <=65 chars)."""
+    title = str(raw_title or "").strip()
+    if not title:
+        raise ValueError(
+            f"Missing YouTube title for episode '{ep_name}': youtube.title / root title is required."
+        )
+    if RAW_FW_EPISODE_TITLE_RE.match(title):
+        raise ValueError(
+            f"Invalid raw filename YouTube title '{title}' for episode '{ep_name}': human editorial title required."
+        )
+    title = re.sub(r"(?:\s*#shorts\b)+\s*$", "", title, flags=re.IGNORECASE).strip()
+    if not title:
+        raise ValueError(f"YouTube title became empty after removing #Shorts for episode '{ep_name}'.")
+    if RAW_FW_EPISODE_TITLE_RE.match(title):
+        raise ValueError(
+            f"Invalid raw filename YouTube title '{title}' for episode '{ep_name}': human editorial title required."
+        )
+    if len(title) > YT_TITLE_MAX_CHARS:
+        clipped = title[:YT_TITLE_MAX_CHARS]
+        if " " in clipped:
+            clipped = clipped.rsplit(" ", 1)[0]
+        title = clipped.rstrip(" ,;:-–—").strip() or title[:YT_TITLE_MAX_CHARS].strip()
+    return title
+
+
+def sanitize_yt_shorts_description(raw_desc: str) -> str:
+    """Strip all http(s) URLs and bare mwnwire.live mentions from YouTube Shorts descriptions."""
+    desc = str(raw_desc or "").strip()
+    cleaned_lines: list[str] = []
+    for ln in desc.splitlines():
+        had_blocked = bool(URL_RE.search(ln) or MWNWIRE_DOMAIN_RE.search(ln))
+        ln_clean = re.sub(
+            r"(?i)(?:read\s+the\s+|full\s+)?(?:breakdown|story|article)\s+(?:on|at)\s+(?:https?://)?(?:www\.)?mwnwire\.live[^\n.]*\.?",
+            "",
+            ln,
+        )
+        ln_clean = URL_RE.sub("", ln_clean)
+        ln_clean = MWNWIRE_DOMAIN_RE.sub("", ln_clean)
+        if had_blocked:
+            ln_clean = re.sub(r"(?i)\(\s*link\s+in\s+bio\s*\)\.?", "", ln_clean)
+        ln_clean = re.sub(r"[ \t]{2,}", " ", ln_clean).strip()
+        if had_blocked and (not ln_clean or re.match(r"^.{0,80}[:\-–—|]$", ln_clean)):
+            continue
+        cleaned_lines.append(ln_clean)
+
+    desc = "\n".join(cleaned_lines)
+    desc = re.sub(r"(?im)^(?:full breakdown|read more|source)\s*:?\s*$", "", desc)
+    desc = re.sub(r"\n{3,}", "\n\n", desc).strip()
+    if "#shorts" not in desc.lower():
+        desc = f"{desc}\n\n#Shorts".strip() if desc else "#Shorts"
+    return desc[:5000]
+
+
+def _parse_iso_utc(ts_val: Any) -> datetime | None:
+    raw = str(ts_val or "").strip()
+    if not raw:
+        return None
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def compute_fw_avg_views_per_short(
+    metrics_path: Path = YOUTUBE_METRICS_PATH,
+    channel_key: str = "folded_world",
+) -> tuple[float, int]:
+    """Read average views per Short from data/youtube_metrics.json channels.folded_world."""
+    if not metrics_path.is_file():
+        return 0.0, 0
+    try:
+        data = json.loads(metrics_path.read_text(encoding="utf-8"))
+    except Exception:
+        return 0.0, 0
+    channels = data.get("channels") if isinstance(data, dict) else None
+    fw = channels.get(channel_key) if isinstance(channels, dict) else None
+    if not isinstance(fw, dict):
+        return 0.0, 0
+    videos = fw.get("videos")
+    if not isinstance(videos, list):
+        return 0.0, 0
+    shorts = [
+        v for v in videos
+        if isinstance(v, dict) and str(v.get("format") or "9:16").strip() == "9:16"
+    ]
+    if not shorts:
+        return 0.0, 0
+    total_views = sum(max(0, int(v.get("views") or 0)) for v in shorts)
+    return total_views / len(shorts), len(shorts)
+
+
+def count_recent_fw_yt_uploads(
+    episodes: list[dict[str, Any]],
+    now_utc: datetime | None = None,
+    window_hours: int = 24,
+) -> int:
+    """Count published YouTube Shorts on @FoldedWorldv1 within the rolling window_hours."""
+    now = now_utc or datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=max(1, int(window_hours)))
+    count = 0
+    for ep in episodes:
+        if not isinstance(ep, dict) or not ep.get("yt_published"):
+            continue
+        ts = _parse_iso_utc(ep.get("yt_published_at") or ep.get("published_at"))
+        if ts is not None and cutoff <= ts <= now + timedelta(minutes=5):
+            count += 1
+    return count
+
+
+def evaluate_fw_yt_daily_cap(
+    episodes: list[dict[str, Any]],
+    rules: dict[str, Any] | None = None,
+    metrics_path: Path | None = None,
+    now_utc: datetime | None = None,
+) -> dict[str, Any]:
+    """Enforce 2 Shorts/day cap on @FoldedWorldv1 until avg views per Short > 300 (then 3/day)."""
+    pacing = get_fw_youtube_shorts_pacing(rules)
+    default_cap = int(pacing.get("default_daily_cap") or 2)
+    scaled_cap = int(pacing.get("scaled_daily_cap") or 3)
+    threshold = float(pacing.get("scale_min_avg_views_per_short") or 300)
+    window_hours = int(pacing.get("window_hours") or 24)
+    channel_key = str(pacing.get("metrics_channel_key") or "folded_world")
+    m_path = metrics_path or Path(str(pacing.get("metrics_path") or YOUTUBE_METRICS_PATH))
+
+    avg_views, shorts_count = compute_fw_avg_views_per_short(m_path, channel_key=channel_key)
+    active_cap = scaled_cap if avg_views > threshold else default_cap
+    recent_uploads = count_recent_fw_yt_uploads(episodes, now_utc=now_utc, window_hours=window_hours)
+    return {
+        "allowed": recent_uploads < active_cap,
+        "recent_uploads": recent_uploads,
+        "active_cap": active_cap,
+        "default_cap": default_cap,
+        "scaled_cap": scaled_cap,
+        "avg_views_per_short": round(avg_views, 2),
+        "shorts_sampled": shorts_count,
+        "scale_threshold": threshold,
+        "window_hours": window_hours,
+    }
+
+
 def build_yt_meta(
     yt_meta: dict[str, Any],
     root_meta: dict[str, Any],
     ep_name: str,
     article_url: str,
 ) -> dict[str, Any]:
-    title = str(yt_meta.get("title") or root_meta.get("title") or ep_name).strip()
-    if "#shorts" not in title.lower() and len(title) <= 92:
-        title = f"{title} #Shorts"
-    title = title[:100]
-
-    desc = str(yt_meta.get("description") or root_meta.get("description") or "").strip()
-    desc = URL_RE.sub("", desc)
-    desc = re.sub(r"(?im)^(?:full breakdown|read more|source)\s*:?\s*$", "", desc)
-    desc = re.sub(r"\n{3,}", "\n\n", desc).strip()
-    if "#shorts" not in desc.lower():
-        desc = f"{desc}\n\n#Shorts".strip()
-    if "mwnwire.live" not in desc.lower():
-        desc = f"{desc}\n\nFull breakdown on mwnwire.live (link in bio).".strip()
+    raw_title = str(yt_meta.get("title") or root_meta.get("title") or "").strip()
+    title = validate_and_clean_yt_title(raw_title, ep_name=ep_name)
+    desc = sanitize_yt_shorts_description(
+        str(yt_meta.get("description") or root_meta.get("description") or "")
+    )
 
     raw_tags = yt_meta.get("tags") or root_meta.get("tags") or ["FoldedWorld", "Shorts", "PaperExplainer"]
     if isinstance(raw_tags, str):
@@ -324,37 +470,16 @@ def build_yt_meta(
     raw_synth = yt_meta.get("contains_synthetic_media", root_meta.get("contains_synthetic_media", True))
     contains_synth = raw_synth if isinstance(raw_synth, bool) else str(raw_synth).lower() in ("true", "1", "yes")
 
-    default_comment = "What do you think? Read the full breakdown on mwnwire.live (link in bio)."
-    first_comment = str(
-        yt_meta.get("first_comment")
-        or yt_meta.get("pinned_comment")
-        or root_meta.get("first_comment")
-        or root_meta.get("pinned_comment")
-        or ""
-    ).strip()
-    if not first_comment:
-        first_comment = default_comment
-    elif URL_RE.search(first_comment):
-        cleaned = URL_RE.sub("", first_comment)
-        cleaned = re.sub(r"[ \t]+", " ", cleaned)
-        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip().rstrip(":-–—").strip()
-        if not cleaned:
-            first_comment = default_comment
-        elif "mwnwire.live" not in cleaned.lower():
-            first_comment = f"{cleaned}\n\nFull breakdown on mwnwire.live (link in bio)."
-        else:
-            first_comment = cleaned
-
     return {
         "title": title,
-        "description": desc[:5000],
+        "description": desc,
         "tags": tags,
         "category_id": str(yt_meta.get("category_id") or yt_meta.get("categoryId") or "25"),
         "default_language": str(yt_meta.get("default_language") or "en-US"),
         "default_audio_language": str(yt_meta.get("default_audio_language") or "en-US"),
         "contains_synthetic_media": contains_synth,
         "scheduled_publish_at": str(yt_meta.get("scheduled_publish_at") or root_meta.get("scheduled_publish_at") or ""),
-        "first_comment": first_comment,
+        "first_comment": "",
     }
 
 
@@ -696,6 +821,99 @@ def run_fix_fb_comment(session: requests.Session, target_post_id: str) -> int:
     return 0
 
 
+def run_fix_yt_meta(
+    session: requests.Session,
+    video_id: str,
+    new_title: str,
+    new_description: str,
+) -> int:
+    """Update live YouTube Shorts title & description on @FoldedWorldv1 and sync episodes log."""
+    clean_title = validate_and_clean_yt_title(new_title, ep_name=video_id)
+    clean_desc = sanitize_yt_shorts_description(new_description)
+    if URL_RE.search(clean_desc) or MWNWIRE_DOMAIN_RE.search(clean_desc):
+        raise ValueError("Sanitized YouTube description still contains a blocked URL or domain.")
+
+    yt_auth, yt_info = get_fw_youtube_auth(session)
+    headers = {"Authorization": f"Bearer {yt_auth['token']}", "Accept": "application/json"}
+    get_resp = session.get(
+        "https://www.googleapis.com/youtube/v3/videos",
+        params={"part": "snippet,status", "id": video_id},
+        headers=headers,
+        timeout=30,
+    )
+    if get_resp.status_code != 200:
+        raise RuntimeError(f"YouTube videos.list failed ({get_resp.status_code}): {get_resp.text[:500]}")
+    items = get_resp.json().get("items") or []
+    if not items:
+        raise RuntimeError(f"YouTube video_id={video_id} not found on @FoldedWorldv1")
+    cur_snippet = items[0].get("snippet") or {}
+    before_title = str(cur_snippet.get("title") or "")
+    before_desc = str(cur_snippet.get("description") or "")
+
+    updated_snippet: dict[str, Any] = {
+        "title": clean_title,
+        "description": clean_desc,
+        "categoryId": str(cur_snippet.get("categoryId") or "25"),
+        "defaultLanguage": str(cur_snippet.get("defaultLanguage") or "en-US"),
+        "defaultAudioLanguage": str(cur_snippet.get("defaultAudioLanguage") or "en-US"),
+    }
+    if cur_snippet.get("tags") is not None:
+        updated_snippet["tags"] = cur_snippet["tags"]
+
+    put_resp = session.put(
+        "https://www.googleapis.com/youtube/v3/videos",
+        params={"part": "snippet"},
+        headers={**headers, "Content-Type": "application/json; charset=UTF-8"},
+        json={"id": video_id, "snippet": updated_snippet},
+        timeout=30,
+    )
+    if put_resp.status_code != 200:
+        raise RuntimeError(f"YouTube videos.update failed ({put_resp.status_code}): {put_resp.text[:500]}")
+
+    verify_resp = session.get(
+        "https://www.googleapis.com/youtube/v3/videos",
+        params={"part": "snippet", "id": video_id},
+        headers=headers,
+        timeout=30,
+    )
+    if verify_resp.status_code != 200:
+        raise RuntimeError(f"YouTube verify videos.list failed ({verify_resp.status_code}): {verify_resp.text[:500]}")
+    ver_items = verify_resp.json().get("items") or []
+    ver_snippet = (ver_items[0].get("snippet") or {}) if ver_items else {}
+    live_title = str(ver_snippet.get("title") or "")
+    live_desc = str(ver_snippet.get("description") or "")
+    if live_title != clean_title or URL_RE.search(live_desc) or MWNWIRE_DOMAIN_RE.search(live_desc):
+        raise RuntimeError(
+            f"Live verification failed for {video_id}: title={live_title!r}, desc={live_desc!r}"
+        )
+
+    episodes = load_episodes_log(EPISODES_LOG_PATH)
+    for ep in episodes:
+        if str(ep.get("yt_video_id") or "").strip() == video_id:
+            ep["yt_title"] = live_title
+            save_episode_record(ep, EPISODES_LOG_PATH)
+            break
+
+    out = {
+        "status": "ok",
+        "channel_id": yt_info.get("channel_id"),
+        "video_id": video_id,
+        "before_title": before_title,
+        "before_description": before_desc,
+        "live_title": live_title,
+        "live_description": live_desc,
+        "timestamp": utc_now_iso(),
+    }
+    emit_json_result(out)
+    write_step_summary(
+        f"### Folded World — Fix YouTube Metadata\n"
+        f"- **Video ID:** `{video_id}`\n"
+        f"- **Title:** `{live_title}`\n"
+        f"- **URLs / mwnwire.live:** `0`"
+    )
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dual-platform Folded World Queue Publisher (FB Reels + YT Shorts).")
     ap.add_argument("--queue-folder-name", default="FoldedWorld_Queue")
@@ -710,9 +928,19 @@ def main() -> int:
     ap.add_argument("--thumb-fb-post-id", default="", help="Target Facebook post ID for --apply-drive-thumb-file-id")
     ap.add_argument("--keep-drive-thumb", action="store_true", help="Do not delete Drive thumbnail file after success")
     ap.add_argument("--fix-fb-comment-post-id", default="", help="Fix/update FB Comment #1 with article link for post_id (or 'latest')")
+    ap.add_argument("--fix-yt-meta-video-id", default="", help="Update live YouTube video title & description on @FoldedWorldv1")
+    ap.add_argument("--fix-yt-meta-title", default="", help="New clean YouTube title for --fix-yt-meta-video-id")
+    ap.add_argument("--fix-yt-meta-desc", default="", help="New URL-free YouTube description for --fix-yt-meta-video-id")
     args = ap.parse_args()
 
     session = requests.Session()
+    if args.fix_yt_meta_video_id.strip():
+        return run_fix_yt_meta(
+            session,
+            args.fix_yt_meta_video_id.strip(),
+            args.fix_yt_meta_title,
+            args.fix_yt_meta_desc,
+        )
     if args.fix_fb_comment_post_id.strip():
         return run_fix_fb_comment(session, args.fix_fb_comment_post_id.strip())
     if args.test_thumbnail_latest:
@@ -795,15 +1023,59 @@ def main() -> int:
         return 0
 
     episodes = load_episodes_log(EPISODES_LOG_PATH)
+    yt_pacing: dict[str, Any] | None = None
+    yt_cap_reached = False
+    if args.platform in ("both", "yt"):
+        yt_pacing = evaluate_fw_yt_daily_cap(episodes)
+        yt_cap_reached = not bool(yt_pacing["allowed"])
+        if yt_cap_reached:
+            print(
+                f"[YT PACING] Daily cap reached on @FoldedWorldv1: "
+                f"{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} Shorts in rolling "
+                f"{yt_pacing['window_hours']}h (avg_views={yt_pacing['avg_views_per_short']:.1f} <= "
+                f"{yt_pacing['scale_threshold']:.0f}). Extra YT Shorts uploads will be deferred."
+            )
+            if args.platform == "yt":
+                payload = {
+                    "status": "deferred",
+                    "reason": "Daily YouTube Shorts cap reached on @FoldedWorldv1.",
+                    "yt_pacing": yt_pacing,
+                    "verified_yt_channel_id": yt_info.get("channel_id") if yt_info else None,
+                    "timestamp": utc_now_iso(),
+                }
+                emit_json_result(payload)
+                write_step_summary(
+                    "### Folded World Queue — YouTube Deferred (Daily Cap)\n"
+                    f"- **Cap:** `{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']}` in rolling `{yt_pacing['window_hours']}h`\n"
+                    f"- **Avg views/Short:** `{yt_pacing['avg_views_per_short']}` (threshold `> {yt_pacing['scale_threshold']}`)"
+                )
+                return 0
+        else:
+            print(
+                f"[YT PACING] @FoldedWorldv1 quota OK: "
+                f"{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} Shorts in rolling "
+                f"{yt_pacing['window_hours']}h (avg_views={yt_pacing['avg_views_per_short']:.1f}, "
+                f"threshold>{yt_pacing['scale_threshold']:.0f})."
+            )
+
     selected: tuple[dict[str, Any], list[dict[str, Any]]] | None = None
     cleaned_duplicates: list[str] = []
+    deferred_yt_episodes: list[str] = []
     for cand_folder, cand_files in ready_list:
         cand_name = str(cand_folder.get("name") or cand_folder["id"])
         cand_id = str(cand_folder["id"])
         existing = find_existing_episode(episodes, cand_name, cand_id)
         need_fb = (args.platform in ("both", "fb")) and (not fb_ops_paused) and (not bool(existing and existing.get("fb_published")))
-        need_yt = args.platform in ("both", "yt") and not bool(existing and existing.get("yt_published"))
+        need_yt_raw = args.platform in ("both", "yt") and not bool(existing and existing.get("yt_published"))
+        need_yt = need_yt_raw and (not yt_cap_reached)
         if not need_fb and not need_yt:
+            if need_yt_raw and yt_cap_reached:
+                print(
+                    f"[YT PACING] Deferring '{cand_name}' ({cand_id}): FB already published and "
+                    f"YT daily cap reached ({yt_pacing['recent_uploads']}/{yt_pacing['active_cap']})."
+                )
+                deferred_yt_episodes.append(cand_name)
+                continue
             if not args.dry_run and existing and existing.get("fb_published") and existing.get("yt_published"):
                 try:
                     drive_delete_folder(session, drive_auth, cand_id)
@@ -818,6 +1090,25 @@ def main() -> int:
         break
 
     if selected is None:
+        if deferred_yt_episodes:
+            payload = {
+                "status": "deferred",
+                "reason": "Ready episode(s) already published on FB; waiting for @FoldedWorldv1 daily YT Shorts cap window.",
+                "deferred_yt_episodes": deferred_yt_episodes,
+                "yt_pacing": yt_pacing,
+                "cleaned_duplicates": cleaned_duplicates,
+                "pending_without_ready": pending_without_ready,
+                "verified_fb_page_id": fb_page_id or None,
+                "verified_yt_channel_id": yt_info.get("channel_id") if yt_info else None,
+                "timestamp": utc_now_iso(),
+            }
+            emit_json_result(payload)
+            write_step_summary(
+                "### Folded World Queue — Deferred (YT Daily Cap)\n"
+                f"- **Deferred episodes:** {', '.join(deferred_yt_episodes)}\n"
+                f"- **YT Pacing:** `{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']}` in rolling `{yt_pacing['window_hours']}h`"
+            )
+            return 0
         payload = {
             "status": "idle",
             "reason": "All _READY.txt episodes were already published (duplicates skipped/cleaned).",
@@ -989,6 +1280,8 @@ def main() -> int:
                 "fb_comment_paused": fb_comment_paused,
                 "fb_already_published": bool(rec.get("fb_published")),
                 "yt_already_published": bool(rec.get("yt_published")),
+                "yt_deferred_by_cap": yt_cap_reached,
+                "yt_pacing": yt_pacing,
                 "fb_yt_thumbnail": thumb_file["name"] if thumb_file else None,
                 "ig_cover_source": thumb_plan["ig_source"],
                 "ig_thumbnail_used": thumb_plan["ig_thumbnail_used"],
@@ -1101,43 +1394,54 @@ def main() -> int:
             print(f"[FB SKIP] Already published in prior run (post_id={rec.get('fb_post_id')})")
 
         # 2. YouTube Shorts (@FoldedWorldv1)
+        yt_deferred = False
         if args.platform in ("both", "yt") and not rec.get("yt_published"):
-            try:
-                yt_video_id = upload_youtube_video_resumable(
-                    session, yt_auth, out_mp4, yt_meta, privacy_status=args.privacy_status
+            if yt_cap_reached:
+                yt_deferred = True
+                print(
+                    f"[YT PACING] Deferring YouTube Shorts upload for '{ep_name}': "
+                    f"daily cap reached ({yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} in rolling "
+                    f"{yt_pacing['window_hours']}h; avg_views={yt_pacing['avg_views_per_short']:.1f} <= "
+                    f"{yt_pacing['scale_threshold']:.0f}). Drive folder retained for next YT slot."
                 )
-                print(f"[YT PUBLISHED] video_id={yt_video_id} (https://youtu.be/{yt_video_id})")
+            else:
+                try:
+                    yt_video_id = upload_youtube_video_resumable(
+                        session, yt_auth, out_mp4, yt_meta, privacy_status=args.privacy_status
+                    )
+                    print(f"[YT PUBLISHED] video_id={yt_video_id} (https://youtu.be/{yt_video_id})")
 
-                now_iso = utc_now_iso()
-                rec["yt_published"] = True
-                rec["yt_video_id"] = yt_video_id
-                rec["yt_watch_url"] = f"https://youtu.be/{yt_video_id}"
-                rec["yt_comment_id"] = None
-                rec["yt_title"] = yt_meta["title"]
-                rec["utm_campaign"] = "folded_world"
-                rec["format"] = "9:16"
-                rec["published_at"] = rec.get("published_at") or now_iso
-                save_episode_record(rec, EPISODES_LOG_PATH)
+                    now_iso = utc_now_iso()
+                    rec["yt_published"] = True
+                    rec["yt_published_at"] = now_iso
+                    rec["yt_video_id"] = yt_video_id
+                    rec["yt_watch_url"] = f"https://youtu.be/{yt_video_id}"
+                    rec["yt_comment_id"] = None
+                    rec["yt_title"] = yt_meta["title"]
+                    rec["utm_campaign"] = "folded_world"
+                    rec["format"] = "9:16"
+                    rec["published_at"] = rec.get("published_at") or now_iso
+                    save_episode_record(rec, EPISODES_LOG_PATH)
 
-                yt_thumb_ok = False
-                if thumb_path and thumb_path.exists():
-                    try:
-                        wait_for_youtube_video_processed(session, yt_auth, yt_video_id)
-                        upload_youtube_thumbnail_verified(session, yt_auth, yt_video_id, thumb_path, thumb_mime)
-                        yt_thumb_ok = True
-                        print(f"[YT THUMBNAIL] Uploaded {thumb_path.name}")
-                    except Exception as exc:
-                        print(f"[YT THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
-                rec["yt_thumbnail_ok"] = yt_thumb_ok
+                    yt_thumb_ok = False
+                    if thumb_path and thumb_path.exists():
+                        try:
+                            wait_for_youtube_video_processed(session, yt_auth, yt_video_id)
+                            upload_youtube_thumbnail_verified(session, yt_auth, yt_video_id, thumb_path, thumb_mime)
+                            yt_thumb_ok = True
+                            print(f"[YT THUMBNAIL] Uploaded {thumb_path.name}")
+                        except Exception as exc:
+                            print(f"[YT THUMBNAIL WARN] Non-fatal thumbnail error: {exc}")
+                    rec["yt_thumbnail_ok"] = yt_thumb_ok
 
-                if yt_meta.get("first_comment"):
-                    print("[YT COMMENT] Skipping first comment on YouTube Shorts (disabled by policy).")
+                    if yt_meta.get("first_comment"):
+                        print("[YT COMMENT] Skipping first comment on YouTube Shorts (disabled by policy).")
 
-                save_episode_record(rec, EPISODES_LOG_PATH)
-            except Exception as exc:
-                yt_error = str(exc)
-                print(f"[YT ERROR] {yt_error}", file=sys.stderr)
-                traceback.print_exc()
+                    save_episode_record(rec, EPISODES_LOG_PATH)
+                except Exception as exc:
+                    yt_error = str(exc)
+                    print(f"[YT ERROR] {yt_error}", file=sys.stderr)
+                    traceback.print_exc()
         elif args.platform in ("both", "yt"):
             print(f"[YT SKIP] Already published in prior run (video_id={rec.get('yt_video_id')})")
 
@@ -1170,6 +1474,8 @@ def main() -> int:
             "fb_error": fb_error,
             "yt_published": bool(rec.get("yt_published")),
             "yt_video_id": rec.get("yt_video_id"),
+            "yt_deferred": yt_deferred,
+            "yt_pacing": yt_pacing,
             "yt_error": yt_error,
             "drive_deleted": drive_deleted,
             "timestamp": utc_now_iso(),
@@ -1181,6 +1487,7 @@ def main() -> int:
             f"- **Facebook (`fw`):** `post_id={rec.get('fb_post_id')}`"
             + (f" (error: `{fb_error}`)" if fb_error else "")
             + f"\n- **YouTube (`@FoldedWorldv1`):** `video_id={rec.get('yt_video_id')}`"
+            + (" (deferred by daily cap)" if yt_deferred else "")
             + (f" (error: `{yt_error}`)" if yt_error else "")
             + f"\n- **Drive Deleted:** `{drive_deleted}`"
         )

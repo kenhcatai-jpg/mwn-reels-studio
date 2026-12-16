@@ -41,6 +41,19 @@ DEFAULT_OPS_RULES: dict = {
             "pause_comment2_hours_on_rate_limit": 48,
         },
     },
+    "youtube_shorts_policy": {
+        "folded_world": {
+            "channel_id": "UCNnfExCxLPsuV4cZ_C5Emog",
+            "handle": "@FoldedWorldv1",
+            "default_daily_cap": 2,
+            "scaled_daily_cap": 3,
+            "scale_min_avg_views_per_short": 300,
+            "window_hours": 24,
+            "timezone": "UTC",
+            "metrics_path": "data/youtube_metrics.json",
+            "metrics_channel_key": "folded_world",
+        }
+    },
     "cluster_expansion_gate": {
         "min_days_previous_cluster_live": 14,
         "min_7d_avg_reach_all_pages": 100,
@@ -118,6 +131,14 @@ def get_paused_account_groups(rules: dict | None = None, today_iso: str | None =
     return paused
 
 
+def get_fw_youtube_shorts_pacing(rules: dict | None = None) -> dict:
+    """Return pacing config for Folded World (@FoldedWorldv1) YouTube Shorts."""
+    cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
+    yt_policy = cfg_rules.get("youtube_shorts_policy") or {}
+    fw = yt_policy.get("folded_world") if isinstance(yt_policy, dict) else {}
+    return dict(fw) if isinstance(fw, dict) else {}
+
+
 def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:
     """Return lowercase account_group names paused for comments (full pause or comments_paused)."""
     cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
@@ -135,3 +156,11 @@ def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str 
         if not until or today <= until:
             paused.add(str(grp).strip().lower())
     return paused
+
+
+def get_fw_youtube_shorts_pacing(rules: dict | None = None) -> dict:
+    """Return pacing config for Folded World (@FoldedWorldv1) YouTube Shorts."""
+    cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
+    yt_policy = cfg_rules.get("youtube_shorts_policy") or {}
+    fw = yt_policy.get("folded_world") if isinstance(yt_policy, dict) else {}
+    return dict(fw) if isinstance(fw, dict) else {}

@@ -56,6 +56,21 @@ on:
         type: string
         default: ""
         required: false
+      fix_yt_video_id:
+        description: "Fix/update YouTube video title & description on @FoldedWorldv1"
+        type: string
+        default: ""
+        required: false
+      fix_yt_title:
+        description: "New clean YouTube title for fix_yt_video_id"
+        type: string
+        default: ""
+        required: false
+      fix_yt_description:
+        description: "New URL-free YouTube description for fix_yt_video_id"
+        type: string
+        default: ""
+        required: false
 
 concurrency:
   group: mwn-folded-world-queue
@@ -91,6 +106,9 @@ jobs:
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID: ${{ vars.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID || secrets.GDRIVE_FOLDEDWORLD_QUEUE_FOLDER_ID }}
           INPUT_FIX_FB_COMMENT_POST_ID: ${{ inputs.fix_fb_comment_post_id }}
+          INPUT_FIX_YT_VIDEO_ID: ${{ inputs.fix_yt_video_id }}
+          INPUT_FIX_YT_TITLE: ${{ inputs.fix_yt_title }}
+          INPUT_FIX_YT_DESCRIPTION: ${{ inputs.fix_yt_description }}
           INPUT_THUMB_FILE_ID: ${{ inputs.thumb_file_id }}
           INPUT_THUMB_YT_VIDEO_ID: ${{ inputs.thumb_yt_video_id }}
           INPUT_THUMB_FB_POST_ID: ${{ inputs.thumb_fb_post_id }}
@@ -100,7 +118,12 @@ jobs:
           INPUT_SKIP_JITTER: ${{ inputs.skip_jitter }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ -n "$INPUT_FIX_FB_COMMENT_POST_ID" ]; then
+          if [ -n "$INPUT_FIX_YT_VIDEO_ID" ]; then
+            python3 scripts/folded_world_queue_publisher.py \
+              --fix-yt-meta-video-id "$INPUT_FIX_YT_VIDEO_ID" \
+              --fix-yt-meta-title "$INPUT_FIX_YT_TITLE" \
+              --fix-yt-meta-desc "$INPUT_FIX_YT_DESCRIPTION"
+          elif [ -n "$INPUT_FIX_FB_COMMENT_POST_ID" ]; then
             python3 scripts/folded_world_queue_publisher.py \
               --fix-fb-comment-post-id "$INPUT_FIX_FB_COMMENT_POST_ID"
           elif [ -n "$INPUT_THUMB_FILE_ID" ]; then
@@ -184,7 +207,7 @@ jobs:
         # NOTE: @mwnwire is NOT linked to Cluster 1 (acc1) Facebook/Meta Accounts Center
         # (only hosted in the same Composio workspace), and post_instagram.py FFmpeg-cleans
         # the video hash before publishing. Keep immediate=false for natural 1-12m jitter.
-        if: success() && steps.commit_logs.outputs.episode_committed == 'true' && inputs.dry_run != true && inputs.test_thumbnail != true && inputs.thumb_file_id == '' && inputs.fix_fb_comment_post_id == '' && inputs.platform != 'yt'
+        if: success() && steps.commit_logs.outputs.episode_committed == 'true' && inputs.dry_run != true && inputs.test_thumbnail != true && inputs.thumb_file_id == '' && inputs.fix_fb_comment_post_id == '' && inputs.fix_yt_video_id == '' && inputs.platform != 'yt'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
