@@ -91,6 +91,64 @@ def parse_vn_date(ts: str) -> str:
         return ""
 
 
+def collect_reel_video_ids(
+    posted_reels: list | None,
+    pid: str,
+    channel_key: str = "",
+) -> set[str]:
+    """Collect bare video/reel IDs from posted_reels that are not 1220/1221 feed post IDs."""
+    video_ids: set[str] = set()
+    if not posted_reels:
+        return video_ids
+    pid_str = str(pid or "")
+    for r in posted_reels:
+        if not isinstance(r, dict):
+            continue
+        if str(r.get("page_id") or "") != pid_str and not (channel_key and r.get("channel") == channel_key):
+            continue
+        raw_id = str(r.get("post_id") or "").strip()
+        if not raw_id:
+            continue
+        suffix = raw_id.split("_")[-1]
+        if suffix and not suffix.startswith(("1220", "1221")):
+            video_ids.add(suffix)
+    return video_ids
+
+
+def purge_duplicate_reel_aliases(
+    pstate: dict,
+    reel_video_ids: set[str],
+    api_ids: set[str] | None = None,
+) -> list[str]:
+    """Remove duplicate reel video_id aliases when real feed post IDs are present."""
+    if not isinstance(pstate, dict) or not reel_video_ids:
+        return []
+    latest_map = pstate.get("latest_lifetime") or {}
+    prev_map = pstate.get("prev_day_lifetime") or {}
+    has_real_feed_ids = bool(api_ids) or any(
+        oid.split("_")[-1].startswith(("1220", "1221"))
+        for oid in latest_map
+    )
+    if not has_real_feed_ids:
+        return []
+
+    kept_api_ids = api_ids or set()
+    removed: list[str] = []
+    for oid in list(latest_map.keys()):
+        suffix = oid.split("_")[-1]
+        if suffix in reel_video_ids and not suffix.startswith(("1220", "1221")) and oid not in kept_api_ids:
+            latest_map.pop(oid, None)
+            prev_map.pop(oid, None)
+            removed.append(oid)
+    for oid in list(prev_map.keys()):
+        suffix = oid.split("_")[-1]
+        if suffix in reel_video_ids and not suffix.startswith(("1220", "1221")) and oid not in kept_api_ids:
+            prev_map.pop(oid, None)
+            if oid not in removed:
+                removed.append(oid)
+    return removed
+
+
 def fetch_page_posts(
     comp_key: str,
     pid: str,
@@ -98,6 +156,7 @@ def fetch_page_posts(
     existing_latest: dict,
     posted_reels: list | None = None,
     channel_key: str = "",
+    out_api_ids: set[str] | None = None,
 ) -> list[tuple[str, str]]:
     merged: list[tuple[str, str]] = []
     seen_ids: set[str] = set()
@@ -133,7 +192,12 @@ def fetch_page_posts(
         except Exception as e:
             print(f"[WARN] {page_name} ({pid}) FACEBOOK_GET_PAGE_POSTS limit={lim} failed: {type(e).__name__}: {e}")
 
-    api_count = len(merged)
+    api_ids = set(seen_ids)
+    if out_api_ids is not None:
+        out_api_ids.update(api_ids)
+    api_count = len(api_ids)
+    reel_video_ids = collect_reel_video_ids(posted_reels, pid, channel_key)
+
     if len(merged) < 30 and existing_latest:
         sorted_oids = sorted(
             existing_latest.keys(),
@@ -147,13 +211,15 @@ def fetch_page_posts(
         for oid in sorted_oids:
             if len(merged) >= 30:
                 break
+            if api_count > 0 and oid.split("_")[-1] in reel_video_ids and oid not in api_ids:
+                continue
             if oid not in seen_ids:
                 _add_item(oid, str((existing_latest[oid] or {}).get("created_date", "")))
                 added_snap += 1
         if api_count == 0 and added_snap > 0:
             print(f"[WARN] {page_name} ({pid}): falling back to {added_snap} cached post_ids from post_snapshots.json")
 
-    if len(merged) < 10 and posted_reels:
+    if api_count == 0 and not merged and posted_reels:
         matching = [
             r for r in posted_reels
             if isinstance(r, dict) and (str(r.get("page_id") or "") == str(pid) or (channel_key and r.get("channel") == channel_key))
@@ -343,10 +409,19 @@ def main():
             prev_map = pstate.setdefault("prev_day_lifetime", {})
             latest_map = pstate.setdefault("latest_lifetime", {})
 
+            api_ids: set[str] = set()
             post_items = fetch_page_posts(
                 comp_key, pid, ch["name"], latest_map,
                 posted_reels=posted_reels, channel_key=ck,
+                out_api_ids=api_ids,
             )
+            purged = purge_duplicate_reel_aliases(
+                pstate,
+                collect_reel_video_ids(posted_reels, pid, ck),
+                api_ids,
+            )
+            if purged:
+                print(f"[DEDUP] {ch['name']} ({pid}): purged {len(purged)} duplicate reel alias(es) from post_snapshots")
 
             state_file = ch.get("state_file")
             if state_file and Path(state_file).exists():
