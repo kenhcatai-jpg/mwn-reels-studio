@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T15:26:51.451775+00:00",
+  "updated_at": "2026-12-16T20:27:42.922834+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -190,6 +190,39 @@
       "fb_comment_has_link": true,
       "article_url": "https://mwnwire.live/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
       "fb_comment_id": "1151752707484906_4183395518457662",
+      "ig_synced": true
+    },
+    {
+      "video_id": "uYaQY8MbDyc",
+      "yt_published": true,
+      "episode": "SH007",
+      "episode_folder_id": "1ogDHISPj-H8kC6k812uYv5XpSVvYuQNe",
+      "format": "9:16",
+      "parent_episode": "EP003",
+      "related_video_id": "ABExmUDky3w",
+      "published_at": "2026-12-16T20:23:10.482355+00:00",
+      "uploaded_at": "2026-12-16T20:23:10.482355+00:00",
+      "title": "NY Orders Manual Grid Backup for AI Cyberattacks",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh007",
+      "duration_seconds": 25.643,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/uYaQY8MbDyc",
+      "first_comment_id": null,
+      "sha256": "f31920386db49d84418527a84da0656950cef1acfd94390f87521979badecf76",
+      "bytes": 49628031,
+      "yt_thumbnail_ok": true,
+      "fb_published": true,
+      "fb_post_id": "2258599885081232",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH007_20261216.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
+      "fb_comment_id": "2258599885081232_2988846478141035",
       "ig_synced": true
     }
   ]
