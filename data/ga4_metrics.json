@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-16T07:28:27+07:00",
+  "updated_at": "2026-12-16T08:11:36+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 301,
-    "total_sessions": 268,
-    "total_engaged_sessions": 108,
-    "avg_session_duration_sec": 29.24,
-    "scroll_events": 105,
+    "total_views": 305,
+    "total_sessions": 272,
+    "total_engaged_sessions": 109,
+    "avg_session_duration_sec": 28.97,
+    "scroll_events": 108,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
     "lead_events": 26,
@@ -417,6 +417,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 10.0,
       "scroll_events": 3,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 16.15,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1113,12 +1126,38 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 3.91,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/massive-storm-moves-east-after-causing-flash-floods-fc0d6e.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
       "average_session_duration": 0.0,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 4.69,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1390,10 +1429,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 0,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 12.33,
+      "event_count": 12,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1454,10 +1493,10 @@
     {
       "source": "google",
       "medium": "organic",
-      "sessions": 36,
+      "sessions": 37,
       "engaged_sessions": 30,
-      "avg_duration_sec": 85.55,
-      "event_count": 226,
+      "avg_duration_sec": 83.34,
+      "event_count": 232,
       "conversions": 0
     },
     {
@@ -1526,10 +1565,10 @@
     {
       "source": "(not set)",
       "medium": "(not set)",
-      "sessions": 7,
+      "sessions": 8,
       "engaged_sessions": 2,
-      "avg_duration_sec": 5.14,
-      "event_count": 19,
+      "avg_duration_sec": 4.5,
+      "event_count": 21,
       "conversions": 0
     },
     {
@@ -1548,6 +1587,15 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 7.76,
       "event_count": 13,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "social",
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 12.33,
+      "event_count": 12,
       "conversions": 0
     },
     {
@@ -1617,19 +1665,19 @@
       "engaged_sessions": 12
     },
     {
+      "state": "Texas",
+      "sessions": 15,
+      "engaged_sessions": 4
+    },
+    {
       "state": "Virginia",
       "sessions": 15,
       "engaged_sessions": 1
     },
     {
-      "state": "Texas",
-      "sessions": 14,
-      "engaged_sessions": 4
-    },
-    {
       "state": "Iowa",
-      "sessions": 9,
-      "engaged_sessions": 0
+      "sessions": 10,
+      "engaged_sessions": 1
     },
     {
       "state": "New York",
@@ -1662,14 +1710,14 @@
       "engaged_sessions": 2
     },
     {
+      "state": "Colorado",
+      "sessions": 4,
+      "engaged_sessions": 1
+    },
+    {
       "state": "Nebraska",
       "sessions": 3,
       "engaged_sessions": 2
-    },
-    {
-      "state": "Colorado",
-      "sessions": 3,
-      "engaged_sessions": 1
     },
     {
       "state": "Massachusetts",

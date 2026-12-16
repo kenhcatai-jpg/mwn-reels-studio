@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-16T07:28:12+07:00",
+  "updated_at": "2026-12-16T08:11:19+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 71,
+    "ttfb_ms": 54,
     "seo_score": 100,
     "published_articles": 403,
     "sitemap_urls": 346,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 71
+        "ms": 54
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 45,
+        "ms": 68,
         "detail": "346 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 59
+        "ms": 57
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 47,
+        "ms": 92,
         "detail": "20 mục"
       },
       {
@@ -152,7 +152,7 @@
     {
       "date": "2026-12-16",
       "status_code": 200,
-      "ttfb_ms": 71,
+      "ttfb_ms": 54,
       "seo_score": 100,
       "published_articles": 403,
       "sitemap_urls": 346
@@ -613,8 +613,8 @@
       },
       {
         "date": "2026-12-16",
-        "visits": 7,
-        "pageviews": 7
+        "visits": 13,
+        "pageviews": 13
       },
       {
         "date": "2026-12-17",
@@ -695,11 +695,11 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 47
+        "visits": 50
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 190
+        "visits": 194
       },
       {
         "name": "Direct",
@@ -724,12 +724,12 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 46
+        "visits": 49
       },
       {
         "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
-        "visits": 33
+        "visits": 37
       },
       {
         "source": "fb_agw",
@@ -779,7 +779,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 267
+        "visits": 274
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -790,7 +790,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 170
+        "visits": 177
       },
       {
         "code": "VN",
@@ -852,7 +852,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 81,
+        "views": 83,
         "url": "https://mwnwire.live/"
       },
       {
@@ -864,7 +864,7 @@
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 19,
+        "views": 21,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -878,6 +878,12 @@
         "title": "Lawsuit Challenges Extra Testing Time for Disabled Students in Law School — MWN",
         "views": 5,
         "url": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html"
+      },
+      {
+        "path": "/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
+        "title": "An Ad Campaign Urges Democrats Not to Be the Anti-Data-Center Party — MWN",
+        "views": 4,
+        "url": "https://mwnwire.live/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html"
       },
       {
         "path": "/articles/why-the-spacex-tesla-merger-fell-apart-8a0b86.html",
@@ -914,12 +920,6 @@
         "title": "Planning for a Retirement They Didn’t Think They’d Live to See — MWN",
         "views": 3,
         "url": "https://mwnwire.live/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html"
-      },
-      {
-        "path": "/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html",
-        "title": "Hamas military chief killed in overnight Gaza strike — MWN",
-        "views": 3,
-        "url": "https://mwnwire.live/articles/hamas-military-chief-killed-in-overnight-gaza-strike-0be7a3.html"
       }
     ]
   },
@@ -927,13 +927,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-16T07:28:27+07:00",
+    "updated_at": "2026-12-16T08:11:36+07:00",
     "summary": {
-      "total_views": 301,
-      "total_sessions": 268,
-      "total_engaged_sessions": 108,
-      "avg_session_duration_sec": 29.24,
-      "scroll_events": 105,
+      "total_views": 305,
+      "total_sessions": 272,
+      "total_engaged_sessions": 109,
+      "avg_session_duration_sec": 28.97,
+      "scroll_events": 108,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
       "lead_events": 26,
@@ -1233,10 +1233,10 @@
         "alerts_state_changes": 0
       },
       "bsky": {
-        "sessions": 0,
-        "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "sessions": 3,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 12.33,
+        "event_count": 12,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1305,19 +1305,19 @@
         "engaged_sessions": 12
       },
       {
+        "state": "Texas",
+        "sessions": 15,
+        "engaged_sessions": 4
+      },
+      {
         "state": "Virginia",
         "sessions": 15,
         "engaged_sessions": 1
       },
       {
-        "state": "Texas",
-        "sessions": 14,
-        "engaged_sessions": 4
-      },
-      {
         "state": "Iowa",
-        "sessions": 9,
-        "engaged_sessions": 0
+        "sessions": 10,
+        "engaged_sessions": 1
       },
       {
         "state": "New York",
@@ -1350,14 +1350,14 @@
         "engaged_sessions": 2
       },
       {
+        "state": "Colorado",
+        "sessions": 4,
+        "engaged_sessions": 1
+      },
+      {
         "state": "Nebraska",
         "sessions": 3,
         "engaged_sessions": 2
-      },
-      {
-        "state": "Colorado",
-        "sessions": 3,
-        "engaged_sessions": 1
       },
       {
         "state": "Massachusetts",
