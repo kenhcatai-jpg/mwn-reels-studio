@@ -178,5 +178,29 @@
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-16_FW_EP08_Stolen_Nvidia_Chips.mp4",
     "fb_published_at": "2026-12-16T15:02:17.827198+00:00",
     "fb_thumbnail_ok": true
+  },
+  {
+    "episode": "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
+    "episode_folder_id": "1V2l9ZrrJMrDJ0KoQQ9j7reg5nfKysaea",
+    "fb_published": true,
+    "yt_published": true,
+    "fb_post_id": "1211732687945051",
+    "fb_comment_id": "1211732687945051_1210297078182164",
+    "yt_video_id": "OY0WDNYndwc",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/states-sue-a-i-companies-over-ultrahazardous-activity-4c3813.html",
+    "sha256": "f8fe8a41c3e218be86df9599d67ac805ea9cac9170c1e1928ec1a03e522ed295",
+    "bytes": 39551194,
+    "published_at": "2026-12-16T17:47:51.336831+00:00",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous/thumbnail_ig.jpg",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous.mp4",
+    "fb_published_at": "2026-12-16T17:47:51.336831+00:00",
+    "fb_thumbnail_ok": true,
+    "yt_watch_url": "https://youtu.be/OY0WDNYndwc",
+    "yt_title": "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous #Shorts",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true
   }
 ]
