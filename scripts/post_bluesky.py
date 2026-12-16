@@ -50,11 +50,51 @@ NICHE_TAG_HINTS = {
 }
 
 STYLES = {
-    "wire_sharp": "Open sentence 1 with the exact named person, institution, or number and what just happened, like an AP or Politico desk reporter. Add 1 crisp sentence on the immediate stakes or political/economic fallout.",
-    "stakes_brief": "Lead sentence 1 with the concrete figure, ruling, or policy shift while naming the key player explicitly. Follow with 1 tight sentence on who wins, loses, or faces the consequences.",
-    "household_impact": "Start sentence 1 with the exact named event, company, or agency and connect it directly to everyday American wallets, safety, or privacy in plain spoken English. Optionally end with 1 natural, specific question.",
-    "tension_point": "State the exact named development in sentence 1, then surface the sharpest contradiction or overlooked catch in sentence 2 so readers want the full report on the link card.",
+    "wire_sharp": "Open with the sharpest concrete figure, named player, or unexpected shift—creating an information gap that makes readers want the full context without summarizing the whole article.",
+    "stakes_brief": "Lead with the key number, ruling, or policy clash and name the main player explicitly, hinting at who stands to win or lose without giving away the full breakdown.",
+    "household_impact": "Hook with the named development and the concrete stake for U.S. households, wallets, or power grids—teasing the practical impact without spoiling all the details.",
+    "tension_point": "Spotlight the sharpest contradiction, catch, or turning point with a named entity or figure, leaving the deeper 'why' and next moves for the link card.",
 }
+
+LINK_CARD_CTAS = (
+    "Full breakdown + state impact below 👇",
+    "What changes next — details in the report 👇",
+    "Key figures and what happens next below 👇",
+    "Full report and key takeaways below 👇",
+    "Details and household impact in the report below 👇",
+)
+
+CTA_HINT_RE = re.compile(
+    r"(?:👇|⬇️|\bin the report\b|\bfull breakdown\b|\bfull report\b|\bdetails below\b|\bread more\b|\bstate impact below\b|\bsee below\b)",
+    re.IGNORECASE,
+)
+
+NEWS_OUTLET_NAMES = (
+    r"The New York Times|New York Times|NYT|"
+    r"CBS News|CBS|NPR|BBC News|BBC Business|BBC|"
+    r"The Guardian|Guardian US Environment|Guardian US|Guardian|"
+    r"The Register|Register|Reuters|Associated Press|AP|"
+    r"CNN|NBC News|NBC|ABC News|ABC|Fox News|"
+    r"The Washington Post|Washington Post|The Wall Street Journal|Wall Street Journal|WSJ|"
+    r"Bloomberg|Politico|Axios|CNBC|Financial Times|FT|"
+    r"USA Today|The Atlantic|The Hill|Ars Technica|TechCrunch|The Verge|Wired|ProPublica"
+)
+
+THIRD_PARTY_OPENER_RE = re.compile(
+    rf"^(?:"
+    rf"(?:According to\s+(?:a\s+|an\s+|the\s+)?(?:new\s+)?(?:report\s+(?:from|by)\s+)?)?(?:{NEWS_OUTLET_NAMES})\s+"
+    rf"(?:reports|reported|says|said|reveals|revealed|notes|noted|writes|wrote|found|finds)(?:\s+that)?[:,]?\s+"
+    rf"|According to\s+(?:a\s+|an\s+|the\s+)?(?:new\s+)?(?:report\s+(?:from|by)\s+)?(?:{NEWS_OUTLET_NAMES})[:,]?\s+"
+    rf")",
+    re.IGNORECASE,
+)
+
+SECTION_HEADING_RE = re.compile(
+    r"^(?:what happened|why it matters(?:\s+for.*)?|key takeaways(?:\s*&.*)?|"
+    r"practical checklist|the big picture|bottom line|what['’]?s next|what comes next|"
+    r"how it works|background|overview|summary|timeline|context)[:.!?\s]*$",
+    re.IGNORECASE,
+)
 
 LIVEBLOG_TITLE_RE = re.compile(
     r"\b(here['’]?s the latest|live updates?|latest updates?|what to know|watch live|"
@@ -290,6 +330,134 @@ def score_story(
     return round(score, 2), best_trend_ov, matched_topic
 
 
+def count_graphemes(text: str) -> int:
+    """Estimate Unicode extended grapheme cluster count without third-party packages."""
+    if not text:
+        return 0
+    import unicodedata
+
+    count = 0
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        count += 1
+        i += 1
+        # Regional indicator pairs (flags)
+        if 0x1F1E6 <= ord(ch) <= 0x1F1FF and i < n and 0x1F1E6 <= ord(text[i]) <= 0x1F1FF:
+            i += 1
+        while i < n:
+            nxt = text[i]
+            cat = unicodedata.category(nxt)
+            if cat in ("Mn", "Mc", "Me") or nxt in ("\u200d", "\ufe0e", "\ufe0f") or 0x1F3FB <= ord(nxt) <= 0x1F3FF:
+                i += 1
+                if nxt == "\u200d" and i < n:
+                    # Consume joined character after ZWJ
+                    i += 1
+                continue
+            break
+    return count
+
+
+def strip_markdown(text: str) -> str:
+    """Strip Markdown headings, emphasis, code ticks, bullets, and links while keeping #hashtags."""
+    if not text:
+        return ""
+    s = str(text).replace("\r\n", "\n").replace("\r", "\n")
+    # Remove Markdown images and unwrap Markdown links [label](url) -> label
+    s = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", s)
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+    # Remove inline code backticks and fenced code markers
+    s = re.sub(r"```[a-zA-Z0-9_-]*\n?", "", s)
+    s = s.replace("`", "")
+
+    cleaned_lines: list[str] = []
+    for raw_line in s.split("\n"):
+        line = raw_line.strip()
+        if not line:
+            continue
+        # Strip Markdown heading prefixes (#, ##, ###...) at line start without touching #Hashtag
+        line = re.sub(r"^#{1,6}(?:\s+|$)", "", line)
+        # Strip any mid-line heading markers followed by whitespace
+        line = re.sub(r"(?<!\S)#{1,6}\s+", "", line)
+        # Strip blockquote and bullet/numbered list prefixes
+        line = re.sub(r"^>+\s*", "", line)
+        line = re.sub(r"^(?:[-*•●▪]+|\d+[.)])\s+", "", line)
+        # Strip bold/italic markers
+        line = re.sub(r"\*\*([^*]+?)\*\*", r"\1", line)
+        line = re.sub(r"__([^_]+?)__", r"\1", line)
+        line = re.sub(r"(?<!\w)\*([^*\n]+?)\*(?!\w)", r"\1", line)
+        line = re.sub(r"(?<!\w)_([^_\n]+?)_(?!\w)", r"\1", line)
+        line = line.replace("**", "").replace("__", "").replace("*", "")
+        line = re.sub(r"[ \t]{2,}", " ", line).strip()
+        # Drop lines that are only leftover punctuation/heading dividers
+        if not line or re.fullmatch(r"[#*\-_•●▪:|~`.\s]+", line):
+            continue
+        cleaned_lines.append(line)
+
+    return " ".join(cleaned_lines).strip()
+
+
+def is_heading_only(text: str, raw_text: str = "") -> bool:
+    """Return True when text is empty or purely a section heading rather than prose."""
+    raw = (raw_text or text or "").strip()
+    cleaned = strip_markdown(text).strip()
+    if not cleaned:
+        return True
+    raw_lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if len(raw_lines) == 1 and re.match(r"^#{1,6}(?:\s+|$)", raw_lines[0]):
+        if cleaned[-1] not in ".!?" or len(cleaned.split()) <= 10:
+            return True
+    if SECTION_HEADING_RE.match(cleaned):
+        return True
+    if len(cleaned.split()) <= 4 and cleaned[-1] not in ".!?":
+        return True
+    return False
+
+
+def strip_third_party_attribution(text: str) -> str:
+    """Remove leading '<Outlet> reports...' / 'According to <Outlet>...' wrappers."""
+    cleaned = (text or "").strip()
+    while cleaned:
+        m = THIRD_PARTY_OPENER_RE.match(cleaned)
+        if not m:
+            break
+        rest = cleaned[m.end():].lstrip(" ,:-—")
+        if not rest:
+            return ""
+        cleaned = rest[0].upper() + rest[1:] if rest[0].islower() else rest
+    cleaned = re.sub(
+        rf",?\s*according to\s+(?:a\s+|an\s+|the\s+)?(?:new\s+)?(?:report\s+(?:from|by)\s+)?(?:{NEWS_OUTLET_NAMES})\s*([.!?])?$",
+        r"\1",
+        cleaned,
+        flags=re.IGNORECASE,
+    ).strip()
+    return cleaned
+
+
+def extract_clean_paragraphs(report: dict) -> list[str]:
+    """Return non-heading prose paragraphs with Markdown stripped."""
+    cleaned: list[str] = []
+    for raw_para in (report.get("paragraphs") or []):
+        if not raw_para or not str(raw_para).strip():
+            continue
+        kept_lines: list[str] = []
+        for raw_line in str(raw_para).splitlines():
+            raw_ln = raw_line.strip()
+            if not raw_ln:
+                continue
+            if re.match(r"^#{1,6}(?:\s+|$)", raw_ln):
+                continue
+            plain = strip_markdown(raw_ln)
+            if not plain or is_heading_only(plain, raw_ln):
+                continue
+            kept_lines.append(plain)
+        joined = " ".join(kept_lines).strip()
+        if joined and not is_heading_only(joined, str(raw_para)):
+            cleaned.append(joined)
+    return cleaned
+
+
 def sanitize_hashtags(text: str) -> str:
     kept_niche: list[str] = []
 
@@ -308,40 +476,116 @@ def sanitize_hashtags(text: str) -> str:
     return cleaned
 
 
-def build_clean_fallback(story: dict, report: dict) -> str:
-    title = (story.get("title") or "").strip().rstrip(".")
-    paras = [p.strip() for p in (report.get("paragraphs") or []) if p and p.strip()]
+def pick_link_card_cta(category: str = "", style_key: str = "") -> str:
+    if category in ("Readiness", "Earth"):
+        return LINK_CARD_CTAS[0]
+    idx = sum(ord(c) for c in f"{category}:{style_key}") % len(LINK_CARD_CTAS)
+    return LINK_CARD_CTAS[idx]
+
+
+def _trim_hook_to_budget(hook: str, max_g: int) -> str:
+    hook = hook.strip()
+    if count_graphemes(hook) <= max_g:
+        return hook
+    cut = hook[:max_g]
+    while cut and count_graphemes(cut) > max_g:
+        cut = cut[:-1]
+    last_end = max(cut.rfind("?"), cut.rfind("!"), cut.rfind("."))
+    if last_end >= 40:
+        return cut[:last_end + 1].strip()
+    trimmed = cut.rsplit(" ", 1)[0].rstrip(",;:- ")
+    return (trimmed + ".") if trimmed else cut.strip()
+
+
+def format_bsky_post_text(raw_text: str, category: str = "", style_key: str = "", max_graphemes: int = 290) -> str:
+    """Sanitize Markdown, strip third-party attribution, ensure link-card CTA, and cap <= 300 graphemes."""
+    kept_lines: list[str] = []
+    for ln in str(raw_text or "").replace("\r\n", "\n").replace("\r", "\n").splitlines():
+        s_ln = ln.strip()
+        if not s_ln:
+            continue
+        if re.match(r"^#[A-Za-z0-9_]+$", s_ln):
+            kept_lines.append(s_ln)
+            continue
+        if re.match(r"^#{1,6}(?:\s+|$)", s_ln) and is_heading_only(s_ln, s_ln):
+            continue
+        cleaned_ln = strip_markdown(s_ln)
+        if not cleaned_ln or is_heading_only(cleaned_ln, s_ln):
+            continue
+        kept_lines.append(cleaned_ln)
+    txt = " ".join(kept_lines).strip()
+    txt = re.sub(r"https?://\S+", "", txt).strip()
+    txt = strip_third_party_attribution(txt)
+    txt = sanitize_hashtags(txt)
+    if not txt:
+        return ""
+
+    tag = ""
+    tag_m = re.search(r"(?:\s+)(#[A-Za-z0-9_]+)\s*$", txt)
+    if tag_m:
+        tag = tag_m.group(1)
+        body = txt[:tag_m.start()].strip()
+    else:
+        body = txt
+
+    if body and body[-1] not in ".?!…👇⬇️":
+        body += "."
+
+    if not CTA_HINT_RE.search(body):
+        cta = pick_link_card_cta(category, style_key)
+        reserve = count_graphemes(cta) + 1 + (count_graphemes(tag) + 1 if tag else 0)
+        hook_budget = max(55, max_graphemes - reserve)
+        body = _trim_hook_to_budget(body, hook_budget)
+        out = f"{body} {cta}"
+    else:
+        reserve = count_graphemes(tag) + 1 if tag else 0
+        out = _trim_hook_to_budget(body, max(55, max_graphemes - reserve))
+
+    if tag and count_graphemes(f"{out} {tag}") <= max_graphemes:
+        out = f"{out} {tag}"
+
+    if count_graphemes(out) > 300:
+        out = _trim_hook_to_budget(out, 295)
+    return out.strip()
+
+
+def build_clean_fallback(story: dict, report: dict, style_key: str = "wire_sharp") -> str:
+    title = strip_third_party_attribution(strip_markdown(story.get("title") or "")).rstrip(".")
+    clean_paras = extract_clean_paragraphs(report)
     first_sent = ""
-    if paras:
-        m = re.split(r"(?<=[.!?])\s+", paras[0])
-        first_sent = m[0].strip() if m else ""
-    if first_sent and first_sent.lower()[:25] != title.lower()[:25] and len(title) + len(first_sent) + 2 <= 275:
-        return f"{title}. {first_sent}"
-    return f"{title}."[:275]
+    if clean_paras:
+        m = re.split(r"(?<=[.!?])\s+", clean_paras[0])
+        first_sent = strip_third_party_attribution(m[0].strip()) if m else ""
+    if first_sent and first_sent.lower()[:25] != title.lower()[:25] and not is_heading_only(first_sent):
+        raw_hook = f"{title}. {first_sent}"
+    else:
+        raw_hook = f"{title}."
+    return format_bsky_post_text(raw_hook, category=story.get("category", "World"), style_key=style_key)
 
 
 def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: list[str]) -> str:
-    fallback = build_clean_fallback(story, report)
+    cat = story.get("category", "World")
+    fallback = build_clean_fallback(story, report, style_key=style_key)
     if not GEMINI_KEYS:
         print("[WARN] No GEMINI_API_KEYS configured; using clean journalist fallback.")
         return fallback
 
-    cat = story.get("category", "World")
     niche_hint = NICHE_TAG_HINTS.get(cat, "#Geopolitics, #Markets, #AI")
     sys_prompt = (
-        "You are an experienced U.S. wire-desk journalist (AP / Reuters / Politico) writing a Bluesky post.\n"
+        "You are an experienced U.S. wire-desk journalist writing a high-CTR Bluesky hook for MWN.\n"
         f"Style formula: {STYLES[style_key]}\n"
         + (f"Recent high-performing Bluesky hooks on this account: {top_hooks[:3]}\n" if top_hooks else "")
         + "STRICT NEWSROOM RULES:\n"
-        "1. MANDATORY NAMED ENTITIES IN SENTENCE 1: Sentence 1 MUST explicitly name the key person, institution, company, or concrete number from the story (e.g., 'Chuck Schumer', 'Nvidia', 'Senate', '$4.2B'). NEVER replace a real name with vague phrasing like 'a veteran lawmaker', 'a major tech giant', or 'a top official'.\n"
-        "2. AUTHENTIC JOURNALIST VOICE: Write crisp, natural American newsroom prose. Zero AI clichés ('delve', 'pivotal', 'underscore', 'landscape', 'sparks debate', 'remains to be seen'). NEVER write 'What's your take?'.\n"
-        "3. OPEN LOOP: Give the sharpest concrete fact and immediate stake so readers click the attached 1200x630 Link Card.\n"
-        "4. LENGTH: Strictly <= 260 characters total (do NOT include URLs).\n"
-        f"5. HASHTAGS (0 OR 1 MAX): Use 0 hashtags by default, or at most 1 specific niche hashtag at the very end ONLY if it genuinely fits (e.g., {niche_hint}). NEVER use generic bot hashtags (#BreakingNews, #USNews, #WorldNews, #USPolitics, #News).\n"
-        "6. Return ONLY plain text."
+        "1. CURIOSITY GAP + KEY FIGURE/TENSION (DO NOT GIVE AWAY EVERYTHING): Write 1–2 crisp sentences stating the conflict, unexpected number, or immediate stakes WITHOUT summarizing the full breakdown, so readers click the attached 1200x630 Link Card.\n"
+        "2. NO THIRD-PARTY OUTLET OPENERS: NEVER begin with or attribute to another publisher (e.g., NEVER write 'The New York Times reports...', 'CBS News reports...', 'NPR reports...', 'BBC reports...', 'The Guardian reports...', or 'According to...'). Present the facts directly as an MWN wire hook.\n"
+        "3. MANDATORY NAMED ENTITIES IN SENTENCE 1: Sentence 1 MUST explicitly name the key person, institution, company, or concrete number from the story (e.g., 'Chuck Schumer', 'Nvidia', 'Senate', '$4.2B'). NEVER use vague phrasing like 'a veteran lawmaker' or 'a major tech giant'.\n"
+        "4. LINK-CARD POINTER: End with a short, natural pointer to the card below (e.g., 'Full breakdown + state impact below 👇' or 'What changes next — details in the report 👇'). NEVER include URLs.\n"
+        "5. AUTHENTIC VOICE & ZERO MARKDOWN: Plain text only — zero Markdown (`#`, `##`, `**`, `*`, bullets). Zero AI clichés ('delve', 'pivotal', 'underscore', 'landscape', 'sparks debate', 'remains to be seen', 'What's your take?').\n"
+        "6. LENGTH & HASHTAGS: Strictly <= 270 characters total (well under 300 graphemes). Use 0 hashtags by default, or at most 1 niche hashtag at the very end ONLY if it fits (e.g., " + niche_hint + "). NEVER use generic bot tags (#BreakingNews, #USNews, #WorldNews, #USPolitics, #News)."
     )
-    body_txt = "\n".join(report.get("paragraphs", [])) or story.get("summary", "")
-    user_txt = f"Category: {cat}\nTitle: {story['title']}\nArticle:\n{body_txt[:1200]}"
+    clean_paras = extract_clean_paragraphs(report)
+    body_txt = "\n".join(clean_paras) or strip_third_party_attribution(strip_markdown(story.get("summary", "")))
+    user_txt = f"Category: {cat}\nTitle: {strip_markdown(story.get('title', ''))}\nArticle:\n{body_txt[:1200]}"
     title_nouns = extract_proper_nouns(story.get("title", ""))
 
     for model in GEMINI_MODELS:
@@ -359,20 +603,11 @@ def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: lis
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
             try:
                 res = http_json(url, payload, timeout=20)
-                txt = extract_gemini_text(res).strip('"').strip()
-                txt = re.sub(r"https?://\S+", "", txt).strip()
-                txt = sanitize_hashtags(txt)
+                raw_txt = extract_gemini_text(res).strip('"').strip()
+                txt = format_bsky_post_text(raw_txt, category=cat, style_key=style_key)
 
-                if len(txt) > 290:
-                    cut = txt[:290]
-                    last_end = max(cut.rfind("?"), cut.rfind("!"), cut.rfind("."))
-                    if last_end >= 50:
-                        txt = cut[:last_end + 1].strip()
-                    else:
-                        txt = cut.rsplit(" ", 1)[0].rstrip(",;:- ") + "."
-
-                if len(txt) < 50 or txt[-1] not in ".?!…" and not re.search(r"#[A-Za-z0-9_]+$", txt):
-                    print(f"[WARN] Gemini output rejected (fragment): {txt!r}")
+                if len(txt) < 40 or is_heading_only(txt) or count_graphemes(txt) > 300:
+                    print(f"[WARN] Gemini output rejected: {txt!r}")
                     continue
 
                 if title_nouns and not any(n in txt.lower() for n in title_nouns):
@@ -447,7 +682,11 @@ def analyze_top3(identifier: str):
         return
 
     scored.sort(key=lambda x: x["score"], reverse=True)
-    learnable = [x for x in scored if "What's your take?" not in (x.get("text") or "")]
+    learnable = [
+        x for x in scored
+        if "What's your take?" not in (x.get("text") or "")
+        and not THIRD_PARTY_OPENER_RE.match((x.get("text") or "").strip())
+    ]
     top3 = (learnable or scored)[:3]
 
     top_style = "wire_sharp"
@@ -490,6 +729,52 @@ def analyze_top3(identifier: str):
         f"[BSKY ANALYZE] Done. followers={followers_count} | status={learning_status} | "
         f"style={top_style} | top_cats={top_cats} | top_score={top3[0]['score']}"
     )
+
+
+def build_context_reply(story: dict, report: dict) -> str:
+    """Build a clean, markdown-free context self-reply or return '' to skip."""
+    if story.get("category") in ("Readiness", "Earth"):
+        return "Track live NWS severe weather alerts by ZIP & run the offline 72-hour blackout checklist at mwnwire.live/alerts.html"
+
+    title_prefix = strip_markdown(story.get("title") or "").lower()[:28]
+    clean_paras = extract_clean_paragraphs(report)
+    candidates: list[str] = []
+    if len(clean_paras) >= 2:
+        candidates.append(clean_paras[1])
+    candidates.extend(clean_paras[2:])
+    if clean_paras:
+        candidates.append(clean_paras[0])
+    for fallback_field in (report.get("card_summary"), story.get("summary")):
+        if fallback_field:
+            candidates.append(str(fallback_field))
+
+    for raw_cand in candidates:
+        cleaned = strip_third_party_attribution(strip_markdown(raw_cand))
+        cleaned = re.sub(r"https?://\S+", "", cleaned).strip()
+        if not cleaned:
+            continue
+        for sent in re.split(r"(?<=[.!?])\s+", cleaned):
+            sent = strip_third_party_attribution(strip_markdown(sent)).strip()
+            if not sent or is_heading_only(sent):
+                continue
+            if sent.lower().startswith("for related coverage,") or sent.lower().startswith("readers preparing for"):
+                continue
+            if len(sent) < 25 or len(sent.split()) < 5:
+                continue
+            if title_prefix and sent.lower()[:28] == title_prefix and len(clean_paras) >= 2:
+                continue
+            if len(sent) > 180:
+                sent = sent[:177].rsplit(" ", 1)[0].rstrip(",;:- ") + "."
+            if sent[-1] not in ".?!…":
+                sent += "."
+            reply = f"{sent} Follow @mwnwire.live for live updates."
+            if count_graphemes(reply) > 240:
+                max_sent = 240 - len(" Follow @mwnwire.live for live updates.")
+                sent = sent[:max_sent].rsplit(" ", 1)[0].rstrip(",;:- ") + "."
+                reply = f"{sent} Follow @mwnwire.live for live updates."
+            return reply
+
+    return ""
 
 
 def build_bsky_utm_url(url: str, category: str = "", style_key: str = "") -> str:
@@ -605,12 +890,15 @@ def main():
     sess = bsky_login(handle, app_pw)
     jwt, did = sess["accessJwt"], sess["did"]
     blob = upload_thumb_blob(jwt, story.get("image", ""))
+    clean_desc_src = strip_third_party_attribution(
+        strip_markdown(story.get("summary") or (extract_clean_paragraphs(report) or [""])[0])
+    )
     ext_embed = {
         "$type": "app.bsky.embed.external",
         "external": {
             "uri": article_url,
-            "title": story["title"][:120],
-            "description": (story.get("summary") or (report.get("paragraphs") or [""])[0])[:240],
+            "title": strip_markdown(story["title"])[:120],
+            "description": clean_desc_src[:240],
         },
     }
     if blob:
@@ -635,17 +923,8 @@ def main():
 
     # Optional context reply on strong Trending matches OR Readiness/Earth alerts to drive PWA retention
     if root_uri and root_cid and (trend_ov >= 2 or story.get("category") in ("Readiness", "Earth")):
-        paras = [p.strip() for p in (report.get("paragraphs") or []) if p and p.strip()]
         try:
-            if story.get("category") in ("Readiness", "Earth"):
-                reply_text = "Track live NWS severe weather alerts by ZIP & run the offline 72-hour blackout checklist at mwnwire.live/alerts.html"
-            elif len(paras) >= 2:
-                ctx_sent = re.split(r"(?<=[.!?])\s+", paras[1])[0].strip()
-                if len(ctx_sent) > 180:
-                    ctx_sent = ctx_sent[:177].rsplit(" ", 1)[0].rstrip(",;:- ") + "."
-                reply_text = f"{ctx_sent} Follow @mwnwire.live for live updates."[:240]
-            else:
-                reply_text = ""
+            reply_text = build_context_reply(story, report)
             if reply_text:
                 time.sleep(15)
                 http_json(
