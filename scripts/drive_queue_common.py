@@ -581,6 +581,9 @@ def publish_reel_via_graph_api(
     attempts: int = 2,
 ) -> str:
     """Publish a Facebook Page Reel directly via Meta Graph API v22.0 3-step upload."""
+    clean_caption = str(caption or "").strip()
+    if not clean_caption:
+        raise ValueError("Refusing to publish Facebook Reel via Graph API with empty description/caption")
     last_exc: Exception | None = None
     for attempt in range(1, max(1, attempts) + 1):
         try:
@@ -637,7 +640,7 @@ def publish_reel_via_graph_api(
                     "upload_phase": "finish",
                     "video_state": "PUBLISHED",
                     "title": (title or "MWN Reel")[:255],
-                    "description": caption,
+                    "description": clean_caption,
                 },
                 timeout=120,
             )
@@ -661,6 +664,9 @@ def publish_reel_via_composio(
     caption: str,
     mp4_path: Path | None = None,
 ) -> str:
+    clean_caption = str(caption or "").strip()
+    if not clean_caption:
+        raise ValueError("Refusing to publish Facebook Reel with empty description/caption")
     try:
         res = composio_mcp_call(
             session,
@@ -674,7 +680,7 @@ def publish_reel_via_composio(
                             "page_id": page_id,
                             "file_url": video_url,
                             "title": (title or "MWN Reel")[:255],
-                            "description": caption,
+                            "description": clean_caption,
                             "video_state": "PUBLISHED",
                         },
                     }
@@ -706,7 +712,7 @@ def publish_reel_via_composio(
             page_id,
             video_url,
             title,
-            caption,
+            clean_caption,
             mp4_path=mp4_path,
         )
 

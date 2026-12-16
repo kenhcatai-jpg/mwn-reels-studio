@@ -127,6 +127,95 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
             self.assertEqual(res_high_full["active_cap"], 3)
             self.assertFalse(res_high_full["allowed"])
 
+    def test_build_fb_meta_rejects_empty_or_short_caption_and_url_only_caption(self):
+        with self.assertRaises(ValueError) as ctx_empty:
+            fw.build_fb_meta(
+                {"title": "Human Title"},
+                {},
+                {"title": "Human Title"},
+                "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
+            )
+        self.assertIn("Episode missing non-empty facebook.caption", str(ctx_empty.exception))
+
+        with self.assertRaises(ValueError):
+            fw.build_fb_meta(
+                {"title": "Human Title", "caption": "https://mwnwire.live/only-a-url"},
+                {},
+                {},
+                "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
+            )
+
+        with self.assertRaises(ValueError):
+            fw.build_fb_meta(
+                {"title": "Human Title", "caption": "Too short"},
+                {},
+                {},
+                "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
+            )
+
+    def test_build_fb_meta_rejects_missing_or_raw_slug_title_and_falls_back_to_yt_title(self):
+        valid_cap = "New Mexico and U.S. states filed a federal lawsuit against OpenAI and Anthropic. #FoldedWorld"
+        with self.assertRaises(ValueError):
+            fw.build_fb_meta(
+                {"caption": valid_cap},
+                {},
+                {},
+                "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
+            )
+        with self.assertRaises(ValueError):
+            fw.build_fb_meta(
+                {"title": "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous", "caption": valid_cap},
+                {},
+                {},
+                "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
+            )
+
+        res = fw.build_fb_meta(
+            {"caption": valid_cap},
+            {"title": "Why U.S. States Are Suing AI Companies Like Nuclear Weapons #Shorts"},
+            {},
+            "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
+        )
+        self.assertEqual(res["title"], "Why U.S. States Are Suing AI Companies Like Nuclear Weapons")
+        self.assertEqual(res["caption"], valid_cap)
+
+    def test_publish_reel_via_composio_rejects_empty_description_and_passes_description(self):
+        import drive_queue_common as dqc
+
+        with self.assertRaises(ValueError):
+            dqc.publish_reel_via_composio(
+                session=None,  # type: ignore[arg-type]
+                comp_key="dummy",
+                page_id="1509029975620907",
+                video_url="https://example.com/v.mp4",
+                title="Human Title",
+                caption="   ",
+            )
+
+        captured: list[dict] = []
+        orig_call = dqc.composio_mcp_call
+
+        def _fake_call(session, comp_key, tool_name, arguments, timeout=120):
+            captured.append({"tool_name": tool_name, "arguments": arguments})
+            return {"data": {"results": [{"response": {"data": {"id": "12345"}}}]}}
+
+        dqc.composio_mcp_call = _fake_call
+        try:
+            pid = dqc.publish_reel_via_composio(
+                session=None,  # type: ignore[arg-type]
+                comp_key="dummy",
+                page_id="1509029975620907",
+                video_url="https://example.com/v.mp4",
+                title="Why U.S. States Are Suing AI Companies Like Nuclear Weapons",
+                caption="Full story caption with enough detail for Facebook Reels.",
+            )
+            self.assertEqual(pid, "12345")
+            args = captured[0]["arguments"]["tools"][0]["arguments"]
+            self.assertEqual(args["description"], "Full story caption with enough detail for Facebook Reels.")
+            self.assertEqual(args["title"], "Why U.S. States Are Suing AI Companies Like Nuclear Weapons")
+        finally:
+            dqc.composio_mcp_call = orig_call
+
 
 if __name__ == "__main__":
     unittest.main()

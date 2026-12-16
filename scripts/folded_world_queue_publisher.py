@@ -93,6 +93,7 @@ URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
 MWNWIRE_DOMAIN_RE = re.compile(r"\b(?:www\.)?mwnwire\.live(?:/[^\s)]*)?", re.IGNORECASE)
 RAW_FW_EPISODE_TITLE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_FW_")
 YT_TITLE_MAX_CHARS = 65
+FB_CAPTION_MIN_CHARS = 20
 YOUTUBE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
 
 
@@ -480,6 +481,34 @@ def build_yt_meta(
         "contains_synthetic_media": contains_synth,
         "scheduled_publish_at": str(yt_meta.get("scheduled_publish_at") or root_meta.get("scheduled_publish_at") or ""),
         "first_comment": "",
+    }
+
+
+def build_fb_meta(
+    fb_meta: dict[str, Any],
+    yt_raw_meta: dict[str, Any],
+    root_meta: dict[str, Any],
+    ep_name: str,
+) -> dict[str, str]:
+    """Validate and build Folded World Facebook Reel title and caption (no empty caption or raw slug title)."""
+    fb_caption = sanitize_caption(str(fb_meta.get("caption") or root_meta.get("caption") or ""))
+    if len(fb_caption) < FB_CAPTION_MIN_CHARS:
+        raise ValueError(
+            f"Episode missing non-empty facebook.caption (got {len(fb_caption)} chars for '{ep_name}')"
+        )
+
+    raw_fb_title = str(
+        fb_meta.get("title") or yt_raw_meta.get("title") or root_meta.get("title") or ""
+    ).strip()
+    fb_title = re.sub(r"(?:\s*#shorts\b)+\s*$", "", raw_fb_title, flags=re.IGNORECASE).strip()
+    if not fb_title or RAW_FW_EPISODE_TITLE_RE.match(fb_title):
+        raise ValueError(
+            f"Episode '{ep_name}' missing valid human facebook.title (got {fb_title!r})"
+        )
+
+    return {
+        "title": fb_title[:255],
+        "caption": fb_caption,
     }
 
 
@@ -1167,8 +1196,9 @@ def main() -> int:
     yt_raw_meta = meta.get("youtube") if isinstance(meta.get("youtube"), dict) else meta
 
     in_warmup = is_channel_in_nolink_warmup("fw", {}, channels, datetime.now(timezone.utc))
-    fb_caption = sanitize_caption(str(fb_meta.get("caption") or meta.get("caption") or ""))
-    fb_title = str(fb_meta.get("title") or meta.get("title") or ep_name).strip()
+    fb_payload = build_fb_meta(fb_meta, yt_raw_meta, meta, ep_name)
+    fb_caption = fb_payload["caption"]
+    fb_title = fb_payload["title"]
     fb_comment, fb_article_url, fb_has_link = build_fb_comment(fb_meta, meta, in_warmup)
     yt_article_url = str(yt_raw_meta.get("article_url") or meta.get("article_url") or fb_article_url).strip()
     yt_meta = build_yt_meta(yt_raw_meta, meta, ep_name, yt_article_url)
