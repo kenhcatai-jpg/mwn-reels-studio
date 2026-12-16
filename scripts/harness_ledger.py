@@ -152,6 +152,41 @@ def check_live_invariants(lessons_data: dict[str, Any]) -> list[str]:
                     "two_internal_links_per_article: ops_rules.json internal_links_per_article < 2"
                 )
 
+        channels_path = REPO_ROOT / "channels.json"
+        if channels_path.is_file():
+            ch_data = load_json(channels_path)
+            ch_groups: dict[str, set[str]] = {}
+            for ch_key, ch_cfg in ch_data.items():
+                if isinstance(ch_cfg, dict) and ch_cfg.get("account_group"):
+                    ch_groups.setdefault(str(ch_cfg["account_group"]), set()).add(ch_key)
+            for grp, gcfg in (ops.get("clusters") or {}).items():
+                if isinstance(gcfg, dict) and "channels" in gcfg:
+                    expected = {str(c) for c in (gcfg.get("channels") or [])}
+                    actual = ch_groups.get(grp, set())
+                    if expected != actual:
+                        warnings_or_errors.append(
+                            f"channel_matrix_mismatch:{grp}: ops_rules={sorted(expected)} != channels.json={sorted(actual)}"
+                        )
+
+        if "instagram_independent_from_acc1_health" in active_ids or "ig_mwnwire_independent_from_acc1_meta" in active_ids:
+            if (ops.get("clusters") or {}).get("instagram", {}).get("independent_from_acc1_meta") is not True:
+                warnings_or_errors.append(
+                    "instagram_independent_from_acc1_health: ops_rules.json clusters.instagram.independent_from_acc1_meta is not true"
+                )
+            uwh = REPO_ROOT / "scripts" / "update_web_health.py"
+            if uwh.is_file():
+                uwh_txt = uwh.read_text(encoding="utf-8", errors="replace")
+                if 'key == "instagram" and "acc1" in paused_groups' in uwh_txt:
+                    warnings_or_errors.append(
+                        "instagram_independent_from_acc1_health: update_web_health.py still masks instagram with acc1 pause"
+                    )
+
+    if "ast_nameerror_and_fail_loud_guard" in active_ids:
+        if not (REPO_ROOT / "scripts" / "check_undefined_names.py").is_file():
+            warnings_or_errors.append("ast_nameerror_and_fail_loud_guard: missing scripts/check_undefined_names.py")
+        if not (REPO_ROOT / ".github" / "workflows" / "ci-guard.yml").is_file():
+            warnings_or_errors.append("ast_nameerror_and_fail_loud_guard: missing .github/workflows/ci-guard.yml")
+
     return warnings_or_errors
 
 

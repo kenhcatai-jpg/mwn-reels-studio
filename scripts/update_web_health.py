@@ -376,6 +376,9 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         ("web_health", "Web & SEO (2h)", "web_health.json", "dict", ("updated_at",), 4.0, 8.0, True),
         ("ga4_metrics", "GA4 Quality", "ga4_metrics.json", "dict", ("updated_at", "last_checked_at"), 12.0, 24.0, True),
         ("fb_metrics", f"FB {fb_page_count} Pages (3x/d)", "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
+        ("fb_reels_acc2", "FB Reels Acc2 (3+2p)", "posted_reels_acc2.json", "list", ("posted_at",), 14.0, 24.0, True),
+        ("fb_reels_acc3", "FB Reels Acc3 (4p)", "posted_reels_acc3.json", "list", ("posted_at",), 14.0, 24.0, True),
+        ("folded_world", "Folded World (FB+YT)", "folded_world_episodes.json", "list", ("published_at", "fb_published_at"), 24.0, 48.0, False),
         ("youtube", "YouTube (@mwnwire)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
         ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 56.0, 72.0, False),
         ("bluesky", "Bluesky", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
@@ -395,6 +398,9 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
 
     pipelines = []
     social_counts = {
+        "acc2_24h": 0, "acc2_7d": 0,
+        "acc3_24h": 0, "acc3_7d": 0,
+        "folded_world_24h": 0, "folded_world_7d": 0,
         "bsky_24h": 0, "bsky_7d": 0,
         "instagram_24h": 0, "instagram_7d": 0,
         "telegram_members": tg_members, "telegram_24h": 0, "telegram_7d": 0,
@@ -451,7 +457,19 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                             c24 += 1
                         if dt >= cutoff_7d:
                             c7 += 1
-                if key == "bluesky":
+                if key == "fb_reels_acc2":
+                    social_counts["acc2_24h"] = c24
+                    social_counts["acc2_7d"] = c7
+                    detail = f"{c24} reel/24h · {c7} reel/7d"
+                elif key == "fb_reels_acc3":
+                    social_counts["acc3_24h"] = c24
+                    social_counts["acc3_7d"] = c7
+                    detail = f"{c24} reel/24h · {c7} reel/7d"
+                elif key == "folded_world":
+                    social_counts["folded_world_24h"] = c24
+                    social_counts["folded_world_7d"] = c7
+                    detail = f"{c24} tập/24h · {c7} tập/7d"
+                elif key == "bluesky":
                     social_counts["bsky_24h"] = c24
                     social_counts["bsky_7d"] = c7
                     detail = f"{c24} bài/24h · {c7} bài/7d"
@@ -488,6 +506,10 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
 
         age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
         if key == "instagram" and "instagram" in paused_groups and age_h > ok_h:
+            st = "paused"
+        elif key in ("fb_reels_acc2", "folded_world") and "acc2" in paused_groups and age_h > ok_h:
+            st = "paused"
+        elif key == "fb_reels_acc3" and "acc3" in paused_groups and age_h > ok_h:
             st = "paused"
         elif key == "followup_c2" and {"acc1", "acc2", "acc3"}.issubset(comment_paused_groups) and age_h > ok_h:
             st = "paused"

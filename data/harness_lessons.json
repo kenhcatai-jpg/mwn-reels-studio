@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-16T07:22:00+07:00",
+  "updated_at": "2026-12-16T23:37:00+07:00",
   "project": "mwn-reels-studio / mwnwire.live",
   "principle": "Evidence-backed Lesson Ledger: every MWN guardrail maps to a verified production root cause across Web SEO, Facebook Reels, and Video Rendering.",
   "lessons": [
@@ -175,6 +175,42 @@
         "scripts/auto_reply.py",
         ".github/workflows/instagram-2x-daily.yml",
         ".github/workflows/folded-world-queue.yml"
+      ],
+      "added_at": "2026-12-16",
+      "active": true
+    },
+    {
+      "id": "ast_nameerror_and_fail_loud_guard",
+      "surface": "fb_reels",
+      "rule": "Run AST undefined-name scanning (scripts/check_undefined_names.py) and unit/ledger CI guardrails on every push, and require multi-channel/cron loops to exit non-zero when 0 items succeed due to errors.",
+      "root_cause": "py_compile did not catch local NameError (ch_cfg in auto_pipeline.py, _parse_ts/re in cleanup_storage.py) and per-channel try/except swallowed errors into silent-green GitHub Actions runs.",
+      "enforced_in": [
+        "scripts/check_undefined_names.py",
+        ".github/workflows/ci-guard.yml",
+        "scripts/auto_pipeline.py"
+      ],
+      "added_at": "2026-12-16",
+      "active": true
+    },
+    {
+      "id": "instagram_independent_from_acc1_health",
+      "surface": "fb_reels",
+      "rule": "Decouple Instagram (@mwnwire) health status in scripts/update_web_health.py from acc1 pause state and track acc2, acc3, and folded_world pipelines explicitly.",
+      "root_cause": "update_web_health.py previously masked stale Instagram status as paused whenever acc1 was paused and omitted acc2/acc3/folded_world freshness checks.",
+      "enforced_in": [
+        "scripts/update_web_health.py",
+        "data/ops_rules.json"
+      ],
+      "added_at": "2026-12-16",
+      "active": true
+    },
+    {
+      "id": "merge_json_logs_dict_and_list_safe",
+      "surface": "fb_reels",
+      "rule": "Route shared multi-concurrency JSON state files (dict ai_queue.json and list posted_reels_acc2/3.json) through scripts/merge_json_logs.py instead of blind git merge flags.",
+      "root_cause": "Concurrent workflow pushes overwrote or conflicted on shared queue/log JSON files when merged via git pull -X theirs.",
+      "enforced_in": [
+        "scripts/merge_json_logs.py"
       ],
       "added_at": "2026-12-16",
       "active": true

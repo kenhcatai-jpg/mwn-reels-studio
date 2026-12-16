@@ -1,0 +1,99 @@
+name: CI Guard (AST, Unit Tests, Ledger & JSON)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - 'channels.json'
+      - 'data/ops_rules.json'
+      - 'data/harness_*.json'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: AST undefined-name & syntax check
+        run: python3 scripts/check_undefined_names.py scripts tests
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run Harness2 ledger invariant checks
+        run: python3 scripts/harness_ledger.py --check
+
+      - name: Validate JSON files & workflow script references
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          json_files = [Path("channels.json")] + sorted(Path("data").glob("*.json"))
+          for jf in json_files:
+              json.loads(jf.read_text(encoding="utf-8-sig"))
+          print(f"[OK] Validated {len(json_files)} JSON files.")
+
+          missing = []
+          for wf in sorted(Path(".github/workflows").glob("*.yml")):
+              txt = wf.read_text(encoding="utf-8")
+              for m in re.findall(r"scripts/([A-Za-z0-9_]+\.py)", txt):
+                  if not (Path("scripts") / m).is_file():
+                      missing.append(f"{wf}: scripts/{m}")
+          if missing:
+              raise SystemExit("Missing workflow scripts: " + ", ".join(missing))
+          print("[OK] All workflow script references exist.")
+          PY
+
+      - name: Report failure summary & optional private Telegram alert
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALERT_CHAT_ID: ${{ secrets.TELEGRAM_ALERT_CHAT_ID }}
+          GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_SHA: ${{ github.sha }}
+        run: |
+          {
+            echo "## CI Guard Failed"
+            echo "- Commit: \`$GH_SHA\`"
+            echo "- Run: $GH_RUN_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("TELEGRAM_ALERT_CHAT_ID", "").strip()
+          if not tok or not chat_id or chat_id.lower() == "@mwnwire":
+              print("[INFO] Skipping Telegram alert (TELEGRAM_ALERT_CHAT_ID unset or public channel).")
+              raise SystemExit(0)
+
+          msg = (
+              "[MWN CI GUARD FAILED] kenhcatai-jpg/mwn-reels-studio\n"
+              f"Commit: {os.environ.get('GH_SHA', '')[:8]}\n"
+              f"Run: {os.environ.get('GH_RUN_URL', '')}"
+          )
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{tok}/sendMessage",
+              data=json.dumps({"chat_id": chat_id, "text": msg}).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          urllib.request.urlopen(req, timeout=15).read()
+          PY
