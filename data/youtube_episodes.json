@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T01:13:17.343403+00:00",
+  "updated_at": "2026-12-16T15:26:51.451775+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -157,6 +157,39 @@
       "fb_comment_has_link": true,
       "article_url": "https://mwnwire.live/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
       "fb_comment_id": "1680968173572542_1644556396766386",
+      "ig_synced": true
+    },
+    {
+      "video_id": "zyh9Z6Cxg4E",
+      "yt_published": true,
+      "episode": "SH006",
+      "episode_folder_id": "1FvLX0I95uH1v_CG6N4C1n1HOdyuT4wu_",
+      "format": "9:16",
+      "parent_episode": "EP003",
+      "related_video_id": "ABExmUDky3w",
+      "published_at": "2026-12-16T15:21:44.609438+00:00",
+      "uploaded_at": "2026-12-16T15:21:44.609438+00:00",
+      "title": "$200M Nvidia AI Chip Heist Recovered on California Highway #Shorts",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh006",
+      "duration_seconds": null,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/zyh9Z6Cxg4E",
+      "first_comment_id": null,
+      "sha256": "5ac893db334ef88269b5b50d86450619642bd8897bc366223d05d899b1718bdc",
+      "bytes": 42085467,
+      "yt_thumbnail_ok": true,
+      "fb_published": true,
+      "fb_post_id": "1151752707484906",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH006_20261216.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
+      "fb_comment_id": "1151752707484906_4183395518457662",
       "ig_synced": true
     }
   ]
