@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-17T00:11:43+07:00",
+  "updated_at": "2026-12-17T02:11:39+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 286,
-    "total_sessions": 253,
-    "total_engaged_sessions": 104,
-    "avg_session_duration_sec": 30.3,
+    "total_views": 289,
+    "total_sessions": 256,
+    "total_engaged_sessions": 105,
+    "avg_session_duration_sec": 30.05,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 64,
-      "sessions": 50,
+      "screen_page_views": 65,
+      "sessions": 51,
       "engaged_sessions": 8,
-      "average_session_duration": 28.82,
+      "average_session_duration": 28.26,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -632,6 +632,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/sneaking-a-warrantless-wiretapping-extension-into-congress-faile-7b80be.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 22.99,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/these-documents-are-missing-from-the-epstein-files-42af66.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1074,6 +1087,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 5.44,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1378,19 +1404,19 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 35,
+      "sessions": 36,
       "engaged_sessions": 25,
-      "avg_duration_sec": 22.14,
-      "event_count": 175,
+      "avg_duration_sec": 21.67,
+      "event_count": 179,
       "conversions": 0
     },
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 75,
-      "engaged_sessions": 19,
-      "avg_duration_sec": 38.15,
-      "event_count": 378,
+      "sessions": 77,
+      "engaged_sessions": 20,
+      "avg_duration_sec": 37.46,
+      "event_count": 386,
       "conversions": 0
     },
     {
@@ -1537,7 +1563,7 @@
     },
     {
       "state": "North Carolina",
-      "sessions": 20,
+      "sessions": 21,
       "engaged_sessions": 11
     },
     {
@@ -1552,7 +1578,7 @@
     },
     {
       "state": "Iowa",
-      "sessions": 10,
+      "sessions": 11,
       "engaged_sessions": 1
     },
     {

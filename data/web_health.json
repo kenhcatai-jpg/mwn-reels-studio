@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-17T00:11:28+07:00",
+  "updated_at": "2026-12-17T02:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 75,
+    "ttfb_ms": 205,
     "seo_score": 100,
-    "published_articles": 419,
-    "sitemap_urls": 362,
+    "published_articles": 420,
+    "sitemap_urls": 363,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 75
+        "ms": 205
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 66,
-        "detail": "362 URL"
+        "ms": 237,
+        "detail": "363 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 61
+        "ms": 325
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 61,
+        "ms": 243,
         "detail": "20 mục"
       },
       {
@@ -160,10 +160,10 @@
     {
       "date": "2026-12-17",
       "status_code": 200,
-      "ttfb_ms": 75,
+      "ttfb_ms": 205,
       "seo_score": 100,
-      "published_articles": 419,
-      "sitemap_urls": 362
+      "published_articles": 420,
+      "sitemap_urls": 363
     }
   ],
   "traffic": {
@@ -626,8 +626,8 @@
       },
       {
         "date": "2026-12-17",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 1,
+        "pageviews": 1
       }
     ],
     "fb_daily": [
@@ -697,7 +697,7 @@
       },
       {
         "date": "2026-12-16",
-        "visits": 2
+        "visits": 3
       }
     ],
     "channels": [
@@ -707,7 +707,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 196
+        "visits": 197
       },
       {
         "name": "Direct",
@@ -727,7 +727,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 85
+        "visits": 86
       },
       {
         "source": "Google",
@@ -783,7 +783,7 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 74
+        "visits": 75
       },
       {
         "name": "Máy tính (Desktop)",
@@ -813,7 +813,7 @@
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 33
+        "visits": 34
       },
       {
         "code": "CA",
@@ -935,12 +935,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-17T00:11:43+07:00",
+    "updated_at": "2026-12-17T02:11:39+07:00",
     "summary": {
-      "total_views": 286,
-      "total_sessions": 253,
-      "total_engaged_sessions": 104,
-      "avg_session_duration_sec": 30.3,
+      "total_views": 289,
+      "total_sessions": 256,
+      "total_engaged_sessions": 105,
+      "avg_session_duration_sec": 30.05,
       "scroll_events": 104,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -967,10 +967,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 64,
-        "sessions": 50,
+        "screen_page_views": 65,
+        "sessions": 51,
         "engaged_sessions": 8,
-        "average_session_duration": 28.82,
+        "average_session_duration": 28.26,
         "scroll_events": 5,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1309,7 +1309,7 @@
       },
       {
         "state": "North Carolina",
-        "sessions": 20,
+        "sessions": 21,
         "engaged_sessions": 11
       },
       {
@@ -1324,7 +1324,7 @@
       },
       {
         "state": "Iowa",
-        "sessions": 10,
+        "sessions": 11,
         "engaged_sessions": 1
       },
       {
