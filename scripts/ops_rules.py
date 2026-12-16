@@ -198,6 +198,41 @@ def resolve_vn_slot_index(now_utc: datetime, allowed_hours: list[int]) -> int:
     return best_idx
 
 
+def _raw_daily_random_slots(
+    day_str: str,
+    sorted_chs: list[str],
+    n_slots: int,
+    k: int,
+    group_key: str,
+    salt: str = "",
+) -> dict[str, list[int]]:
+    rng = random.Random(f"mwn-slot-plan:{group_key}:{day_str}:k{k}{salt}")
+    if k == 1 and len(sorted_chs) <= n_slots:
+        perm = list(range(n_slots))
+        rng.shuffle(perm)
+        return {ck: [perm[i]] for i, ck in enumerate(sorted_chs)}
+
+    if k == 2 and len(sorted_chs) == n_slots and n_slots <= 6:
+        perm1 = list(range(n_slots))
+        rng.shuffle(perm1)
+        if n_slots == 4:
+            # Restrict to 4-cycle derangements so all 4 pages get 4 distinct unordered slot pairs
+            candidates = [
+                p for p in itertools.permutations(range(n_slots))
+                if all(p[i] != perm1[i] for i in range(n_slots))
+                and len({frozenset((perm1[i], p[i])) for i in range(n_slots)}) == n_slots
+            ]
+        else:
+            candidates = [
+                p for p in itertools.permutations(range(n_slots))
+                if all(p[i] != perm1[i] for i in range(n_slots))
+            ]
+        perm2 = rng.choice(candidates)
+        return {ck: sorted([perm1[i], perm2[i]]) for i, ck in enumerate(sorted_chs)}
+
+    return {ck: sorted(rng.sample(range(n_slots), k)) for ck in sorted_chs}
+
+
 def compute_daily_random_slots(
     today_vn: str,
     channels: list[str],
@@ -214,23 +249,18 @@ def compute_daily_random_slots(
     if k >= n_slots:
         return {ck: list(range(n_slots)) for ck in sorted_chs}
 
-    rng = random.Random(f"mwn-slot-plan:{group_key}:{today_vn}:k{k}")
-    if k == 1 and len(sorted_chs) <= n_slots:
-        perm = list(range(n_slots))
-        rng.shuffle(perm)
-        return {ck: [perm[i]] for i, ck in enumerate(sorted_chs)}
-
-    if k == 2 and len(sorted_chs) == n_slots and n_slots <= 6:
-        perm1 = list(range(n_slots))
-        rng.shuffle(perm1)
-        derangements = [
-            p for p in itertools.permutations(range(n_slots))
-            if all(p[i] != perm1[i] for i in range(n_slots))
-        ]
-        perm2 = rng.choice(derangements)
-        return {ck: sorted([perm1[i], perm2[i]]) for i, ck in enumerate(sorted_chs)}
-
-    return {ck: sorted(rng.sample(range(n_slots), k)) for ck in sorted_chs}
+    plan = _raw_daily_random_slots(today_vn, sorted_chs, n_slots, k, group_key)
+    try:
+        prev_day = (datetime.strptime(today_vn, "%Y-%m-%d").date() - timedelta(days=1)).isoformat()
+        prev_plan = _raw_daily_random_slots(prev_day, sorted_chs, n_slots, k, group_key)
+        if plan == prev_plan and n_slots >= 2:
+            for attempt in range(1, 6):
+                alt = _raw_daily_random_slots(today_vn, sorted_chs, n_slots, k, group_key, salt=f":alt{attempt}")
+                if alt != prev_plan:
+                    return alt
+    except Exception:
+        pass
+    return plan
 
 
 def should_run_in_current_slot(

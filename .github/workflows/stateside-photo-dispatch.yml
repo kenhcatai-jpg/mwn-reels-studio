@@ -1,11 +1,11 @@
 name: Stateside Dispatch — Isolated Photo Pipeline
 
 on:
-  # schedule: disabled — acc1 photo dispatch paused until 2027-01-24 (auto-reopen 2027-01-25 VN full stage)
+  # schedule: disabled — acc1 photo dispatch paused until 2027-01-23 (auto-reopen 2027-01-24 VN full stage)
   workflow_dispatch:
     inputs:
       force_acc1:
-        description: "Override acc1 pause guard (paused until 2027-01-24)"
+        description: "Override acc1 pause guard (paused until 2027-01-23)"
         required: false
         default: false
         type: boolean

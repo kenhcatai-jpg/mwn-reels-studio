@@ -22,10 +22,10 @@
       "sub_bg": "#090E1A",
       "sub_accent": "#38BDF8"
     },
-    "launch_date": "2027-01-15",
+    "launch_date": "2027-01-14",
     "ramp_timezone": "Asia/Ho_Chi_Minh",
     "allowed_slots_vn": [0, 5, 8, 20],
-    "skip_reach_protection_until": "2027-02-05",
+    "skip_reach_protection_until": "2027-02-04",
     "link_comment_prob": 1.0,
     "ramp_schedule": [
       {
@@ -90,10 +90,10 @@
       "sub_accent": "#22D3EE"
     },
     "niche_rule": "ONLY AI, semiconductors/chips, Big Tech (Nvidia, OpenAI, Anthropic, Apple, Google, Meta, Microsoft, Tesla), data centers, cybersecurity, robotics, or how major tech shifts impact U.S. jobs and consumer costs. STRICTLY REJECT sports, celebrity gossip, or non-tech politics.",
-    "launch_date": "2027-01-15",
+    "launch_date": "2027-01-14",
     "ramp_timezone": "Asia/Ho_Chi_Minh",
     "allowed_slots_vn": [0, 5, 8, 20],
-    "skip_reach_protection_until": "2027-02-05",
+    "skip_reach_protection_until": "2027-02-04",
     "link_comment_prob": 1.0,
     "ramp_schedule": [
       {
@@ -172,10 +172,10 @@
     "link_comment_prob": 1.0,
     "comment_delay_min_sec": 180,
     "comment_delay_max_sec": 900,
-    "launch_date": "2027-01-15",
+    "launch_date": "2027-01-14",
     "ramp_timezone": "Asia/Ho_Chi_Minh",
     "allowed_slots_vn": [0, 5, 8, 20],
-    "skip_reach_protection_until": "2027-02-05",
+    "skip_reach_protection_until": "2027-02-04",
     "ramp_schedule": [
       {
         "min_day": 1,
@@ -248,10 +248,10 @@
     "link_comment_prob": 1.0,
     "comment_delay_min_sec": 300,
     "comment_delay_max_sec": 600,
-    "launch_date": "2027-01-15",
+    "launch_date": "2027-01-14",
     "ramp_timezone": "Asia/Ho_Chi_Minh",
     "allowed_slots_vn": [0, 5, 8, 20],
-    "skip_reach_protection_until": "2027-02-05",
+    "skip_reach_protection_until": "2027-02-04",
     "ramp_schedule": [
       {
         "min_day": 1,

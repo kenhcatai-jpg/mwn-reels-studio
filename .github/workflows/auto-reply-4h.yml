@@ -1,11 +1,11 @@
 name: Selective Reader Comment Auto-Reply (FB + Bluesky + Instagram)
 
 on:
-  # schedule: disabled — acc1 cooldown until 2027-01-14 (auto-reopen 2027-01-15 VN)
+  # schedule: disabled — acc1 cooldown until 2027-01-13 (auto-reopen 2027-01-14 VN)
   workflow_dispatch:
     inputs:
       force_acc1:
-        description: "Override acc1 pause guard (paused until 2027-01-14)"
+        description: "Override acc1 pause guard (paused until 2027-01-13)"
         required: false
         default: false
         type: boolean
