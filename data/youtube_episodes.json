@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T20:27:42.922834+00:00",
+  "updated_at": "2026-12-16T22:14:25.553893+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -224,6 +224,31 @@
       "article_url": "https://mwnwire.live/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
       "fb_comment_id": "2258599885081232_2988846478141035",
       "ig_synced": true
+    },
+    {
+      "video_id": "o504dvFyIL8",
+      "yt_published": true,
+      "episode": "EP004",
+      "episode_folder_id": "1kcem9GNzgTWOd1pTP_DeMf7_h1fFLnKm",
+      "format": "16:9",
+      "parent_episode": null,
+      "related_video_id": null,
+      "published_at": "2026-12-16T22:14:21.492526+00:00",
+      "uploaded_at": "2026-12-16T22:14:21.492526+00:00",
+      "title": "States Sue AI Labs Under 'Nuclear' Liability Law — Who Pays?",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "ep004",
+      "duration_seconds": 245.68,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/o504dvFyIL8",
+      "first_comment_id": "UgzwAskldVIAOiv6-XR4AaABAg",
+      "sha256": "464be70098adcbc06c0fac134b9abd4db64ca1a981c259782b701a01546776b5",
+      "bytes": 138323032,
+      "yt_thumbnail_ok": true
     }
   ]
 }
