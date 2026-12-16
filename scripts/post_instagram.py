@@ -35,10 +35,30 @@ VN_TZ = timezone(timedelta(hours=7))
 
 CTA_LINE = "Full report & live U.S. alerts -> Link in bio (mwnwire.live)"
 
-IG_CAPTION_STYLES = ("question_hook", "stat_shock", "debate_split", "urgent_alert")
+IG_CAPTION_STYLES = ("question_hook", "stat_shock", "debate_split")
 
 ASSET_RE = re.compile(r"^(mwn|am|sr|ed)_(\d+)\.mp4$", re.IGNORECASE)
 URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+RAW_FW_SLUG_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_FW_", re.IGNORECASE)
+RAW_FW_SLUG_INLINE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}_FW_[A-Za-z0-9_.-]*\b", re.IGNORECASE)
+ALERT_PREFIX_RE = re.compile(r"^(?:⚠️\s*)?ALERT\s*:\s*", re.IGNORECASE)
+TRAILING_SHORTS_RE = re.compile(r"(?:\s*#shorts\b)+\s*$", re.IGNORECASE)
+
+
+def sanitize_ig_human_text(text: str, strip_trailing_hashtags: bool = False) -> str:
+    """Clean human copy and reject/strip raw Folded World folder slugs and ALERT prefixes."""
+    s = clean_text(text or "")
+    s = TRAILING_SHORTS_RE.sub("", s).strip()
+    s = ALERT_PREFIX_RE.sub("", s).strip()
+    if not s or RAW_FW_SLUG_PREFIX_RE.match(s):
+        return ""
+    s = RAW_FW_SLUG_INLINE_RE.sub("", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if strip_trailing_hashtags:
+        s = re.sub(r"(?:\s+#[A-Za-z0-9_]+)+\s*$", "", s).strip()
+    if not s or RAW_FW_SLUG_PREFIX_RE.match(s):
+        return ""
+    return s
 
 
 def normalize_title(title: str) -> str:
@@ -328,42 +348,59 @@ def pick_ig_caption_style(learning_ctx: dict) -> str:
 
 
 def build_caption(candidate: dict, caption_style: str = "question_hook") -> str:
-    title = clean_text(candidate.get("title") or "")
-    hook = clean_text(candidate.get("hook") or "")
-    narration = clean_text(candidate.get("hook_narration") or "")
+    fb_obj = candidate.get("facebook") if isinstance(candidate.get("facebook"), dict) else {}
+    fb_caption = sanitize_ig_human_text(
+        str(candidate.get("fb_caption") or fb_obj.get("caption") or candidate.get("caption") or ""),
+        strip_trailing_hashtags=True,
+    )
+    summary = sanitize_ig_human_text(
+        str(candidate.get("summary") or candidate.get("description") or ""),
+        strip_trailing_hashtags=True,
+    )
+    title = sanitize_ig_human_text(str(candidate.get("title") or ""))
+    hook = sanitize_ig_human_text(str(candidate.get("hook") or ""))
+    narration = sanitize_ig_human_text(str(candidate.get("hook_narration") or ""))
+    is_fw = str(candidate.get("channel") or "").strip().lower() == "fw"
 
-    lead = hook if len(hook) >= 20 else title
-    if not lead:
-        lead = "Breaking U.S. grid & public safety update."
-    detail = ""
-    if narration and normalize_title(narration) != normalize_title(lead):
-        detail = narration
-    elif title and normalize_title(title) != normalize_title(lead):
-        detail = title
+    if fb_caption:
+        body = [fb_caption]
+    elif summary:
+        if title and normalize_title(title) != normalize_title(summary) and title.lower() not in summary.lower():
+            body = [title, summary]
+        else:
+            body = [summary]
+    else:
+        lead = hook if len(hook) >= 20 else (title or hook)
+        if not lead:
+            raise ValueError(
+                "Instagram caption missing valid human caption, summary, or title (raw FW slug rejected)."
+            )
+        detail = ""
+        if narration and normalize_title(narration) != normalize_title(lead):
+            detail = narration
+        elif title and normalize_title(title) != normalize_title(lead):
+            detail = title
 
-    if caption_style == "stat_shock":
-        body = [f"BREAKING: {lead}"]
-        if detail:
-            body.append(detail)
-        body.append("What stands out most to you here?")
-    elif caption_style == "debate_split":
-        body = [f"{lead} — Smart move or major mistake?"]
-        if detail:
-            body.append(detail)
-        body.append("Drop your take below.")
-    elif caption_style == "urgent_alert":
-        body = [f"⚠️ ALERT: {lead}"]
-        if detail:
-            body.append(detail)
-        body.append("Here is what U.S. households should watch next.")
-    else:  # question_hook
-        body = [lead]
-        if detail:
-            body.append(detail)
-        body.append("Most people missed the key detail here. What is your honest take?")
+        if caption_style == "stat_shock":
+            body = [lead if is_fw else f"BREAKING: {lead}"]
+            if detail:
+                body.append(detail)
+            body.append("What stands out most to you here?")
+        elif caption_style == "debate_split":
+            body = [f"{lead} — Smart move or major mistake?"]
+            if detail:
+                body.append(detail)
+            body.append("Drop your take below.")
+        else:  # question_hook (and safe fallback if legacy urgent_alert style is passed)
+            body = [lead]
+            if detail:
+                body.append(detail)
+            body.append("Most people missed the key detail here. What is your honest take?")
 
     tags = select_ig_hashtags(candidate)[:5]
     caption = "\n\n".join(body[:3]) + f"\n\n{CTA_LINE}\n\n" + " ".join(tags)
+    if RAW_FW_SLUG_INLINE_RE.search(caption):
+        raise ValueError("Instagram caption blocked: contains raw Folded World folder slug.")
     return caption[:2100]
 
 
@@ -439,8 +476,32 @@ def select_candidates(
         if not asset_name:
             continue
 
-        raw_title = str(ep.get("yt_title") or ep.get("episode") or "").strip()
-        title = re.sub(r"(?:\s*#shorts\b)+\s*$", "", raw_title, flags=re.IGNORECASE).strip()
+        fb_obj = ep.get("facebook") if isinstance(ep.get("facebook"), dict) else {}
+        yt_obj = ep.get("youtube") if isinstance(ep.get("youtube"), dict) else {}
+        title = ""
+        for cand_t in (
+            ep.get("fb_title"),
+            fb_obj.get("title"),
+            ep.get("yt_title"),
+            yt_obj.get("title"),
+            ep.get("title"),
+        ):
+            cleaned_t = sanitize_ig_human_text(str(cand_t or ""))
+            if cleaned_t:
+                title = cleaned_t
+                break
+        fb_caption = sanitize_ig_human_text(
+            str(ep.get("fb_caption") or fb_obj.get("caption") or ep.get("caption") or ""),
+            strip_trailing_hashtags=True,
+        )
+        summary = sanitize_ig_human_text(
+            str(ep.get("summary") or ep.get("description") or yt_obj.get("description") or ""),
+            strip_trailing_hashtags=True,
+        )
+        if not (title or fb_caption or summary):
+            print(f"[IG SKIP] Episode '{ep_name or '(unknown)'}' lacks clean human title/caption/summary (raw slug blocked).")
+            continue
+
         story_url = strip_utm_params(str(ep.get("article_url") or ""))
         fb_post_id = str(ep.get("fb_post_id") or "").strip()
 
@@ -454,7 +515,7 @@ def select_candidates(
             continue
 
         epoch_s = int(dt.timestamp()) if dt else int(time.time())
-        low_title = title.lower()
+        low_title = (title or fb_caption or summary).lower()
         if any(k in low_title for k in ("stock", "market", "economy", "bank", "merger", "billion", "trillion", "tariff", "trade")):
             fw_category = "Business"
         elif any(k in low_title for k in ("chip", "nvidia", "ai", "spacex", "tesla", "semiconductor", "tech")):
@@ -467,7 +528,7 @@ def select_candidates(
         priority0.append({
             "priority": 0,
             "channel": "fw",
-            "episode": str(ep.get("episode") or "").strip(),
+            "episode": ep_name,
             "asset_name": asset_name,
             "video_url": video_url,
             "ig_cover_url": str(ep.get("ig_cover_url") or "").strip(),
@@ -477,6 +538,8 @@ def select_candidates(
             "fb_post_id": fb_post_id,
             "story_url": story_url,
             "title": title,
+            "fb_caption": fb_caption,
+            "summary": summary,
             "category": fw_category,
             "hook": "",
             "hook_narration": "",

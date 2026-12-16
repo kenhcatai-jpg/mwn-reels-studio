@@ -11,7 +11,8 @@ Features:
   total_bytes verification against manifest.json (fallback metadata.json / meta.json).
 - Idempotent dual-platform publishing with state persisted in data/folded_world_episodes.json
   and data/posted_reels_acc2.json.
-- Deletes Drive episode subfolder ONLY when both Facebook and YouTube succeed (for --platform both).
+- Deletes Drive episode subfolder when Facebook succeeds and YouTube either succeeds or is
+  skipped due to daily cap (yt_skipped_cap=True for --platform both).
 """
 
 from __future__ import annotations
@@ -482,6 +483,40 @@ def build_yt_meta(
         "scheduled_publish_at": str(yt_meta.get("scheduled_publish_at") or root_meta.get("scheduled_publish_at") or ""),
         "first_comment": "",
     }
+
+
+def mark_yt_skipped_cap(
+    rec: dict[str, Any],
+    yt_pacing: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Mark an episode record as permanently skipped on YouTube due to daily cap (no backfill)."""
+    active_cap = int((yt_pacing or {}).get("active_cap") or 2)
+    rec["yt_published"] = False
+    rec["yt_skipped_cap"] = True
+    rec["yt_skipped_reason"] = f"daily_cap_{active_cap}_reached"
+    return rec
+
+
+def is_episode_drive_cleanup_ready(rec: dict[str, Any] | None) -> bool:
+    """Return True when FB succeeded and YT either succeeded or was permanently skipped by daily cap."""
+    if not isinstance(rec, dict):
+        return False
+    return bool(rec.get("fb_published")) and (
+        bool(rec.get("yt_published")) or bool(rec.get("yt_skipped_cap"))
+    )
+
+
+def apply_yt_cap_skip_after_fb(
+    rec: dict[str, Any],
+    platform: str,
+    yt_cap_reached: bool,
+    yt_pacing: dict[str, Any] | None = None,
+) -> bool:
+    """When platform=='both', yt_cap_reached is True, and FB succeeded, mark yt_skipped_cap=True and return True."""
+    if platform == "both" and yt_cap_reached and bool(rec.get("fb_published")) and not rec.get("yt_published"):
+        mark_yt_skipped_cap(rec, yt_pacing)
+        return True
+    return False
 
 
 def build_fb_meta(
@@ -1069,11 +1104,16 @@ def main() -> int:
         yt_pacing = evaluate_fw_yt_daily_cap(episodes)
         yt_cap_reached = not bool(yt_pacing["allowed"])
         if yt_cap_reached:
+            action_note = (
+                "Extra YT Shorts uploads will be skipped after FB publish (yt_skipped_cap=True)."
+                if args.platform == "both"
+                else "Extra YT Shorts uploads will be deferred."
+            )
             print(
                 f"[YT PACING] Daily cap reached on @FoldedWorldv1: "
                 f"{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} Shorts in rolling "
                 f"{yt_pacing['window_hours']}h (avg_views={yt_pacing['avg_views_per_short']:.1f} <= "
-                f"{yt_pacing['scale_threshold']:.0f}). Extra YT Shorts uploads will be deferred."
+                f"{yt_pacing['scale_threshold']:.0f}). {action_note}"
             )
             if args.platform == "yt":
                 payload = {
@@ -1106,17 +1146,32 @@ def main() -> int:
         cand_id = str(cand_folder["id"])
         existing = find_existing_episode(episodes, cand_name, cand_id)
         need_fb = (args.platform in ("both", "fb")) and (not fb_ops_paused) and (not bool(existing and existing.get("fb_published")))
-        need_yt_raw = args.platform in ("both", "yt") and not bool(existing and existing.get("yt_published"))
+        already_yt_done = bool(existing and (existing.get("yt_published") or existing.get("yt_skipped_cap")))
+        need_yt_raw = args.platform in ("both", "yt") and not already_yt_done
         need_yt = need_yt_raw and (not yt_cap_reached)
         if not need_fb and not need_yt:
             if need_yt_raw and yt_cap_reached:
+                if args.platform == "both" and existing and existing.get("fb_published"):
+                    mark_yt_skipped_cap(existing, yt_pacing)
+                    if not args.dry_run:
+                        save_episode_record(existing, EPISODES_LOG_PATH)
+                        try:
+                            drive_delete_folder(session, drive_auth, cand_id)
+                            print(
+                                f"[DRIVE] Auto-cleaned cap-skipped folder '{cand_name}' ({cand_id}) "
+                                f"({existing['yt_skipped_reason']})"
+                            )
+                        except Exception as exc:
+                            print(f"[DRIVE WARN] Could not delete cap-skipped folder '{cand_name}' ({cand_id}): {exc}")
+                    cleaned_duplicates.append(cand_name)
+                    continue
                 print(
                     f"[YT PACING] Deferring '{cand_name}' ({cand_id}): FB already published and "
                     f"YT daily cap reached ({yt_pacing['recent_uploads']}/{yt_pacing['active_cap']})."
                 )
                 deferred_yt_episodes.append(cand_name)
                 continue
-            if not args.dry_run and existing and existing.get("fb_published") and existing.get("yt_published"):
+            if not args.dry_run and is_episode_drive_cleanup_ready(existing):
                 try:
                     drive_delete_folder(session, drive_auth, cand_id)
                     print(f"[DRIVE] Auto-cleaned duplicate already-published folder '{cand_name}' ({cand_id})")
@@ -1199,6 +1254,7 @@ def main() -> int:
     fb_payload = build_fb_meta(fb_meta, yt_raw_meta, meta, ep_name)
     fb_caption = fb_payload["caption"]
     fb_title = fb_payload["title"]
+    ep_summary = str(meta.get("summary") or fb_meta.get("summary") or yt_raw_meta.get("summary") or "").strip()
     fb_comment, fb_article_url, fb_has_link = build_fb_comment(fb_meta, meta, in_warmup)
     yt_article_url = str(yt_raw_meta.get("article_url") or meta.get("article_url") or fb_article_url).strip()
     yt_meta = build_yt_meta(yt_raw_meta, meta, ep_name, yt_article_url)
@@ -1217,11 +1273,15 @@ def main() -> int:
         "bytes": 0,
         "published_at": None,
     }
+    rec["fb_title"] = fb_title
+    rec["fb_caption"] = fb_caption
+    if ep_summary:
+        rec["summary"] = ep_summary
     sha_need_fb = (args.platform in ("both", "fb")) and (not fb_ops_paused) and (not bool(rec.get("fb_published")))
-    sha_need_yt = (args.platform in ("both", "yt")) and (not bool(rec.get("yt_published")))
+    sha_need_yt = (args.platform in ("both", "yt")) and (not bool(rec.get("yt_published") or rec.get("yt_skipped_cap")))
     if not sha_need_fb and not sha_need_yt:
         print(f"[QUEUE] Skipping SHA-256 duplicate '{ep_name}' ({expected_sha256[:12]}): already published.")
-        if not args.dry_run and rec.get("fb_published") and rec.get("yt_published"):
+        if not args.dry_run and is_episode_drive_cleanup_ready(rec):
             try:
                 drive_delete_folder(session, drive_auth, folder_id)
                 print(f"[DRIVE] Auto-cleaned SHA-256 duplicate folder '{ep_name}' ({folder_id})")
@@ -1436,15 +1496,25 @@ def main() -> int:
 
         # 2. YouTube Shorts (@FoldedWorldv1)
         yt_deferred = False
+        yt_skipped_cap = False
         if args.platform in ("both", "yt") and not rec.get("yt_published"):
             if yt_cap_reached:
-                yt_deferred = True
-                print(
-                    f"[YT PACING] Deferring YouTube Shorts upload for '{ep_name}': "
-                    f"daily cap reached ({yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} in rolling "
-                    f"{yt_pacing['window_hours']}h; avg_views={yt_pacing['avg_views_per_short']:.1f} <= "
-                    f"{yt_pacing['scale_threshold']:.0f}). Drive folder retained for next YT slot."
-                )
+                if apply_yt_cap_skip_after_fb(rec, args.platform, yt_cap_reached, yt_pacing):
+                    yt_skipped_cap = True
+                    save_episode_record(rec, EPISODES_LOG_PATH)
+                    print(
+                        f"[YT PACING] Skipping YouTube Shorts backfill for '{ep_name}' "
+                        f"({rec.get('yt_skipped_reason')}): Facebook published; marking yt_skipped_cap=True "
+                        "and cleaning Drive folder."
+                    )
+                else:
+                    yt_deferred = True
+                    print(
+                        f"[YT PACING] Deferring YouTube Shorts upload for '{ep_name}': "
+                        f"daily cap reached ({yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} in rolling "
+                        f"{yt_pacing['window_hours']}h; avg_views={yt_pacing['avg_views_per_short']:.1f} <= "
+                        f"{yt_pacing['scale_threshold']:.0f}). Drive folder retained for next YT slot."
+                    )
             else:
                 try:
                     yt_video_id = upload_youtube_video_resumable(
@@ -1487,7 +1557,7 @@ def main() -> int:
             print(f"[YT SKIP] Already published in prior run (video_id={rec.get('yt_video_id')})")
 
         drive_deleted = False
-        if rec.get("fb_published") and rec.get("yt_published"):
+        if is_episode_drive_cleanup_ready(rec):
             drive_delete_folder(session, drive_auth, folder_id)
             drive_deleted = True
             print(f"[DRIVE] Permanently deleted episode folder '{ep_name}' ({folder_id})")
@@ -1516,6 +1586,8 @@ def main() -> int:
             "yt_published": bool(rec.get("yt_published")),
             "yt_video_id": rec.get("yt_video_id"),
             "yt_deferred": yt_deferred,
+            "yt_skipped_cap": yt_skipped_cap,
+            "yt_skipped_reason": rec.get("yt_skipped_reason"),
             "yt_pacing": yt_pacing,
             "yt_error": yt_error,
             "drive_deleted": drive_deleted,
@@ -1528,6 +1600,7 @@ def main() -> int:
             f"- **Facebook (`fw`):** `post_id={rec.get('fb_post_id')}`"
             + (f" (error: `{fb_error}`)" if fb_error else "")
             + f"\n- **YouTube (`@FoldedWorldv1`):** `video_id={rec.get('yt_video_id')}`"
+            + (" (skipped by daily cap; Drive cleaned)" if yt_skipped_cap else "")
             + (" (deferred by daily cap)" if yt_deferred else "")
             + (f" (error: `{yt_error}`)" if yt_error else "")
             + f"\n- **Drive Deleted:** `{drive_deleted}`"
