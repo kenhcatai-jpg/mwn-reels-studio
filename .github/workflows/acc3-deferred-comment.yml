@@ -9,7 +9,7 @@ on:
         default: false
         type: boolean
       force_acc3_comment:
-        description: "Override acc3 comment pause guard (paused until 2026-12-19)"
+        description: "Override acc3 comment pause guard if comments_paused is enabled in ops_rules.json"
         required: false
         default: false
         type: boolean
@@ -23,7 +23,6 @@ permissions:
 
 jobs:
   post-deferred-comments-acc3:
-    if: ${{ inputs.force_acc3_comment == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -419,12 +419,13 @@
       "sub_accent": "#7DD3FC"
     },
     "launch_date": "2026-12-13",
+    "link_comment_prob": 0.25,
     "ramp_schedule": [
       {
         "min_day": 1,
         "max_day": 7,
         "max_daily_posts": 2,
-        "link_comment_prob": 0.15,
+        "link_comment_prob": 0.25,
         "comment_delay_min_sec": 300,
         "comment_delay_max_sec": 600,
         "stage": "warmup_d1_7"
@@ -433,7 +434,7 @@
         "min_day": 8,
         "max_day": 14,
         "max_daily_posts": 3,
-        "link_comment_prob": 0.45,
+        "link_comment_prob": 0.25,
         "comment_delay_min_sec": 240,
         "comment_delay_max_sec": 540,
         "stage": "ramp_d8_14"
@@ -442,9 +443,9 @@
         "min_day": 15,
         "max_day": 9999,
         "max_daily_posts": 4,
-        "link_comment_prob": 0.8,
+        "link_comment_prob": 0.25,
         "min_7d_avg_reach": 100,
-        "fallback_link_comment_prob": 0.45,
+        "fallback_link_comment_prob": 0.25,
         "comment_delay_min_sec": 180,
         "comment_delay_max_sec": 480,
         "stage": "full_d15_plus"
@@ -493,12 +494,13 @@
       "sub_accent": "#FBBF24"
     },
     "launch_date": "2026-12-13",
+    "link_comment_prob": 0.25,
     "ramp_schedule": [
       {
         "min_day": 1,
         "max_day": 7,
         "max_daily_posts": 2,
-        "link_comment_prob": 0.15,
+        "link_comment_prob": 0.25,
         "comment_delay_min_sec": 300,
         "comment_delay_max_sec": 600,
         "stage": "warmup_d1_7"
@@ -507,7 +509,7 @@
         "min_day": 8,
         "max_day": 14,
         "max_daily_posts": 3,
-        "link_comment_prob": 0.45,
+        "link_comment_prob": 0.25,
         "comment_delay_min_sec": 240,
         "comment_delay_max_sec": 540,
         "stage": "ramp_d8_14"
@@ -516,9 +518,9 @@
         "min_day": 15,
         "max_day": 9999,
         "max_daily_posts": 4,
-        "link_comment_prob": 0.8,
+        "link_comment_prob": 0.25,
         "min_7d_avg_reach": 100,
-        "fallback_link_comment_prob": 0.45,
+        "fallback_link_comment_prob": 0.25,
         "comment_delay_min_sec": 180,
         "comment_delay_max_sec": 480,
         "stage": "full_d15_plus"
@@ -565,12 +567,13 @@
       "sub_accent": "#14B8A6"
     },
     "launch_date": "2026-12-13",
+    "link_comment_prob": 0.25,
     "ramp_schedule": [
       {
         "min_day": 1,
         "max_day": 7,
         "max_daily_posts": 2,
-        "link_comment_prob": 0.15,
+        "link_comment_prob": 0.25,
         "comment_delay_min_sec": 300,
         "comment_delay_max_sec": 600,
         "stage": "warmup_d1_7"
@@ -579,7 +582,7 @@
         "min_day": 8,
         "max_day": 14,
         "max_daily_posts": 3,
-        "link_comment_prob": 0.45,
+        "link_comment_prob": 0.25,
         "comment_delay_min_sec": 240,
         "comment_delay_max_sec": 540,
         "stage": "ramp_d8_14"
@@ -588,9 +591,9 @@
         "min_day": 15,
         "max_day": 9999,
         "max_daily_posts": 4,
-        "link_comment_prob": 0.8,
+        "link_comment_prob": 0.25,
         "min_7d_avg_reach": 100,
-        "fallback_link_comment_prob": 0.45,
+        "fallback_link_comment_prob": 0.25,
         "comment_delay_min_sec": 180,
         "comment_delay_max_sec": 480,
         "stage": "full_d15_plus"
@@ -639,12 +642,13 @@
       "sub_accent": "#8B5CF6"
     },
     "launch_date": "2026-12-13",
+    "link_comment_prob": 0.25,
     "ramp_schedule": [
       {
         "min_day": 1,
         "max_day": 7,
         "max_daily_posts": 2,
-        "link_comment_prob": 0.15,
+        "link_comment_prob": 0.25,
         "comment_delay_min_sec": 300,
         "comment_delay_max_sec": 600,
         "stage": "warmup_d1_7"
@@ -653,7 +657,7 @@
         "min_day": 8,
         "max_day": 14,
         "max_daily_posts": 3,
-        "link_comment_prob": 0.45,
+        "link_comment_prob": 0.25,
         "comment_delay_min_sec": 240,
         "comment_delay_max_sec": 540,
         "stage": "ramp_d8_14"
@@ -662,9 +666,9 @@
         "min_day": 15,
         "max_day": 9999,
         "max_daily_posts": 4,
-        "link_comment_prob": 0.8,
+        "link_comment_prob": 0.25,
         "min_7d_avg_reach": 100,
-        "fallback_link_comment_prob": 0.45,
+        "fallback_link_comment_prob": 0.25,
         "comment_delay_min_sec": 180,
         "comment_delay_max_sec": 480,
         "stage": "full_d15_plus"
