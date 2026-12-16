@@ -1,101 +1,153 @@
 {
-  "updated_at": "2026-12-15T23:29:17+07:00",
+  "updated_at": "2026-12-16T07:28:28+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.1,
-    "Earth": 1.05,
-    "Business": 1.16,
-    "US & Canada": 1.6,
-    "Innovation": 1.21,
-    "World": 1.57,
-    "Culture": 0.93,
-    "Sport": 0.91
+    "Readiness": 1.18,
+    "Earth": 1.06,
+    "Personal Finance": 0.9,
+    "Economy": 0.9,
+    "Markets": 0.9,
+    "Business": 1.18,
+    "US & Canada": 1.19,
+    "Innovation": 1.1,
+    "World": 1.6,
+    "Culture": 0.9,
+    "Sport": 0.9
   },
   "category_breakdown": [
     {
-      "category": "US & Canada",
-      "weight": 1.6,
-      "sessions": 64,
-      "engaged_sessions": 27,
-      "avg_duration_sec": 23.1,
-      "conversions": 12,
-      "score": 216.87
-    },
-    {
       "category": "World",
-      "weight": 1.57,
-      "sessions": 68,
-      "engaged_sessions": 43,
-      "avg_duration_sec": 54.0,
-      "conversions": 4,
-      "score": 209.04
+      "weight": 1.6,
+      "page_count": 14,
+      "sessions": 69,
+      "engaged_sessions": 46,
+      "avg_duration_sec": 54.5,
+      "conversions": 6,
+      "norm_score": 17.16,
+      "score": 240.26
     },
     {
-      "category": "Innovation",
-      "weight": 1.21,
-      "sessions": 37,
-      "engaged_sessions": 10,
-      "avg_duration_sec": 8.4,
-      "conversions": 6,
-      "score": 97.48
+      "category": "US & Canada",
+      "weight": 1.19,
+      "page_count": 28,
+      "sessions": 58,
+      "engaged_sessions": 23,
+      "avg_duration_sec": 23.6,
+      "conversions": 11,
+      "norm_score": 7.16,
+      "score": 200.35
     },
     {
       "category": "Business",
-      "weight": 1.16,
-      "sessions": 23,
-      "engaged_sessions": 11,
-      "avg_duration_sec": 13.9,
+      "weight": 1.18,
+      "page_count": 10,
+      "sessions": 20,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 12.3,
       "conversions": 4,
-      "score": 79.7
+      "norm_score": 6.91,
+      "score": 69.99
     },
     {
       "category": "Readiness",
-      "weight": 1.1,
-      "sessions": 26,
-      "engaged_sessions": 14,
-      "avg_duration_sec": 69.6,
+      "weight": 1.18,
+      "page_count": 8,
+      "sessions": 22,
+      "engaged_sessions": 13,
+      "avg_duration_sec": 19.2,
       "conversions": 3,
-      "score": 63.16
+      "norm_score": 6.86,
+      "score": 56.97
+    },
+    {
+      "category": "Innovation",
+      "weight": 1.1,
+      "page_count": 17,
+      "sessions": 37,
+      "engaged_sessions": 12,
+      "avg_duration_sec": 10.1,
+      "conversions": 4,
+      "norm_score": 4.93,
+      "score": 83.8
     },
     {
       "category": "Earth",
-      "weight": 1.05,
-      "sessions": 20,
-      "engaged_sessions": 8,
-      "avg_duration_sec": 12.1,
+      "weight": 1.06,
+      "page_count": 10,
+      "sessions": 18,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 11.4,
       "conversions": 2,
-      "score": 45.58
+      "norm_score": 3.92,
+      "score": 39.7
+    },
+    {
+      "category": "Personal Finance",
+      "weight": 0.9,
+      "page_count": 0,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "conversions": 0,
+      "norm_score": 0.0,
+      "score": 0.0
+    },
+    {
+      "category": "Economy",
+      "weight": 0.9,
+      "page_count": 0,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "conversions": 0,
+      "norm_score": 0.0,
+      "score": 0.0
+    },
+    {
+      "category": "Markets",
+      "weight": 0.9,
+      "page_count": 0,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "conversions": 0,
+      "norm_score": 0.0,
+      "score": 0.0
     },
     {
       "category": "Culture",
-      "weight": 0.93,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 286.6,
+      "weight": 0.9,
+      "page_count": 0,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
       "conversions": 0,
-      "score": 8.78
+      "norm_score": 0.0,
+      "score": 0.0
     },
     {
       "category": "Sport",
-      "weight": 0.91,
-      "sessions": 4,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 29.6,
+      "weight": 0.9,
+      "page_count": 0,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
       "conversions": 0,
-      "score": 4.49
+      "norm_score": 0.0,
+      "score": 0.0
     }
   ],
   "bluesky_priority": [
-    "US & Canada",
     "World",
-    "Innovation"
+    "US & Canada",
+    "Business"
   ],
   "channel_signals": {
-    "facebook": 143,
-    "bluesky": 0,
+    "facebook": 145,
+    "bluesky": 4,
     "youtube": 33,
-    "search": 44
+    "search": 46
   },
   "top_pages": [
     {
@@ -109,7 +161,7 @@
     },
     {
       "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
-      "category": "US & Canada",
+      "category": "World",
       "sessions": 2,
       "engaged_sessions": 2,
       "avg_duration_sec": 31.2,
@@ -155,11 +207,11 @@
     {
       "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
       "category": "US & Canada",
-      "sessions": 4,
+      "sessions": 3,
       "engaged_sessions": 3,
-      "avg_duration_sec": 43.5,
+      "avg_duration_sec": 58.0,
       "conversions": 2,
-      "score": 27.23
+      "score": 27.47
     },
     {
       "page_path": "/articles/the-most-detailed-utility-data-ever-made-public-could-change-eve-20b203.html",

@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-16T06:11:37+07:00",
+  "updated_at": "2026-12-16T07:28:27+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
     "total_views": 301,
-    "total_sessions": 277,
-    "total_engaged_sessions": 117,
-    "avg_session_duration_sec": 28.29,
+    "total_sessions": 268,
+    "total_engaged_sessions": 108,
+    "avg_session_duration_sec": 29.24,
     "scroll_events": 105,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,

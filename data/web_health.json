@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-16T06:11:19+07:00",
+  "updated_at": "2026-12-16T07:28:12+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 200,
+    "ttfb_ms": 71,
     "seo_score": 100,
-    "published_articles": 402,
-    "sitemap_urls": 345,
+    "published_articles": 403,
+    "sitemap_urls": 346,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 200
+        "ms": 71
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 131,
-        "detail": "345 URL"
+        "ms": 45,
+        "detail": "346 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 185
+        "ms": 59
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 196,
+        "ms": 47,
         "detail": "20 mục"
       },
       {
@@ -152,20 +152,15 @@
     {
       "date": "2026-12-16",
       "status_code": 200,
-      "ttfb_ms": 200,
+      "ttfb_ms": 71,
       "seo_score": 100,
-      "published_articles": 402,
-      "sitemap_urls": 345
+      "published_articles": 403,
+      "sitemap_urls": 346
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-16",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-17",
         "visits": 0,
@@ -618,8 +613,13 @@
       },
       {
         "date": "2026-12-16",
-        "visits": 4,
-        "pageviews": 4
+        "visits": 7,
+        "pageviews": 7
+      },
+      {
+        "date": "2026-12-17",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -685,17 +685,21 @@
       },
       {
         "date": "2026-12-15",
-        "visits": 1
+        "visits": 3
+      },
+      {
+        "date": "2026-12-16",
+        "visits": 0
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 46
+        "visits": 47
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 188
+        "visits": 190
       },
       {
         "name": "Direct",
@@ -715,12 +719,12 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 83
+        "visits": 84
       },
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 45
+        "visits": 46
       },
       {
         "source": "YouTube",
@@ -755,7 +759,7 @@
       {
         "source": "fb_fw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 5
+        "visits": 6
       },
       {
         "source": "bsky",
@@ -771,11 +775,11 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 73
+        "visits": 74
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 265
+        "visits": 267
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -786,7 +790,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 168
+        "visits": 170
       },
       {
         "code": "VN",
@@ -796,7 +800,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 35
+        "visits": 36
       },
       {
         "code": "IE",
@@ -854,7 +858,7 @@
       {
         "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
         "title": "After 5,000 Operations, a Surgeon Faces a New Challenge: Retirement — MWN",
-        "views": 42,
+        "views": 43,
         "url": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html"
       },
       {
@@ -923,12 +927,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-16T06:11:37+07:00",
+    "updated_at": "2026-12-16T07:28:27+07:00",
     "summary": {
       "total_views": 301,
-      "total_sessions": 277,
-      "total_engaged_sessions": 117,
-      "avg_session_duration_sec": 28.29,
+      "total_sessions": 268,
+      "total_engaged_sessions": 108,
+      "avg_session_duration_sec": 29.24,
       "scroll_events": 105,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
