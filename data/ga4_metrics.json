@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-17T04:11:46+07:00",
+  "updated_at": "2026-12-17T06:11:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 290,
-    "total_sessions": 257,
-    "total_engaged_sessions": 106,
-    "avg_session_duration_sec": 29.99,
+    "total_views": 292,
+    "total_sessions": 259,
+    "total_engaged_sessions": 107,
+    "avg_session_duration_sec": 29.83,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -658,6 +658,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/states-sue-a-i-companies-over-ultrahazardous-activity-4c3813.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 14.23,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/these-documents-are-missing-from-the-epstein-files-42af66.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1087,6 +1100,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 5.99,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1404,10 +1430,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 36,
+      "sessions": 37,
       "engaged_sessions": 25,
-      "avg_duration_sec": 21.67,
-      "event_count": 179,
+      "avg_duration_sec": 21.25,
+      "event_count": 184,
       "conversions": 0
     },
     {
@@ -1465,21 +1491,21 @@
       "conversions": 0
     },
     {
+      "source": "m.facebook.com",
+      "medium": "referral",
+      "sessions": 28,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 2.18,
+      "event_count": 92,
+      "conversions": 0
+    },
+    {
       "source": "(not set)",
       "medium": "(not set)",
       "sessions": 8,
       "engaged_sessions": 2,
       "avg_duration_sec": 4.5,
       "event_count": 21,
-      "conversions": 0
-    },
-    {
-      "source": "m.facebook.com",
-      "medium": "referral",
-      "sessions": 27,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 1.73,
-      "event_count": 86,
       "conversions": 0
     },
     {
@@ -1568,7 +1594,7 @@
     },
     {
       "state": "Texas",
-      "sessions": 15,
+      "sessions": 16,
       "engaged_sessions": 4
     },
     {
