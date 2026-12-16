@@ -358,5 +358,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-16T03:45:34.516257+00:00"
+  },
+  {
+    "message_id": 40,
+    "telegram_url": "https://t.me/mwnwire/40",
+    "story_url": "https://www.bbc.co.uk/news/articles/ck1ewx698w3qo?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/uk-inflation-rate-remains-at-3-6-d1d1c6.html",
+    "title": "UK inflation rate holds steady as cheaper fuel offsets higher food costs",
+    "category": "Business",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-16T12:38:55.661982+00:00"
   }
 ]

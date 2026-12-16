@@ -757,5 +757,16 @@
     "style": "stakes_brief",
     "text": "European government ministers voted to launch a sovereign space program to send astronauts into orbit without relying on NASA or SpaceX technology. The move ends decades of European dependency on U.S. rockets and shifts the balance of transatlantic power.",
     "posted_at": "2026-12-16T03:45:33.282619+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4rybgc7ay26",
+    "cid": "bafyreicgmaaow7gsloofe3jn47jwpifwpbdx32cjtgc7s74y3f7hwzld2e",
+    "story_url": "https://www.nytimes.com/2026/12/16/us/california-nvidia-stolen-chips.html",
+    "article_url": "https://mwnwire.live/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_us_canada&utm_content=wire_sharp",
+    "title": "Stolen Nvidia Chips Worth $200 Million Are Recovered in Southern California",
+    "category": "US & Canada",
+    "style": "wire_sharp",
+    "text": "California investigators recovered $200 million in stolen Nvidia microchips after a sophisticated criminal syndicate hijacked two tractor-trailers. The high-end processors, vital for AI development, were intercepted before hitting the black market. The full heist details below 👇",
+    "posted_at": "2026-12-16T12:38:54.291944+00:00"
   }
 ]
