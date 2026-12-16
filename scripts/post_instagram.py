@@ -865,7 +865,24 @@ def publish_reel(
     return creation_id, media_id
 
 
+def _persist_ig_posted(ig_posted_path: Path, ig_posted: list[dict]) -> None:
+    try:
+        from cleanup_storage import prune_timestamped_records
+        ig_posted = prune_timestamped_records(ig_posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
+    except Exception:
+        ig_posted = ig_posted[-1000:]
+    ig_posted_path.parent.mkdir(parents=True, exist_ok=True)
+    ig_posted_path.write_text(json.dumps(ig_posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main():
+    try:
+        from ops_rules import get_paused_account_groups
+    except Exception as _ops_exc:
+        print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
+
+        def get_paused_account_groups(*args, **kwargs):
+            return {"acc1"}
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="Verify Composio @mwnwire and preview Reel without publishing")
     ap.add_argument("--no-jitter", action="store_true", help="Skip 1-12 min random jitter")
@@ -888,7 +905,14 @@ def main():
     )
     args = ap.parse_args()
 
-    comp_key = (os.environ.get("IG_COMPOSIO_API_KEY") or os.environ.get("COMPOSIO_API_KEY") or "").strip()
+    dedicated_ig_key = os.environ.get("IG_COMPOSIO_API_KEY", "").strip()
+    force_ig = os.environ.get("FORCE_INSTAGRAM", "").strip().lower() in ("1", "true", "yes")
+    ig_paused = "acc1" in get_paused_account_groups()
+    if not dedicated_ig_key and ig_paused and not force_ig and not args.dry_run:
+        print("[OPS_RULES] Instagram (@mwnwire) is paused with acc1 in ops_rules.json (set IG_COMPOSIO_API_KEY or FORCE_INSTAGRAM=true to run).")
+        return
+
+    comp_key = (dedicated_ig_key or os.environ.get("COMPOSIO_API_KEY") or "").strip()
     if not comp_key and not args.dry_run:
         raise RuntimeError("COMPOSIO_API_KEY is missing")
 
@@ -1129,6 +1153,8 @@ def main():
                 "posted_at": datetime.now(timezone.utc).isoformat(),
             })
             published_any = True
+            _persist_ig_posted(ig_posted_path, ig_posted)
+            print("[IG] Persisted data/ig_posted.json after publish.")
         except Exception as e:
             err_msg = str(e)
             if is_rate_limit_error(err_msg):
@@ -1138,13 +1164,7 @@ def main():
             continue
 
     if published_any:
-        try:
-            from cleanup_storage import prune_timestamped_records
-            ig_posted = prune_timestamped_records(ig_posted, ts_keys=("posted_at",), retention_days=90, max_items=1000)
-        except Exception:
-            ig_posted = ig_posted[-1000:]
-        ig_posted_path.parent.mkdir(parents=True, exist_ok=True)
-        ig_posted_path.write_text(json.dumps(ig_posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        _persist_ig_posted(ig_posted_path, ig_posted)
         print("[IG] Updated data/ig_posted.json.")
 
 

@@ -37,7 +37,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/youtube_metrics.json
+          BACKUP_DIR="/tmp/mwn_yt_metrics_backup"
+          rm -rf "$BACKUP_DIR"
+          mkdir -p "$BACKUP_DIR/data"
+          if [ -f "data/youtube_metrics.json" ]; then
+            cp "data/youtube_metrics.json" "$BACKUP_DIR/data/youtube_metrics.json"
+            git add data/youtube_metrics.json
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "chore(youtube-metrics): 2x daily YouTube & GA4 update $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do
@@ -45,10 +51,25 @@ jobs:
                 break
               fi
               git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --hard origin/main
+              if [ -f "$BACKUP_DIR/data/youtube_metrics.json" ]; then
+                cp "$BACKUP_DIR/data/youtube_metrics.json" "data/youtube_metrics.json"
+                git add data/youtube_metrics.json
+              fi
+              if git diff --cached --quiet; then
+                break
+              fi
+              git commit -m "chore(youtube-metrics): 2x daily YouTube & GA4 update $(date -u +'%Y-%m-%d %H:%M UTC')"
+              if git push origin main; then
+                break
+              fi
               if [ "$i" -eq 5 ]; then
                 echo "Failed to rebase/push after 5 attempts" >&2
+                rm -rf "$BACKUP_DIR"
                 exit 1
               fi
               sleep $((i * 5))
             done
           fi
+          rm -rf "$BACKUP_DIR"

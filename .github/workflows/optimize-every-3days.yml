@@ -34,21 +34,49 @@ jobs:
         run: python3 scripts/post_bluesky.py --analyze
       - name: Commit updated winning strategy & Top-3 report
         if: always()
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/winning_strategy.json data/evolution_memory.json data/bsky_strategy.json reports/top3_latest.md
+          OPT_FILES="data/winning_strategy.json data/evolution_memory.json data/bsky_strategy.json reports/top3_latest.md"
+          BACKUP_DIR="/tmp/mwn_opt_backup"
+          rm -rf "$BACKUP_DIR"
+          mkdir -p "$BACKUP_DIR/data" "$BACKUP_DIR/reports"
+          for f in $OPT_FILES; do
+            if [ -f "$f" ]; then
+              cp "$f" "$BACKUP_DIR/$f"
+              git add "$f"
+            fi
+          done
           if ! git diff --cached --quiet; then
             git commit -m "chore(opt): update retention-based per-channel strategy & Top-3 report"
             for i in 1 2 3 4 5; do
-              if git pull --rebase --autostash origin "${{ github.ref_name }}" && git push origin "${{ github.ref_name }}"; then
+              if git pull --rebase --autostash origin "$TARGET_BRANCH" && git push origin "$TARGET_BRANCH"; then
                 break
               fi
               git rebase --abort 2>/dev/null || true
+              git fetch origin "$TARGET_BRANCH"
+              git reset --hard "origin/$TARGET_BRANCH"
+              for f in $OPT_FILES; do
+                if [ -f "$BACKUP_DIR/$f" ]; then
+                  cp "$BACKUP_DIR/$f" "$f"
+                  git add "$f"
+                fi
+              done
+              if git diff --cached --quiet; then
+                break
+              fi
+              git commit -m "chore(opt): update retention-based per-channel strategy & Top-3 report"
+              if git push origin "$TARGET_BRANCH"; then
+                break
+              fi
               if [ "$i" -eq 5 ]; then
                 echo "Failed to rebase/push after 5 attempts" >&2
+                rm -rf "$BACKUP_DIR"
                 exit 1
               fi
               sleep $((i * 5))
             done
           fi
+          rm -rf "$BACKUP_DIR"

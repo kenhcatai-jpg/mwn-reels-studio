@@ -1,11 +1,16 @@
 name: Selective Reader Comment Auto-Reply (FB + Bluesky + Instagram)
 
 on:
-  # schedule: disabled — acc1 paused until 2027-01-12 (Meta 30-day restriction)
+  # schedule: disabled — acc1 cooldown until 2027-01-12
   workflow_dispatch:
     inputs:
       force_acc1:
         description: "Override acc1 pause guard (paused until 2027-01-12)"
+        required: false
+        default: false
+        type: boolean
+      force_instagram:
+        description: "Override acc1 pause guard for Instagram auto-reply"
         required: false
         default: false
         type: boolean
@@ -31,7 +36,9 @@ jobs:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
+          IG_COMPOSIO_API_KEY: ${{ secrets.IG_COMPOSIO_API_KEY }}
           FORCE_ACC1: ${{ inputs.force_acc1 && 'true' || '' }}
+          FORCE_INSTAGRAM: ${{ inputs.force_instagram && 'true' || '' }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}

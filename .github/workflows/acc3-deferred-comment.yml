@@ -34,6 +34,7 @@ jobs:
       - name: Post due deferred Comment #1 for Cluster 3
         env:
           COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
+          FORCE_ACC3_COMMENT: ${{ inputs.force_acc3_comment == true && 'true' || '' }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           if [ "$INPUT_DRY_RUN" = "true" ]; then

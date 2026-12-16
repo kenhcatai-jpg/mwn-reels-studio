@@ -20,10 +20,13 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install optional GA4 auth library (if GA4 enabled)
+        env:
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
         run: |
-          if [ -n "${{ secrets.GA4_PROPERTY_ID }}" ]; then
+          if [ -n "$GA4_PROPERTY_ID" ]; then
             pip install --quiet google-auth google-analytics-data requests
-          elif [ -n "${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}" ]; then
+          elif [ -n "$GA4_SERVICE_ACCOUNT_JSON" ]; then
             pip install --quiet google-auth requests
           fi
       - name: Collect live Fanpage Reach & Growth metrics via Composio
@@ -59,7 +62,7 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "chore(metrics): update Fanpage reach & Web health dashboard $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do
-              if git pull --rebase -X theirs --autostash origin main && git push origin main; then
+              if git pull --rebase --autostash origin main && git push origin main; then
                 break
               fi
               git rebase --abort 2>/dev/null || true

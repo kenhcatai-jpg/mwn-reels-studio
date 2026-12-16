@@ -345,10 +345,37 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
     now_utc = now_utc or datetime.now(timezone.utc)
     now_vn = now_utc.astimezone(VN_TZ)
 
+    fb_page_count = 12
+    ch_path = data_dir.parent / "channels.json"
+    if ch_path.exists():
+        try:
+            ch_data = json.loads(ch_path.read_text(encoding="utf-8"))
+            if isinstance(ch_data, dict):
+                fb_page_count = sum(1 for v in ch_data.values() if isinstance(v, dict) and v.get("enabled", True) is not False)
+        except Exception:
+            pass
+
+    paused_groups: set[str] = set()
+    comment_paused_groups: set[str] = set()
+    ops_path = data_dir / "ops_rules.json"
+    if ops_path.exists():
+        try:
+            ops_data = json.loads(ops_path.read_text(encoding="utf-8"))
+            for grp, gcfg in (ops_data.get("clusters") or {}).items():
+                if not isinstance(gcfg, dict):
+                    continue
+                if str(gcfg.get("status") or "").lower() == "paused":
+                    paused_groups.add(str(grp).lower())
+                    comment_paused_groups.add(str(grp).lower())
+                elif gcfg.get("comments_paused"):
+                    comment_paused_groups.add(str(grp).lower())
+        except Exception:
+            pass
+
     specs = [
         ("web_health", "Web & SEO (2h)", "web_health.json", "dict", ("updated_at",), 4.0, 8.0, True),
         ("ga4_metrics", "GA4 Quality", "ga4_metrics.json", "dict", ("updated_at", "last_checked_at"), 12.0, 24.0, True),
-        ("fb_metrics", "FB 10 Pages (3x/d)", "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
+        ("fb_metrics", f"FB {fb_page_count} Pages (3x/d)", "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
         ("youtube", "YouTube (@mwnwire)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
         ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 56.0, 72.0, False),
         ("bluesky", "Bluesky", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
@@ -460,7 +487,11 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
             latest_dt = datetime.fromtimestamp(fp.stat().st_mtime, tz=timezone.utc)
 
         age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
-        if age_h <= ok_h:
+        if key == "instagram" and "acc1" in paused_groups and age_h > ok_h:
+            st = "paused"
+        elif key == "followup_c2" and {"acc1", "acc3"}.issubset(comment_paused_groups) and age_h > ok_h:
+            st = "paused"
+        elif age_h <= ok_h:
             st = "ok"
         elif age_h <= warn_h:
             st = "warn"

@@ -455,6 +455,54 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
         while scroll_x < W:
             draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(254, 249, 195))
             scroll_x += msg_w
+    elif mode in ("silicon_indigo", "clearcents_amber", "homegrid_teal", "plain_violet"):
+        acc_dark = hex_rgb(ch["theme"].get("accent_dark", ch["theme"]["accent"]))
+        sub_bg = hex_rgb(ch["theme"].get("sub_bg", ch["theme"]["bg"]))
+        draw.rectangle([0, 0, W, 8], fill=acc)
+        px = int((t_sec * 320) % (W + 240)) - 240
+        if px + 200 > 0 and px < W:
+            draw.rectangle([max(0, px), 0, min(W, px + 200), 8], fill=hi)
+        if mode == "silicon_indigo":
+            b = 50
+            for (cx, cy, dx, dy) in [(22, 34, 1, 1), (W - 22, 34, -1, 1), (22, H - 70, 1, -1), (W - 22, H - 70, -1, -1)]:
+                draw.line([(cx, cy), (cx + dx * b, cy)], fill=acc, width=4)
+                draw.line([(cx, cy), (cx, cy + dy * b)], fill=hi, width=4)
+                draw.ellipse([cx + dx * b - 5, cy - 5, cx + dx * b + 5, cy + 5], fill=hi)
+            ticker_msg = "SILICON SHIFT  \u2022  TECH SHIFT  \u2022  AI BRIEF  \u2022  SILICON WATCH  \u2022  "
+            tick_col = (224, 242, 254)
+        elif mode == "clearcents_amber":
+            draw.line([(18, 172), (18, H - 150)], fill=acc_dark, width=3)
+            draw.line([(W - 18, 172), (W - 18, H - 150)], fill=acc_dark, width=3)
+            for (cx, cy, dx, dy) in [(18, 172, 1, 1), (W - 18, 172, -1, 1), (18, H - 150, 1, -1), (W - 18, H - 150, -1, -1)]:
+                draw.line([(cx, cy), (cx + dx * 32, cy)], fill=acc, width=4)
+                draw.line([(cx, cy), (cx, cy + dy * 32)], fill=hi, width=4)
+            ticker_msg = "CLEAR CENTS DAILY  \u2022  MONEY BRIEF  \u2022  WALLET CHECK  \u2022  HOUSEHOLD COST  \u2022  "
+            tick_col = (254, 243, 199)
+        elif mode == "homegrid_teal":
+            for ry in range(260, 1460, 130):
+                draw.line([(10, ry), (24, ry)], fill=acc, width=3)
+                draw.line([(W - 24, ry), (W - 10, ry)], fill=acc, width=3)
+            for (cx, cy, dx, dy) in [(24, 34, 1, 1), (W - 24, 34, -1, 1), (24, H - 70, 1, -1), (W - 24, H - 70, -1, -1)]:
+                draw.line([(cx, cy), (cx + dx * 44, cy)], fill=hi, width=4)
+                draw.line([(cx, cy), (cx, cy + dy * 44)], fill=acc, width=4)
+            ticker_msg = "HOME GRID GUIDE  \u2022  GRID GUIDE  \u2022  POWER WATCH  \u2022  72H READY  \u2022  "
+            tick_col = (204, 251, 241)
+        else:
+            draw.rectangle([0, 14, W, 17], fill=acc_dark)
+            for (cx, cy, dx, dy) in [(26, 36, 1, 1), (W - 26, 36, -1, 1), (26, H - 72, 1, -1), (W - 26, H - 72, -1, -1)]:
+                draw.line([(cx, cy), (cx + dx * 36, cy)], fill=hi, width=3)
+                draw.line([(cx, cy), (cx, cy + dy * 36)], fill=acc, width=3)
+            ticker_msg = "PLAIN CONTEXT  \u2022  60S EXPLAINER  \u2022  THE CONTEXT  \u2022  PLAIN ENGLISH  \u2022  "
+            tick_col = (237, 233, 254)
+        ty0, ty1 = H - 54, H - 16
+        draw.rectangle([0, ty0, W, ty1], fill=sub_bg)
+        draw.rectangle([0, ty0, W, ty0 + 2], fill=acc)
+        f_tick = load_font(22, True)
+        msg_w = max(1, int(draw.textlength(ticker_msg, font=f_tick)))
+        scroll_x = -int((t_sec * 95) % msg_w)
+        while scroll_x < W:
+            draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=tick_col)
+            scroll_x += msg_w
 
 
 def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: str = ""):
@@ -485,12 +533,21 @@ def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: s
         draw.ellipse([rx0 + 18, 94, rx0 + 36, 112], fill=dot_col)
         draw.text((rx0 + 48, 88), lbl, font=f_live, fill=(248, 250, 252))
         return
-    if mode in ("atlas_forest", "stormline_cyan", "everyday_gold"):
+    if mode in ("atlas_forest", "stormline_cyan", "everyday_gold", "silicon_indigo", "clearcents_amber", "homegrid_teal", "plain_violet"):
         acc = hex_rgb(th["accent"])
-        acc_dark = hex_rgb(th.get("accent_dark", th["accent"]))
+        acc_dark = hex_rgb(th.get("accent_dark", ch["theme"]["accent"]))
         hi = hex_rgb(th["highlight"])
-        bg_pill = (6, 19, 14) if mode == "atlas_forest" else ((20, 18, 10) if mode == "everyday_gold" else (5, 19, 26))
-        lbl = "GLOBAL MACRO" if mode == "atlas_forest" else ("WALLET BRIEF" if mode == "everyday_gold" else "STORM WATCH")
+        bg_pill = hex_rgb(th.get("sub_bg", th["bg"]))
+        lbl_map = {
+            "atlas_forest": "GLOBAL MACRO",
+            "everyday_gold": "WALLET BRIEF",
+            "stormline_cyan": "STORM WATCH",
+            "silicon_indigo": "TECH SHIFT",
+            "clearcents_amber": "MONEY BRIEF",
+            "homegrid_teal": "GRID GUIDE",
+            "plain_violet": "60S EXPLAINER",
+        }
+        lbl = lbl_map.get(mode, "DAILY BRIEF")
         tw = int(draw.textlength(text, font=f_badge))
         draw.rounded_rectangle([bx, by, bx + tw + 64, by + 64], radius=10, fill=bg_pill, outline=acc, width=3)
         draw.rectangle([bx, by + 6, bx + 10, by + 58], fill=acc_dark)

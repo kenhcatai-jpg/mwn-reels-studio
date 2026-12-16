@@ -120,7 +120,7 @@ jobs:
             python3 scripts/folded_world_queue_publisher.py "${ARGS[@]}"
           fi
       - name: Commit updated Folded World episode logs
-        if: always()
+        if: always() && inputs.dry_run != true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

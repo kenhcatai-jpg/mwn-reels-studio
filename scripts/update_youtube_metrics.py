@@ -521,7 +521,7 @@ def fetch_video_retention_30s(
 
 def _is_youtube_source(src: str) -> bool:
     s = (src or "").strip().lower()
-    return ("youtube" in s) or ("youtu.be" in s) or s in ("yt", "yt_shorts", "youtube_shorts")
+    return ("youtube" in s) or ("youtu.be" in s) or s in ("yt", "yt_shorts", "youtube_shorts") or s.startswith("yt_")
 
 
 def _is_alerts_path(path: str) -> bool:

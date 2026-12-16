@@ -24,11 +24,18 @@ from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
 try:
-    from ops_rules import get_comment_paused_account_groups
-except Exception:
+    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups, load_ops_rules
+except Exception as _ops_exc:
+    print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
+
     def get_comment_paused_account_groups(*args, **kwargs):
-        return set()
-from ops_rules import load_ops_rules
+        return {"acc1"}
+
+    def get_paused_account_groups(*args, **kwargs):
+        return {"acc1"}
+
+    def load_ops_rules(*args, **kwargs):
+        return {}
 
 OPS_RULES = load_ops_rules()
 REPLY_VOICE_DIRECTIVE = str((OPS_RULES.get("gemini_prompt_directives") or {}).get("reply_voice") or "").strip()
@@ -1290,7 +1297,19 @@ def main():
         except Exception as e:
             print(f"[BSKY WARN] Bluesky auto-reply failed: {str(e)[:220]}")
 
-    ig_comp_key = (os.environ.get("IG_COMPOSIO_API_KEY") or comp_key).strip()
+    dedicated_ig_key = os.environ.get("IG_COMPOSIO_API_KEY", "").strip()
+    force_ig = os.environ.get("FORCE_INSTAGRAM", "").strip().lower() in ("1", "true", "yes")
+    force_acc1 = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
+    ig_paused = "acc1" in (get_paused_account_groups() | get_comment_paused_account_groups())
+    if dedicated_ig_key:
+        ig_comp_key = dedicated_ig_key
+    elif (not ig_paused) or force_acc1 or force_ig:
+        ig_comp_key = comp_key
+    else:
+        ig_comp_key = ""
+        if args.only in ("all", "ig"):
+            print("[IG PAUSED] Skipping Instagram auto-reply because acc1 is paused in ops_rules.json and no dedicated IG_COMPOSIO_API_KEY is set.")
+
     if ig_comp_key and args.only in ("all", "ig"):
         try:
             total += process_instagram(ig_comp_key, seen, seen_list, mark_seen, args.dry_run, strategy)

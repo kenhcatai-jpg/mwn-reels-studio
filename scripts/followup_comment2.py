@@ -21,12 +21,14 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from composio_auth import load_all_posted_reels, resolve_composio_key
+from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
 try:
     from ops_rules import get_comment_paused_account_groups
-except Exception:
+except Exception as _ops_exc:
+    print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
+
     def get_comment_paused_account_groups(*args, **kwargs):
-        return set()
+        return {"acc1"}
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -570,13 +572,20 @@ def run_followup_c2(
             state_code = detect_us_state(f"{p.get('title', '')} {p.get('hook', '')}")
             vid, msg = pick_copy_variant(ck, emg, last_variant_by_channel, state_code=state_code)
             page_id = str(p.get("page_id") or "")
+            if not dry_run:
+                ch_comp_key = resolve_composio_key(channels_cfg.get(ck))
+                if ch_comp_key:
+                    live_pid = resolve_live_page_id(ch_comp_key, channels_cfg.get(ck) or {})
+                    if live_pid:
+                        page_id = live_pid
+            else:
+                ch_comp_key = ""
 
             if dry_run:
                 print(f"[DRY-RUN] [{ck.upper()}] post={pid} age={age_h:.1f}h reason={reason} variant={vid} -> {msg}")
                 ok = True
                 target_used = str(p.get("composite_id") or pid)
             else:
-                ch_comp_key = resolve_composio_key(channels_cfg.get(ck))
                 if not ch_comp_key or not page_id:
                     print(f"[SKIP] [{ck.upper()}] missing comp_key or page_id for {pid}")
                     continue

@@ -266,17 +266,65 @@ def prune_json_targets(root: Path, retention_days: int, max_items: int, dry_run:
     return reports
 
 
+def _resolve_ig_cover_mtime(root: Path, f: Path, known_ts: dict[str, float]) -> float:
+    name_low = f.name.lower()
+    if name_low in known_ts:
+        return known_ts[name_low]
+    m = re.search(r"(20\d{2})[-_]?([01]\d)[-_]?([0-3]\d)", f.name)
+    if m:
+        try:
+            dt = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), tzinfo=timezone.utc)
+            return dt.timestamp()
+        except ValueError:
+            pass
+    try:
+        rel = f.relative_to(root).as_posix()
+        proc = subprocess.run(
+            ["git", "log", "-1", "--format=%ct", "--", rel],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        out = (proc.stdout or "").strip()
+        if proc.returncode == 0 and out.isdigit():
+            return float(int(out))
+    except Exception:
+        pass
+    return f.stat().st_mtime
+
+
 def cleanup_ig_covers(root: Path, max_age_days: int, dry_run: bool) -> str:
     covers_dir = root / "data" / "ig_covers"
     if not covers_dir.exists() or not covers_dir.is_dir():
         return "data/ig_covers/: absent"
+    known_ts: dict[str, float] = {}
+    for log_rel, ts_key in (("data/ig_posted.json", "posted_at"), ("data/folded_world_episodes.json", "published_at")):
+        lp = root / log_rel
+        if lp.exists():
+            try:
+                items = json.loads(lp.read_text(encoding="utf-8"))
+                if isinstance(items, list):
+                    for it in items:
+                        if not isinstance(it, dict):
+                            continue
+                        dt = _parse_ts(it.get(ts_key))
+                        if not dt:
+                            continue
+                        for k in ("ig_thumbnail_used", "cover_url"):
+                            v = str(it.get(k) or "").strip()
+                            if v:
+                                known_ts[Path(v.split("?")[0]).name.lower()] = dt.timestamp()
+            except Exception:
+                pass
+
     cutoff = time.time() - max_age_days * 86400.0
     removed = 0
     for f in covers_dir.rglob("*"):
         if not f.is_file():
             continue
         try:
-            if f.stat().st_mtime < cutoff:
+            if _resolve_ig_cover_mtime(root, f, known_ts) < cutoff:
                 if not dry_run:
                     f.unlink(missing_ok=True)
                 removed += 1

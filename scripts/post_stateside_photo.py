@@ -22,6 +22,18 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from composio_auth import resolve_composio_key, resolve_live_page_id
+try:
+    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups
+except Exception as _ops_exc:
+    print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
+
+    def get_paused_account_groups(*args, **kwargs):
+        return {"acc1"}
+
+    def get_comment_paused_account_groups(*args, **kwargs):
+        return {"acc1"}
+
 try:
     from PIL import Image, ImageDraw, ImageFont
     HAS_PIL = True
@@ -1251,7 +1263,15 @@ def run_sd_auto_reply(state: dict, page_token: str, day_num: int, dry_run: bool)
 
 
 def main() -> int:
+    global PAGE_ID
     sd_cfg = load_sd_channel_config()
+    sd_group = str(sd_cfg.get("account_group") or "acc1").strip().lower()
+    force_acc1 = os.getenv("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
+    if sd_group in get_paused_account_groups() and not (sd_group == "acc1" and force_acc1):
+        print(f"[OPS_RULES] Account group '{sd_group}' (sd) is paused in ops_rules.json — skipping Stateside Dispatch.")
+        return 0
+    comments_paused = (sd_group in get_comment_paused_account_groups()) and not (sd_group == "acc1" and force_acc1)
+
     default_delay_min = int(sd_cfg.get("comment_delay_min_sec") or 300)
     default_delay_max = int(sd_cfg.get("comment_delay_max_sec") or 600)
     sd_link_prob = float(sd_cfg.get("warmup_link_comment_prob", 0.30))
@@ -1268,10 +1288,15 @@ def main() -> int:
     parser.add_argument("--force-checklist", action="store_true", help="Force Infographic/Checklist card for this post")
     args = parser.parse_args()
 
-    comp_key = os.getenv("COMPOSIO_API_KEY", "").strip()
+    comp_key = resolve_composio_key(sd_cfg) if sd_cfg else os.getenv("COMPOSIO_API_KEY", "").strip()
     if not comp_key:
-        print("[ERROR] COMPOSIO_API_KEY is not set.", file=sys.stderr)
+        print("[ERROR] Composio key for 'sd' is not set.", file=sys.stderr)
         return 1
+    live_pid = resolve_live_page_id(comp_key, sd_cfg) if sd_cfg else ""
+    if live_pid:
+        PAGE_ID = live_pid
+    elif sd_cfg.get("page_id"):
+        PAGE_ID = str(sd_cfg["page_id"]).strip()
 
     vn_date = args.date_override.strip() or now_vn().strftime("%Y-%m-%d")
     plan = get_day_plan(vn_date)
@@ -1317,12 +1342,7 @@ def main() -> int:
 
                 photo_id, composite_id = publish_photo_file(page_token, card_path, caption)
                 print(f"[SD] Published checklist card: photo_id={photo_id} composite_id={composite_id}")
-                comment_msg = build_sd_linkless_comment(tpl["title"], topic="infrastructure")
-                delay_s = random.randint(max(0, args.comment_delay_min_sec), max(args.comment_delay_min_sec, args.comment_delay_max_sec))
-                print(f"[SD] Waiting {delay_s}s before clean linkless First Comment...")
-                time.sleep(delay_s)
-                comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
-                state.setdefault("posts", []).append({
+                rec_entry = {
                     "vn_date": vn_date,
                     "day_num": day_num,
                     "posted_at": now_utc_iso(),
@@ -1339,11 +1359,28 @@ def main() -> int:
                     "hook_style": "stat",
                     "has_link": False,
                     "linkless_trust_comment": True,
-                    "comment_posted": comment_posted,
-                    "first_comment_text": comment_msg,
+                    "comment_posted": False,
+                    "first_comment_text": "",
                     "metrics": {"reactions": 0, "comments": 0, "shares": 0, "engagement": 0, "checks": 0, "checked_at": None},
-                })
+                }
+                state.setdefault("posts", []).append(rec_entry)
                 state["posts"] = state["posts"][-600:]
+                save_state(state_path, state)
+
+                if comments_paused:
+                    print(f"[OPS_RULES] Comments paused for '{sd_group}'; skipping checklist Comment #1.")
+                else:
+                    comment_msg = build_sd_linkless_comment(tpl["title"], topic="infrastructure")
+                    delay_s = random.randint(max(0, args.comment_delay_min_sec), max(args.comment_delay_min_sec, args.comment_delay_max_sec))
+                    print(f"[SD] Waiting {delay_s}s before clean linkless First Comment...")
+                    time.sleep(delay_s)
+                    try:
+                        comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
+                        rec_entry["comment_posted"] = comment_posted
+                        rec_entry["first_comment_text"] = comment_msg if comment_posted else ""
+                        save_state(state_path, state)
+                    except Exception as c_exc:
+                        print(f"[SD COMMENT WARN] Non-fatal checklist comment error: {c_exc}")
                 try:
                     card_path.unlink(missing_ok=True)
                 except Exception:
@@ -1375,22 +1412,7 @@ def main() -> int:
 
                     photo_id, composite_id = publish_photo_post(page_token, art["image"], caption)
                     print(f"[SD] Published photo post: photo_id={photo_id} composite_id={composite_id}")
-
-                    comment_posted = False
-                    comment_msg = ""
-                    delay_s = random.randint(max(0, args.comment_delay_min_sec), max(args.comment_delay_min_sec, args.comment_delay_max_sec))
-                    if attach_link and comment_url:
-                        print(f"[SD] Waiting {delay_s}s before First Comment (with mwnwire.live link)...")
-                        time.sleep(delay_s)
-                        comment_msg = f"Full report: {comment_url}"
-                        comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
-                    else:
-                        print(f"[SD] Waiting {delay_s}s before clean linkless First Comment...")
-                        time.sleep(delay_s)
-                        comment_msg = build_sd_linkless_comment(art.get("title", ""), topic=topic)
-                        comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
-
-                    state.setdefault("posts", []).append({
+                    rec_entry = {
                         "vn_date": vn_date,
                         "day_num": day_num,
                         "posted_at": now_utc_iso(),
@@ -1404,13 +1426,40 @@ def main() -> int:
                         "category": art.get("category"),
                         "topic": topic,
                         "hook_style": hook_style,
-                        "has_link": bool(attach_link),
-                        "linkless_trust_comment": (not attach_link),
-                        "comment_posted": comment_posted,
-                        "first_comment_text": comment_msg,
+                        "has_link": False,
+                        "linkless_trust_comment": True,
+                        "comment_posted": False,
+                        "first_comment_text": "",
                         "metrics": {"reactions": 0, "comments": 0, "shares": 0, "engagement": 0, "checks": 0, "checked_at": None},
-                    })
+                    }
+                    state.setdefault("posts", []).append(rec_entry)
                     state["posts"] = state["posts"][-600:]
+                    save_state(state_path, state)
+
+                    if comments_paused:
+                        print(f"[OPS_RULES] Comments paused for '{sd_group}'; skipping photo Comment #1.")
+                    else:
+                        comment_posted = False
+                        comment_msg = ""
+                        delay_s = random.randint(max(0, args.comment_delay_min_sec), max(args.comment_delay_min_sec, args.comment_delay_max_sec))
+                        try:
+                            if attach_link and comment_url:
+                                print(f"[SD] Waiting {delay_s}s before First Comment (with mwnwire.live link)...")
+                                time.sleep(delay_s)
+                                comment_msg = f"Full report: {comment_url}"
+                                comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
+                            else:
+                                print(f"[SD] Waiting {delay_s}s before clean linkless First Comment...")
+                                time.sleep(delay_s)
+                                comment_msg = build_sd_linkless_comment(art.get("title", ""), topic=topic)
+                                comment_posted = post_first_comment(page_token, comp_key, composite_id, photo_id, comment_msg)
+                            rec_entry["comment_posted"] = comment_posted
+                            rec_entry["first_comment_text"] = comment_msg if comment_posted else ""
+                            rec_entry["has_link"] = bool(attach_link and comment_posted)
+                            rec_entry["linkless_trust_comment"] = not bool(attach_link and comment_posted)
+                            save_state(state_path, state)
+                        except Exception as c_exc:
+                            print(f"[SD COMMENT WARN] Non-fatal photo comment error: {c_exc}")
 
     if not args.dry_run:
         save_state(state_path, state)

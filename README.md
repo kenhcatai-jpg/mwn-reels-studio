@@ -1,6 +1,6 @@
-# MWN 3-Channel Automated News Reels Studio (1080×1920 + Kokoro-ONNX)
+# MWN Multi-Channel Automated News Reels Studio (1080×1920 + Kokoro-ONNX)
 
-Automatically transforms stories from `https://mwnwire.live/` into **3 completely distinct English 9:16 vertical news explainer Reels** — one tailored for each Facebook Fanpage:
+Automatically transforms stories from `https://mwnwire.live/` into **distinct English 9:16 vertical news & explainer Reels** across active Facebook Fanpages, YouTube (`@mwnwire`, `@FoldedWorldv1`), Bluesky (`@mwnwire.live`), and Telegram (`@mwnwire`). See [`OPERATIONS_PLAYBOOK.md`](OPERATIONS_PLAYBOOK.md) and [`channels.json`](channels.json) for the full 13-page / 3-cluster matrix.
 
 | Channel | Fanpage | Visual Theme | Writing Angle | Kokoro-ONNX Voice |
 | :--- | :--- | :--- | :--- | :--- |

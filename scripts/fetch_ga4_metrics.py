@@ -602,6 +602,28 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             if pages
             else 0.0
         )
+        try:
+            req_totals = RunReportRequest(
+                property=prop_name,
+                dimensions=[],
+                metrics=[
+                    Metric(name="screenPageViews"),
+                    Metric(name="sessions"),
+                    Metric(name="engagedSessions"),
+                    Metric(name="averageSessionDuration"),
+                ],
+                date_ranges=date_range,
+                limit=1,
+            )
+            resp_totals = client.run_report(req_totals)
+            if resp_totals.rows:
+                trow = resp_totals.rows[0]
+                tot_views = int(float(trow.metric_values[0].value or tot_views))
+                tot_sess = int(float(trow.metric_values[1].value or tot_sess))
+                tot_eng = int(float(trow.metric_values[2].value or tot_eng))
+                weighted_dur = round(float(trow.metric_values[3].value or weighted_dur), 2)
+        except Exception as e:
+            print(f"[GA4] Property totals query warning (using page sums): {e}")
 
         return {
             "updated_at": _now_vn_iso(),

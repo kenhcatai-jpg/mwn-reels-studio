@@ -1,7 +1,7 @@
 name: Daily 4x US Peak Reels Auto-Pipeline
 
 on:
-  # schedule: disabled — acc1 paused until 2027-01-12 (Meta 30-day restriction)
+  # schedule: disabled — acc1 cooldown until 2027-01-12
   workflow_dispatch:
     inputs:
       force_acc1:
@@ -55,6 +55,7 @@ jobs:
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
           GDRIVE_BGM_FOLDER_ID: ${{ vars.GDRIVE_BGM_FOLDER_ID || secrets.GDRIVE_BGM_FOLDER_ID }}
+          FORCE_ACC1: ${{ inputs.force_acc1 == true && 'true' || '' }}
           INPUT_CHANNELS: ${{ inputs.channels }}
           INPUT_IMMEDIATE: ${{ inputs.immediate }}
         run: |
