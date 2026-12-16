@@ -1012,7 +1012,7 @@
     "link_skipped_warmup": true,
     "video_state": "SCHEDULED",
     "scheduled_publish_time": "2026-12-15T13:45:46+00:00",
-    "deferred_comment_status": "pending",
+    "deferred_comment_status": "expired",
     "deferred_comment_due_at": "2026-12-15T13:53:13+00:00",
     "posted_at": "2026-12-15T13:20:50.126353+00:00",
     "composite_id": "1438934415976685_122114951817556351",
@@ -1055,7 +1055,7 @@
     "link_skipped_warmup": true,
     "video_state": "SCHEDULED",
     "scheduled_publish_time": "2026-12-15T14:08:06+00:00",
-    "deferred_comment_status": "pending",
+    "deferred_comment_status": "expired",
     "deferred_comment_due_at": "2026-12-15T14:17:42+00:00",
     "posted_at": "2026-12-15T13:40:23.226809+00:00"
   },
@@ -1095,7 +1095,7 @@
     "link_skipped_warmup": true,
     "video_state": "SCHEDULED",
     "scheduled_publish_time": "2026-12-15T14:27:42+00:00",
-    "deferred_comment_status": "pending",
+    "deferred_comment_status": "expired",
     "deferred_comment_due_at": "2026-12-15T14:33:38+00:00",
     "posted_at": "2026-12-15T14:02:08.015263+00:00"
   },
@@ -1135,7 +1135,7 @@
     "link_skipped_warmup": false,
     "video_state": "SCHEDULED",
     "scheduled_publish_time": "2026-12-15T14:47:40+00:00",
-    "deferred_comment_status": "pending",
+    "deferred_comment_status": "expired",
     "deferred_comment_due_at": "2026-12-15T14:56:19+00:00",
     "posted_at": "2026-12-15T14:22:07.955294+00:00"
   },
