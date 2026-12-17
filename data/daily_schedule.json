@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-18T00:58:21+07:00",
+  "updated_at": "2026-12-18T02:11:43+07:00",
   "overall_status": "ok",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-18T00:57:58+07:00",
+      "checked_at": "2026-12-18T02:11:22+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
@@ -99,12 +99,12 @@
       "posts_7d": 1,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T01:45:00+07:00",
-      "next_run_utc": "2026-12-17T18:45:00+00:00",
+      "next_run_vn": "2026-12-18T09:15:00+07:00",
+      "next_run_utc": "2026-12-18T02:15:00+00:00",
       "last_run_at": "2026-12-18T00:56:12+07:00",
       "last_run_status": "ok",
       "last_run_detail": "1 tập/24h · 1 tập/7d",
-      "live_health_checked_at": "2026-12-18T00:57:58+07:00"
+      "live_health_checked_at": "2026-12-18T02:11:22+07:00"
     },
     {
       "key": "instagram",
@@ -126,14 +126,14 @@
       "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
       "schedule_label_us": "13:30, 19:30, 09:30 ET",
       "posts_24h": 2,
-      "posts_7d": 15,
+      "posts_7d": 16,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T01:30:00+07:00",
-      "next_run_utc": "2026-12-17T18:30:00+00:00",
-      "last_run_at": "2026-12-17T20:25:31+07:00",
+      "next_run_vn": "2026-12-18T07:30:00+07:00",
+      "next_run_utc": "2026-12-18T00:30:00+00:00",
+      "last_run_at": "2026-12-18T01:12:19+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "2 reel/24h · 15 reel/7d"
+      "last_run_detail": "2 reel/24h · 16 reel/7d"
     },
     {
       "key": "bluesky",
@@ -161,9 +161,9 @@
       "posts_7d": 43,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T01:30:00+07:00",
-      "next_run_utc": "2026-12-17T18:30:00+00:00",
-      "last_run_at": "2026-12-17T22:33:59+07:00",
+      "next_run_vn": "2026-12-18T04:30:00+07:00",
+      "next_run_utc": "2026-12-17T21:30:00+00:00",
+      "last_run_at": "2026-12-18T01:31:35+07:00",
       "last_run_status": "ok",
       "last_run_detail": "7 bài/24h · 43 bài/7d"
     }

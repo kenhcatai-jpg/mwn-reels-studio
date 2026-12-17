@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-18T00:58:19+07:00",
+  "updated_at": "2026-12-18T02:11:41+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 231,
-    "total_sessions": 208,
+    "total_views": 233,
+    "total_sessions": 210,
     "total_engaged_sessions": 91,
-    "avg_session_duration_sec": 33.22,
+    "avg_session_duration_sec": 32.91,
     "scroll_events": 87,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 50,
-      "sessions": 39,
+      "screen_page_views": 52,
+      "sessions": 41,
       "engaged_sessions": 5,
-      "average_session_duration": 19.92,
+      "average_session_duration": 18.95,
       "scroll_events": 3,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1016,10 +1016,10 @@
       "alerts_state_changes": 0
     },
     "fb_mwnd": {
-      "sessions": 11,
+      "sessions": 12,
       "engaged_sessions": 5,
-      "avg_duration_sec": 15.57,
-      "event_count": 53,
+      "avg_duration_sec": 14.27,
+      "event_count": 56,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -1134,10 +1134,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 64,
+      "sessions": 65,
       "engaged_sessions": 17,
-      "avg_duration_sec": 39.03,
-      "event_count": 312,
+      "avg_duration_sec": 38.43,
+      "event_count": 315,
       "conversions": 0
     },
     {
@@ -1233,10 +1233,10 @@
     {
       "source": "fb_mwnd",
       "medium": "reels_comment",
-      "sessions": 1,
+      "sessions": 2,
       "engaged_sessions": 1,
-      "avg_duration_sec": 23.2,
-      "event_count": 6,
+      "avg_duration_sec": 11.6,
+      "event_count": 9,
       "conversions": 0
     },
     {
@@ -1288,7 +1288,7 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 37,
+      "sessions": 38,
       "engaged_sessions": 10
     },
     {
@@ -1303,7 +1303,7 @@
     },
     {
       "state": "Iowa",
-      "sessions": 8,
+      "sessions": 9,
       "engaged_sessions": 1
     },
     {
