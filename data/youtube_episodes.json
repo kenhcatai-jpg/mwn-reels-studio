@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T01:07:33.235894+00:00",
+  "updated_at": "2026-12-17T11:44:05.554821+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -274,7 +274,14 @@
       "sha256": "20226c48d4e5c5ec841d61eb84ac4328c423a2ecfc88cfe62240f2fc464fefad",
       "bytes": 41808706,
       "yt_thumbnail_ok": true,
-      "ig_synced": true
+      "ig_synced": true,
+      "fb_published": true,
+      "fb_post_id": "29532837646397300",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH008_20261217.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/articles/judge-dismisses-medicare-fraud-lawsuit-against-unitedhealth-8d2977.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
+      "fb_comment_id": "29532837646397300_2029878121718400"
     }
   ]
 }
