@@ -212,16 +212,22 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
         self.assertEqual(seen_slots, {"00:30", "06:30", "20:00"})
 
     def test_compute_fw_jitter_seconds_bounds_and_skip(self):
+        from unittest import mock
+
         rules = ops_rules.load_ops_rules(Path(__file__).resolve().parents[1] / "data" / "ops_rules.json")
         self.assertEqual(fw.compute_fw_jitter_seconds(True, rules=rules, extra_yt=False), 0)
         self.assertEqual(fw.compute_fw_jitter_seconds(True, rules=rules, extra_yt=True), 0)
+        with mock.patch.object(fw.random, "randint", side_effect=lambda lo, hi: lo) as mock_ri:
+            self.assertEqual(fw.compute_fw_jitter_seconds(False, rules=rules, extra_yt=False), 0)
+            self.assertEqual(fw.compute_fw_jitter_seconds(False, rules=rules, extra_yt=True), 0)
+            self.assertEqual(mock_ri.call_args_list, [mock.call(0, 1800), mock.call(0, 1800)])
         for _ in range(10):
             j_main = fw.compute_fw_jitter_seconds(False, rules=rules, extra_yt=False)
             j_yt = fw.compute_fw_jitter_seconds(False, rules=rules, extra_yt=True)
-            self.assertGreaterEqual(j_main, 60)
-            self.assertLessEqual(j_main, 2700)
-            self.assertGreaterEqual(j_yt, 60)
-            self.assertLessEqual(j_yt, 300)
+            self.assertGreaterEqual(j_main, 0)
+            self.assertLessEqual(j_main, 1800)
+            self.assertGreaterEqual(j_yt, 0)
+            self.assertLessEqual(j_yt, 1800)
 
     def test_build_fb_meta_rejects_empty_or_short_caption_and_url_only_caption(self):
         with self.assertRaises(ValueError) as ctx_empty:

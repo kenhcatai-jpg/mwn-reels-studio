@@ -528,11 +528,15 @@ def compute_fw_jitter_seconds(
         return 0
     pacing = get_fw_youtube_shorts_pacing(rules)
     if extra_yt:
-        lo = int(pacing.get("yt_extra_jitter_min_sec") or 60)
-        hi = int(pacing.get("yt_extra_jitter_max_sec") or 300)
+        raw_lo = pacing.get("yt_extra_jitter_min_sec")
+        raw_hi = pacing.get("yt_extra_jitter_max_sec")
+        lo = 0 if raw_lo is None else max(0, int(raw_lo))
+        hi = 1800 if raw_hi is None else max(0, int(raw_hi))
     else:
-        lo = int(pacing.get("jitter_min_sec") or 60)
-        hi = int(pacing.get("jitter_max_sec") or 2700)
+        raw_lo = pacing.get("jitter_min_sec")
+        raw_hi = pacing.get("jitter_max_sec")
+        lo = 0 if raw_lo is None else max(0, int(raw_lo))
+        hi = 1800 if raw_hi is None else max(0, int(raw_hi))
     if hi <= 0:
         return 0
     return random.randint(min(lo, hi), max(lo, hi))
@@ -1618,6 +1622,7 @@ def main() -> int:
 
         fb_error: str | None = None
         yt_error: str | None = None
+        fb_published_this_run = False
 
         # 1. Facebook Reels (fw / acc2)
         if args.platform in ("both", "fb") and not fb_ops_paused and not rec.get("fb_published"):
@@ -1636,6 +1641,7 @@ def main() -> int:
 
                 now_iso = utc_now_iso()
                 rec["fb_published"] = True
+                fb_published_this_run = True
                 rec["fb_post_id"] = post_id
                 rec["fb_video_url"] = video_url
                 rec["fb_published_at"] = now_iso
@@ -1732,10 +1738,11 @@ def main() -> int:
                     )
             else:
                 try:
-                    yt_extra_jitter = compute_fw_jitter_seconds(args.skip_jitter, extra_yt=True)
-                    if yt_extra_jitter > 0:
-                        print(f"[YT JITTER] Sleeping {yt_extra_jitter}s (~{yt_extra_jitter / 60:.1f} min) before YouTube Shorts upload...")
-                        time.sleep(yt_extra_jitter)
+                    if fb_published_this_run:
+                        yt_extra_jitter = compute_fw_jitter_seconds(args.skip_jitter, extra_yt=True)
+                        if yt_extra_jitter > 0:
+                            print(f"[YT JITTER] Sleeping {yt_extra_jitter}s (~{yt_extra_jitter / 60:.1f} min) before YouTube Shorts upload...")
+                            time.sleep(yt_extra_jitter)
                     yt_video_id = upload_youtube_video_resumable(
                         session, yt_auth, out_mp4, yt_meta, privacy_status=args.privacy_status
                     )

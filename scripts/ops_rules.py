@@ -57,10 +57,10 @@ DEFAULT_OPS_RULES: dict = {
             "slots_vn": ["00:30", "06:30", "20:00"],
             "random_slot_mode": True,
             "slot_seed_salt": "fw-yt-spam-recovery-v1",
-            "jitter_min_sec": 60,
-            "jitter_max_sec": 2700,
-            "yt_extra_jitter_min_sec": 60,
-            "yt_extra_jitter_max_sec": 300,
+            "jitter_min_sec": 0,
+            "jitter_max_sec": 1800,
+            "yt_extra_jitter_min_sec": 0,
+            "yt_extra_jitter_max_sec": 1800,
             "ramp_schedule": [
                 {
                     "week": 1,

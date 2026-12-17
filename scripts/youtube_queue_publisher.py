@@ -6,7 +6,7 @@ Unified Google Drive (MWN_YouTube_Queue) -> Dual-Platform Publisher:
   with mandatory 9:16 thumbnail/cover on both platforms and verified mwnwire.live Comment #1.
 
 Features:
-- Natural jitter (60-1800s) unless --skip-jitter or --dry-run is passed.
+- Natural jitter (0-1800s) unless --skip-jitter or --dry-run is passed.
 - Scans MWN_YouTube_Queue for subfolders containing _READY.txt (ignoring
   secrets.json, briefing_state.json, BROLL_Pool, and BGM_Library).
 - Supports single .mp4 or multi-part *.part001, *.part002... binary merge with
@@ -1477,8 +1477,8 @@ def sync_short_to_ig_source_queue(
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Publish ready episodes from Google Drive MWN_YouTube_Queue to YouTube (@mwnwire) and Facebook Reels (MWN Dispatch).")
-    ap.add_argument("--skip-jitter", action="store_true", help="Run immediately without random 60-1800s delay.")
-    ap.add_argument("--jitter-min-sec", type=int, default=60)
+    ap.add_argument("--skip-jitter", action="store_true", help="Run immediately without random 0-1800s (0-30m) delay.")
+    ap.add_argument("--jitter-min-sec", type=int, default=0)
     ap.add_argument("--jitter-max-sec", type=int, default=1800)
     ap.add_argument("--queue-folder-name", default=os.environ.get("GDRIVE_QUEUE_FOLDER_NAME", "MWN_YouTube_Queue"))
     ap.add_argument("--queue-folder-id", default=os.environ.get("GDRIVE_QUEUE_FOLDER_ID", ""))

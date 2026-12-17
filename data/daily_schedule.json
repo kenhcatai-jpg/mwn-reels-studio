@@ -28,7 +28,8 @@
         "08:00",
         "22:00"
       ],
-      "schedule_label_vn": "03:00, 08:00, 22:00 VN (3x/ngày)",
+      "jitter_window": "0-30m",
+      "schedule_label_vn": "03:00, 08:00, 22:00 VN (3x/ngày · jitter 0–30m)",
       "schedule_label_us": "15:00, 20:00, 10:00 ET",
       "posts_24h": 3,
       "posts_7d": 15,
@@ -57,8 +58,8 @@
         "06:30",
         "20:00"
       ],
-      "jitter_window": "1-45m",
-      "schedule_label_vn": "00:30, 06:30, 20:00 VN (FB 3x/ngày · YT ramp 1→2→3/ngày random 3 khung · jitter 1–45m)",
+      "jitter_window": "0-30m",
+      "schedule_label_vn": "00:30, 06:30, 20:00 VN (FB 3x/ngày · YT ramp 1→2→3/ngày random 3 khung · jitter 0–30m)",
       "schedule_label_us": "12:30, 18:30, 08:00 ET",
       "posts_24h": 2,
       "posts_7d": 11,
