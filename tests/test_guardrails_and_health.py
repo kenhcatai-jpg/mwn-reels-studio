@@ -299,6 +299,15 @@ def helper(items: list[str]) -> list[str]:
         self.assertNotIn("\u2014", blob)
 
     def test_ops_summary_daily_schedule_includes_signal_desk(self):
+        import inspect
+        import auto_pipeline as ap_mod
+        import drive_queue_common as dqc
+
+        sig_ai = inspect.signature(ap_mod.ai_write_reel_package)
+        self.assertIn("allow_gear_promo", sig_ai.parameters)
+        sig_fq = inspect.signature(dqc.find_queue_folder_id)
+        self.assertEqual(len(sig_fq.parameters), 4)
+
         now_utc = datetime(2026, 12, 18, 0, 0, tzinfo=timezone.utc)
         recent_2h = (now_utc - timedelta(hours=2)).isoformat()
         with tempfile.TemporaryDirectory() as tmp:

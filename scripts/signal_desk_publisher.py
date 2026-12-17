@@ -469,7 +469,10 @@ def _run_drive_queue_slot(
         drive_auth = get_gdrive_client(session, gdrive_comp_key)
         verify_drive_account(session, drive_auth)
         if not folder_id:
-            folder_id = find_queue_folder_id(session, drive_auth, DEFAULT_QUEUE_FOLDER_NAME)
+            folder_id = find_queue_folder_id(session, drive_auth, DEFAULT_QUEUE_FOLDER_NAME, "")
+        if not folder_id:
+            print(f"[SIGD DRIVE INFO] No '{DEFAULT_QUEUE_FOLDER_NAME}' folder on Drive yet; falling back to v7 investigative engine.")
+            return None
         ready = scan_ready_episodes(session, drive_auth, folder_id)
     except Exception as exc:
         print(f"[SIGD DRIVE INFO] Queue unavailable ({exc}); falling back to v7 investigative engine.")
@@ -734,7 +737,7 @@ def main() -> int:
         article_url,
         "Question Hook",
         "Curiosity Gap",
-        allow_gear=False,
+        allow_gear_promo=False,
     )
     if ai_pkg:
         script = build_v7_investigative_script(story, report, ch, ai_script=ai_pkg["script"])
