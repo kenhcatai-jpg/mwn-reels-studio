@@ -1,29 +1,29 @@
 {
-  "updated_at": "2026-12-17T18:42:05+07:00",
+  "updated_at": "2026-12-17T18:49:09+07:00",
   "overall_status": "ok",
   "paused_groups": [
     "acc1"
   ],
   "social_counts": {
-    "mwnd_24h": 2,
-    "mwnd_7d": 13,
+    "mwnd_24h": 3,
+    "mwnd_7d": 14,
     "folded_world_24h": 2,
     "folded_world_7d": 9,
     "bsky_24h": 6,
     "bsky_7d": 42,
     "instagram_24h": 2,
     "instagram_7d": 15,
-    "telegram_members": null,
+    "telegram_members": 2,
     "telegram_24h": 6,
     "telegram_7d": 42,
     "c2_7d": 3
   },
   "telegram": {
     "channel": "@mwnwire",
-    "members": null,
+    "members": 2,
     "posts_24h": 6,
     "posts_7d": 42,
-    "detail": "6 bài/24h · 42 bài/7d"
+    "detail": "2 thành viên · 6 bài/24h · 42 bài/7d"
   },
   "pipelines": [
     {
@@ -32,7 +32,7 @@
       "file": "web_health.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-17T18:39:47+07:00",
+      "updated_at": "2026-12-17T18:48:50+07:00",
       "age_hours": 0.0,
       "detail": "HTTP 200 · SEO 100%"
     },
@@ -42,7 +42,7 @@
       "file": "ga4_metrics.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-17T18:40:05+07:00",
+      "updated_at": "2026-12-17T18:49:09+07:00",
       "age_hours": 0.0,
       "detail": "ok"
     },
@@ -52,9 +52,9 @@
       "file": "metrics_history.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-17T18:26:43+07:00",
-      "age_hours": 0.3,
-      "detail": "0.3h trước"
+      "updated_at": "2026-12-17T18:46:32+07:00",
+      "age_hours": 0.0,
+      "detail": "0.0h trước"
     },
     {
       "key": "mwn_dispatch",
@@ -62,9 +62,9 @@
       "file": "posted_reels_acc2.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-17T03:27:39+07:00",
-      "age_hours": 15.2,
-      "detail": "2 reel/24h · 13 reel/7d"
+      "updated_at": "2026-12-17T18:44:05+07:00",
+      "age_hours": 0.1,
+      "detail": "3 reel/24h · 14 reel/7d"
     },
     {
       "key": "folded_world",
@@ -73,7 +73,7 @@
       "status": "ok",
       "critical": true,
       "updated_at": "2026-12-17T00:47:51+07:00",
-      "age_hours": 17.9,
+      "age_hours": 18.0,
       "detail": "2 tập/24h · 9 tập/7d"
     },
     {
@@ -83,8 +83,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-17T08:25:17+07:00",
-      "age_hours": 10.3,
-      "detail": "10.3h trước"
+      "age_hours": 10.4,
+      "detail": "10.4h trước"
     },
     {
       "key": "strategy",
@@ -93,8 +93,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-17T10:34:37+07:00",
-      "age_hours": 8.1,
-      "detail": "8.1h trước"
+      "age_hours": 8.2,
+      "detail": "8.2h trước"
     },
     {
       "key": "bluesky",
@@ -103,7 +103,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-17T10:34:44+07:00",
-      "age_hours": 8.1,
+      "age_hours": 8.2,
       "detail": "6 bài/24h · 42 bài/7d"
     },
     {
@@ -113,7 +113,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-17T00:59:57+07:00",
-      "age_hours": 17.7,
+      "age_hours": 17.8,
       "detail": "2 reel/24h · 15 reel/7d"
     },
     {
@@ -123,9 +123,9 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-17T10:34:46+07:00",
-      "age_hours": 8.1,
-      "detail": "6 bài/24h · 42 bài/7d",
-      "members": null,
+      "age_hours": 8.2,
+      "detail": "2 thành viên · 6 bài/24h · 42 bài/7d",
+      "members": 2,
       "posts_24h": 6,
       "posts_7d": 42
     },
@@ -136,7 +136,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-11T12:25:18+07:00",
-      "age_hours": 150.3,
+      "age_hours": 150.4,
       "detail": "3 C2/7d"
     }
   ]

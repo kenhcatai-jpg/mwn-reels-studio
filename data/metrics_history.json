@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T18:26:43+07:00",
+  "updated_at": "2026-12-17T18:46:32+07:00",
   "metric_mode": "daily_delta",
   "pages": [
     {
@@ -14,8 +14,8 @@
       "daily_reach": 171,
       "daily_views": 195,
       "daily_engagement": 0,
-      "lifetime_reach": 1656,
-      "lifetime_views": 1880,
+      "lifetime_reach": 1456,
+      "lifetime_views": 1665,
       "lifetime_engagement": 0,
       "followers": 0,
       "posts_recent": 30,
@@ -752,8 +752,8 @@
       "daily_reach": 198,
       "daily_views": 227,
       "daily_engagement": 0,
-      "lifetime_reach": 2761,
-      "lifetime_views": 3257,
+      "lifetime_reach": 2561,
+      "lifetime_views": 3042,
       "lifetime_engagement": 0,
       "followers": 3,
       "by_page": {
@@ -764,8 +764,8 @@
           "daily_reach": 171,
           "daily_views": 195,
           "daily_engagement": 0,
-          "lifetime_reach": 1656,
-          "lifetime_views": 1880,
+          "lifetime_reach": 1456,
+          "lifetime_views": 1665,
           "lifetime_engagement": 0,
           "followers": 0
         },
