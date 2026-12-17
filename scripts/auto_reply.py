@@ -8,7 +8,7 @@ Selective Human-Like Newsroom Auto-Reply Engine for MWN (3 Active Facebook Fanpa
 - Scans recent Instagram Reels on @mwnwire via Composio, filters spam/emoji-only/own comments,
   and replies selectively (capped at 4/day) with zero URLs in comments.
 - Adaptive selective reply rate: 100% when comment volume is small (<=3), 55-75% for 4-8, 25-45% for >8.
-- Generates calm, concise 1-2 sentence U.S. newsroom replies via gemini-3-flash-preview (key rotation).
+- Generates calm, concise 1-2 sentence U.S. newsroom replies via gemini-3.8-flash (fallback 3.6-flash / 3.5-flash-lite).
 """
 import argparse
 import json
@@ -55,9 +55,20 @@ UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/craw
 COMP_URL = "https://connect.composio.dev/mcp"
 BSKY_PDS = "https://bsky.social/xrpc"
 GEMINI_KEYS = list(dict.fromkeys(k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()))
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.1-flash-lite-preview", "gemini-2.5-flash"]))
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]))
 KEY_IDX = {m: 0 for m in GEMINI_MODELS}
+
+
+def _apply_gemini_gen_cfg(gen_cfg: dict, model: str) -> dict:
+    """Tune thinkingConfig and sampling params for Gemini 4 / 3.8 / 3.6 / 3.5-lite."""
+    if model.startswith("gemini-4-") or "3.8" in model:
+        gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
+        if model.startswith("gemini-4-"):
+            gen_cfg.pop("temperature", None)
+    elif "3.6" in model or "3.5-flash-lite" in model:
+        gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+    return gen_cfg
 
 OWN_PAGE_IDS = (
     {str(v.get("page_id", "")) for v in json.loads(Path("channels.json").read_text(encoding="utf-8")).values() if v.get("page_id")}
@@ -365,9 +376,7 @@ def ai_write_reply(
     )
     user_txt = f"Our story: {story_title}\n" + (f"Story context: {story_context[:260]}\n" if story_context else "") + f"Reader comment: {reader_comment[:400]}"
     for model in GEMINI_MODELS:
-        gen_cfg: dict = {"temperature": 0.82, "maxOutputTokens": 512}
-        if "gemini-3-flash" in model:
-            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        gen_cfg = _apply_gemini_gen_cfg({"temperature": 0.82, "maxOutputTokens": 1024}, model)
         payload = {
             "systemInstruction": {"parts": [{"text": sys_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_txt}]}],
@@ -403,6 +412,8 @@ def ai_write_reply(
                     continue
             except Exception as e:
                 print(f"[AI WARN] model={model} key#{idx + 1} exc={e}")
+                if isinstance(e, (TimeoutError, urllib.error.URLError)):
+                    break
                 continue
     return None
 
@@ -989,9 +1000,7 @@ def ai_write_ig_reply(
         + f"Reader comment: {reader_comment[:400]}"
     )
     for model in GEMINI_MODELS:
-        gen_cfg: dict = {"temperature": 0.82, "maxOutputTokens": 512}
-        if "gemini-3-flash" in model:
-            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        gen_cfg = _apply_gemini_gen_cfg({"temperature": 0.82, "maxOutputTokens": 1024}, model)
         payload = {
             "systemInstruction": {"parts": [{"text": sys_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_txt}]}],

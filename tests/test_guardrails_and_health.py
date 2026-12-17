@@ -500,6 +500,23 @@ def helper(items: list[str]) -> list[str]:
                 os.chdir(orig_cwd)
         self.assertEqual(rc, 0)
 
+    def test_gemini_model_chains_upgraded_and_no_dead_models(self):
+        import auto_reply as ar
+        import bsky_outreach_reply as bor
+        import post_bluesky as pb
+
+        expected = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+        self.assertEqual(ar.GEMINI_MODELS, expected)
+        self.assertEqual(bor.GEMINI_MODELS, expected)
+        self.assertEqual(pb.GEMINI_MODELS, expected)
+
+        dead_models = ("gemini-3.1-flash-lite-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview")
+        scripts_dir = Path(__file__).resolve().parent.parent / "scripts"
+        for py_file in scripts_dir.glob("*.py"):
+            txt = py_file.read_text(encoding="utf-8", errors="ignore")
+            for dead in dead_models:
+                self.assertNotIn(dead, txt, f"Dead/deprecated model {dead!r} still referenced in {py_file.name}")
+
 
 if __name__ == "__main__":
     unittest.main()

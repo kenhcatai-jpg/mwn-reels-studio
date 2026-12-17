@@ -54,8 +54,8 @@ GEMINI_KEYS = list(dict.fromkeys(
     for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",")
     if k.strip()
 ))
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"]))
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]))
 KEY_IDX = {m: 0 for m in GEMINI_MODELS}
 
 SEARCH_QUERIES = (
@@ -726,8 +726,12 @@ def ai_generate_outreach_reply(
         generated_raw = None
 
         for model in GEMINI_MODELS:
-            gen_cfg: dict[str, Any] = {"temperature": temp, "maxOutputTokens": 256}
-            if "gemini-3-flash" in model:
+            gen_cfg: dict[str, Any] = {"temperature": temp, "maxOutputTokens": 1024}
+            if model.startswith("gemini-4-") or "3.8" in model:
+                gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
+                if model.startswith("gemini-4-"):
+                    gen_cfg.pop("temperature", None)
+            elif "3.6" in model or "3.5-flash-lite" in model:
                 gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
             payload = {
                 "systemInstruction": {"parts": [{"text": sys_prompt}]},
@@ -750,6 +754,8 @@ def ai_generate_outreach_reply(
                 except Exception as e:
                     KEY_IDX[model] = idx + 1
                     print(f"[BSKY OUTREACH WARN] Gemini error model={model} key_idx={idx}: {e}")
+                    if isinstance(e, (TimeoutError, urllib.error.URLError)):
+                        break
             if generated_raw:
                 break
 

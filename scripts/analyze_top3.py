@@ -119,8 +119,8 @@ def _call_gemini_evolution_batch(
     keys = _load_gemini_keys()
     if not keys or not ready_by_ch:
         return None
-    primary_model = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview").strip() or "gemini-3-flash-preview"
-    models = list(dict.fromkeys([primary_model, "gemini-3.1-flash-lite-preview", "gemini-2.5-flash"]))
+    primary_model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
+    models = list(dict.fromkeys([primary_model, "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]))
 
     def _fmt(rows: list[dict]) -> str:
         lines = []
@@ -170,8 +170,12 @@ def _call_gemini_evolution_batch(
     user_prompt = "\n\n".join(ch_blocks)
 
     for model in models:
-        gen_cfg: dict = {"temperature": 0.2, "responseMimeType": "application/json"}
-        if "gemini-3-flash" in model:
+        gen_cfg: dict = {"temperature": 0.2, "maxOutputTokens": 4096, "responseMimeType": "application/json"}
+        if model.startswith("gemini-4-") or "3.8" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
+            if model.startswith("gemini-4-"):
+                gen_cfg.pop("temperature", None)
+        elif "3.6" in model or "3.5-flash-lite" in model:
             gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
         payload = json.dumps({
             "systemInstruction": {"parts": [{"text": sys_prompt}]},

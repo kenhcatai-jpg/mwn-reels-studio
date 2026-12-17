@@ -29,8 +29,8 @@ BSKY_PUBLIC_API = "https://public.api.bsky.app/xrpc"
 GEMINI_KEYS = list(dict.fromkeys(
     k.strip() for k in (os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")).split(",") if k.strip()
 ))
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
-GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"]))
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]))
 KEY_IDX = {m: 0 for m in GEMINI_MODELS}
 
 BANNED_TAGS = {
@@ -589,8 +589,12 @@ def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: lis
     title_nouns = extract_proper_nouns(story.get("title", ""))
 
     for model in GEMINI_MODELS:
-        gen_cfg: dict = {"temperature": 0.65, "maxOutputTokens": 1024}
-        if "gemini-3-flash" in model:
+        gen_cfg: dict = {"temperature": 0.65, "maxOutputTokens": 1536}
+        if model.startswith("gemini-4-") or "3.8" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
+            if model.startswith("gemini-4-"):
+                gen_cfg.pop("temperature", None)
+        elif "3.6" in model or "3.5-flash-lite" in model:
             gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
         payload = {
             "systemInstruction": {"parts": [{"text": sys_prompt}]},
