@@ -10,6 +10,7 @@ from typing import Any
 
 IDENTITY_KEYS = (
     "post_id", "ig_media_id", "message_id", "comment_id",
+    "post_uri", "reply_uri",
     "episode", "video_id", "asset_name", "id",
     "article_url", "video_url", "url",
 )

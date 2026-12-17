@@ -19,7 +19,7 @@
   - **Cluster 1 (`acc1`: `mwn, atw, msp, sd`)**: Paused until **`2027-01-13`**, auto-reopen **`2027-01-14` VN** (d1–5 `1/day` → d6–10 `2/day` → d11+ `4/day`).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts) and `@FoldedWorldv1` (9:16 papercraft Shorts, capped at 2/day until avg >300 views then 3/day).
   - **Instagram**: `@mwnwire` (active, synced from Folded World & MWN Shorts; independent from `acc1` Meta Accounts Center, gated solely by `clusters.instagram`).
-  - **Bluesky & Telegram**: `@mwnwire.live` (`data/bsky_strategy.json`) and `@mwnwire`.
+  - **Bluesky & Telegram**: `@mwnwire.live` (`data/bsky_strategy.json`, `scripts/post_bluesky.py`, plus ultra-light human-like outreach replies via `scripts/bsky_outreach_reply.py` logged in `data/bsky_outreach_log.json`: max `2/24h`, `6h` gap, `7d` author DID cooldown, `0` links/hashtags/emojis, 6-angle non-repeating voice rotation) and `@mwnwire`.
 
 ---
 

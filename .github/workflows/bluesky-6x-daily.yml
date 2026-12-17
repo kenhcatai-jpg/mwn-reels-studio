@@ -43,12 +43,18 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 scripts/post_telegram.py
+      - name: Ultra-light Bluesky human-like outreach reply (max 2/24h, 6h cooldown)
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
+        run: python3 scripts/bsky_outreach_reply.py
       - name: Commit updated Bluesky post log
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          FILES="data/bsky_posted.json data/tg_posted.json"
+          FILES="data/bsky_posted.json data/tg_posted.json data/bsky_outreach_log.json"
           MSG="chore(social): log published Bluesky & Telegram posts $(date -u +'%Y-%m-%d %H:%M UTC')"
           BACKUP_DIR="/tmp/local_json_backup"
           rm -rf "$BACKUP_DIR"
