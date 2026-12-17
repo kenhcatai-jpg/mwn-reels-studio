@@ -7,5 +7,14 @@
     "reply_text": "Blocking transparency like this means regular families never get closure on how these networks operated in our own neighborhoods. It keeps the public in the dark about who was actually involved.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4unrk2bd32x",
     "posted_at": "2026-12-17T14:09:02.696524+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:756gaaeewovgn4axja34ajne/app.bsky.feed.post/3n4v7ctqfxk2a",
+    "author_did": "did:plc:756gaaeewovgn4axja34ajne",
+    "author_handle": "nicholasgrossman.bsky.social",
+    "style_id": "local_bottleneck",
+    "reply_text": "Export controls mean nothing when the enforcement budget is tiny and the supply chains are too messy to track. Most of these restricted chips just get laundered through shell companies in third countries.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4vh4tswxa22",
+    "posted_at": "2026-12-17T21:42:45.569924+00:00"
   }
 ]
