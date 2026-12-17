@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T20:25:19+07:00",
+  "updated_at": "2026-12-18T02:53:38+07:00",
   "channel": {
     "id": "UC4FHLKLesqWHcQuDCQ_b9fw",
     "handle": "@mwnwire",
@@ -28,12 +28,12 @@
     "subscribers_total": 3,
     "subscribers_gained_28d": 1,
     "subscribers_lost_28d": 0,
-    "views_28d": 2369,
+    "views_28d": 2524,
     "watch_hours_28d": 3.3,
     "watch_minutes_28d": 198,
     "avg_view_duration_sec_28d": 23,
     "avg_view_percentage_28d": 64.83,
-    "likes_28d": 18,
+    "likes_28d": 19,
     "comments_28d": 2,
     "web_visits_28d": 0,
     "web_users_28d": 0,
@@ -202,6 +202,34 @@
   ],
   "videos": [
     {
+      "video_id": "Uto5FlsSTTc",
+      "episode": "SH009",
+      "format": "9:16",
+      "parent_episode": "EP004",
+      "published_at": "2026-12-17T15:19:42.363248+00:00",
+      "title": "Democrats Push AI Data Center Energy Tax as Bills Climb",
+      "watch_url": "https://youtu.be/Uto5FlsSTTc",
+      "privacy_status": "public",
+      "duration_seconds": 28.005,
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh009",
+      "impressions": null,
+      "ctr_pct": null,
+      "views": 181,
+      "watch_hours": 0.0,
+      "avg_view_duration_sec": 0,
+      "avg_view_percentage": 0.0,
+      "retention_30s_pct": null,
+      "likes": 1,
+      "comments": 0,
+      "subscribers_gained": 0,
+      "web_visits": 0,
+      "web_users": 0,
+      "alerts_visits": 0
+    },
+    {
       "video_id": "scrCDdXe5-Y",
       "episode": "SH008",
       "format": "9:16",
@@ -217,7 +245,7 @@
       "utm_campaign": "sh008",
       "impressions": null,
       "ctr_pct": null,
-      "views": 454,
+      "views": 438,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
@@ -245,7 +273,7 @@
       "utm_campaign": "ep004",
       "impressions": null,
       "ctr_pct": null,
-      "views": 1,
+      "views": 3,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
@@ -273,7 +301,7 @@
       "utm_campaign": "sh007",
       "impressions": null,
       "ctr_pct": null,
-      "views": 335,
+      "views": 331,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
@@ -301,7 +329,7 @@
       "utm_campaign": "sh006",
       "impressions": null,
       "ctr_pct": null,
-      "views": 399,
+      "views": 391,
       "watch_hours": 0.0,
       "avg_view_duration_sec": 0,
       "avg_view_percentage": 0.0,
@@ -566,12 +594,12 @@
         "subscribers_total": 3,
         "subscribers_gained_28d": 1,
         "subscribers_lost_28d": 0,
-        "views_28d": 2369,
+        "views_28d": 2524,
         "watch_hours_28d": 3.3,
         "watch_minutes_28d": 198,
         "avg_view_duration_sec_28d": 23,
         "avg_view_percentage_28d": 64.83,
-        "likes_28d": 18,
+        "likes_28d": 19,
         "comments_28d": 2,
         "web_visits_28d": 0,
         "web_users_28d": 0,
@@ -740,6 +768,34 @@
       ],
       "videos": [
         {
+          "video_id": "Uto5FlsSTTc",
+          "episode": "SH009",
+          "format": "9:16",
+          "parent_episode": "EP004",
+          "published_at": "2026-12-17T15:19:42.363248+00:00",
+          "title": "Democrats Push AI Data Center Energy Tax as Bills Climb",
+          "watch_url": "https://youtu.be/Uto5FlsSTTc",
+          "privacy_status": "public",
+          "duration_seconds": 28.005,
+          "topic_arc": "",
+          "intro_style": "",
+          "stat_card_position": "",
+          "utm_campaign": "sh009",
+          "impressions": null,
+          "ctr_pct": null,
+          "views": 181,
+          "watch_hours": 0.0,
+          "avg_view_duration_sec": 0,
+          "avg_view_percentage": 0.0,
+          "retention_30s_pct": null,
+          "likes": 1,
+          "comments": 0,
+          "subscribers_gained": 0,
+          "web_visits": 0,
+          "web_users": 0,
+          "alerts_visits": 0
+        },
+        {
           "video_id": "scrCDdXe5-Y",
           "episode": "SH008",
           "format": "9:16",
@@ -755,7 +811,7 @@
           "utm_campaign": "sh008",
           "impressions": null,
           "ctr_pct": null,
-          "views": 454,
+          "views": 438,
           "watch_hours": 0.0,
           "avg_view_duration_sec": 0,
           "avg_view_percentage": 0.0,
@@ -783,7 +839,7 @@
           "utm_campaign": "ep004",
           "impressions": null,
           "ctr_pct": null,
-          "views": 1,
+          "views": 3,
           "watch_hours": 0.0,
           "avg_view_duration_sec": 0,
           "avg_view_percentage": 0.0,
@@ -811,7 +867,7 @@
           "utm_campaign": "sh007",
           "impressions": null,
           "ctr_pct": null,
-          "views": 335,
+          "views": 331,
           "watch_hours": 0.0,
           "avg_view_duration_sec": 0,
           "avg_view_percentage": 0.0,
@@ -839,7 +895,7 @@
           "utm_campaign": "sh006",
           "impressions": null,
           "ctr_pct": null,
-          "views": 399,
+          "views": 391,
           "watch_hours": 0.0,
           "avg_view_duration_sec": 0,
           "avg_view_percentage": 0.0,
@@ -1087,8 +1143,9 @@
       },
       "sources": {
         "youtube_analytics": {
-          "connected": false,
-          "status": "data_api_only"
+          "connected": true,
+          "status": "ok",
+          "auth_mode": "oauth"
         },
         "youtube_data_api": {
           "connected": true,
@@ -1101,14 +1158,14 @@
         }
       },
       "overview": {
-        "subscribers_total": 2,
-        "subscribers_gained_28d": 0,
+        "subscribers_total": 3,
+        "subscribers_gained_28d": 2,
         "subscribers_lost_28d": 0,
-        "views_28d": 213,
-        "watch_hours_28d": 0.0,
-        "watch_minutes_28d": 0,
-        "avg_view_duration_sec_28d": 0,
-        "avg_view_percentage_28d": 0.0,
+        "views_28d": 210,
+        "watch_hours_28d": 0.83,
+        "watch_minutes_28d": 50,
+        "avg_view_duration_sec_28d": 37,
+        "avg_view_percentage_28d": 78.16,
         "likes_28d": 10,
         "comments_28d": 3,
         "web_visits_28d": 0,
@@ -1118,8 +1175,187 @@
         "alerts_users_28d": 0,
         "alerts_pageviews_28d": 0
       },
-      "daily_28d": [],
+      "daily_28d": [
+        {
+          "date": "2026-11-19",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-20",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-21",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-22",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-23",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-24",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-25",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-26",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-27",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-28",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-29",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-11-30",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-01",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-02",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-03",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-04",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-05",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-06",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-07",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-08",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-09",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-10",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-11",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-12",
+          "views": 0,
+          "watch_hours": 0.0,
+          "subscribers_gained": 0
+        },
+        {
+          "date": "2026-12-13",
+          "views": 71,
+          "watch_hours": 0.4,
+          "subscribers_gained": 2
+        },
+        {
+          "date": "2026-12-14",
+          "views": 82,
+          "watch_hours": 0.43,
+          "subscribers_gained": 0
+        }
+      ],
       "videos": [
+        {
+          "video_id": "E7PuCGEogLs",
+          "episode": "2026-12-17_FW_EP11_BigTech_Trump_AI_Pact",
+          "format": "9:16",
+          "published_at": "2026-12-17T17:43:38.801752+00:00",
+          "title": "Why Microsoft & Amazon Just Joined Trump's AI Pact",
+          "watch_url": "https://youtu.be/E7PuCGEogLs",
+          "privacy_status": "public",
+          "duration_seconds": 51.0,
+          "utm_campaign": "folded_world",
+          "views": 0,
+          "watch_hours": 0.0,
+          "avg_view_duration_sec": 0,
+          "avg_view_percentage": 0.0,
+          "retention_30s_pct": null,
+          "likes": 0,
+          "comments": 0,
+          "subscribers_gained": 0,
+          "web_visits": 0,
+          "web_users": 0,
+          "alerts_visits": 0
+        },
         {
           "video_id": "OY0WDNYndwc",
           "episode": "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
@@ -1131,8 +1367,13 @@
           "duration_seconds": 53.0,
           "utm_campaign": "folded_world",
           "views": 10,
+          "watch_hours": 0.0,
+          "avg_view_duration_sec": 0,
+          "avg_view_percentage": 0.0,
+          "retention_30s_pct": null,
           "likes": 1,
           "comments": 0,
+          "subscribers_gained": 0,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
@@ -1147,9 +1388,14 @@
           "privacy_status": "public",
           "duration_seconds": 54.0,
           "utm_campaign": "folded_world",
-          "views": 13,
+          "views": 10,
+          "watch_hours": 0.0,
+          "avg_view_duration_sec": 0,
+          "avg_view_percentage": 0.0,
+          "retention_30s_pct": null,
           "likes": 1,
           "comments": 0,
+          "subscribers_gained": 0,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
@@ -1164,9 +1410,14 @@
           "privacy_status": "public",
           "duration_seconds": 48.0,
           "utm_campaign": "folded_world",
-          "views": 8,
+          "views": 7,
+          "watch_hours": 0.0,
+          "avg_view_duration_sec": 0,
+          "avg_view_percentage": 0.0,
+          "retention_30s_pct": null,
           "likes": 0,
           "comments": 0,
+          "subscribers_gained": 0,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
@@ -1182,8 +1433,13 @@
           "duration_seconds": 46.0,
           "utm_campaign": "folded_world",
           "views": 14,
+          "watch_hours": 0.0,
+          "avg_view_duration_sec": 0,
+          "avg_view_percentage": 0.0,
+          "retention_30s_pct": null,
           "likes": 0,
           "comments": 1,
+          "subscribers_gained": 0,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
@@ -1199,8 +1455,13 @@
           "duration_seconds": 49.0,
           "utm_campaign": "folded_world",
           "views": 44,
+          "watch_hours": 0.18,
+          "avg_view_duration_sec": 35,
+          "avg_view_percentage": 71.43,
+          "retention_30s_pct": 63.2,
           "likes": 3,
           "comments": 1,
+          "subscribers_gained": 0,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
@@ -1216,8 +1477,13 @@
           "duration_seconds": 48.0,
           "utm_campaign": "folded_world",
           "views": 20,
+          "watch_hours": 0.07,
+          "avg_view_duration_sec": 26,
+          "avg_view_percentage": 54.76,
+          "retention_30s_pct": 36.4,
           "likes": 1,
           "comments": 1,
+          "subscribers_gained": 0,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
@@ -1232,9 +1498,14 @@
           "privacy_status": "public",
           "duration_seconds": 46.0,
           "utm_campaign": "folded_world",
-          "views": 1,
+          "views": 2,
+          "watch_hours": 0.02,
+          "avg_view_duration_sec": 66,
+          "avg_view_percentage": 145.38,
+          "retention_30s_pct": null,
           "likes": 0,
           "comments": 0,
+          "subscribers_gained": 0,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
@@ -1250,8 +1521,13 @@
           "duration_seconds": 48.0,
           "utm_campaign": "folded_world",
           "views": 99,
+          "watch_hours": 0.52,
+          "avg_view_duration_sec": 40,
+          "avg_view_percentage": 84.03,
+          "retention_30s_pct": 73.3,
           "likes": 4,
           "comments": 0,
+          "subscribers_gained": 2,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
@@ -1267,8 +1543,13 @@
           "duration_seconds": 46.0,
           "utm_campaign": "folded_world",
           "views": 4,
+          "watch_hours": 0.02,
+          "avg_view_duration_sec": 48,
+          "avg_view_percentage": 105.76,
+          "retention_30s_pct": null,
           "likes": 0,
           "comments": 0,
+          "subscribers_gained": 0,
           "web_visits": 0,
           "web_users": 0,
           "alerts_visits": 0
