@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T10:11:38+07:00",
+  "updated_at": "2026-12-17T12:11:43+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
@@ -7,8 +7,8 @@
   "summary": {
     "total_views": 293,
     "total_sessions": 260,
-    "total_engaged_sessions": 108,
-    "avg_session_duration_sec": 29.81,
+    "total_engaged_sessions": 109,
+    "avg_session_duration_sec": 31.49,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -16,7 +16,7 @@
     "pwa_install_clicks": 2,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 24,
+    "deep_read_pages": 25,
     "quick_bounce_pages": 1
   },
   "pages": [
@@ -363,7 +363,7 @@
       "screen_page_views": 3,
       "sessions": 1,
       "engaged_sessions": 1,
-      "average_session_duration": 84.57,
+      "average_session_duration": 489.13,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -650,6 +650,19 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 13.76,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 36.17,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1113,19 +1126,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 4.69,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1358,9 +1358,9 @@
     },
     "bsky": {
       "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 12.33,
-      "event_count": 12,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 22.82,
+      "event_count": 14,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -1441,8 +1441,8 @@
       "medium": "(none)",
       "sessions": 77,
       "engaged_sessions": 20,
-      "avg_duration_sec": 37.46,
-      "event_count": 386,
+      "avg_duration_sec": 42.71,
+      "event_count": 387,
       "conversions": 0
     },
     {
@@ -1502,10 +1502,19 @@
     {
       "source": "(not set)",
       "medium": "(not set)",
-      "sessions": 8,
+      "sessions": 6,
       "engaged_sessions": 2,
-      "avg_duration_sec": 4.5,
-      "event_count": 21,
+      "avg_duration_sec": 6.0,
+      "event_count": 18,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "social",
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 22.82,
+      "event_count": 14,
       "conversions": 0
     },
     {
@@ -1515,15 +1524,6 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 7.76,
       "event_count": 13,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "social",
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 12.33,
-      "event_count": 12,
       "conversions": 0
     },
     {
@@ -1604,7 +1604,7 @@
     {
       "state": "Texas",
       "sessions": 16,
-      "engaged_sessions": 4
+      "engaged_sessions": 5
     },
     {
       "state": "Virginia",

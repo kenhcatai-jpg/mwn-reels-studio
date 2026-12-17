@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-17T10:11:20+07:00",
+  "updated_at": "2026-12-17T12:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 237,
+    "ttfb_ms": 255,
     "seo_score": 100,
-    "published_articles": 423,
-    "sitemap_urls": 366,
+    "published_articles": 424,
+    "sitemap_urls": 367,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 237
+        "ms": 255
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 278,
-        "detail": "366 URL"
+        "ms": 160,
+        "detail": "367 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 228
+        "ms": 172
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 248,
+        "ms": 176,
         "detail": "20 mục"
       },
       {
@@ -160,10 +160,10 @@
     {
       "date": "2026-12-17",
       "status_code": 200,
-      "ttfb_ms": 237,
+      "ttfb_ms": 255,
       "seo_score": 100,
-      "published_articles": 423,
-      "sitemap_urls": 366
+      "published_articles": 424,
+      "sitemap_urls": 367
     }
   ],
   "traffic": {
@@ -939,12 +939,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-17T10:11:38+07:00",
+    "updated_at": "2026-12-17T12:11:43+07:00",
     "summary": {
       "total_views": 293,
       "total_sessions": 260,
-      "total_engaged_sessions": 108,
-      "avg_session_duration_sec": 29.81,
+      "total_engaged_sessions": 109,
+      "avg_session_duration_sec": 31.49,
       "scroll_events": 104,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -952,7 +952,7 @@
       "pwa_install_clicks": 2,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 24,
+      "deep_read_pages": 25,
       "quick_bounce_pages": 1
     },
     "top_quality_pages": [
@@ -1246,9 +1246,9 @@
       },
       "bsky": {
         "sessions": 3,
-        "engaged_sessions": 1,
-        "avg_duration_sec": 12.33,
-        "event_count": 12,
+        "engaged_sessions": 2,
+        "avg_duration_sec": 22.82,
+        "event_count": 14,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1319,7 +1319,7 @@
       {
         "state": "Texas",
         "sessions": 16,
-        "engaged_sessions": 4
+        "engaged_sessions": 5
       },
       {
         "state": "Virginia",
