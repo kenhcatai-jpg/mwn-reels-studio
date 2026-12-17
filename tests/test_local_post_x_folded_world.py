@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -122,6 +123,83 @@ class TestLocalPostXFoldedWorld(unittest.TestCase):
         prof_loc.first.get_attribute.return_value = "/OtherUser"
         with self.assertRaises(RuntimeError):
             xpub.verify_signed_in_handle(fake_page, "MWNWire")
+
+    def test_is_within_us_window_est_daytime_and_sleep_hours(self) -> None:
+        # 14:00 UTC in December = 09:00 EST -> inside 07:30-22:00
+        ok_day, label_day = xpub.is_within_us_window(
+            "07:30-22:00",
+            now_utc=datetime(2026, 12, 17, 14, 0, tzinfo=timezone.utc),
+        )
+        self.assertTrue(ok_day)
+        self.assertIn("09:00", label_day)
+
+        # 08:00 UTC in December = 03:00 EST -> outside 07:30-22:00
+        ok_night, _ = xpub.is_within_us_window(
+            "07:30-22:00",
+            now_utc=datetime(2026, 12, 17, 8, 0, tzinfo=timezone.utc),
+        )
+        self.assertFalse(ok_night)
+
+    def test_evaluate_x_pacing_enforces_daily_cap_and_min_gap(self) -> None:
+        now = datetime(2026, 12, 17, 20, 0, tzinfo=timezone.utc)
+        state_cap = {
+            "posted": {
+                "EP1": {"posted_at": "2026-12-17T10:00:00+00:00"},
+                "EP2": {"posted_at": "2026-12-17T13:00:00+00:00"},
+                "EP3": {"posted_at": "2026-12-17T16:00:00+00:00"},
+            }
+        }
+        ok_cap, reason_cap = xpub.evaluate_x_pacing(state_cap, daily_cap=3, min_gap_hours=2.5, now_utc=now)
+        self.assertFalse(ok_cap)
+        self.assertIn("daily_cap_3_reached", reason_cap)
+
+        state_gap = {"posted": {"EP1": {"posted_at": "2026-12-17T19:00:00+00:00"}}}
+        ok_gap, reason_gap = xpub.evaluate_x_pacing(state_gap, daily_cap=3, min_gap_hours=2.5, now_utc=now)
+        self.assertFalse(ok_gap)
+        self.assertIn("min_gap_2.5h_active", reason_gap)
+
+        state_ok = {"posted": {"EP1": {"posted_at": "2026-12-17T17:00:00+00:00"}}}
+        ok_yes, _ = xpub.evaluate_x_pacing(state_ok, daily_cap=3, min_gap_hours=2.5, now_utc=now)
+        self.assertTrue(ok_yes)
+
+    def test_select_pending_episodes_scheduled_filters_fb_published_age_delay_and_baseline(self) -> None:
+        now = datetime(2026, 12, 17, 15, 0, tzinfo=timezone.utc)
+        state = {"baseline_cutoff_utc": "2026-12-17T13:15:00+00:00", "posted": {}}
+        episodes = [
+            {
+                "episode": "EP10_Old",
+                "fb_published": True,
+                "fb_video_url": "https://example.com/10.mp4",
+                "fb_published_at": "2026-12-17T13:12:00+00:00",
+            },
+            {
+                "episode": "EP11_NoFB",
+                "fb_published": False,
+                "fb_video_url": "https://example.com/11.mp4",
+                "published_at": "2026-12-17T14:00:00+00:00",
+            },
+            {
+                "episode": "EP12_TooFresh",
+                "fb_published": True,
+                "fb_video_url": "https://example.com/12.mp4",
+                "fb_published_at": "2026-12-17T14:55:00+00:00",
+            },
+            {
+                "episode": "EP13_Ready",
+                "fb_published": True,
+                "fb_video_url": "https://example.com/13.mp4",
+                "fb_published_at": "2026-12-17T14:30:00+00:00",
+            },
+        ]
+        selected = xpub.select_pending_episodes(
+            episodes,
+            state,
+            only_fb_published=True,
+            max_age_hours=20.0,
+            min_delay_after_fb_min=12.0,
+            now_utc=now,
+        )
+        self.assertEqual([e["episode"] for e in selected], ["EP13_Ready"])
 
 
 if __name__ == "__main__":

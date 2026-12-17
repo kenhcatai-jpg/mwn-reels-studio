@@ -12,15 +12,21 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import re
 import subprocess
 import sys
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:  # pragma: no cover
+    ZoneInfo = None  # type: ignore[assignment]
 
 try:
     from playwright.sync_api import sync_playwright
@@ -73,6 +79,92 @@ class Logger:
         if self.log_file is not None:
             with self.log_file.open("a", encoding="utf-8") as f:
                 f.write(line + "\n")
+
+
+def append_scheduler_line(log_dir: Path, msg: str) -> None:
+    """Append a concise status line to scheduler.log."""
+    log_dir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with (log_dir / "scheduler.log").open("a", encoding="utf-8") as f:
+        f.write(f"[{ts}] {msg}\n")
+
+
+def _parse_iso_utc(raw_val: Any) -> datetime | None:
+    raw = str(raw_val or "").strip()
+    if not raw:
+        return None
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def get_us_eastern_now(now_utc: datetime | None = None) -> datetime:
+    """Return current time in US Eastern (America/New_York, auto EST/EDT)."""
+    base = now_utc.astimezone(timezone.utc) if now_utc else datetime.now(timezone.utc)
+    if ZoneInfo is not None:
+        try:
+            return base.astimezone(ZoneInfo("America/New_York"))
+        except Exception:
+            pass
+    return base.astimezone(timezone(timedelta(hours=-5)))
+
+
+def is_within_us_window(window_spec: str, now_utc: datetime | None = None) -> tuple[bool, str]:
+    """Check whether current US Eastern time falls inside 'HH:MM-HH:MM'."""
+    spec = str(window_spec or "").strip()
+    if not spec:
+        return True, ""
+    m = re.match(r"^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$", spec)
+    if not m:
+        raise ValueError(f"Invalid --us-hours format '{spec}' (expected HH:MM-HH:MM)")
+    sh, sm, eh, em = (int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)))
+    start_min = sh * 60 + sm
+    end_min = eh * 60 + em
+    et_now = get_us_eastern_now(now_utc)
+    cur_min = et_now.hour * 60 + et_now.minute
+    if start_min <= end_min:
+        allowed = start_min <= cur_min <= end_min
+    else:
+        allowed = cur_min >= start_min or cur_min <= end_min
+    return allowed, et_now.strftime("%Y-%m-%d %H:%M %Z")
+
+
+def evaluate_x_pacing(
+    state: dict[str, Any],
+    daily_cap: int = 0,
+    min_gap_hours: float = 0.0,
+    now_utc: datetime | None = None,
+) -> tuple[bool, str]:
+    """Enforce rolling 24h cap and minimum gap between X posts."""
+    now = now_utc.astimezone(timezone.utc) if now_utc else datetime.now(timezone.utc)
+    posted_map = state.get("posted") or {}
+    recent_ts: list[datetime] = []
+    for rec in posted_map.values():
+        if not isinstance(rec, dict):
+            continue
+        ts = _parse_iso_utc(rec.get("posted_at"))
+        if ts is not None and ts <= now + timedelta(minutes=5):
+            recent_ts.append(ts)
+
+    if daily_cap > 0:
+        cutoff_24h = now - timedelta(hours=24)
+        count_24h = sum(1 for ts in recent_ts if ts >= cutoff_24h)
+        if count_24h >= daily_cap:
+            return False, f"daily_cap_{daily_cap}_reached ({count_24h}/24h)"
+
+    if min_gap_hours > 0 and recent_ts:
+        latest = max(recent_ts)
+        elapsed_h = (now - latest).total_seconds() / 3600.0
+        if elapsed_h < min_gap_hours:
+            return False, f"min_gap_{min_gap_hours}h_active ({elapsed_h * 60:.0f}m ago)"
+
+    return True, "ok"
 
 
 def acquire_run_lock(lock_file: Path, stale_seconds: int = LOCK_STALE_SECONDS) -> bool:
@@ -286,10 +378,16 @@ def select_pending_episodes(
     latest_only: bool = True,
     max_posts: int = 1,
     force: bool = False,
+    only_fb_published: bool = False,
+    max_age_hours: float = 0.0,
+    min_delay_after_fb_min: float = 0.0,
+    now_utc: datetime | None = None,
 ) -> list[dict[str, Any]]:
     """Select Folded World episodes eligible for X posting."""
     posted_map = state.get("posted") or {}
     target_filter = str(episode_filter or "").strip()
+    now = now_utc.astimezone(timezone.utc) if now_utc else datetime.now(timezone.utc)
+    baseline_dt = _parse_iso_utc(state.get("baseline_cutoff_utc")) if not force and not target_filter else None
     candidates: list[dict[str, Any]] = []
 
     ordered = list(reversed(episodes)) if latest_only else list(episodes)
@@ -304,6 +402,19 @@ def select_pending_episodes(
             continue
         if not force and ep_name in posted_map:
             continue
+        if only_fb_published and not ep.get("fb_published"):
+            continue
+
+        ep_ts = _parse_iso_utc(ep.get("fb_published_at") or ep.get("published_at"))
+        if baseline_dt is not None and (ep_ts is None or ep_ts <= baseline_dt):
+            continue
+        if max_age_hours > 0:
+            if ep_ts is None or (now - ep_ts).total_seconds() > max_age_hours * 3600.0:
+                continue
+        if min_delay_after_fb_min > 0:
+            if ep_ts is None or (now - ep_ts).total_seconds() < min_delay_after_fb_min * 60.0:
+                continue
+
         candidates.append(ep)
         if len(candidates) >= max(1, int(max_posts)):
             break
@@ -674,6 +785,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--cdp-default", action="store_true", help="Connect to default Chrome via DevToolsActivePort.")
     parser.add_argument("--state-file", default=str(DEFAULT_STATE_FILE), help="Path to local X posted state JSON.")
     parser.add_argument("--repo-dir", default=str(DEFAULT_REPO_DIR), help="Path to mwn-reels-studio repo.")
+    parser.add_argument(
+        "--scheduled",
+        action="store_true",
+        help="US prime-time preset (07:30-22:00 ET, follow FB Page after >=12m + random jitter, cap 3/24h).",
+    )
+    parser.add_argument("--us-hours", default="", help="Allowed US Eastern window HH:MM-HH:MM (e.g. 07:30-22:00).")
+    parser.add_argument("--max-age-hours", type=float, default=0.0, help="Only consider episodes published within N hours.")
+    parser.add_argument("--min-delay-after-fb-min", type=float, default=0.0, help="Wait at least N minutes after FB publish.")
+    parser.add_argument("--jitter-min", type=float, default=0.0, help="Minimum random jitter minutes before posting.")
+    parser.add_argument("--jitter-max", type=float, default=0.0, help="Maximum random jitter minutes before posting.")
+    parser.add_argument("--daily-cap", type=int, default=0, help="Max X posts allowed in rolling 24h (0=unlimited).")
+    parser.add_argument("--min-gap-hours", type=float, default=0.0, help="Minimum hours between X posts (0=unlimited).")
+    parser.add_argument("--only-fb-published", action="store_true", help="Only post episodes already published on FB Page.")
+    parser.add_argument("--skip-jitter", action="store_true", help="Skip random jitter sleep (for testing).")
     return parser
 
 
@@ -730,19 +855,44 @@ def main(argv: list[str] | None = None) -> int:
                     except Exception:
                         pass
 
+    us_hours = str(args.us_hours or ("07:30-22:00" if args.scheduled else "")).strip()
+    only_fb = bool(args.only_fb_published or args.scheduled)
+    max_age_hours = args.max_age_hours if args.max_age_hours > 0 else (20.0 if args.scheduled else 0.0)
+    min_delay_fb = args.min_delay_after_fb_min if args.min_delay_after_fb_min > 0 else (12.0 if args.scheduled else 0.0)
+    jitter_min = args.jitter_min if args.jitter_min > 0 else (2.0 if args.scheduled else 0.0)
+    jitter_max = args.jitter_max if args.jitter_max > 0 else (12.0 if args.scheduled else 0.0)
+    daily_cap = args.daily_cap if args.daily_cap > 0 else (3 if args.scheduled else 0)
+    min_gap_hours = args.min_gap_hours if args.min_gap_hours > 0 else (2.5 if args.scheduled else 0.0)
+
     custom_text = args.text
     if args.text_file:
         custom_text = Path(args.text_file).read_text(encoding="utf-8").strip()
 
     if not acquire_run_lock(DEFAULT_LOCK_FILE):
-        logger.log("[ERROR] Another local_post_x_folded_world run is active.")
-        return 1
+        msg = "[SKIP] Another local_post_x_folded_world run is active."
+        logger.log(msg)
+        append_scheduler_line(log_dir, msg)
+        return 0 if args.scheduled else 1
 
     posted_ok = 0
     post_errors = 0
     try:
-        episodes = load_episodes_data(repo_dir, no_fetch=args.no_fetch, logger=logger)
+        allowed_us, et_label = is_within_us_window(us_hours)
+        if not allowed_us:
+            msg = f"[HOLD_US_HOURS] Current ET {et_label} outside {us_hours}; skipping without opening Chrome."
+            logger.log(msg)
+            append_scheduler_line(log_dir, msg)
+            return 0
+
         state = load_state(state_file)
+        pacing_ok, pacing_reason = evaluate_x_pacing(state, daily_cap=daily_cap, min_gap_hours=min_gap_hours)
+        if not pacing_ok:
+            msg = f"[HOLD_PACING] {pacing_reason}; skipping without opening Chrome."
+            logger.log(msg)
+            append_scheduler_line(log_dir, msg)
+            return 0
+
+        episodes = load_episodes_data(repo_dir, no_fetch=args.no_fetch, logger=logger)
         pending = select_pending_episodes(
             episodes,
             state,
@@ -750,9 +900,14 @@ def main(argv: list[str] | None = None) -> int:
             latest_only=not args.fifo,
             max_posts=args.max_posts,
             force=args.force,
+            only_fb_published=only_fb,
+            max_age_hours=max_age_hours,
+            min_delay_after_fb_min=min_delay_fb,
         )
         if not pending:
-            logger.log("[DONE] No pending Folded World episodes to post on X.")
+            msg = "[IDLE] No pending Folded World episodes to post on X."
+            logger.log(msg)
+            append_scheduler_line(log_dir, msg)
             return 0
 
         if args.dry_run:
@@ -765,6 +920,15 @@ def main(argv: list[str] | None = None) -> int:
                 if reply_txt:
                     logger.log(f"[DRY-RUN] Reply:   {reply_txt}")
             return 0
+
+        if not args.skip_jitter and jitter_max > 0:
+            lo = max(0.0, min(jitter_min, jitter_max))
+            hi = max(lo, jitter_max)
+            wait_sec = random.uniform(lo * 60.0, hi * 60.0)
+            msg = f"[JITTER] Waiting {wait_sec / 60.0:.1f} min ({wait_sec:.0f}s) before opening Chrome..."
+            logger.log(msg)
+            append_scheduler_line(log_dir, msg)
+            time.sleep(wait_sec)
 
         if sync_playwright is None:
             logger.log("[ERROR] playwright is not installed. Run: pip install playwright")
@@ -823,10 +987,12 @@ def main(argv: list[str] | None = None) -> int:
                             "posted_at": utc_now_iso(),
                         }
                         save_state(state_file, state)
+                        append_scheduler_line(log_dir, f"[POSTED] {ep_name} -> {tweet_url}")
                         posted_ok += 1
                     except Exception as exc:
                         post_errors += 1
                         logger.log(f"[ERROR] Failed episode '{ep_name}': {exc}")
+                        append_scheduler_line(log_dir, f"[ERROR] {ep_name}: {exc}")
             finally:
                 if browser is None and ctx is not None:
                     try:
