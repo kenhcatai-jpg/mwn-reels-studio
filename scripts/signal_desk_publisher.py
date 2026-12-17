@@ -286,6 +286,7 @@ def is_topic_blocked_by_flagships(
     article_url: str = "",
     dedup_index: dict[str, Any] | None = None,
     episode: str = "",
+    check_flagship_urls: bool = True,
 ) -> tuple[bool, str]:
     """Return (True, reason) if episode/topic duplicates Signal Desk, MWN Dispatch, or Folded World."""
     idx = dedup_index or {}
@@ -298,7 +299,7 @@ def is_topic_blocked_by_flagships(
             continue
         if cu in idx.get("own_urls", set()):
             return True, "already_published_on_signal_desk_url"
-        if cu in idx.get("flagship_all_urls", set()):
+        if check_flagship_urls and cu in idx.get("flagship_all_urls", set()):
             return True, "duplicate_url_mwnd_or_fw"
 
     nt = _norm_title(title)
@@ -495,7 +496,14 @@ def _run_drive_queue_slot(
         meta = json.loads(drive_download_bytes(session, drive_auth, meta_file["id"]).decode("utf-8-sig"))
         title = str(meta.get("fb_title") or meta.get("title") or ep_name).strip()
         art_url = str(meta.get("article_url") or meta.get("story_url") or "").strip()
-        blocked, reason = is_topic_blocked_by_flagships(title, art_url, art_url, dedup_index, episode=ep_name)
+        blocked, reason = is_topic_blocked_by_flagships(
+            title,
+            art_url,
+            art_url,
+            dedup_index,
+            episode=ep_name,
+            check_flagship_urls=False,
+        )
         if blocked:
             print(f"[SIGD DEDUP SKIP] Drive episode '{ep_name}' skipped: {reason}")
             continue

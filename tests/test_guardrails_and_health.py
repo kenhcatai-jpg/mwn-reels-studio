@@ -372,7 +372,14 @@ def helper(items: list[str]) -> list[str]:
             return len(data)
 
         args = SimpleNamespace(dry_run=True, mode="queue")
-        dedup = {"own_urls": set(), "own_titles": set(), "own_recent_kw": [], "flagship_all_urls": set(), "flagship_all_titles": set(), "flagship_recent_kw": []}
+        dedup = {
+            "own_urls": set(),
+            "own_titles": set(),
+            "own_recent_kw": [],
+            "flagship_all_urls": {"https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html"},
+            "flagship_all_titles": set(),
+            "flagship_recent_kw": [],
+        }
         with patch.dict(os.environ, {"GDRIVE_SIGNAL_DESK_QUEUE_FOLDER_ID": "1bwmxfC0fbr0Ml_Y1olhucx86HItxkRJe"}, clear=False), \
              patch.object(sdp, "get_gdrive_client", return_value={"mode": "oauth", "token": "t"}), \
              patch.object(sdp, "verify_drive_account", return_value="ok@example.com"), \
