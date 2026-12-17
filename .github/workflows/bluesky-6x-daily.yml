@@ -8,6 +8,16 @@ on:
         type: boolean
         default: false
         required: false
+      force_outreach:
+        description: "Bypass randomized 0.50 outreach pacing skip (safety caps still enforced)"
+        type: boolean
+        default: false
+        required: false
+      outreach_only:
+        description: "Run only the Bluesky outreach reply step"
+        type: boolean
+        default: false
+        required: false
 
 concurrency:
   group: mwn-bluesky
@@ -26,8 +36,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Pillow for Link Card thumbnails
+        if: ${{ inputs.outreach_only != true }}
         run: pip install --quiet pillow
       - name: Publish Bluesky Link Card post (with natural jitter on schedule)
+        if: ${{ inputs.outreach_only != true }}
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
@@ -40,6 +52,7 @@ jobs:
             python3 scripts/post_bluesky.py --jitter-max-sec 900
           fi
       - name: Publish curated article to Telegram (@mwnwire)
+        if: ${{ inputs.outreach_only != true }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 scripts/post_telegram.py
@@ -48,7 +61,13 @@ jobs:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
-        run: python3 scripts/bsky_outreach_reply.py
+          INPUT_FORCE_OUTREACH: ${{ inputs.force_outreach }}
+        run: |
+          if [ "$INPUT_FORCE_OUTREACH" = "true" ]; then
+            python3 scripts/bsky_outreach_reply.py --force-run
+          else
+            python3 scripts/bsky_outreach_reply.py
+          fi
       - name: Commit updated Bluesky post log
         if: always()
         run: |
