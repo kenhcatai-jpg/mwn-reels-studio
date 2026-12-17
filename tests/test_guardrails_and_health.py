@@ -173,6 +173,10 @@ def helper(items: list[str]) -> list[str]:
         ops_summary = json.loads((repo_root / "data" / "ops_summary.json").read_text(encoding="utf-8"))
 
         retired = {
+            "mwn": "1531460410046280",
+            "atw": "1489084377623417",
+            "msp": "1460361837166267",
+            "sd": "1494306517102766",
             "am": "1523656500824745",
             "sr": "1515558098297111",
             "ed": "1514664931722380",
@@ -183,8 +187,11 @@ def helper(items: list[str]) -> list[str]:
         }
         for ck in retired:
             self.assertNotIn(ck, channels)
-            self.assertNotIn(f"fb_{ck}", fgm.TRACKED_UTM_CHANNELS)
+            if ck not in {"mwn", "atw", "msp", "sd"}:
+                self.assertNotIn(f"fb_{ck}", fgm.TRACKED_UTM_CHANNELS)
 
+        self.assertEqual((ops_rules.get("clusters") or {}).get("acc1", {}).get("status"), "retired")
+        self.assertEqual((ops_rules.get("clusters") or {}).get("acc1", {}).get("channels"), [])
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc2", {}).get("channels"), ["mwnd", "fw"])
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("channels"), ["sigd"])
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("status"), "active")
@@ -230,7 +237,7 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(res["skipped"].get("ss:disabled"), 1)
         self.assertEqual(res["skipped"].get("am:disabled"), 1)
 
-    def test_signal_desk_cross_channel_dedup_and_v7_script(self):
+    def test_signal_desk_cross_channel_dedup(self):
         import signal_desk_publisher as sdp
 
         now_utc = datetime(2026, 12, 18, 0, 0, tzinfo=timezone.utc)
@@ -287,25 +294,10 @@ def helper(items: list[str]) -> list[str]:
         )
         self.assertFalse(ok_blocked)
 
-        script = sdp.build_v7_investigative_script(
-            {"title": "Senate Probes Hidden Hospital Facility Fees — Report", "summary": "New filing shows $1.4B in surprise fees.", "source": "Senate Record"},
-            {"paragraphs": ["A new Senate filing reveals hidden hospital facility fees rose 38%."]},
-            {"default_kicker": "SIGNAL DESK"},
-        )
-        self.assertEqual(script["channel"], "sigd")
-        self.assertEqual(script["engine_standard"], "v7_high_tempo_viral_investigative_shorts")
-        self.assertGreaterEqual(len(script["scenes"]), 6)
-        blob = json.dumps(script)
-        self.assertNotIn("Meridian World News", blob)
-        self.assertNotIn("\u2014", blob)
-
     def test_ops_summary_daily_schedule_includes_signal_desk(self):
         import inspect
-        import auto_pipeline as ap_mod
         import drive_queue_common as dqc
 
-        sig_ai = inspect.signature(ap_mod.ai_write_reel_package)
-        self.assertIn("allow_gear_promo", sig_ai.parameters)
         sig_fq = inspect.signature(dqc.find_queue_folder_id)
         self.assertEqual(len(sig_fq.parameters), 4)
 
@@ -393,6 +385,120 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(res["episode"], "SD001_test")
         self.assertEqual(res["sha256"], expected_sha)
         self.assertEqual(res["bytes"], len(sample_bytes))
+
+    def test_goi_a_followup_c2_bare_post_id_and_mwnd_telegram_rotation(self):
+        import followup_comment2 as fc2
+
+        post = {"channel": "mwnd", "page_id": "1655842717605731", "post_id": "vid_999"}
+        with patch.object(fc2, "mcp_proxy_get", side_effect=[
+            {"data": {"access_token": "ptok"}},
+            {"data": {"data": [{"name": "fb_reels_total_plays", "values": [{"value": 850}]}]}},
+        ]), patch.object(fc2, "mcp_exec", side_effect=[
+            {"data": {"results": [{"response": {"data": {"data": [{"id": "r1"}]}}}]}},
+            {"data": {"results": [{"response": {"data": {"data": [{"id": "c1", "from": {"id": "user1"}}]}}}]}}
+        ]):
+            stats = fc2.fetch_post_engagement_stats("key_acc2", post)
+        self.assertEqual(stats["views"], 850)
+        self.assertEqual(stats["likes"], 1)
+        self.assertEqual(stats["comments"], 1)
+        self.assertGreater(stats["real_engagement"], 0)
+
+        with patch.object(fc2.random, "random", return_value=0.0):
+            vid, msg = fc2.pick_copy_variant("mwnd", False, {}, state_code=None)
+        self.assertTrue(vid.startswith("tg_"))
+        self.assertIn(fc2.TELEGRAM_CHANNEL_URL, msg)
+
+    def test_goi_a_analyze_top3_per_channel_reply_key_and_evolution_fallback(self):
+        import analyze_top3 as at3
+
+        channels_cfg = {
+            "mwnd": {"enabled": True, "account_group": "acc2", "page_id": "1655842717605731"},
+            "sigd": {"enabled": True, "account_group": "acc3", "page_id": "1590059920848200"},
+        }
+        now_iso = datetime.now(timezone.utc).isoformat()
+        replied = [
+            {"platform": "facebook", "channel": "mwnd", "reply_style": "short_human", "reply_id": "r1", "comment_id": "c1", "replied_at": now_iso},
+            {"platform": "facebook", "channel": "sigd", "reply_style": "short_human", "reply_id": "r2", "comment_id": "c2", "replied_at": now_iso},
+        ]
+        seen_keys: list[str] = []
+
+        def _fake_get_tok(ckey, pid, cache):
+            seen_keys.append(ckey)
+            return ""
+
+        with patch.dict(os.environ, {"COMPOSIO_API_KEY": "k1", "COMPOSIO_API_KEY_ACC2": "k2", "COMPOSIO_API_KEY_ACC3": "k3"}, clear=False), \
+             patch.object(at3, "get_page_token", side_effect=_fake_get_tok):
+            res = at3.fetch_reply_performance("k1", replied, channels_cfg, {"1655842717605731", "1590059920848200"}, {}, dry_run=False)
+        self.assertEqual(len(res), 2)
+        self.assertEqual(seen_keys, ["k2", "k3"])
+
+        old_iso = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            self._write_json(data_dir / "post_snapshots.json", {"pages": {"1531460410046280": {"channel": "mwn", "latest_lifetime": {}}}})
+            self._write_json(data_dir / "posted_reels_acc2.json", [
+                {"channel": "mwnd", "page_id": "1655842717605731", "post_id": f"p{i}", "title": f"Story {i}", "posted_at": old_iso}
+                for i in range(9)
+            ])
+            fb_scored = [
+                {"channel": "mwnd", "post_id": f"p{i}", "title": f"Story {i}", "views": 100 + i, "unique_views": 90 + i, "likes": 2, "comments": 1}
+                for i in range(9)
+            ]
+            ops_rules = {"clusters": {"acc1": {"status": "retired"}, "acc2": {"status": "active"}, "acc3": {"status": "active"}}, "brand_hygiene": {"flagship_channel": "mwnd", "flagship_channels": ["mwnd"]}}
+            evo = at3.build_evolution_memory(data_dir, channels_cfg=channels_cfg, ops_rules=ops_rules, dry_run=True, no_write=True, fb_scored=fb_scored)
+        self.assertNotIn("mwn", evo["channels"])
+        self.assertIn("mwnd", evo["channels"])
+        self.assertEqual(evo["channels"]["mwnd"]["sample_size"], 9)
+        self.assertEqual(evo["channels"]["mwnd"]["status"], "active")
+
+    def test_goi_a_auto_reply_flagship_mwnd_and_cleanup_release_tags(self):
+        import auto_reply as ar
+        import cleanup_storage as cs
+
+        self.assertTrue(ar.is_valid_human_reply("Thanks for reading MWN Dispatch today.", channel_key="mwnd"))
+        self.assertFalse(ar.is_valid_human_reply("Thanks for reading MWN today.", channel_key="fw"))
+        self.assertFalse(ar.is_valid_human_reply("Thanks for reading MWN today.", channel_key="sigd"))
+
+        self.assertEqual(set(cs.RELEASE_TAGS), {"reels-media", "auto-reels-media"})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            data_dir.mkdir()
+            old_iso = (datetime.now(timezone.utc) - timedelta(days=120)).isoformat()
+            new_iso = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+            self._write_json(data_dir / "signal_desk_episodes.json", [
+                {"episode": "SD000", "published_at": old_iso},
+                {"episode": "SD001", "published_at": new_iso},
+            ])
+            reports = cs.prune_json_targets(root, retention_days=90, max_items=1000, dry_run=False)
+            pruned = json.loads((data_dir / "signal_desk_episodes.json").read_text(encoding="utf-8"))
+        self.assertTrue(any("signal_desk_episodes.json" in r for r in reports))
+        self.assertEqual([x["episode"] for x in pruned], ["SD001"])
+
+    def test_signal_desk_100_percent_drive_queue_empty_exits_zero(self):
+        import signal_desk_publisher as sdp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_cwd = Path.cwd()
+            tmp_p = Path(tmp)
+            (tmp_p / "data").mkdir()
+            (tmp_p / "channels.json").write_text(json.dumps({
+                "sigd": {"enabled": True, "account_group": "acc3", "page_id": "1590059920848200"}
+            }), encoding="utf-8")
+            (tmp_p / "data" / "ops_rules.json").write_text(json.dumps({
+                "clusters": {"acc3": {"status": "active"}}
+            }), encoding="utf-8")
+            (tmp_p / "data" / "posted_reels_acc3.json").write_text("[]", encoding="utf-8")
+            try:
+                os.chdir(tmp_p)
+                with patch.dict(os.environ, {"COMPOSIO_API_KEY_ACC3": "k3"}, clear=False), \
+                     patch.object(sys, "argv", ["signal_desk_publisher.py", "--skip-jitter"]), \
+                     patch.object(sdp, "resolve_signal_desk_channel", return_value=("1590059920848200", {"enabled": True, "account_group": "acc3", "page_id": "1590059920848200"}, {})), \
+                     patch.object(sdp, "_run_drive_queue_slot", return_value=None):
+                    rc = sdp.main()
+            finally:
+                os.chdir(orig_cwd)
+        self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

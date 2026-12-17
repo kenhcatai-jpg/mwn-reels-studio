@@ -16,16 +16,6 @@
       "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 0
     },
-    "msp": {
-      "status": "collecting_data",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 4,
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": []
-    },
     "mwnd": {
       "avg_top3_score": 0.0,
       "avg_bottom3_score": 0.0,
@@ -35,62 +25,6 @@
       "status": "collecting_data",
       "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 0
-    },
-    "sd": {
-      "status": "collecting_data",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 3,
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": []
-    },
-    "agw": {
-      "status": "active",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 25,
-      "avg_top3_score": 225.3,
-      "avg_bottom3_score": 6.3,
-      "winning_hooks": [
-        "[State/Entity] + [Large Dollar Amount] + [Specific Tech Giant] + [Consumer Impact]",
-        "[Natural Disaster] + [Specific Region] + [Utility/Home Impact Count]",
-        "[State] + [Future Energy Source] + [Solution to Grid Struggle]"
-      ],
-      "losing_patterns": [
-        "Internal data/dispatch reports on institutional points",
-        "Abstract climate shifts and carbon sink terminology",
-        "Policy debates regarding regional nuclear risk mitigation"
-      ],
-      "winning_topics": [
-        "Texas energy grid",
-        "Meta data centers",
-        "Severe storm power outages",
-        "Advanced nuclear commercialization"
-      ]
-    },
-    "atw": {
-      "status": "active",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 25,
-      "avg_top3_score": 351.7,
-      "avg_bottom3_score": 7.0,
-      "winning_hooks": [
-        "[Political Figure] + [Defense/Action] + [Tech CEO Name]",
-        "[Senator Name] + [Specific Moratorium/Freeze] + [Industry Sector]",
-        "[Billionaire Name] + [Corporate Merger] + [Definitive Failure Status]"
-      ],
-      "losing_patterns": [
-        "Vague international races for chips and code",
-        "Software feature launches without human conflict",
-        "Speculative funding sources for construction projects"
-      ],
-      "winning_topics": [
-        "Nvidia and Jensen Huang",
-        "Data center construction freeze",
-        "Tesla-SpaceX merger status",
-        "Josh Hawley tech policy"
-      ]
     },
     "instagram": {
       "status": "active",
@@ -113,52 +47,6 @@
         "Anthropic AI transparency",
         "Joe Biden public sightings",
         "Federal court rulings"
-      ]
-    },
-    "mwn": {
-      "status": "active",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 26,
-      "avg_top3_score": 585.0,
-      "avg_bottom3_score": 13.3,
-      "winning_hooks": [
-        "[Casualty Count] + [Foreigner Involvement] + [Specific Attack Location]",
-        "[Secret Government Flight] + [High-Ranking Official] + [Destination]",
-        "[Political Leader] + [Retirement/Exit] + [Career Duration]"
-      ],
-      "losing_patterns": [
-        "Celebrity death announcements of older figures",
-        "International fines for social media companies",
-        "Congressional inquiries into diverted settlement funds"
-      ],
-      "winning_topics": [
-        "Pakistan militant attacks",
-        "Kash Patel Russia visit",
-        "Chuck Schumer retirement",
-        "FBI international operations"
-      ]
-    },
-    "usfd": {
-      "status": "active",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 26,
-      "avg_top3_score": 4078.3,
-      "avg_bottom3_score": 10.7,
-      "winning_hooks": [
-        "[Historical Figure/Soldier] + [Identification/Return] + [Emotional Resolution]",
-        "[Political Family Member] + [New Business Venture] + [Exclusive Access]",
-        "[High-Level Staffer] + [Resignation/Exit] + [Power Dynamic]"
-      ],
-      "losing_patterns": [
-        "Warnings from business secretaries about AI laws",
-        "General reports on food bank demand and SNAP cuts",
-        "Legislative proposals against future industry bailouts"
-      ],
-      "winning_topics": [
-        "Pearl Harbor identification",
-        "Eric Trump venture capital",
-        "Steven Cheung resignation",
-        "White House staff changes"
       ]
     }
   }

@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key
-from ops_rules import load_ops_rules
+from ops_rules import get_paused_account_groups, load_ops_rules
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -87,15 +87,21 @@ def _clean_string_list(items: list, max_items: int, max_len: int, is_satellite: 
     return out
 
 
+def _get_flagship_channels(ops_rules: dict | None) -> set[str]:
+    hygiene = (ops_rules or {}).get("brand_hygiene") or {}
+    flagship = str(hygiene.get("flagship_channel") or "mwnd").strip().lower()
+    extra = {str(c).strip().lower() for c in (hygiene.get("flagship_channels") or []) if str(c).strip()}
+    return {flagship, "mwnd", "instagram"} | extra
+
+
 def sanitize_evolution_entry(ck: str, entry: dict, ops_rules: dict) -> dict:
     hygiene = (ops_rules or {}).get("brand_hygiene") or {}
-    flagship = str(hygiene.get("flagship_channel") or "mwn").strip().lower()
     forbidden_terms = [
         str(t).strip()
         for t in (hygiene.get("satellite_forbidden_terms") or ["MWN", "Meridian World News", "mwnwire", "BREAKING", "NEWS FLASH", "LIVE ALERT"])
         if str(t).strip()
     ]
-    is_sat = ck.strip().lower() not in (flagship, "instagram")
+    is_sat = ck.strip().lower() not in _get_flagship_channels(ops_rules)
     return {
         **entry,
         "winning_hooks": _clean_string_list(entry.get("winning_hooks") or [], 3, 140, is_sat, forbidden_terms),
@@ -127,11 +133,12 @@ def _call_gemini_evolution_batch(
             )
         return "\n".join(lines)
 
+    flagship_set = _get_flagship_channels(None)
     ch_blocks = []
     for ck, info in ready_by_ch.items():
         ch_cfg = channels_cfg.get(ck) or {}
         ch_name = str(ch_cfg.get("name") or ck.upper())
-        is_sat = ck.strip().lower() != flagship.lower()
+        is_sat = ck.strip().lower() not in flagship_set
         ch_blocks.append(
             f"=== CHANNEL {ck} ({ch_name}, satellite={is_sat}) ===\n"
             f"TOP 3 WINNERS:\n{_fmt(info['top3'])}\n"
@@ -231,6 +238,7 @@ def build_evolution_memory(
     dry_run: bool = False,
     no_write: bool = False,
     ig_scored_14d: list[dict] | None = None,
+    fb_scored: list[dict] | None = None,
 ) -> dict:
     now_dt = datetime.now(timezone.utc)
     now_iso = now_dt.isoformat()
@@ -243,8 +251,9 @@ def build_evolution_memory(
         ops_rules = load_ops_rules()
 
     hygiene = ops_rules.get("brand_hygiene") or {}
-    flagship = str(hygiene.get("flagship_channel") or "mwn").strip().lower()
+    flagship = str(hygiene.get("flagship_channel") or "mwnd").strip().lower()
     forbidden_terms = [str(t).strip() for t in (hygiene.get("satellite_forbidden_terms") or []) if str(t).strip()]
+    paused_groups = get_paused_account_groups(ops_rules)
 
     evo_path = data_dir / "evolution_memory.json"
     prev_mem: dict = {}
@@ -276,8 +285,27 @@ def build_evolution_memory(
         if isinstance(latest_map, dict):
             snap_by_channel[ck] = latest_map
 
+    fb_scored_by_pid: dict[tuple[str, str], dict] = {}
+    fb_scored_by_title: dict[tuple[str, str], dict] = {}
+    for item in (fb_scored or []):
+        if not isinstance(item, dict):
+            continue
+        s_ck = str(item.get("channel") or "").strip()
+        s_pid = str(item.get("post_id") or "").strip()
+        s_title = str(item.get("title") or "").strip().lower()
+        if s_ck and s_pid:
+            fb_scored_by_pid[(s_ck, s_pid)] = item
+        if s_ck and s_title:
+            fb_scored_by_title[(s_ck, s_title)] = item
+
     posted = load_all_posted_reels(data_dir)
-    all_chs = sorted(set(channels_cfg.keys()) | set(snap_by_channel.keys()) | ({"instagram"} if ig_scored_14d is not None else set()))
+    active_cfg_chs = {
+        ck for ck, cfg in channels_cfg.items()
+        if isinstance(cfg, dict)
+        and cfg.get("enabled", True) is not False
+        and str(cfg.get("account_group") or "acc1").strip().lower() not in paused_groups
+    }
+    all_chs = sorted(active_cfg_chs | ({"instagram"} if ig_scored_14d is not None else set()))
     out_channels: dict[str, dict] = {}
     ready_by_ch: dict[str, dict] = {}
 
@@ -301,11 +329,17 @@ def build_evolution_memory(
                 pid = str(p.get("post_id") or "").strip()
                 page_id = str(p.get("page_id") or "").strip()
                 snap = snap_map.get(cid) or snap_map.get(pid) or (snap_map.get(f"{page_id}_{pid}") if page_id and pid else None)
-                if not isinstance(snap, dict):
-                    continue
-                reach = int(snap.get("reach") or 0)
-                views = int(snap.get("views") or 0)
-                engagement = int(snap.get("engagement") or 0)
+                if isinstance(snap, dict):
+                    reach = int(snap.get("reach") or 0)
+                    views = int(snap.get("views") or 0)
+                    engagement = int(snap.get("engagement") or 0)
+                else:
+                    sc_item = fb_scored_by_pid.get((ck, pid)) or fb_scored_by_title.get((ck, str(p.get("title") or "").strip().lower()))
+                    if not isinstance(sc_item, dict):
+                        continue
+                    views = int(sc_item.get("views") or 0)
+                    reach = int(sc_item.get("unique_views") or views)
+                    engagement = int(sc_item.get("likes") or 0) + int(sc_item.get("comments") or 0)
                 score = round(views + 20.0 * engagement, 2)
                 qualified.append({
                     "title": p.get("title") or "",
@@ -823,11 +857,18 @@ def fetch_reply_performance(
     max_items: int = 60,
 ) -> list[dict]:
     now_ts = datetime.now(timezone.utc).timestamp()
+    paused_groups = get_paused_account_groups(load_ops_rules())
     recent = []
     for item in replied_items:
         if not isinstance(item, dict):
             continue
         if item.get("platform", "facebook") not in ("facebook", ""):
+            continue
+        ck = str(item.get("channel") or "").strip()
+        if ck not in channels_cfg or (channels_cfg.get(ck) or {}).get("enabled", True) is False:
+            continue
+        ch_grp = str((channels_cfg.get(ck) or {}).get("account_group") or "acc1").strip().lower()
+        if ch_grp in paused_groups:
             continue
         r_style = item.get("reply_style", "")
         if r_style not in VALID_REPLY_STYLES:
@@ -840,15 +881,17 @@ def fetch_reply_performance(
     results = []
     for item, r_ts in recent[-max_items:]:
         ck = item.get("channel", "")
-        page_id = str(item.get("page_id") or channels_cfg.get(ck, {}).get("page_id", ""))
+        ch_cfg = channels_cfg.get(ck, {})
+        ch_comp_key = resolve_composio_key(ch_cfg) or comp_key
+        page_id = str(item.get("page_id") or ch_cfg.get("page_id", ""))
         reply_id = str(item.get("reply_id") or "")
         comment_id = str(item.get("comment_id") or "")
         reactions = 0
         reply_backs = 0
         seen_sub_ids: set[str] = set()
 
-        if not dry_run and comp_key and page_id:
-            page_tok = get_page_token(comp_key, page_id, page_tok_cache)
+        if not dry_run and ch_comp_key and page_id:
+            page_tok = get_page_token(ch_comp_key, page_id, page_tok_cache)
             if page_tok and reply_id:
                 q1 = urllib.parse.urlencode({
                     "fields": "like_count,comments.limit(20){id,from,created_time}",
@@ -1191,8 +1234,14 @@ def main():
         return
 
     posted = load_all_posted_reels(Path("data"))
-    active_channels = set(channels_cfg.keys())
-    own_page_ids = {str(v.get("page_id", "")) for v in channels_cfg.values() if v.get("page_id")}
+    paused_groups = get_paused_account_groups(ops_rules)
+    active_channels = {
+        ck for ck, cfg in channels_cfg.items()
+        if isinstance(cfg, dict)
+        and cfg.get("enabled", True) is not False
+        and str(cfg.get("account_group") or "acc1").strip().lower() not in paused_groups
+    }
+    own_page_ids = {str(v.get("page_id", "")) for k, v in channels_cfg.items() if k in active_channels and v.get("page_id")}
     comp_key = os.environ.get("COMPOSIO_API_KEY", "").strip()
 
     if not posted:
@@ -1504,7 +1553,7 @@ def main():
             reach_status = f"HEALTHY (>={int(full_min_reach)})"
 
         hygiene_status = "PASS"
-        if ck.lower() != flagship and forbidden_terms:
+        if ck.lower() not in _get_flagship_channels(ops_rules) and forbidden_terms:
             texts = []
             for key_name in ("top_hook_narrations", "top_first_comments", "top_replies"):
                 texts.extend(str(t) for t in (ch_sum.get(key_name) or []) if t)
@@ -1529,6 +1578,7 @@ def main():
         dry_run=args.dry_run,
         no_write=args.no_write,
         ig_scored_14d=ig_scored_14d,
+        fb_scored=scored,
     )
 
     print(

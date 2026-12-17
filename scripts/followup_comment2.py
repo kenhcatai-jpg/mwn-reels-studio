@@ -254,6 +254,28 @@ def _unwrap_proxy_data(res: dict):
     return d
 
 
+def _extract_insights_metrics(inner: dict | None) -> dict[str, int]:
+    """Parse Graph insights array into views and reactions counts."""
+    views = 0
+    likes = 0
+    arr = inner.get("data", []) if isinstance(inner, dict) else []
+    if not isinstance(arr, list):
+        return {"views": 0, "likes": 0}
+    for item in arr:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name")
+        vals = item.get("values") or []
+        val = vals[-1].get("value", 0) if vals else 0
+        if name in ("post_media_view", "fb_reels_total_plays", "blue_reels_play_count") and not views:
+            views = int(val or 0)
+        elif name == "post_video_views" and not views:
+            views = int(val or 0)
+        elif name == "post_reactions_by_type_total" and isinstance(val, dict):
+            likes = sum(int(v or 0) for v in val.values())
+    return {"views": views, "likes": likes}
+
+
 def fetch_post_engagement_stats(comp_key: str, post: dict) -> dict:
     """Fetches views, reactions/likes, comments, shares, and computes composite score."""
     stored = post.get("metrics") or {}
@@ -288,22 +310,62 @@ def fetch_post_engagement_stats(comp_key: str, post: dict) -> dict:
                 f"/{comp_id}/insights",
                 {"metric": "post_media_view,post_video_views,post_reactions_by_type_total"},
             )
-            inner = _unwrap_proxy_data(r_post)
-            arr = inner.get("data", []) if isinstance(inner, dict) else []
-            for item in arr:
-                name = item.get("name")
-                vals = item.get("values") or []
-                val = vals[-1].get("value", 0) if vals else 0
-                if name == "post_media_view":
-                    views = int(val or 0)
-                elif name == "post_video_views" and not views:
-                    views = int(val or 0)
-                elif name == "post_reactions_by_type_total" and isinstance(val, dict):
-                    likes = sum(int(v or 0) for v in val.values())
+            parsed = _extract_insights_metrics(_unwrap_proxy_data(r_post))
+            views = parsed["views"]
+            likes = parsed["likes"]
+        except Exception:
+            pass
+
+    if views == 0 and post_id:
+        page_tok = ""
+        if page_id:
+            try:
+                r_pt = mcp_proxy_get(comp_key, f"/{page_id}", {"fields": "access_token"})
+                pt_inner = _unwrap_proxy_data(r_pt)
+                if isinstance(pt_inner, dict):
+                    page_tok = str(pt_inner.get("access_token") or "")
+            except Exception:
+                page_tok = ""
+        try:
+            v_params = {"metric": "fb_reels_total_plays,blue_reels_play_count"}
+            if page_tok:
+                v_params["access_token"] = page_tok
+            r_vid = mcp_proxy_get(comp_key, f"/{post_id}/video_insights", v_params)
+            parsed_vid = _extract_insights_metrics(_unwrap_proxy_data(r_vid))
+            if parsed_vid["views"] > 0:
+                views = parsed_vid["views"]
         except Exception:
             pass
 
     target_id = comp_id or post_id
+    if views == 0 and target_id:
+        try:
+            r_pi = mcp_exec(
+                comp_key,
+                "FACEBOOK_GET_POST_INSIGHTS",
+                {
+                    "post_id": target_id,
+                    "metrics": "post_media_view,post_reactions_by_type_total",
+                    "period": "lifetime",
+                },
+            )
+            pi_data = ((r_pi.get("data") or {}).get("results") or [{}])[0].get("response", {}).get("data")
+            parsed_pi = _extract_insights_metrics(pi_data)
+            if parsed_pi["views"] > 0:
+                views = parsed_pi["views"]
+            if likes == 0 and parsed_pi["likes"] > 0:
+                likes = parsed_pi["likes"]
+        except Exception:
+            pass
+
+    if likes == 0 and target_id:
+        try:
+            rr = mcp_exec(comp_key, "FACEBOOK_GET_POST_REACTIONS", {"post_id": target_id})
+            rlist = rr["data"]["results"][0]["response"]["data"].get("data", [])
+            likes = len(rlist)
+        except Exception:
+            pass
+
     if target_id:
         try:
             rc = mcp_exec(comp_key, "FACEBOOK_GET_COMMENTS", {"object_id": target_id})
@@ -329,20 +391,6 @@ def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
         r for r in load_all_posted_reels(data_dir)
         if r.get("post_id") and r.get("channel")
     ]
-
-    sd_path = data_dir / "sd_posted.json"
-    if sd_path.exists():
-        try:
-            sd_raw = json.loads(sd_path.read_text(encoding="utf-8"))
-            sd_page_id = str(sd_raw.get("page_id") or "")
-            for r in sd_raw.get("posts") or []:
-                if isinstance(r, dict) and r.get("post_id"):
-                    item = dict(r)
-                    item.setdefault("channel", "sd")
-                    item.setdefault("page_id", sd_page_id)
-                    posts.append(item)
-        except Exception:
-            pass
 
     for p in posts:
         ck = p.get("channel", "")
@@ -398,13 +446,6 @@ def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc
     warmup_until = str(ch.get("warmup_until") or "").strip()
     if warmup_until and today_vn < warmup_until:
         return True
-    if ck == "sd" and (
-        post.get("has_link") is False
-        or post.get("link_skipped_warmup") is True
-        or post.get("linkless_trust_comment") is True
-        or int(post.get("day_num") or 99) <= 5
-    ):
-        return True
     return False
 
 
@@ -415,7 +456,7 @@ def pick_copy_variant(
     state_code: str | None = None,
 ) -> tuple[str, str]:
     last_id = str(last_variant_by_channel.get(channel) or "")
-    if channel == "mwn" and not last_id.startswith("tg_") and random.random() < TELEGRAM_ROTATION_PROB:
+    if channel == "mwnd" and not last_id.startswith("tg_") and random.random() < TELEGRAM_ROTATION_PROB:
         vid, tpl = random.choice(TELEGRAM_COPY_VARIANTS)
         return vid, tpl.format(url=TELEGRAM_CHANNEL_URL)
     pool = EMERGENCY_COPY_VARIANTS if is_emg else GENERAL_TOP_COPY_VARIANTS

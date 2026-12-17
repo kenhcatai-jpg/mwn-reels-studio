@@ -1,14 +1,8 @@
 name: Selective 6-12h Follow-up Comment #2 (FB)
 
 on:
-  # schedule: disabled — acc1 cooldown until 2027-01-13 (auto-reopen 2027-01-14 VN)
   workflow_dispatch:
     inputs:
-      force_acc1:
-        description: "Override acc1 pause guard (paused until 2027-01-13)"
-        required: false
-        default: false
-        type: boolean
       dry_run:
         description: "Dry run (no live Facebook comments or log writes)"
         required: false
@@ -33,10 +27,8 @@ jobs:
           python-version: "3.11"
       - name: Run selective 6-12h follow-up Comment #2
         env:
-          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
-          FORCE_ACC1: ${{ inputs.force_acc1 && 'true' || '' }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           if [ "$INPUT_DRY_RUN" = "true" ]; then

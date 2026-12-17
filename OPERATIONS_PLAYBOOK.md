@@ -24,23 +24,20 @@
 
 ---
 
-## 2. Channel Matrix & Brand Isolation (Active Flagships + Paused `acc1`)
+## 2. Channel Matrix & Brand Isolation (3 Active FB Flagships)
 
-| Key | Fanpage Name | Cluster | Auth Secret Env | Dedup Group | Voice / Source | Badge | Niche Focus |
+| Key | Fanpage Name | Cluster | Auth Secret Env | Dedup Group | Source | Badge | Niche Focus |
 |---|---|---|---|---|---|---|---|
 | `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `MWN DISPATCH` | Page `1655842717605731` active flagship via `youtube_shorts_queue` (`MWN_YouTube_Queue` 9:16 Shorts dual-publish with `@mwnwire`, 3x/day via external cron `9037938`) |
-| `fw` | Folded World | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `FOLDED WORLD` | Page `1509029975620907` active flagship: handcrafted 2.5D papercraft 60s US politics, tech & economy explainers (`@FoldedWorldv1` + FB + IG) |
-| `sigd` | Signal Desk | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_michael` | `SIGNAL DESK` | Page `1590059920848200` (`facebook_hummer-okee`) active Cluster 3 flagship: v7 High-Tempo Viral Investigative Shorts (`09:40 VN / 21:40 ET` via cron `9104582`, deduped vs `mwnd`/`fw`) |
-| `mwn` | Meridian World News | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `bm_george` | `M \| W \| N` | Flagship U.S. & World newsroom (auto-reopen `2027-01-14`) |
-| `atw` | American Tech Wire | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `af_bella` | `GLOBAL BRIEF` | Tech, AI, energy & global industry impact (auto-reopen `2027-01-14`) |
-| `msp` | Main Street Pulse | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `af_heart` | `MSP` | Business, markets, economy, consumer finance (auto-reopen `2027-01-14`) |
-| `sd` | Stateside Dispatch | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `am_adam` | `DAILY STORY` | U.S. daily readiness & photo-post CTR testbed (auto-reopen `2027-01-14`) |
+| `fw` | Folded World | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `FOLDED WORLD` | Page `1509029975620907` active flagship: handcrafted 2.5D papercraft 60s US politics, tech & economy explainers (`@FoldedWorldv1` + FB + IG, 3x/day via `9073077`/`9073078`) |
+| `sigd` | Signal Desk | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `Drive queue` | `SIGNAL DESK` | Page `1590059920848200` (`facebook_hummer-okee`) active Cluster 3 flagship: 100% Drive Queue (`SignalDesk_Queue`, skips cleanly when empty, 3x/day `21:00, 01:45, 09:15 VN` + `0-45m` jitter via `9104582`/`9104774`/`9104779`) |
+
+> **Cluster 1 (`acc1`) Retired**: Facebook pages `mwn`, `atw`, `msp`, `sd` and satellite templates (`am`, `sr`, `ed`, `ss`, `hg`, `pc`, `cc`) are permanently retired. Keep `COMPOSIO_API_KEY` active only for Google Drive (`GDRIVE_COMPOSIO_API_KEY`) and Instagram (`@mwnwire`).
 
 ### Strict Brand Hygiene Rules
-1. **Independent Channel Voice & Brand Separation (`ck != "mwn"`)**: Satellite Reels, scripts, captions, lower-thirds, and Facebook auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. Each page speaks as an independent American creator/brand.
+1. **Independent Channel Voice & Brand Separation (`ck != "mwnd"`)**: Satellite/independent flagship Reels (`fw`, `sigd`), captions, and auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. Each page speaks as an independent American creator/brand.
 2. **Zero URLs in Reel Captions**: Outbound links belong **only** in delayed Comment #1 / Comment #2, never inside video captions.
-3. **Zero Cross-Cluster Auth Contamination**: `acc1` workflows must never read `COMPOSIO_API_KEY_ACC2` or `COMPOSIO_API_KEY_ACC3`; `acc2` workflows must never inject `COMPOSIO_API_KEY` or `COMPOSIO_API_KEY_ACC3`; `acc3` workflows must never inject `COMPOSIO_API_KEY` or `COMPOSIO_API_KEY_ACC2`. `resolve_composio_key()` is strictly **fail-closed**. *(Note: This isolation applies to Facebook clusters; non-Facebook OAuth connectors such as Google Drive via `GDRIVE_COMPOSIO_API_KEY` and Instagram `@mwnwire` only share the `COMPOSIO_API_KEY` workspace for OAuth hosting and are NOT linked to `acc1` Facebook/Meta Accounts Center.)*
-4. **Brand Asset Differentiation**: Every channel keeps a unique Kokoro voice, distinct visual theme/palette, disjoint fallback BGM pool (`_validate_disjoint_bgm_pools()`), and B-roll URL exclusion (`--exclude-urls`).
+3. **Zero Cross-Cluster Auth Contamination**: `acc2` workflows must never inject `COMPOSIO_API_KEY_ACC3`; `acc3` workflows must never inject `COMPOSIO_API_KEY_ACC2`. `resolve_composio_key()` is strictly **fail-closed**. *(Note: Non-Facebook OAuth connectors such as Google Drive via `GDRIVE_COMPOSIO_API_KEY` and Instagram `@mwnwire` share the `COMPOSIO_API_KEY` workspace for OAuth hosting and are NOT linked to Facebook clusters.)*
 
 ---
 

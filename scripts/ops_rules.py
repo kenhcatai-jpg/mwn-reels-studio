@@ -15,7 +15,8 @@ DEFAULT_OPS_RULES: dict = {
     "schema_version": "1.0.0",
     "updated_at": "2026-12-12",
     "brand_hygiene": {
-        "flagship_channel": "mwn",
+        "flagship_channel": "mwnd",
+        "flagship_channels": ["mwnd"],
         "satellite_forbidden_terms": [
             "MWN",
             "Meridian World News",
@@ -26,7 +27,7 @@ DEFAULT_OPS_RULES: dict = {
         ],
         "allow_urls_in_reel_caption": False,
         "allow_elesurvivor_only_on_readiness": True,
-        "readiness_allowed_channels": ["mwn", "sd"],
+        "readiness_allowed_channels": ["mwnd"],
     },
     "seo_rules": {
         "internal_links_per_article": 2,
@@ -119,7 +120,7 @@ def load_ops_rules(path: str | Path | None = None) -> dict:
 
 
 def get_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:
-    """Return lowercase account_group names currently paused in ops_rules.json (VN date by default)."""
+    """Return lowercase account_group names currently paused or retired in ops_rules.json (VN date by default)."""
     cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
     today = today_iso or datetime.now(VN_TZ).strftime("%Y-%m-%d")
     clusters = cfg_rules.get("clusters") or {}
@@ -129,7 +130,11 @@ def get_paused_account_groups(rules: dict | None = None, today_iso: str | None =
     for grp, cfg in clusters.items():
         if not isinstance(cfg, dict):
             continue
-        if str(cfg.get("status") or "").strip().lower() != "paused":
+        status = str(cfg.get("status") or "").strip().lower()
+        if status == "retired":
+            paused.add(str(grp).strip().lower())
+            continue
+        if status != "paused":
             continue
         until = str(cfg.get("paused_until") or "").strip()
         if not until or today <= until:

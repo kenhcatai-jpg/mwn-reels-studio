@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Signal Desk (sigd / Composio Cluster 3 / acc3) Automated v7 Publishing Pipeline.
+Signal Desk (sigd / Composio Cluster 3 / acc3) Drive Queue Publishing Pipeline.
 
 Features:
 - Fail-closed Cluster 3 auth (`COMPOSIO_API_KEY_ACC3` -> connection `facebook_hummer-okee`,
@@ -8,9 +8,8 @@ Features:
 - Cross-channel topic deduplication against MWN Dispatch (`mwnd` / `@mwnwire`),
   Folded World (`fw` / `@FoldedWorldv1`), and Signal Desk's own history via
   URL (UTM-stripped), normalized title, and 72-hour topic keyword overlap.
-- Supports Drive Queue (`SignalDesk_Queue` when `_READY.txt` episode is staged)
-  and autonomous v7 High-Tempo Viral Investigative Shorts generation (Kokoro TTS
-  + B-roll + `render_reel.py` + GitHub Release media + Composio Reel publish).
+- 100% Drive Queue (`SignalDesk_Queue` when `_READY.txt` episode is staged);
+  if the queue is empty or only has duplicates, exits cleanly without B-roll fallback.
 - Persists state in `data/signal_desk_episodes.json` and `data/posted_reels_acc3.json`.
 """
 
@@ -22,7 +21,6 @@ import json
 import os
 import random
 import re
-import subprocess
 import sys
 import tempfile
 import time
@@ -327,108 +325,46 @@ def is_topic_blocked_by_flagships(
     return False, "ok"
 
 
-def build_v7_investigative_script(
-    story: dict[str, Any],
-    report: dict[str, Any],
-    ch: dict[str, Any],
-    ai_script: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """
-    Build a v7 High-Tempo Viral Investigative Shorts 6-beat script:
-    - Fast 2.2-4.2s micro-beats (cold-open dollar/filing hook, context, paper trail, 3 red flags, stakes, outro).
-    - Strict ASCII sanitization and zero MWN/Meridian World News branding.
-    """
-    title = sanitize_ascii_text(str(story.get("title") or "").strip())
-    summary = sanitize_ascii_text(str(story.get("summary") or "").strip())
-    paras = [sanitize_ascii_text(str(p).strip()) for p in (report.get("paragraphs") or []) if str(p).strip()]
-    p0 = paras[0] if paras else (summary or title)
-    p1 = paras[1] if len(paras) > 1 else (summary or p0)
+def count_recent_posts_24h(
+    posted_items: list[dict[str, Any]],
+    channel_key: str,
+    now_utc: datetime | None = None,
+) -> int:
+    """Count posts published for `channel_key` within the trailing 24 hours."""
+    now_dt = now_utc or datetime.now(timezone.utc)
+    cutoff = now_dt - timedelta(hours=24)
+    cnt = 0
+    for item in posted_items or []:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("channel") or "").strip().lower() != channel_key.strip().lower():
+            continue
+        dt = _parse_iso_dt(item.get("posted_at") or item.get("published_at") or item.get("fb_published_at"))
+        if dt and dt >= cutoff:
+            cnt += 1
+    return cnt
 
-    if ai_script and isinstance(ai_script.get("scenes"), list) and len(ai_script["scenes"]) >= 4:
-        scenes_out: list[dict[str, Any]] = []
-        tempo_durs = [2.6, 3.8, 4.0, 4.4, 3.6, 3.2]
-        for idx, sc in enumerate(ai_script["scenes"][:6]):
-            sc_copy = dict(sc)
-            for tk in ("kicker", "headline", "heading", "fact", "quote", "callout", "angle_text", "narration"):
-                if tk in sc_copy and isinstance(sc_copy[tk], str):
-                    sc_copy[tk] = sanitize_ascii_text(sc_copy[tk])
-            if isinstance(sc_copy.get("points"), list):
-                sc_copy["points"] = [sanitize_ascii_text(str(pt)) for pt in sc_copy["points"][:3]]
-            if idx == 0:
-                sc_copy["kicker"] = ch.get("default_kicker", "SIGNAL DESK")
-            sc_copy["duration"] = min(float(sc_copy.get("duration") or tempo_durs[idx]), tempo_durs[idx])
-            scenes_out.append(sc_copy)
-        return {
-            **ai_script,
-            "channel": CHANNEL_KEY,
-            "engine_standard": "v7_high_tempo_viral_investigative_shorts",
-            "title": title,
-            "source": sanitize_ascii_text(str(story.get("source") or "Public Filing")),
-            "image": str(story.get("image") or ""),
-            "scenes": scenes_out,
-        }
 
-    def _clip_words(txt: str, max_words: int) -> str:
-        words = txt.split()
-        return " ".join(words[:max_words])
-
-    pts = [
-        _clip_words(p0, 9) or "Records flag sudden cost shift",
-        _clip_words(p1, 9) or "Filings reveal overlooked household exposure",
-        "Next deadline decides who pays the bill",
-    ]
-    return {
-        "channel": CHANNEL_KEY,
-        "engine_standard": "v7_high_tempo_viral_investigative_shorts",
-        "variant": "timeline_chronicle",
-        "pacing": "fast_flash",
-        "outro_style": "insider_follow_up",
-        "source": sanitize_ascii_text(str(story.get("source") or "Public Records")),
-        "title": title,
-        "image": str(story.get("image") or ""),
-        "scenes": [
-            {
-                "type": "hook",
-                "duration": 2.6,
-                "kicker": ch.get("default_kicker", "SIGNAL DESK"),
-                "headline": title[:78],
-                "narration": _clip_words(p0, 14) or title[:100],
-            },
-            {
-                "type": "context",
-                "duration": 3.8,
-                "heading": "THE FILING",
-                "fact": (summary or p0)[:115],
-                "narration": _clip_words(summary or p0, 15),
-            },
-            {
-                "type": "evidence",
-                "duration": 4.0,
-                "quote": p1[:145],
-                "callout": "LOOK AT THE FINE PRINT",
-                "narration": _clip_words(p1, 16),
-            },
-            {
-                "type": "points",
-                "duration": 4.4,
-                "heading": "THREE RED FLAGS",
-                "points": pts,
-                "narration": "Three numbers inside this record explain why households are watching closely.",
-            },
-            {
-                "type": "angle",
-                "duration": 3.6,
-                "heading": "WHO PAYS NEXT",
-                "angle_text": "Regulators and consumers now face the fallout.",
-                "narration": "Now regulators and everyday families are watching who absorbs the cost next.",
-            },
-            {
-                "type": "outro",
-                "duration": 3.2,
-                "narration": "Follow Signal Desk and check the pinned breakdown for the full paper trail.",
-            },
-        ],
-    }
+def resolve_max_daily_posts(ch: dict[str, Any], default: int = 3) -> int:
+    """Determine daily post cap from channel ramp_schedule without auto_pipeline."""
+    ramp = ch.get("ramp_schedule")
+    if isinstance(ramp, list) and ramp:
+        launch_raw = str(ch.get("launch_date") or "").strip()
+        if launch_raw:
+            try:
+                launch_dt = datetime.strptime(launch_raw, "%Y-%m-%d").date()
+                today_vn = (datetime.now(timezone.utc) + timedelta(hours=7)).date()
+                day_num = max(1, (today_vn - launch_dt).days + 1)
+                for stage in ramp:
+                    if not isinstance(stage, dict):
+                        continue
+                    lo = int(stage.get("min_day") or 1)
+                    hi = int(stage.get("max_day") or 9999)
+                    if lo <= day_num <= hi:
+                        return int(stage.get("max_daily_posts") or default)
+            except Exception:
+                pass
+    return int(ch.get("max_daily_posts") or default)
 
 
 def resolve_signal_desk_channel(comp_key: str, channels: dict[str, Any]) -> tuple[str, dict[str, Any], dict[str, Any]]:
@@ -472,20 +408,14 @@ def _run_drive_queue_slot(
     has_oauth = bool(os.environ.get("GDRIVE_TOKEN_JSON", "").strip() or os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip())
     if not folder_id and not has_oauth and not gdrive_comp_key:
         return None
-    try:
-        drive_auth = get_gdrive_client(session, gdrive_comp_key)
-        verify_drive_account(session, drive_auth)
-        if not folder_id:
-            folder_id = find_queue_folder_id(session, drive_auth, DEFAULT_QUEUE_FOLDER_NAME, "")
-        if not folder_id:
-            print(f"[SIGD DRIVE INFO] No '{DEFAULT_QUEUE_FOLDER_NAME}' folder on Drive yet; falling back to v7 investigative engine.")
-            return None
-        ready_items, _pending = scan_ready_episodes(session, drive_auth, folder_id)
-    except Exception as exc:
-        if args.mode == "queue":
-            raise
-        print(f"[SIGD DRIVE INFO] Queue unavailable ({exc}); falling back to v7 investigative engine.")
+    drive_auth = get_gdrive_client(session, gdrive_comp_key)
+    verify_drive_account(session, drive_auth)
+    if not folder_id:
+        folder_id = find_queue_folder_id(session, drive_auth, DEFAULT_QUEUE_FOLDER_NAME, "")
+    if not folder_id:
+        print(f"[SIGD DRIVE INFO] No '{DEFAULT_QUEUE_FOLDER_NAME}' folder on Drive yet; skipping cleanly.")
         return None
+    ready_items, _pending = scan_ready_episodes(session, drive_auth, folder_id)
 
     for item, files in ready_items:
         ep_name = str(item.get("name") or "").strip()
@@ -617,11 +547,11 @@ def main() -> int:
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
-    ap = argparse.ArgumentParser(description="Signal Desk (Acc3) Automated v7 Publishing Pipeline")
-    ap.add_argument("--dry-run", action="store_true", help="Verify Cluster 3 auth, dedup, and v7 story selection without publishing")
+    ap = argparse.ArgumentParser(description="Signal Desk (Acc3) Drive Queue Publishing Pipeline")
+    ap.add_argument("--dry-run", action="store_true", help="Verify Cluster 3 auth, dedup, and Drive Queue without publishing")
     ap.add_argument("--verify-only", action="store_true", help="Verify Cluster 3 Composio connection and Signal Desk health only")
     ap.add_argument("--skip-jitter", action="store_true", help="Skip 0-45m natural jitter before publishing")
-    ap.add_argument("--mode", choices=["auto", "queue", "v7"], default="auto")
+    ap.add_argument("--mode", choices=["queue", "auto"], default="queue")
     args = ap.parse_args()
 
     ops_rules = load_ops_rules()
@@ -671,14 +601,12 @@ def main() -> int:
     cross_hours = float((ops_rules.get("facebook_reels_policy") or {}).get("cross_cluster_dedup_hours", 72))
     dedup_index = build_cross_channel_dedup_index(Path("data"), cross_cluster_hours=cross_hours)
 
-    import auto_pipeline as ap_mod
-
     posted_acc3 = _load_json_safe(get_posted_log_path(EXPECTED_ACCOUNT_GROUP, Path("data")), [])
-    warmup = ap_mod.get_warmup_state(ch, posted_acc3, CHANNEL_KEY, live_pid=page_id, cluster_channels=[CHANNEL_KEY], ignore_slot_schedule=True)
-    if warmup["skip"] and not args.dry_run:
-        reason = warmup.get("skip_reason") or "daily_quota_reached"
-        print(f"[SIGD WARMUP] Skipping today ({reason}): {warmup['recent_24h']}/{warmup['max_daily_posts']}")
-        _emit_result({"status": "skipped_quota", "reason": reason, "channel": CHANNEL_KEY, "page_id": page_id, "timestamp": utc_now_iso()})
+    recent_24h = count_recent_posts_24h(posted_acc3, CHANNEL_KEY)
+    max_daily = resolve_max_daily_posts(ch, default=3)
+    if recent_24h >= max_daily and not args.dry_run:
+        print(f"[SIGD QUOTA] Skipping today (daily_quota_reached): {recent_24h}/{max_daily}")
+        _emit_result({"status": "skipped_quota", "reason": "daily_quota_reached", "channel": CHANNEL_KEY, "page_id": page_id, "timestamp": utc_now_iso()})
         return 0
 
     if not args.dry_run and not args.skip_jitter:
@@ -688,231 +616,21 @@ def main() -> int:
             time.sleep(wait_s)
 
     session = requests.Session()
-    if args.mode in ("auto", "queue"):
-        q_res = _run_drive_queue_slot(session, comp_key, page_id, ch, dedup_index, args)
-        if q_res is not None:
-            _emit_result(q_res)
-            write_step_summary(f"### Signal Desk ({q_res.get('status')})\n- Mode: Drive Queue\n- Episode: `{q_res.get('episode')}`")
-            return 0
-        if args.mode == "queue":
-            print("[SIGD QUEUE] No eligible _READY.txt episode in SignalDesk_Queue.")
-            _emit_result({"status": "idle_no_ready_episode", "channel": CHANNEL_KEY, "page_id": page_id, "timestamp": utc_now_iso()})
-            return 0
-
-    # Autonomous v7 High-Tempo Viral Investigative Shorts Engine
-    news = ap_mod.fetch_json(f"{SITE_BASE}/data/news.json")
-    reports = ap_mod.fetch_json(f"{SITE_BASE}/data/articles.json")
-    slugs = ap_mod.fetch_json(f"{SITE_BASE}/data/slugs.json")
-
-    candidates: list[dict[str, Any]] = []
-    blocked_counts: dict[str, int] = {}
-    for a in news.get("articles", []):
-        u = (a.get("url") or "").strip()
-        if u not in reports or not a.get("image"):
-            continue
-        ok_safe, _ = ap_mod.is_safe_story(a, reports.get(u))
-        if not ok_safe:
-            continue
-        art_u = f"{SITE_BASE}/{slugs.get(u, '')}" if u in slugs else ""
-        is_dup, dup_reason = is_topic_blocked_by_flagships(a.get("title", ""), u, art_u, dedup_index)
-        if is_dup:
-            key_r = dup_reason.split(":", 1)[0]
-            blocked_counts[key_r] = blocked_counts.get(key_r, 0) + 1
-            continue
-        candidates.append(a)
-
-    print(
-        f"[SIGD POOL] Eligible unique investigative candidates={len(candidates)} "
-        f"(deduped against mwnd/fw/sigd: {blocked_counts})"
-    )
-    if not candidates:
-        print("[SIGD SKIP] No non-duplicate story available after cross-channel dedup.")
-        _emit_result({
-            "status": "skipped_no_unique_story",
-            "channel": CHANNEL_KEY,
-            "page_id": page_id,
-            "blocked_counts": blocked_counts,
-            "timestamp": utc_now_iso(),
-        })
+    q_res = _run_drive_queue_slot(session, comp_key, page_id, ch, dedup_index, args)
+    if q_res is not None:
+        _emit_result(q_res)
+        write_step_summary(f"### Signal Desk ({q_res.get('status')})\n- Mode: Drive Queue\n- Episode: `{q_res.get('episode')}`")
         return 0
 
-    pref_cats = set(ch.get("preferred_categories") or [])
-    ranked = sorted(candidates, key=lambda x: (0 if x.get("category") in pref_cats else 1))[:18]
-    story = ap_mod.ai_pick_niche_story(ch, ranked, reports=reports) if ch.get("niche_rule") else None
-    if story == "REJECTED":
-        print("[SIGD SKIP] No candidate passed strict investigative niche_rule.")
-        _emit_result({"status": "skipped_niche_rejected", "channel": CHANNEL_KEY, "page_id": page_id, "timestamp": utc_now_iso()})
-        return 0
-    if story is None:
-        story = ranked[0]
-
-    report = reports[story["url"]]
-    raw_article_url = f"{SITE_BASE}/{slugs.get(story['url'], '')}" if story["url"] in slugs else SITE_BASE
-    article_url = ensure_utm(raw_article_url, "fb_sigd", "reels_comment", "signal_desk")
-    ai_pkg = ap_mod.ai_write_reel_package(
-        ch,
-        CHANNEL_KEY,
-        story,
-        report,
-        article_url,
-        "Question Hook",
-        "Curiosity Gap",
-        allow_gear_promo=False,
-    )
-    if ai_pkg:
-        script = build_v7_investigative_script(story, report, ch, ai_script=ai_pkg["script"])
-        caption = ai_pkg["caption"]
-        first_comment = ai_pkg["first_comment"]
-    else:
-        script = build_v7_investigative_script(story, report, ch, ai_script=None)
-        caption = f"{story['title']}\n\nWatch the 60-second investigative breakdown. #SignalDesk #USNews #Investigation"
-        first_comment = f"Full documents & reporting from this breakdown:\n{article_url}"
-
-    cat_tag = re.sub(r"[^A-Za-z0-9]", "", str(story.get("category") or "")) or "Investigation"
-    script = ap_mod.sanitize_script_branding(script, ch, CHANNEL_KEY, is_emergency=False)
-    caption = sanitize_ascii_text(
-        ap_mod.sanitize_reel_caption(caption, fallback_headline=story.get("title", ""), cat_tag=cat_tag, channel_key=CHANNEL_KEY)
-    )
-    first_comment = ap_mod.sanitize_first_comment(first_comment, article_url, allow_gear=False)
-
-    if args.dry_run:
-        payload = {
-            "status": "dry_run_ok",
-            "mode": "v7_investigative_engine",
-            "channel": CHANNEL_KEY,
-            "page_id": page_id,
-            "connection_id": (inspection.get("connections") or [{}])[0].get("accounts", [{}])[0].get("connection_id", ""),
-            "selected_title": story.get("title"),
-            "selected_story_url": story.get("url"),
-            "article_url": article_url,
-            "scenes_count": len(script.get("scenes") or []),
-            "blocked_counts": blocked_counts,
-            "warmup_stage": warmup.get("stage"),
-            "timestamp": utc_now_iso(),
-        }
-        _emit_result(payload)
-        write_step_summary(
-            f"### Signal Desk Dry Run OK\n- **Page ID:** `{page_id}`\n- **Candidate:** {story.get('title')}\n- **Dedup Filtered:** `{blocked_counts}`"
-        )
-        return 0
-
-    out_dir = Path("out")
-    out_dir.mkdir(exist_ok=True)
-    script_path = out_dir / f"{CHANNEL_KEY}_v7_script.json"
-    script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
-
-    subprocess.run(
-        [
-            "python3", "scripts/tts_kokoro.py", "--download-models",
-            "--script", str(script_path),
-            "--voice", str(ch.get("kokoro_voice", "am_michael")),
-            "--speed", str(float(ch.get("kokoro_speed", 1.12))),
-            "--fixed-speed",
-            "--out-dir", str(out_dir),
-        ],
-        check=True,
-        timeout=300,
-    )
-    wav_path = out_dir / f"{CHANNEL_KEY}_narration.wav"
-    timings = json.loads((out_dir / f"{CHANNEL_KEY}_timings.json").read_text(encoding="utf-8"))
-    for sc, tm in zip(script["scenes"], timings["scenes"]):
-        sc["duration"] = tm["duration"]
-        if "speech_offset" in tm:
-            sc["speech_offset"] = tm["speech_offset"]
-        if "speech_duration" in tm:
-            sc["speech_duration"] = tm["speech_duration"]
-    script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
-
-    broll_base = out_dir / f"{CHANNEL_KEY}_broll.mp4"
-    for old_c in out_dir.glob(f"{CHANNEL_KEY}_broll_*.mp4"):
-        old_c.unlink(missing_ok=True)
-    subprocess.run(
-        [
-            "python3", "scripts/fetch_broll.py",
-            "--channel", CHANNEL_KEY,
-            "--headline", story["title"],
-            "--out", str(broll_base),
-            "--count", "6",
-        ],
-        check=False,
-        timeout=180,
-    )
-    clips = sorted(p for p in out_dir.glob(f"{CHANNEL_KEY}_broll_*.mp4") if p.stat().st_size > 180_000)
-
-    ep_code = f"SDV7_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
-    mp4_path = out_dir / f"{CHANNEL_KEY}_{ep_code}.mp4"
-    preview_path = out_dir / f"{CHANNEL_KEY}_{ep_code}_thumb.jpg"
-    render_cmd = [
-        "python3", "scripts/render_reel.py",
-        "--channel", CHANNEL_KEY,
-        "--script", str(script_path),
-        "--audio", str(wav_path),
-        "--out", str(mp4_path),
-        "--preview", str(preview_path),
-    ]
-    if clips:
-        render_cmd += ["--broll-list", ",".join(str(c) for c in clips)]
-    subprocess.run(render_cmd, check=True, timeout=300)
-
-    video_url = upload_mp4_to_release(mp4_path)
-    post_id = publish_reel_via_composio(session, comp_key, page_id, video_url, story["title"][:255], caption, mp4_path=mp4_path)
-    fb_thumb_ok = False
-    if preview_path.exists():
-        t_res = upload_fb_reel_thumbnail(session, comp_key, page_id, post_id, preview_path)
-        fb_thumb_ok = bool(t_res.get("ok"))
-
-    comment_paused = EXPECTED_ACCOUNT_GROUP in get_comment_paused_account_groups(ops_rules)
-    comment_id = ""
-    has_link = False
-    if not comment_paused:
-        link_prob = float(warmup.get("link_comment_prob", ch.get("link_comment_prob", 0.15)))
-        if random.random() < link_prob and check_url_http_200(article_url):
-            comment_id = post_first_comment_verified(session, comp_key, page_id, post_id, first_comment, required_substring="mwnwire.live")
-            has_link = bool(comment_id)
-
-    now_iso = utc_now_iso()
-    ep_rec = {
-        "episode": ep_code,
+    print("[SIGD QUEUE] No eligible _READY.txt episode in SignalDesk_Queue; skipping cleanly (100% Drive Queue).")
+    _emit_result({
+        "status": "idle_no_ready_episode",
+        "mode": "drive_queue",
         "channel": CHANNEL_KEY,
-        "account_group": EXPECTED_ACCOUNT_GROUP,
         "page_id": page_id,
-        "engine_standard": "v7_high_tempo_viral_investigative_shorts",
-        "source": "signal_desk_v7_auto",
-        "title": story["title"],
-        "story_url": story["url"],
-        "article_url": article_url,
-        "fb_published": True,
-        "fb_post_id": post_id,
-        "fb_video_url": video_url,
-        "fb_thumbnail_ok": fb_thumb_ok,
-        "fb_comment_id": comment_id or None,
-        "published_at": now_iso,
-        "fb_published_at": now_iso,
-    }
-    append_json_record(EPISODES_LOG_PATH, ep_rec)
-    upsert_posted_reel_record(
-        get_posted_log_path(EXPECTED_ACCOUNT_GROUP, Path("data")),
-        {
-            "channel": CHANNEL_KEY,
-            "page_id": page_id,
-            "post_id": post_id,
-            "account_group": EXPECTED_ACCOUNT_GROUP,
-            "video_url": video_url,
-            "story_url": story["url"],
-            "article_url": article_url,
-            "title": story["title"],
-            "category": story.get("category", ""),
-            "variant": script.get("variant", "v7_investigative"),
-            "first_comment_text": first_comment if has_link else "",
-            "comment_id": comment_id,
-            "has_link": has_link,
-            "posted_at": now_iso,
-            "source": "signal_desk_v7_auto",
-        },
-    )
-    cleanup_old_release_assets(max_age_hours=24)
-    _emit_result({"status": "published", "mode": "v7_investigative_engine", **ep_rec})
-    write_step_summary(f"### Signal Desk v7 Published\n- **Episode:** `{ep_code}`\n- **FB Post ID:** `{post_id}`\n- **Title:** {story['title']}")
+        "timestamp": utc_now_iso(),
+    })
+    write_step_summary("### Signal Desk (Idle)\n- Mode: 100% Drive Queue\n- Result: No eligible `_READY.txt` episode in `SignalDesk_Queue`; skipped cleanly.")
     return 0
 
 

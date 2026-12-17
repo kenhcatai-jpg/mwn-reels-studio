@@ -24,15 +24,6 @@ UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/craw
 COMP_URL = "https://connect.composio.dev/mcp"
 VN_TZ = timezone(timedelta(hours=7))
 
-EXTRA_DASHBOARD_PAGES = {
-    "sd": {
-        "name": "Stateside Dispatch",
-        "page_id": "1494306517102766",
-        "url": "https://www.facebook.com/profile.php?id=61597294921875",
-        "state_file": "data/sd_posted.json",
-    }
-}
-
 
 def mcp_exec(comp_key: str, tool_slug: str, arguments: dict):
     payload = json.dumps({
@@ -346,9 +337,6 @@ def main():
 
     paused_groups = get_paused_account_groups(today_iso=today_str)
     monitored_pages = dict(channels)
-    for ek, ev in EXTRA_DASHBOARD_PAGES.items():
-        if ek not in monitored_pages:
-            monitored_pages[ek] = ev
 
     pages_out = []
 

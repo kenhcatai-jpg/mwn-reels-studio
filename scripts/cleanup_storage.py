@@ -5,7 +5,7 @@ Storage & History Auto-Cleanup for mwn-reels-studio.
   or trims unbounded ID lists to max_items (default: 1000).
 - NEVER deletes records within the last 90 days.
 - Cleans local temporary files in out/ and tmp/ older than temp_max_age_days (default: 7 days).
-- Cleans old .mp4 assets (> release_max_age_days, default: 7 days) on GitHub Release `reels-media`
+- Cleans old .mp4 assets (> release_max_age_days, default: 7 days) on GitHub Releases (`reels-media`, `auto-reels-media`)
   when GH_TOKEN and `gh` CLI are available.
 """
 
@@ -23,6 +23,7 @@ from pathlib import Path
 
 DEFAULT_TS_KEYS = ("posted_at", "date", "at", "updated_at", "created_at", "posted_ts", "ts")
 RELEASE_TAG = "reels-media"
+RELEASE_TAGS = ("reels-media", "auto-reels-media")
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 
 
@@ -124,12 +125,12 @@ def prune_json_targets(root: Path, retention_days: int, max_items: int, dry_run:
         ("data/posted_reels_acc2.json", ("posted_at",)),
         ("data/posted_reels_acc3.json", ("posted_at",)),
         ("data/bsky_posted.json", ("posted_at",)),
+        ("data/bsky_outreach_log.json", ("posted_at",)),
         ("data/tg_posted.json", ("posted_at",)),
         ("data/ig_posted.json", ("posted_at",)),
-        ("data/pinterest_posted.json", ("posted_at", "created_at")),
         ("data/ig_source_queue.json", ("queued_at", "created_at", "posted_at")),
         ("data/folded_world_episodes.json", ("posted_at", "published_at", "updated_at", "created_at")),
-        ("data/fb_graphicnovel_episodes.json", ("posted_at", "published_at", "updated_at", "created_at")),
+        ("data/signal_desk_episodes.json", ("published_at", "fb_published_at", "posted_at")),
     ]
     for rel, keys in list_targets:
         p = root / rel
@@ -152,27 +153,7 @@ def prune_json_targets(root: Path, retention_days: int, max_items: int, dry_run:
             changed = _save_if_changed(rc_path, pruned, raw, dry_run)
             reports.append(f"data/replied_comments.json: {len(data)} -> {len(pruned)} (changed={changed})")
 
-    # 3. data/sd_posted.json (preserve all meta/learning/roadmap keys untouched)
-    sd_path = root / "data/sd_posted.json"
-    if sd_path.exists():
-        raw = sd_path.read_text(encoding="utf-8")
-        data = json.loads(raw)
-        if isinstance(data, dict):
-            posts_before = len(data.get("posts") or [])
-            ids_before = len(data.get("replied_comment_ids") or [])
-            if isinstance(data.get("posts"), list):
-                data["posts"] = prune_timestamped_records(
-                    data["posts"], ts_keys=("posted_at", "posted_ts"), retention_days=retention_days, max_items=max_items
-                )
-            if isinstance(data.get("replied_comment_ids"), list):
-                data["replied_comment_ids"] = prune_id_list(data["replied_comment_ids"], max_items=max_items)
-            changed = _save_if_changed(sd_path, data, raw, dry_run)
-            reports.append(
-                f"data/sd_posted.json: posts {posts_before}->{len(data.get('posts') or [])}, "
-                f"replied_ids {ids_before}->{len(data.get('replied_comment_ids') or [])} (changed={changed})"
-            )
-
-    # 4. data/web_health.json
+    # 3. data/web_health.json
     wh_path = root / "data/web_health.json"
     if wh_path.exists():
         raw = wh_path.read_text(encoding="utf-8")
@@ -365,37 +346,41 @@ def cleanup_temp_dirs(root: Path, temp_max_age_days: int, dry_run: bool) -> list
 
 def cleanup_release_assets(release_max_age_days: int, dry_run: bool) -> str:
     if not os.environ.get("GH_TOKEN") or not shutil.which("gh"):
-        return "release/reels-media: skipped (GH_TOKEN or gh CLI not available)"
-    try:
-        res = subprocess.run(
-            ["gh", "release", "view", RELEASE_TAG, "--repo", REPO_SLUG, "--json", "assets"],
-            capture_output=True, text=True, timeout=20,
-        )
-        if res.returncode != 0 or not res.stdout.strip():
-            return "release/reels-media: unable to list assets"
-        assets = json.loads(res.stdout).get("assets", [])
-        cutoff = time.time() - release_max_age_days * 86400.0
-        old_names: list[str] = []
-        for a in assets:
-            name = a.get("name", "")
-            created = a.get("createdAt", "")
-            if not name.endswith(".mp4") or not created:
+        return "release/reels-media+auto-reels-media: skipped (GH_TOKEN or gh CLI not available)"
+    cutoff = time.time() - release_max_age_days * 86400.0
+    summaries: list[str] = []
+    for tag in RELEASE_TAGS:
+        try:
+            res = subprocess.run(
+                ["gh", "release", "view", tag, "--repo", REPO_SLUG, "--json", "assets"],
+                capture_output=True, text=True, timeout=20,
+            )
+            if res.returncode != 0 or not res.stdout.strip():
+                summaries.append(f"{tag}: unable to list assets")
                 continue
-            try:
-                dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
-                if dt.timestamp() < cutoff:
-                    old_names.append(name)
-            except Exception:
-                continue
-        if not dry_run:
-            for name in old_names:
-                subprocess.run(
-                    ["gh", "release", "delete-asset", RELEASE_TAG, name, "--repo", REPO_SLUG, "--yes"],
-                    capture_output=True, text=True, timeout=15,
-                )
-        return f"release/reels-media: {len(assets)} total, {len(old_names)} older than {release_max_age_days}d"
-    except Exception as exc:
-        return f"release/reels-media: error ({exc})"
+            assets = json.loads(res.stdout).get("assets", [])
+            old_names: list[str] = []
+            for a in assets:
+                name = a.get("name", "")
+                created = a.get("createdAt", "")
+                if not name.endswith(".mp4") or not created:
+                    continue
+                try:
+                    dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
+                    if dt.timestamp() < cutoff:
+                        old_names.append(name)
+                except Exception:
+                    continue
+            if not dry_run:
+                for name in old_names:
+                    subprocess.run(
+                        ["gh", "release", "delete-asset", tag, name, "--repo", REPO_SLUG, "--yes"],
+                        capture_output=True, text=True, timeout=15,
+                    )
+            summaries.append(f"{tag}: {len(assets)} total, {len(old_names)} >{release_max_age_days}d")
+        except Exception as exc:
+            summaries.append(f"{tag}: error ({exc})")
+    return "releases: " + " | ".join(summaries)
 
 
 def main() -> None:

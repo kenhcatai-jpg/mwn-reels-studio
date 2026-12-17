@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Selective Human-Like Newsroom Auto-Reply Engine for MWN (All 5 Facebook Fanpages + Bluesky + Instagram @mwnwire).
-- Scans real reader comments directly on each Reel's video ID (post_id) across all 5 Fanpages
+Selective Human-Like Newsroom Auto-Reply Engine for MWN (3 Active Facebook Fanpages + Bluesky + Instagram @mwnwire).
+- Scans real reader comments directly on each Reel's video ID (post_id) across active Fanpages
   using each Page's own live Graph API token (with Composio fallback).
 - Sends TRUE nested replies directly under each reader's comment using each Page's own live Graph API token
   (fetched in memory from FACEBOOK_LIST_MANAGED_PAGES) so every reply appears under the exact Author Page.
@@ -39,7 +39,12 @@ except Exception as _ops_exc:
 
 OPS_RULES = load_ops_rules()
 REPLY_VOICE_DIRECTIVE = str((OPS_RULES.get("gemini_prompt_directives") or {}).get("reply_voice") or "").strip()
-FLAGSHIP_CHANNEL = str((OPS_RULES.get("brand_hygiene") or {}).get("flagship_channel") or "mwn").lower()
+FLAGSHIP_CHANNEL = str((OPS_RULES.get("brand_hygiene") or {}).get("flagship_channel") or "mwnd").lower()
+FLAGSHIP_CHANNELS = {FLAGSHIP_CHANNEL, "mwnd"} | {
+    str(c).strip().lower()
+    for c in ((OPS_RULES.get("brand_hygiene") or {}).get("flagship_channels") or [])
+    if str(c).strip()
+}
 SATELLITE_FORBIDDEN_TERMS = tuple(
     str(t).strip()
     for t in ((OPS_RULES.get("brand_hygiene") or {}).get("satellite_forbidden_terms") or [])
@@ -57,7 +62,7 @@ KEY_IDX = {m: 0 for m in GEMINI_MODELS}
 OWN_PAGE_IDS = (
     {str(v.get("page_id", "")) for v in json.loads(Path("channels.json").read_text(encoding="utf-8")).values() if v.get("page_id")}
     if Path("channels.json").exists()
-    else {"1531460410046280", "1489084377623417", "1460361837166267", "1494306517102766"}
+    else {"1655842717605731", "1509029975620907", "1590059920848200"}
 )
 MAX_REPLIES_PER_RUN = 6
 
@@ -230,7 +235,7 @@ def is_valid_human_reply(txt: str, channel_key: str = "", reply_style: str = "")
         return False
     if any(pat in low for pat in BANNED_AI_REPLY_PATTERNS):
         return False
-    if channel_key and channel_key.lower() != FLAGSHIP_CHANNEL:
+    if channel_key and channel_key.lower() not in FLAGSHIP_CHANNELS:
         for term in SATELLITE_FORBIDDEN_TERMS:
             if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", raw, re.IGNORECASE):
                 return False

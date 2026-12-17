@@ -12,16 +12,14 @@
   },
   "clusters": {
     "acc1": {
-      "status": "paused",
-      "paused_until": "2027-01-13",
-      "auto_reopen_date": "2027-01-14",
-      "sd_photo_paused_until": "2027-01-23",
-      "allowed_slots_vn": [0, 5, 8, 20],
-      "pause_reason": "Scheduled account cooldown (auto-reopen 2027-01-14 VN: d1-5 14..18/01 1/day random slots -> d6-10 19..23/01 2/day random slots -> d11+ 24/01 full)",
+      "status": "retired",
+      "retired_at": "2026-12-18",
       "composio_key_env": "COMPOSIO_API_KEY",
       "dedup_group": "cluster1",
       "posted_log_path": "data/posted_reels.json",
-      "channels": ["mwn", "atw", "msp", "sd"]
+      "channels": [],
+      "retired_channels": ["mwn", "atw", "msp", "sd"],
+      "auth_note": "Facebook pages mwn/atw/msp/sd permanently retired 2026-12-18 (auto-reopen removed). Keep COMPOSIO_API_KEY secret active for Google Drive (GDRIVE_COMPOSIO_API_KEY) and Instagram (@mwnwire)."
     },
     "acc2": {
       "status": "active",
@@ -47,7 +45,7 @@
       "slots_us_et": ["09:00", "13:45", "21:15"],
       "jitter_window_minutes": [0, 45],
       "gemini_build_slots_vn": ["19:00", "23:45", "07:15"],
-      "focus_note": "Active Cluster 3 flagship Signal Desk (sigd, page_id=1590059920848200) running 3x/day US Prime Slots (21:00, 01:45, 09:15 VN + 0-45m random jitter; Gemini builds 2h prior at 19:00, 23:45, 07:15 VN) with v7 High-Tempo Viral Investigative Shorts standard; legacy stock-template satellites ss/hg/pc/cc remain retired."
+      "focus_note": "Active Cluster 3 flagship Signal Desk (sigd, page_id=1590059920848200) running 3x/day US Prime Slots (21:00, 01:45, 09:15 VN + 0-45m random jitter; Gemini builds 2h prior at 19:00, 23:45, 07:15 VN) 100% via Drive Queue (SignalDesk_Queue; skips cleanly when empty, no B-roll fallback); legacy stock-template satellites ss/hg/pc/cc remain retired."
     },
     "instagram": {
       "status": "active",
@@ -59,11 +57,12 @@
     }
   },
   "brand_hygiene": {
-    "flagship_channel": "mwn",
+    "flagship_channel": "mwnd",
+    "flagship_channels": ["mwnd"],
     "satellite_forbidden_terms": ["MWN", "Meridian World News", "mwnwire", "BREAKING", "NEWS FLASH", "LIVE ALERT"],
     "allow_urls_in_reel_caption": false,
     "allow_elesurvivor_only_on_readiness": true,
-    "readiness_allowed_channels": ["mwn", "sd"]
+    "readiness_allowed_channels": ["mwnd"]
   },
   "seo_rules": {
     "internal_links_per_article": 2,
