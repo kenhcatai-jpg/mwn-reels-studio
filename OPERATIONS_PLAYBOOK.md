@@ -15,6 +15,7 @@
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
 - **Distribution Channels (Unified Flagship Architecture — Updated 2026-12-17)**:
   - **Active Facebook Flagships (`acc2` / `COMPOSIO_API_KEY_ACC2`)**: Exclusively **MWN Dispatch (`mwnd`)** (`1655842717605731`, dual-published 9:16 Shorts from `MWN_YouTube_Queue` via `youtube_queue_publisher.yml`) and **Folded World (`fw`)** (`1509029975620907`, handcrafted 2.5D papercraft explainers from `FoldedWorld_Queue` via `folded-world-queue.yml`).
+  - **Active Facebook Cluster 3 Flagship (`acc3` / `COMPOSIO_API_KEY_ACC3`)**: **Signal Desk (`sigd`)** (`1590059920848200`, connection `facebook_hummer-okee`, running v7 High-Tempo Viral Investigative Shorts daily at `09:40 VN / 21:40 ET` via `signal-desk-daily.yml` and cron-job `9104582`, deduped against `mwnd` and `fw`).
   - **Retired Satellite Fanpages**: Stock-template satellites `am` (Atlas Macro), `sr` (Stormline Ready), `ed` (Everyday Dollar), `ss` (Silicon Shift), `hg` (Home Grid Guide), `pc` (Plain Context), and `cc` (Clear Cents Daily) are permanently retired to prevent Meta cross-bans; `daily-reels-acc2.yml` and `daily-reels-acc3.yml` are disabled.
   - **Cluster 1 (`acc1`: `mwn, atw, msp, sd`)**: Paused until **`2027-01-13`**, auto-reopen **`2027-01-14` VN** (d1–5 `1/day` → d6–10 `2/day` → d11+ `4/day`).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts) and `@FoldedWorldv1` (9:16 papercraft Shorts, capped at 2/day until avg >300 views then 3/day).
@@ -29,6 +30,7 @@
 |---|---|---|---|---|---|---|---|
 | `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `MWN DISPATCH` | Page `1655842717605731` active flagship via `youtube_shorts_queue` (`MWN_YouTube_Queue` 9:16 Shorts dual-publish with `@mwnwire`, 3x/day via external cron `9037938`) |
 | `fw` | Folded World | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `FOLDED WORLD` | Page `1509029975620907` active flagship: handcrafted 2.5D papercraft 60s US politics, tech & economy explainers (`@FoldedWorldv1` + FB + IG) |
+| `sigd` | Signal Desk | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_michael` | `SIGNAL DESK` | Page `1590059920848200` (`facebook_hummer-okee`) active Cluster 3 flagship: v7 High-Tempo Viral Investigative Shorts (`09:40 VN / 21:40 ET` via cron `9104582`, deduped vs `mwnd`/`fw`) |
 | `mwn` | Meridian World News | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `bm_george` | `M \| W \| N` | Flagship U.S. & World newsroom (auto-reopen `2027-01-14`) |
 | `atw` | American Tech Wire | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `af_bella` | `GLOBAL BRIEF` | Tech, AI, energy & global industry impact (auto-reopen `2027-01-14`) |
 | `msp` | Main Street Pulse | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `af_heart` | `MSP` | Business, markets, economy, consumer finance (auto-reopen `2027-01-14`) |

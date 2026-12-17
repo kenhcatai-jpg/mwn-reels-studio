@@ -66,6 +66,7 @@ def helper(items: list[str]) -> list[str]:
         self._write_json(data_dir / "followup_c2_log.json", {"posted": [{"posted_c2_at": iso_now}]})
         self._write_json(data_dir / "posted_reels_acc2.json", [{"channel": "mwnd", "posted_at": iso_now}])
         self._write_json(data_dir / "folded_world_episodes.json", [{"published_at": iso_now}])
+        self._write_json(data_dir / "signal_desk_episodes.json", [{"published_at": iso_now}])
         self._write_json(data_dir / "ig_posted.json", [{"posted_at": iso_now}])
 
     def test_ops_summary_instagram_not_masked_by_acc1_pause(self):
@@ -184,11 +185,11 @@ def helper(items: list[str]) -> list[str]:
             self.assertNotIn(f"fb_{ck}", fgm.TRACKED_UTM_CHANNELS)
 
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc2", {}).get("channels"), ["mwnd", "fw"])
-        self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("channels"), [])
-        self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("status"), "retired")
+        self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("channels"), ["sigd"])
+        self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("status"), "active")
 
         for page in metrics_hist.get("pages", []):
-            self.assertIn(page.get("channel"), {"mwnd", "fw"})
+            self.assertIn(page.get("channel"), {"mwnd", "fw", "sigd"})
             self.assertNotIn(page.get("channel"), retired)
             self.assertNotIn(str(page.get("page_id")), set(retired.values()))
 
@@ -197,6 +198,7 @@ def helper(items: list[str]) -> list[str]:
         self.assertNotIn("fb_reels_acc3", pipe_keys)
         self.assertIn("mwn_dispatch", pipe_keys)
         self.assertIn("folded_world", pipe_keys)
+        self.assertIn("signal_desk", pipe_keys)
 
         now_utc = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
         posted_dt = (now_utc - timedelta(hours=7)).isoformat()
@@ -226,6 +228,101 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(res["skipped"].get("cc:disabled"), 1)
         self.assertEqual(res["skipped"].get("ss:disabled"), 1)
         self.assertEqual(res["skipped"].get("am:disabled"), 1)
+
+    def test_signal_desk_cross_channel_dedup_and_v7_script(self):
+        import signal_desk_publisher as sdp
+
+        now_utc = datetime(2026, 12, 18, 0, 0, tzinfo=timezone.utc)
+        recent = (now_utc - timedelta(hours=6)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            self._write_json(
+                data_dir / "youtube_episodes.json",
+                {
+                    "episodes": [
+                        {
+                            "episode": "SH009",
+                            "title": "Democrats Push AI Data Center Energy Tax as Bills Climb",
+                            "article_url": "https://mwnwire.live/articles/democrats-want-to-tax-ai-data-centers-as-utility-bills-climb-6c7753.html?utm_source=fb_mwnd",
+                            "published_at": recent,
+                        }
+                    ]
+                },
+            )
+            self._write_json(
+                data_dir / "folded_world_episodes.json",
+                [
+                    {
+                        "episode": "2026-12-17_FW_EP09_States_Sue_AI_Ultrahazardous",
+                        "fb_title": "Why States Are Suing AI Labs Over Ultrahazardous Claims",
+                        "article_url": "https://mwnwire.live/articles/states-sue-a-i-companies-over-ultrahazardous-activity-4c3813.html",
+                        "published_at": recent,
+                        "fb_published": True,
+                    }
+                ],
+            )
+            self._write_json(data_dir / "signal_desk_episodes.json", [])
+            dedup = sdp.build_cross_channel_dedup_index(data_dir, cross_cluster_hours=72.0, now_utc=now_utc)
+
+        blocked_url, r_url = sdp.is_topic_blocked_by_flagships(
+            "Different Title",
+            article_url="https://mwnwire.live/articles/democrats-want-to-tax-ai-data-centers-as-utility-bills-climb-6c7753.html?utm_source=fb_sigd",
+            dedup_index=dedup,
+        )
+        self.assertTrue(blocked_url)
+        self.assertEqual(r_url, "duplicate_url_mwnd_or_fw")
+
+        blocked_kw, r_kw = sdp.is_topic_blocked_by_flagships(
+            "States File Ultrahazardous Lawsuits Against AI Labs",
+            dedup_index=dedup,
+        )
+        self.assertTrue(blocked_kw)
+        self.assertIn("cross_channel_72h_topic_dup", r_kw)
+
+        ok_blocked, _ = sdp.is_topic_blocked_by_flagships(
+            "Federal Reserve Audits Regional Bank Commercial Loan Exposure",
+            story_url="https://mwnwire.live/articles/fed-commercial-loan-audit-999999.html",
+            dedup_index=dedup,
+        )
+        self.assertFalse(ok_blocked)
+
+        script = sdp.build_v7_investigative_script(
+            {"title": "Senate Probes Hidden Hospital Facility Fees — Report", "summary": "New filing shows $1.4B in surprise fees.", "source": "Senate Record"},
+            {"paragraphs": ["A new Senate filing reveals hidden hospital facility fees rose 38%."]},
+            {"default_kicker": "SIGNAL DESK"},
+        )
+        self.assertEqual(script["channel"], "sigd")
+        self.assertEqual(script["engine_standard"], "v7_high_tempo_viral_investigative_shorts")
+        self.assertGreaterEqual(len(script["scenes"]), 6)
+        blob = json.dumps(script)
+        self.assertNotIn("Meridian World News", blob)
+        self.assertNotIn("\u2014", blob)
+
+    def test_ops_summary_daily_schedule_includes_signal_desk(self):
+        now_utc = datetime(2026, 12, 18, 0, 0, tzinfo=timezone.utc)
+        recent_2h = (now_utc - timedelta(hours=2)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            self._seed_healthy_base(data_dir, now_utc)
+            self._write_json(
+                data_dir / "ops_rules.json",
+                {
+                    "clusters": {
+                        "acc1": {"status": "paused"},
+                        "acc2": {"status": "active", "channels": ["mwnd", "fw"]},
+                        "acc3": {"status": "active", "channels": ["sigd"], "connection_id": "facebook_hummer-okee"},
+                        "instagram": {"status": "active"},
+                    }
+                },
+            )
+            with patch.object(uwh, "fetch_telegram_member_count", return_value=12):
+                summary = uwh.build_ops_summary(data_dir, now_utc=now_utc)
+        sched = {row["channel"]: row for row in summary.get("daily_schedule", [])}
+        self.assertIn("sigd", sched)
+        self.assertEqual(sched["sigd"]["page_id"], "1590059920848200")
+        self.assertEqual(sched["sigd"]["cron_job_id"], "9104582")
+        self.assertEqual(sched["sigd"]["connection_id"], "facebook_hummer-okee")
+        self.assertTrue(sched["sigd"]["next_run_vn"])
 
 
 if __name__ == "__main__":

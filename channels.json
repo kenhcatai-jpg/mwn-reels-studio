@@ -324,5 +324,85 @@
       "start_date": "2026-12-13",
       "nolink_warmup_days": 0
     }
+  },
+  "sigd": {
+    "enabled": true,
+    "account_group": "acc3",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+    "composio_connection_id": "facebook_hummer-okee",
+    "dedup_group": "cluster3",
+    "pipeline_mode": "signal_desk_v7",
+    "engine_standard": "v7_high_tempo_viral_investigative_shorts",
+    "name": "Signal Desk",
+    "badge": "SIGNAL DESK",
+    "default_kicker": "SIGNAL DESK",
+    "page_id": "1590059920848200",
+    "page_id_verified": true,
+    "url": "https://www.facebook.com/1590059920848200",
+    "utm_source": "fb_sigd",
+    "utm_medium": "reels_comment",
+    "utm_campaign": "signal_desk",
+    "kokoro_voice": "am_michael",
+    "kokoro_speed": 1.12,
+    "preferred_categories": [
+      "US & Canada",
+      "Business",
+      "Innovation",
+      "Readiness"
+    ],
+    "writing_style": "High-tempo v7 viral investigative U.S. Shorts creator: opens in <=2.5s with a concrete dollar figure, official filing, or accountability contradiction, cuts all filler, alternates rapid 2-3s micro-beats, and never mentions MWN or Meridian World News.",
+    "niche_rule": "ONLY high-stakes U.S. investigative stories: corporate or government accountability, hidden consumer/utility/healthcare/tax costs, AI & Big Tech lawsuits/antitrust/energy strain, regulatory filings, or infrastructure failures impacting American households. STRICTLY REJECT sports, celebrity gossip, or graphic crime/war casualties.",
+    "cta_line": "Follow Signal Desk for daily 60-second investigative breakdowns",
+    "theme": {
+      "mode": "signal_investigative",
+      "bg": "#0B1120",
+      "card_bg": "#111827",
+      "card_text": "#F8FAFC",
+      "accent": "#EF4444",
+      "highlight": "#FACC15",
+      "sub_bg": "#070B14",
+      "sub_accent": "#38BDF8"
+    },
+    "launch_date": "2026-12-18",
+    "ramp_timezone": "Asia/Ho_Chi_Minh",
+    "allowed_slots_vn": [9],
+    "link_comment_prob": 0.15,
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 1,
+        "link_comment_prob": 0.15,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": false,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 2,
+        "link_comment_prob": 0.45,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": true,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 3,
+        "link_comment_prob": 0.8,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": true,
+        "stage": "full_d15_plus"
+      }
+    ]
   }
 }

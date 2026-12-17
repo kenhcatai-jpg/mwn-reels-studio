@@ -28,6 +28,7 @@ jobs:
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
           GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
         run: python3 scripts/update_web_health.py
       - name: Commit updated web_health.json & ga4_metrics.json
         if: always()
@@ -43,6 +44,7 @@ jobs:
           git add data/web_health.json
           if [ -f data/ga4_metrics.json ]; then git add data/ga4_metrics.json; fi
           if [ -f data/ops_summary.json ]; then git add data/ops_summary.json; fi
+          if [ -f data/daily_schedule.json ]; then git add data/daily_schedule.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "chore(web-health): 2h live traffic & SEO update $(date -u +'%Y-%m-%d %H:%M UTC')"
             for i in 1 2 3 4 5; do

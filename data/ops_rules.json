@@ -33,15 +33,17 @@
       "focus_note": "Focused exclusively on MWN Dispatch (mwnd) and Folded World (fw) flagships; stock-template satellites am/sr/ed retired 2026-12-17."
     },
     "acc3": {
-      "status": "retired",
-      "comments_paused": true,
-      "retired_at": "2026-12-17",
-      "retire_reason": "Stock-template satellite pages retired to focus exclusively on Folded World (fw) and MWN Dispatch (mwnd) flagships.",
+      "status": "active",
+      "comments_paused": false,
+      "activated_at": "2026-12-18",
       "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+      "connection_id": "facebook_hummer-okee",
       "dedup_group": "cluster3",
       "posted_log_path": "data/posted_reels_acc3.json",
-      "channels": [],
-      "retired_channels": ["ss", "hg", "pc", "cc"]
+      "episodes_log_path": "data/signal_desk_episodes.json",
+      "channels": ["sigd"],
+      "retired_channels": ["ss", "hg", "pc", "cc"],
+      "focus_note": "Active Cluster 3 flagship Signal Desk (sigd, page_id=1590059920848200) running v7 High-Tempo Viral Investigative Shorts standard; legacy stock-template satellites ss/hg/pc/cc remain retired."
     },
     "instagram": {
       "status": "active",

@@ -359,23 +359,27 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
 
     paused_groups: set[str] = set()
     comment_paused_groups: set[str] = set()
+    ops_data: dict = {}
     ops_path = data_dir / "ops_rules.json"
     if ops_path.exists():
         try:
-            ops_data = json.loads(ops_path.read_text(encoding="utf-8"))
-            if isinstance(ops_data, dict):
+            loaded_ops = json.loads(ops_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_ops, dict):
+                ops_data = loaded_ops
                 today_vn_iso = now_utc.astimezone(VN_TZ).strftime("%Y-%m-%d")
                 paused_groups = get_paused_account_groups(rules=ops_data, today_iso=today_vn_iso)
                 comment_paused_groups = get_comment_paused_account_groups(rules=ops_data, today_iso=today_vn_iso)
         except Exception:
             pass
 
-    fb_page_count = 2
+    fb_page_count = 3
+    ch_data: dict = {}
     ch_path = data_dir.parent / "channels.json"
     if ch_path.exists():
         try:
-            ch_data = json.loads(ch_path.read_text(encoding="utf-8"))
-            if isinstance(ch_data, dict):
+            loaded_ch = json.loads(ch_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_ch, dict):
+                ch_data = loaded_ch
                 fb_page_count = sum(
                     1
                     for v in ch_data.values()
@@ -386,13 +390,14 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         except Exception:
             pass
 
-    fb_metrics_label = f"FB {fb_page_count} Flagships (3x/d)" if fb_page_count <= 2 else f"FB {fb_page_count} Pages (3x/d)"
+    fb_metrics_label = f"FB {fb_page_count} Flagships (3x/d)" if fb_page_count <= 3 else f"FB {fb_page_count} Pages (3x/d)"
     specs = [
         ("web_health", "Web & SEO (2h)", "web_health.json", "dict", ("updated_at",), 4.0, 8.0, True),
         ("ga4_metrics", "GA4 Quality", "ga4_metrics.json", "dict", ("updated_at", "last_checked_at"), 12.0, 24.0, True),
         ("fb_metrics", fb_metrics_label, "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
         ("mwn_dispatch", "MWN Dispatch (FB)", "posted_reels_acc2.json", "list", ("posted_at",), 26.0, 48.0, True),
         ("folded_world", "Folded World (FB+YT)", "folded_world_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
+        ("signal_desk", "Signal Desk (FB Acc3)", "signal_desk_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
         ("youtube", "YouTube (@mwnwire + @FoldedWorldv1)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
         ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 56.0, 72.0, False),
         ("bluesky", "Bluesky (@mwnwire.live)", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
@@ -414,6 +419,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
     social_counts = {
         "mwnd_24h": 0, "mwnd_7d": 0,
         "folded_world_24h": 0, "folded_world_7d": 0,
+        "signal_desk_24h": 0, "signal_desk_7d": 0,
         "bsky_24h": 0, "bsky_7d": 0,
         "instagram_24h": 0, "instagram_7d": 0,
         "telegram_members": tg_members, "telegram_24h": 0, "telegram_7d": 0,
@@ -483,6 +489,12 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                     social_counts["folded_world_24h"] = c24
                     social_counts["folded_world_7d"] = c7
                     detail = f"{c24} tập/24h · {c7} tập/7d"
+                elif key == "signal_desk":
+                    social_counts["signal_desk_24h"] = c24
+                    social_counts["signal_desk_7d"] = c7
+                    detail = f"{c24} tập/24h · {c7} tập/7d"
+                    if not items:
+                        detail = "Sẵn sàng · 0 tập (lịch 09:40 VN)"
                 elif key == "bluesky":
                     social_counts["bsky_24h"] = c24
                     social_counts["bsky_7d"] = c7
@@ -523,7 +535,11 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
             st = "paused"
         elif key in ("mwn_dispatch", "folded_world") and "acc2" in paused_groups and age_h > ok_h:
             st = "paused"
-        elif key == "followup_c2" and {"acc1", "acc2"}.issubset(comment_paused_groups) and age_h > ok_h:
+        elif key == "signal_desk" and "acc3" in paused_groups and age_h > ok_h:
+            st = "paused"
+        elif key == "signal_desk" and social_counts["signal_desk_7d"] == 0 and age_h <= ok_h:
+            st = "ok"
+        elif key == "followup_c2" and {"acc1", "acc2", "acc3"}.issubset(comment_paused_groups) and age_h > ok_h:
             st = "paused"
         elif age_h <= ok_h:
             st = "ok"
@@ -555,6 +571,15 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
     else:
         overall = "ok"
 
+    daily_schedule = build_daily_schedule_summary(
+        now_utc=now_utc,
+        ops_data=ops_data,
+        channels_data=ch_data,
+        pipelines=pipelines,
+        social_counts=social_counts,
+        paused_groups=paused_groups,
+    )
+
     return {
         "updated_at": now_vn.isoformat(timespec="seconds"),
         "overall_status": overall,
@@ -562,7 +587,180 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         "social_counts": social_counts,
         "telegram": telegram_summary,
         "pipelines": pipelines,
+        "daily_schedule": daily_schedule,
     }
+
+
+def _next_slot_vn(now_utc: datetime, slots_vn: list[str]) -> tuple[str, str]:
+    now_vn = now_utc.astimezone(VN_TZ)
+    candidates: list[datetime] = []
+    for slot in slots_vn:
+        try:
+            hh_s, mm_s = slot.split(":", 1)
+            hh, mm = int(hh_s), int(mm_s)
+        except Exception:
+            continue
+        for day_off in (0, 1):
+            d = (now_vn + timedelta(days=day_off)).replace(hour=hh, minute=mm, second=0, microsecond=0)
+            if d > now_vn:
+                candidates.append(d)
+                break
+    if not candidates:
+        return "", ""
+    nxt = min(candidates)
+    return nxt.isoformat(timespec="seconds"), nxt.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
+def build_daily_schedule_summary(
+    *,
+    now_utc: datetime,
+    ops_data: dict,
+    channels_data: dict,
+    pipelines: list[dict],
+    social_counts: dict,
+    paused_groups: set[str],
+    live_cluster_health: dict | None = None,
+) -> list[dict]:
+    """Build unified daily cron schedule & cluster health rows for the Daily Schedule Dashboard."""
+    by_pipe = {p.get("key"): p for p in pipelines if isinstance(p, dict)}
+    clusters = ops_data.get("clusters") if isinstance(ops_data.get("clusters"), dict) else {}
+    live_map = live_cluster_health if isinstance(live_cluster_health, dict) else {}
+
+    sigd_cfg = channels_data.get("sigd") if isinstance(channels_data.get("sigd"), dict) else {}
+    mwnd_cfg = channels_data.get("mwnd") if isinstance(channels_data.get("mwnd"), dict) else {}
+    fw_cfg = channels_data.get("fw") if isinstance(channels_data.get("fw"), dict) else {}
+
+    acc2_meta = clusters.get("acc2") if isinstance(clusters.get("acc2"), dict) else {}
+    acc3_meta = clusters.get("acc3") if isinstance(clusters.get("acc3"), dict) else {}
+    ig_meta = clusters.get("instagram") if isinstance(clusters.get("instagram"), dict) else {}
+
+    acc3_live = live_map.get("acc3") if isinstance(live_map.get("acc3"), dict) else {}
+
+    specs = [
+        {
+            "key": "mwn_dispatch",
+            "channel": "mwnd",
+            "name": mwnd_cfg.get("name") or "MWN Dispatch",
+            "platform": "FB Reels + YT Shorts",
+            "cluster": "acc2",
+            "composio_key_env": "COMPOSIO_API_KEY_ACC2",
+            "connection_id": str(acc2_meta.get("connection_id") or "acc2_oauth"),
+            "page_id": str(mwnd_cfg.get("page_id") or "1655842717605731"),
+            "engine_standard": "MWN_YouTube_Queue (9:16)",
+            "cron_job_id": "9037938",
+            "workflow": "youtube_queue_publisher.yml",
+            "slots_vn": ["03:00", "08:00", "22:00"],
+            "schedule_label_vn": "03:00, 08:00, 22:00 VN (3x/ngày)",
+            "schedule_label_us": "15:00, 20:00, 10:00 ET",
+            "posts_24h": social_counts.get("mwnd_24h", 0),
+            "posts_7d": social_counts.get("mwnd_7d", 0),
+            "cluster_status": "paused" if "acc2" in paused_groups else str(acc2_meta.get("status") or "active"),
+            "token_health": "ok" if "acc2" not in paused_groups else "paused",
+        },
+        {
+            "key": "folded_world",
+            "channel": "fw",
+            "name": fw_cfg.get("name") or "Folded World",
+            "platform": "FB Reels + YT @FoldedWorldv1",
+            "cluster": "acc2",
+            "composio_key_env": "COMPOSIO_API_KEY_ACC2",
+            "connection_id": str(acc2_meta.get("connection_id") or "acc2_oauth"),
+            "page_id": str(fw_cfg.get("page_id") or "1509029975620907"),
+            "engine_standard": "2.5D Papercraft Queue",
+            "cron_job_id": "9073077 / 9073078",
+            "workflow": "folded-world-queue.yml",
+            "slots_vn": ["00:30", "06:30", "20:00"],
+            "schedule_label_vn": "00:30, 06:30, 20:00 VN (3x/ngày)",
+            "schedule_label_us": "12:30, 18:30, 08:00 ET",
+            "posts_24h": social_counts.get("folded_world_24h", 0),
+            "posts_7d": social_counts.get("folded_world_7d", 0),
+            "cluster_status": "paused" if "acc2" in paused_groups else str(acc2_meta.get("status") or "active"),
+            "token_health": "ok" if "acc2" not in paused_groups else "paused",
+        },
+        {
+            "key": "signal_desk",
+            "channel": "sigd",
+            "name": sigd_cfg.get("name") or "Signal Desk",
+            "platform": "FB Reels (Cluster 3)",
+            "cluster": "acc3",
+            "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+            "connection_id": str(
+                acc3_live.get("connection_id")
+                or sigd_cfg.get("composio_connection_id")
+                or acc3_meta.get("connection_id")
+                or "facebook_hummer-okee"
+            ),
+            "page_id": str(sigd_cfg.get("page_id") or "1590059920848200"),
+            "engine_standard": "v7 High-Tempo Investigative Shorts",
+            "cron_job_id": "9104582",
+            "workflow": "signal-desk-daily.yml",
+            "slots_vn": ["09:40"],
+            "schedule_label_vn": "09:40 VN (1x/ngày)",
+            "schedule_label_us": "21:40 ET / 18:40 PT",
+            "posts_24h": social_counts.get("signal_desk_24h", 0),
+            "posts_7d": social_counts.get("signal_desk_7d", 0),
+            "cluster_status": "paused" if "acc3" in paused_groups else str(acc3_meta.get("status") or "active"),
+            "token_health": (
+                "ok"
+                if acc3_live.get("token_health_ok") is True
+                else ("error" if acc3_live.get("token_health_ok") is False else ("paused" if "acc3" in paused_groups else "active"))
+            ),
+        },
+        {
+            "key": "instagram",
+            "channel": "instagram",
+            "name": "Instagram (@mwnwire)",
+            "platform": "IG Reels",
+            "cluster": "instagram",
+            "composio_key_env": "COMPOSIO_API_KEY",
+            "connection_id": "ig_independent_oauth",
+            "page_id": str(ig_meta.get("username") or "mwnwire"),
+            "engine_standard": "Synced FW/MWND Reels",
+            "cron_job_id": "9045388",
+            "workflow": "instagram-2x-daily.yml",
+            "slots_vn": ["01:30", "07:30", "21:30"],
+            "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
+            "schedule_label_us": "13:30, 19:30, 09:30 ET",
+            "posts_24h": social_counts.get("instagram_24h", 0),
+            "posts_7d": social_counts.get("instagram_7d", 0),
+            "cluster_status": "paused" if "instagram" in paused_groups else str(ig_meta.get("status") or "active"),
+            "token_health": "ok" if "instagram" not in paused_groups else "paused",
+        },
+        {
+            "key": "bluesky",
+            "channel": "bsky",
+            "name": "Bluesky (@mwnwire.live)",
+            "platform": "AT Protocol Link Cards",
+            "cluster": "bluesky",
+            "composio_key_env": "BSKY_APP_PASSWORD",
+            "connection_id": "bsky.social",
+            "page_id": "mwnwire.live",
+            "engine_standard": "6x Daily Link Cards",
+            "cron_job_id": "9017643",
+            "workflow": "bluesky-6x-daily.yml",
+            "slots_vn": ["01:30", "04:30", "07:30", "10:30", "19:30", "22:30"],
+            "schedule_label_vn": "01:30..22:30 VN (6x/ngày)",
+            "schedule_label_us": "6x US cycle",
+            "posts_24h": social_counts.get("bsky_24h", 0),
+            "posts_7d": social_counts.get("bsky_7d", 0),
+            "cluster_status": "active",
+            "token_health": "ok",
+        },
+    ]
+
+    rows: list[dict] = []
+    for sp in specs:
+        pipe = by_pipe.get(sp["key"], {})
+        next_vn, next_utc = _next_slot_vn(now_utc, sp["slots_vn"])
+        rows.append({
+            **sp,
+            "next_run_vn": next_vn,
+            "next_run_utc": next_utc,
+            "last_run_at": pipe.get("updated_at"),
+            "last_run_status": pipe.get("status", "unknown"),
+            "last_run_detail": pipe.get("detail", ""),
+        })
+    return rows
 
 
 def main():
@@ -702,10 +900,48 @@ def main():
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[WEB] Saved {out_path}: HTTP {health['status_code']} ({health['ttfb_ms']}ms), SEO={health['seo_score']}%, Articles={health['published_articles']}, Connected={payload['analytics_connected']}")
 
+    live_cluster_health: dict = {}
+    acc3_key = os.environ.get("COMPOSIO_API_KEY_ACC3", "").strip()
+    if acc3_key:
+        try:
+            from composio_auth import inspect_composio_cluster
+            insp = inspect_composio_cluster(acc3_key, target_name="Signal Desk")
+            accts = (insp.get("connections") or [{}])[0].get("accounts") or []
+            tmatch = insp.get("target_match") or {}
+            live_cluster_health["acc3"] = {
+                "checked_at": now_vn.isoformat(timespec="seconds"),
+                "connection_id": str((accts[0] if accts else {}).get("connection_id") or "facebook_hummer-okee"),
+                "connection_status": str((accts[0] if accts else {}).get("status") or ""),
+                "page_id": str(tmatch.get("id") or "1590059920848200"),
+                "token_health_ok": tmatch.get("token_health_ok"),
+            }
+            print(f"[CLUSTER3] Live health checked: page_id={live_cluster_health['acc3']['page_id']} token_ok={live_cluster_health['acc3']['token_health_ok']}")
+        except Exception as exc:
+            print(f"[CLUSTER3 WARN] Live health check skipped: {exc}")
+
     ops_path = Path("data/ops_summary.json")
     ops_payload = build_ops_summary(Path("data"))
+    if live_cluster_health and isinstance(ops_payload.get("daily_schedule"), list):
+        acc3_live = live_cluster_health.get("acc3") or {}
+        for row in ops_payload["daily_schedule"]:
+            if isinstance(row, dict) and row.get("cluster") == "acc3":
+                if acc3_live.get("connection_id"):
+                    row["connection_id"] = acc3_live["connection_id"]
+                if acc3_live.get("token_health_ok") is True:
+                    row["token_health"] = "ok"
+                elif acc3_live.get("token_health_ok") is False:
+                    row["token_health"] = "error"
+                row["live_health_checked_at"] = acc3_live.get("checked_at")
     ops_path.write_text(json.dumps(ops_payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[OPS] Saved {ops_path}: overall={ops_payload['overall_status']} | pipelines={len(ops_payload['pipelines'])}")
+    sched_path = Path("data/daily_schedule.json")
+    sched_payload = {
+        "updated_at": ops_payload["updated_at"],
+        "overall_status": ops_payload["overall_status"],
+        "clusters_health": live_cluster_health,
+        "schedules": ops_payload.get("daily_schedule", []),
+    }
+    sched_path.write_text(json.dumps(sched_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[OPS] Saved {ops_path} & {sched_path}: overall={ops_payload['overall_status']} | pipelines={len(ops_payload['pipelines'])}")
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ TRACKED_UTM_CHANNELS = (
     "fb_sd",
     "fb_mwnd",
     "fb_fw",
+    "fb_sigd",
     "bsky",
     "telegram",
     "instagram",
@@ -125,6 +126,8 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         return "fb_mwnd"
     if "foldedworld" in s or "folded_world" in s or "folded world" in s or ("facebook" in s and "folded" in m):
         return "fb_fw"
+    if "signaldesk" in s or "signal_desk" in s or "signal desk" in s or ("facebook" in s and "sigd" in m):
+        return "fb_sigd"
     if "youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts"):
         return "youtube"
     return None

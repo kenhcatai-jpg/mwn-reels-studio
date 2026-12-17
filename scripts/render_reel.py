@@ -1400,6 +1400,10 @@ CHANNEL_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
         ("sd_cinema_03.mp3", ("tension_weather", "breaking_news")),
         ("sd_ambient_02.mp3", ("general_briefing", "tech_economy", "investigative")),
     ),
+    "sigd": (
+        ("investigative.mp3", ("investigative", "tech_economy", "general_briefing")),
+        ("breaking_news_alt.mp3", ("breaking_news", "tension_weather")),
+    ),
 }
 
 
@@ -1623,7 +1627,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "sigd"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)
