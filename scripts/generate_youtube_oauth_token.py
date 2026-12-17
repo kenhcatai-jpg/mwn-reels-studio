@@ -199,6 +199,7 @@ def update_github_actions_secret(
 
 
 def main() -> int:
+    os.environ.setdefault("OAUTHLIB_RELAX_TOKEN_SCOPE", "1")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)
 
