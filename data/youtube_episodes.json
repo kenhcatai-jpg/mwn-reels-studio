@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T11:44:05.554821+00:00",
+  "updated_at": "2026-12-17T15:25:32.791699+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -282,6 +282,39 @@
       "fb_comment_has_link": true,
       "article_url": "https://mwnwire.live/articles/judge-dismisses-medicare-fraud-lawsuit-against-unitedhealth-8d2977.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
       "fb_comment_id": "29532837646397300_2029878121718400"
+    },
+    {
+      "video_id": "Uto5FlsSTTc",
+      "yt_published": true,
+      "episode": "SH009",
+      "episode_folder_id": "1D9Xo-uUdElzrl2kl76DNcgeO4x-rFNMk",
+      "format": "9:16",
+      "parent_episode": "EP004",
+      "related_video_id": "o504dvFyIL8",
+      "published_at": "2026-12-17T15:19:42.363248+00:00",
+      "uploaded_at": "2026-12-17T15:19:42.363248+00:00",
+      "title": "Democrats Push AI Data Center Energy Tax as Bills Climb",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh009",
+      "duration_seconds": 28.005,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/Uto5FlsSTTc",
+      "first_comment_id": null,
+      "sha256": "2fc66601b5350436cb09339640ddf49c96209c448d38abe1bb36b6ae34d8dc1e",
+      "bytes": 48088583,
+      "yt_thumbnail_ok": true,
+      "fb_published": true,
+      "fb_post_id": "1718177306644532",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH009_20261217.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
+      "fb_comment_id": "1718177306644532_1654501945667383",
+      "ig_synced": true
     }
   ]
 }
