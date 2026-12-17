@@ -97,14 +97,14 @@ def _post_mcp(comp_key: str, tool_name: str, arguments: dict) -> dict:
         return {}
 
 
-def resolve_managed_pages(comp_key: str) -> list[dict]:
+def resolve_managed_pages(comp_key: str, fields: str = "id,name,link,category") -> list[dict]:
     """Fetch all managed Facebook Pages (with cursor pagination) for a given Composio key."""
     if not comp_key:
         return []
     pages: list[dict] = []
     after: str | None = None
     for _ in range(10):
-        args: dict = {"fields": "id,name,link", "limit": 100}
+        args: dict = {"fields": fields, "limit": 100}
         if after:
             args["after"] = after
         res = _post_mcp(
@@ -182,11 +182,128 @@ def resolve_live_page_id(comp_key: str, ch_cfg: dict | None, cache: dict | None 
     return resolved
 
 
+def inspect_composio_cluster(comp_key: str, target_name: str = "") -> dict:
+    """Read-only inspection of Composio Facebook connection health and managed pages (never requests or logs tokens)."""
+    if not comp_key:
+        return {"ok": False, "error": "missing_composio_key", "connections": [], "pages": [], "target_match": None}
+
+    connections: list[dict] = []
+    try:
+        search_res = _post_mcp(
+            comp_key,
+            "COMPOSIO_SEARCH_TOOLS",
+            {"queries": [{"use_case": "list facebook pages managed by user"}]},
+        )
+        txt = search_res.get("result", {}).get("content", [{}])[0].get("text", "{}")
+        parsed = json.loads(txt) if isinstance(txt, str) else txt
+        statuses = (parsed.get("data") or {}).get("toolkit_connection_statuses") or []
+        for st in statuses:
+            if not isinstance(st, dict):
+                continue
+            accts = []
+            for a in st.get("accounts") or []:
+                if not isinstance(a, dict):
+                    continue
+                ui = a.get("user_info") if isinstance(a.get("user_info"), dict) else {}
+                accts.append({
+                    "connection_id": str(a.get("id") or ""),
+                    "status": str(a.get("status") or ""),
+                    "created_at": str(a.get("created_at") or ""),
+                    "is_default": bool(a.get("is_default", False)),
+                    "account_type": str(a.get("account_type") or ""),
+                    "user_name": str(ui.get("name") or ""),
+                    "user_id": str(ui.get("id") or ""),
+                })
+            connections.append({
+                "toolkit": str(st.get("toolkit") or ""),
+                "has_active_connection": bool(st.get("has_active_connection", False)),
+                "status_message": str(st.get("status_message") or ""),
+                "accounts": accts,
+            })
+    except Exception as exc:
+        connections.append({"toolkit": "facebook", "error": f"{type(exc).__name__}: {exc}"})
+
+    pages = resolve_managed_pages(comp_key)
+    safe_pages = [
+        {
+            "id": str(p.get("id") or ""),
+            "name": str(p.get("name") or ""),
+            "category": str(p.get("category") or ""),
+            "link": str(p.get("link") or ""),
+        }
+        for p in pages
+        if isinstance(p, dict) and p.get("id")
+    ]
+
+    target_norm = target_name.strip().lower()
+    target_match = None
+    if target_norm:
+        for p in safe_pages:
+            if p["name"].strip().lower() == target_norm:
+                target_match = dict(p)
+                break
+        if target_match is None:
+            for p in safe_pages:
+                if target_norm in p["name"].strip().lower():
+                    target_match = dict(p)
+                    break
+
+    if target_match and target_match.get("id"):
+        try:
+            det_res = _post_mcp(
+                comp_key,
+                "COMPOSIO_MULTI_EXECUTE_TOOL",
+                {
+                    "tools": [{
+                        "tool_slug": "FACEBOOK_GET_PAGE_DETAILS",
+                        "arguments": {
+                            "page_id": target_match["id"],
+                            "fields": "id,name,category,fan_count,followers_count,is_published,verification_status,link",
+                        },
+                    }]
+                },
+            )
+            txt = det_res.get("result", {}).get("content", [{}])[0].get("text", "{}")
+            parsed = json.loads(txt) if isinstance(txt, str) else txt
+            r0 = ((parsed.get("data") or {}).get("results") or [{}])[0]
+            resp = r0.get("response") or {}
+            ddata = resp.get("data") if isinstance(resp.get("data"), dict) else {}
+            target_match["token_health_ok"] = bool(resp.get("successful") and ddata.get("id"))
+            target_match["is_published"] = ddata.get("is_published")
+            target_match["fan_count"] = ddata.get("fan_count")
+            target_match["followers_count"] = ddata.get("followers_count")
+            target_match["verification_status"] = ddata.get("verification_status")
+            if resp.get("error"):
+                target_match["detail_error"] = str(resp.get("error"))[:240]
+        except Exception as exc:
+            target_match["token_health_ok"] = False
+            target_match["detail_error"] = f"{type(exc).__name__}: {exc}"
+
+    return {
+        "ok": True,
+        "connections": connections,
+        "pages_count": len(safe_pages),
+        "pages": safe_pages,
+        "target_name": target_name,
+        "target_match": target_match,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description="Composio multi-account helper")
     ap.add_argument("--list-pages", action="store_true", help="List managed Facebook Pages for --env")
+    ap.add_argument("--inspect", action="store_true", help="Inspect Composio connection status and managed pages (JSON)")
+    ap.add_argument("--target-name", default="", help="Optional Fanpage name to verify token health in --inspect")
     ap.add_argument("--env", default="COMPOSIO_API_KEY_ACC2", help="Env var name holding Composio API key")
     args = ap.parse_args()
+
+    if args.inspect:
+        comp_key = os.environ.get(args.env, "").strip()
+        if not comp_key:
+            raise SystemExit(f"Environment variable {args.env} is empty or unset.")
+        report = inspect_composio_cluster(comp_key, target_name=args.target_name)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return
 
     if args.list_pages:
         comp_key = os.environ.get(args.env, "").strip()

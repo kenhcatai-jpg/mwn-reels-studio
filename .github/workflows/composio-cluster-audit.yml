@@ -1,0 +1,47 @@
+name: Composio Cluster Audit (Read-Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      cluster:
+        description: "Cluster to audit (acc3, acc2, acc1)"
+        type: choice
+        default: "acc3"
+        options:
+          - acc3
+          - acc2
+          - acc1
+        required: false
+      target_name:
+        description: "Target Facebook Page name to verify token health"
+        type: string
+        default: "Signal Desk"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Inspect Composio Cluster (read-only, zero tokens logged)
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
+          COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
+          TARGET_CLUSTER: ${{ inputs.cluster || 'acc3' }}
+          TARGET_NAME: ${{ inputs.target_name || 'Signal Desk' }}
+        run: |
+          ENV_NAME="COMPOSIO_API_KEY_ACC3"
+          if [ "$TARGET_CLUSTER" = "acc2" ]; then
+            ENV_NAME="COMPOSIO_API_KEY_ACC2"
+          elif [ "$TARGET_CLUSTER" = "acc1" ]; then
+            ENV_NAME="COMPOSIO_API_KEY"
+          fi
+          python3 scripts/composio_auth.py --inspect --env "$ENV_NAME" --target-name "$TARGET_NAME"
