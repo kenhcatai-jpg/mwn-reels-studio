@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T22:14:25.553893+00:00",
+  "updated_at": "2026-12-17T01:07:33.235894+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -249,6 +249,32 @@
       "sha256": "464be70098adcbc06c0fac134b9abd4db64ca1a981c259782b701a01546776b5",
       "bytes": 138323032,
       "yt_thumbnail_ok": true
+    },
+    {
+      "video_id": "scrCDdXe5-Y",
+      "yt_published": true,
+      "episode": "SH008",
+      "episode_folder_id": "1y0wIVQhYa9l3hSKIhy3Tcox4NO12kLOE",
+      "format": "9:16",
+      "parent_episode": "EP003",
+      "related_video_id": "ABExmUDky3w",
+      "published_at": "2026-12-17T01:06:08.032005+00:00",
+      "uploaded_at": "2026-12-17T01:06:08.032005+00:00",
+      "title": "Judge Tosses Billions in UnitedHealth Medicare Fraud Suit",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh008",
+      "duration_seconds": 24.552,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/scrCDdXe5-Y",
+      "first_comment_id": null,
+      "sha256": "20226c48d4e5c5ec841d61eb84ac4328c423a2ecfc88cfe62240f2fc464fefad",
+      "bytes": 41808706,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
     }
   ]
 }
