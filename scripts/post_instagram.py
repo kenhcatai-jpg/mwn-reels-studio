@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Automated Instagram Reels Publisher (@mwnwire) via Composio MCP for MWN.
-Selects top-quality rendered 9:16 Reels strictly from the mwn (Meridian World News) channel hosted on
-GitHub Release (reels-media), applies natural random jitter (1-12 min),
-deduplicates via data/ig_posted.json, and handles IG API rate limits safely.
+Publishes synced 9:16 Reels from data/folded_world_episodes.json and data/ig_source_queue.json
+(MWN Dispatch YouTube/Drive queue), applies natural random jitter, deduplicates via
+data/ig_posted.json, and handles IG API rate limits safely.
 """
 import argparse
 import hashlib
@@ -24,7 +24,6 @@ IG_MAX_PER_DAY = 3
 IG_MAX_COVER_BYTES = 8 * 1024 * 1024
 TARGET_IG_USERNAME = "mwnwire"
 TARGET_IG_USER_ID = "29548820724745424"
-ALLOWED_CHANNELS = ("mwn",)
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
 IG_SOURCE_QUEUE_PATH = Path("data/ig_source_queue.json")
@@ -37,7 +36,6 @@ CTA_LINE = "Full report & live U.S. alerts -> Link in bio (mwnwire.live)"
 
 IG_CAPTION_STYLES = ("question_hook", "stat_shock", "debate_split")
 
-ASSET_RE = re.compile(r"^(mwn)_(\d+)\.mp4$", re.IGNORECASE)
 URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 RAW_FW_SLUG_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_FW_", re.IGNORECASE)
 RAW_FW_SLUG_INLINE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}_FW_[A-Za-z0-9_.-]*\b", re.IGNORECASE)
@@ -255,30 +253,6 @@ def check_url_reachable(url: str) -> bool:
                 continue
             return False
     return False
-
-
-def match_reel_record(asset: dict, channel: str, epoch_s: int, posted_reels: list[dict]) -> dict | None:
-    dl_url = asset.get("browser_download_url") or ""
-    for rec in reversed(posted_reels):
-        if (rec.get("channel") or "").lower() != channel:
-            continue
-        if rec.get("video_url") and rec["video_url"] == dl_url:
-            return rec
-
-    asset_dt = parse_iso_utc(asset.get("updated_at")) or datetime.fromtimestamp(epoch_s, tz=timezone.utc)
-    best_rec = None
-    best_diff = 1200.0  # 20 minutes window
-    for rec in reversed(posted_reels):
-        if (rec.get("channel") or "").lower() != channel:
-            continue
-        rdt = parse_iso_utc(rec.get("posted_at"))
-        if not rdt:
-            continue
-        diff = abs((rdt - asset_dt).total_seconds())
-        if diff < best_diff:
-            best_diff = diff
-            best_rec = rec
-    return best_rec
 
 
 def select_ig_hashtags(candidate: dict) -> list[str]:
@@ -915,14 +889,6 @@ def main():
     ig_posted_path = Path("data/ig_posted.json")
     ig_posted = json.loads(ig_posted_path.read_text(encoding="utf-8-sig")) if ig_posted_path.exists() else []
     posted_reels: list[dict] = []
-    for rel_path in (Path("data/posted_reels.json"), Path("data/posted_reels_acc2.json")):
-        if rel_path.exists():
-            try:
-                loaded = json.loads(rel_path.read_text(encoding="utf-8-sig"))
-                if isinstance(loaded, list):
-                    posted_reels.extend(x for x in loaded if isinstance(x, dict))
-            except Exception as exc:
-                print(f"[IG WARN] Could not load {rel_path}: {exc}")
 
     ig_source_queue: list[dict] = []
     if IG_SOURCE_QUEUE_PATH.exists():

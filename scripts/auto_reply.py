@@ -425,10 +425,7 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
         return 0
     channels = json.loads(channels_path.read_text(encoding="utf-8"))
 
-    include_paused = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
     paused_groups = get_comment_paused_account_groups()
-    if include_paused:
-        paused_groups.discard("acc1")
     if paused_groups:
         print(f"[AUTO-REPLY] Skipping paused clusters: {sorted(paused_groups)}")
 
@@ -444,8 +441,6 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
         k = resolve_composio_key(ch_cfg)
         if k and k not in unique_keys:
             unique_keys.append(k)
-    if comp_key and "acc1" not in paused_groups and comp_key not in unique_keys:
-        unique_keys.insert(0, comp_key)
     for use_key in unique_keys:
         try:
             after_cursor = None

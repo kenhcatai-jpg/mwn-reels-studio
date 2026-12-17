@@ -63,6 +63,7 @@ jobs:
               git add data/web_health.json
               if [ -f data/ga4_metrics.json ]; then git add data/ga4_metrics.json; fi
               if [ -f data/ops_summary.json ]; then git add data/ops_summary.json; fi
+              if [ -f data/daily_schedule.json ]; then git add data/daily_schedule.json; fi
               if git diff --cached --quiet; then
                 break
               fi

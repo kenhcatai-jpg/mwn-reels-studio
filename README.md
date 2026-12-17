@@ -1,15 +1,19 @@
-# MWN Multi-Channel Automated News Reels Studio (1080×1920 + Kokoro-ONNX)
+# MWN Multi-Channel Drive-Queue & Social Automation Studio
 
-Automatically transforms stories from `https://mwnwire.live/` into **distinct English 9:16 vertical news & explainer Reels** across active Facebook Fanpages, YouTube (`@mwnwire`, `@FoldedWorldv1`), Bluesky (`@mwnwire.live`), and Telegram (`@mwnwire`). See [`OPERATIONS_PLAYBOOK.md`](OPERATIONS_PLAYBOOK.md) and [`channels.json`](channels.json) for the full 13-page / 3-cluster matrix.
+Orchestrates automated **Google Drive Queue** publishing, cross-platform social distribution, engagement, and analytics for **The Meridian Wire (`https://mwnwire.live/`)**:
 
-| Channel | Fanpage | Visual Theme | Writing Angle | Kokoro-ONNX Voice |
-| :--- | :--- | :--- | :--- | :--- |
-| `mwn` | Meridian World News | Dark Navy + White Cards + Crimson Highlighter | Analytical Global Correspondent | `bm_george` (British Male) |
+- **3 Active Facebook Fanpages** (100% Drive Queue — see [`channels.json`](channels.json) & [`OPERATIONS_PLAYBOOK.md`](OPERATIONS_PLAYBOOK.md)):
+  - `mwnd` (**MWN Dispatch**, `acc2`): Dual-publishes 9:16 Shorts from `MWN_YouTube_Queue` to YouTube (`@mwnwire`) & Facebook (`scripts/youtube_queue_publisher.py`).
+  - `fw` (**Folded World**, `acc2`): Dual-publishes 2.5D papercraft explainers from `FoldedWorld_Queue` to YouTube (`@FoldedWorldv1`) & Facebook (`scripts/folded_world_queue_publisher.py`).
+  - `sigd` (**Signal Desk**, `acc3`): Publishes 9:16 Shorts from `SignalDesk_Queue` to Facebook (`scripts/signal_desk_publisher.py`), skipping cleanly when the queue is empty.
+- **Instagram (`@mwnwire`)**: Syncs top reels from Folded World & MWN Dispatch (`scripts/post_instagram.py`).
+- **Bluesky (`@mwnwire.live`) & Telegram (`@mwnwire`)**: News link cards, outreach replies, and instant dispatches (`scripts/post_bluesky.py`, `scripts/bsky_outreach_reply.py`, `scripts/post_telegram.py`).
+- **Engagement & Analytics**: Selective auto-reply (`scripts/auto_reply.py`), 6–12h follow-up Comment #2 (`scripts/followup_comment2.py`), GA4/GSC/GoatCounter + FB Dashboard sync (`scripts/update_dashboard.py`, `scripts/update_web_health.py`), and Top-3 optimization (`scripts/analyze_top3.py`).
 
-## Quick Start (Windows / Linux)
+## Local Setup & Verification
 ```bash
-pip install pillow kokoro-onnx soundfile numpy
-python scripts/tts_kokoro.py --download-models
-python scripts/tts_kokoro.py --script samples/mwn_sample.json --voice bm_george --out-dir out
-python scripts/render_reel.py --channel mwn --script samples/mwn_sample.json --audio out/mwn_narration.wav --out out/mwn_reel.mp4
+pip install -r requirements.txt
+python scripts/check_undefined_names.py scripts tests
+python -m unittest discover -s tests -v
+python scripts/harness_ledger.py --check
 ```

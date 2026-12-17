@@ -423,15 +423,7 @@ def main():
             if purged:
                 print(f"[DEDUP] {ch['name']} ({pid}): purged {len(purged)} duplicate reel alias(es) from post_snapshots")
 
-            state_file = ch.get("state_file")
-            if state_file and Path(state_file).exists():
-                try:
-                    sobj = json.loads(Path(state_file).read_text(encoding="utf-8"))
-                    local_cnt = len(sobj.get("posts", [])) if isinstance(sobj, dict) else len(sobj)
-                except Exception:
-                    local_cnt = 0
-            else:
-                local_cnt = len([r for r in posted_reels if r.get("channel") == ck])
+            local_cnt = len([r for r in posted_reels if r.get("channel") == ck])
             post_cnt = max(len(post_items), local_cnt)
 
             consec_post_err = 0

@@ -532,10 +532,7 @@ def run_followup_c2(
         if dt and dt.strftime("%Y-%m-%d") == today_utc:
             daily_counts[ck] = daily_counts.get(ck, 0) + 1
 
-    include_paused = os.environ.get("FORCE_ACC1", "").strip().lower() in ("1", "true", "yes")
     paused_groups = get_comment_paused_account_groups()
-    if include_paused:
-        paused_groups.discard("acc1")
 
     all_posts = load_all_posts(data_dir, channels_cfg)
     posts_by_channel_24h: dict[str, list[dict]] = {}
