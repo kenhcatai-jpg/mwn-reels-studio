@@ -24,7 +24,7 @@ import time
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import requests
 
@@ -385,20 +385,41 @@ def _ya_rows_to_dicts(body: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+def _make_oauth_getter(
+    session: requests.Session,
+    oauth_token: str,
+) -> Callable[[str], tuple[int, dict[str, Any]]]:
+    def _get_oauth(ep: str) -> tuple[int, dict[str, Any]]:
+        r = session.get(ep, headers={"Authorization": f"Bearer {oauth_token}"}, timeout=20)
+        try:
+            return r.status_code, r.json()
+        except Exception:
+            return r.status_code, {}
+
+    return _get_oauth
+
+
 def fetch_youtube_analytics(
     session: requests.Session,
     comp_key: str,
     start_28d: str,
     end_date: str,
+    oauth_token: str | None = None,
 ) -> dict[str, Any]:
     result: dict[str, Any] = {
         "connected": False,
         "status": "not_configured",
+        "auth_mode": "none",
         "overview": {},
         "daily_28d": [],
         "by_video": {},
     }
-    if not comp_key:
+    backends: list[tuple[str, Callable[[str], tuple[int, dict[str, Any]]]]] = []
+    if oauth_token:
+        backends.append(("oauth", _make_oauth_getter(session, oauth_token)))
+    if comp_key:
+        backends.append(("composio", lambda ep: composio_proxy_get(session, comp_key, ep)))
+    if not backends:
         return result
 
     # 1. 28-day channel totals
@@ -407,13 +428,28 @@ def fetch_youtube_analytics(
         f"&startDate={start_28d}&endDate={end_date}"
         f"&metrics=views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,subscribersGained,subscribersLost"
     )
-    st1, b1 = composio_proxy_get(session, comp_key, ep_tot)
-    if st1 != 200:
-        result["status"] = f"http_{st1}"
+    active_mode = "none"
+    _get: Callable[[str], tuple[int, dict[str, Any]]] | None = None
+    b1: dict[str, Any] = {}
+    last_err = "not_configured"
+    for mode, getter in backends:
+        st1, body1 = getter(ep_tot)
+        if st1 == 200:
+            active_mode = mode
+            _get = getter
+            b1 = body1
+            break
+        reason = _extract_google_error_reason(body1)
+        last_err = f"http_{st1}:{reason.split(':', 1)[0]}" if reason else f"http_{st1}"
+        print(f"[YT] Analytics ({mode}) HTTP {st1}" + (f" -> {reason}" if reason else ""))
+
+    if _get is None:
+        result["status"] = last_err
         return result
 
     result["connected"] = True
     result["status"] = "ok"
+    result["auth_mode"] = active_mode
     tot_rows = _ya_rows_to_dicts(b1)
     if tot_rows:
         r0 = tot_rows[0]
@@ -430,7 +466,8 @@ def fetch_youtube_analytics(
             "subscribers_lost_28d": int(r0.get("subscribersLost") or 0),
         }
 
-    time.sleep(1.5)
+    inter_call_sleep = 1.5 if active_mode == "composio" else 0.2
+    time.sleep(inter_call_sleep)
 
     # 2. 28-day daily series
     ep_day = (
@@ -438,7 +475,7 @@ def fetch_youtube_analytics(
         f"&startDate={start_28d}&endDate={end_date}&dimensions=day"
         f"&metrics=views,estimatedMinutesWatched,subscribersGained&sort=day"
     )
-    st2, b2 = composio_proxy_get(session, comp_key, ep_day)
+    st2, b2 = _get(ep_day)
     if st2 == 200:
         for r in _ya_rows_to_dicts(b2):
             mins = int(r.get("estimatedMinutesWatched") or 0)
@@ -449,7 +486,7 @@ def fetch_youtube_analytics(
                 "subscribers_gained": int(r.get("subscribersGained") or 0),
             })
 
-    time.sleep(1.5)
+    time.sleep(inter_call_sleep)
 
     # 3. Per-video metrics (all-time)
     ep_vid = (
@@ -458,7 +495,7 @@ def fetch_youtube_analytics(
         f"&metrics=views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,subscribersGained"
         f"&sort=-views&maxResults=100"
     )
-    st3, b3 = composio_proxy_get(session, comp_key, ep_vid)
+    st3, b3 = _get(ep_vid)
     if st3 == 200:
         for r in _ya_rows_to_dicts(b3):
             vid = str(r.get("video") or "").strip()
@@ -484,8 +521,9 @@ def fetch_video_retention_30s(
     video_id: str,
     duration_seconds: float | None,
     end_date: str,
+    oauth_token: str | None = None,
 ) -> float | None:
-    if not comp_key or duration_seconds is None or duration_seconds < 30.0:
+    if (not comp_key and not oauth_token) or duration_seconds is None or duration_seconds < 30.0:
         return None
     target_ratio = 30.0 / duration_seconds
     ep = (
@@ -494,7 +532,11 @@ def fetch_video_retention_30s(
         f"&metrics=audienceWatchRatio&filters={urllib.parse.quote(f'video=={video_id}')}"
         f"&sort=elapsedVideoTimeRatio"
     )
-    st, body = composio_proxy_get(session, comp_key, ep, max_retries=2)
+    st, body = 0, {}
+    if oauth_token:
+        st, body = _make_oauth_getter(session, oauth_token)(ep)
+    if st != 200 and comp_key:
+        st, body = composio_proxy_get(session, comp_key, ep, max_retries=2)
     if st != 200:
         return None
     pts: list[tuple[float, float]] = []
@@ -676,12 +718,15 @@ def collect_folded_world_channel(
     ga4: dict[str, Any],
     start_28d: str,
     yt_api_key: str,
+    end_date: str = "",
 ) -> dict[str, Any]:
     fw_id = "UCNnfExCxLPsuV4cZ_C5Emog"
     fw_uploads = "UUNnfExCxLPsuV4cZ_C5Emog"
     fw_handle = "@FoldedWorldv1"
     fw_title = "Folded World"
     fw_url = f"https://www.youtube.com/channel/{fw_id}"
+    if not end_date:
+        end_date = datetime.now(timezone.utc).date().strftime("%Y-%m-%d")
 
     reg_by_vid = _load_fw_episodes_as_registry(Path("data/folded_world_episodes.json"))
     prev_videos = {
@@ -707,6 +752,39 @@ def collect_folded_world_channel(
 
     rss_videos = {} if data_videos else fetch_public_rss_videos(session, channel_id=fw_id)
 
+    fw_oauth_token, fw_oauth_err = get_youtube_oauth_access_token(
+        session, refresh_token_env="YOUTUBE_REFRESH_TOKEN_FW"
+    )
+    if fw_oauth_err and fw_oauth_err != "not_configured":
+        print(f"[YT] Folded World OAuth refresh failed for analytics: {fw_oauth_err}")
+
+    ya = fetch_youtube_analytics(
+        session,
+        comp_key="",
+        start_28d=start_28d,
+        end_date=end_date,
+        oauth_token=fw_oauth_token,
+    )
+    if not ya["connected"]:
+        if fw_oauth_err and ya["status"] == "not_configured":
+            ya["status"] = fw_oauth_err
+        if prev_fw.get("overview"):
+            ya_overview = {
+                k: (prev_fw["overview"].get(k) or 0)
+                for k in (
+                    "views_28d", "watch_minutes_28d", "watch_hours_28d",
+                    "avg_view_duration_sec_28d", "avg_view_percentage_28d",
+                    "likes_28d", "comments_28d", "subscribers_gained_28d", "subscribers_lost_28d",
+                )
+            }
+            daily_28d = prev_fw.get("daily_28d") or []
+        else:
+            ya_overview = {}
+            daily_28d = []
+    else:
+        ya_overview = ya["overview"]
+        daily_28d = ya["daily_28d"]
+
     ga4_camp_map = ga4.get("campaigns") or {}
     fw_campaigns = [
         c for c in (ga4.get("campaign_list") or [])
@@ -716,12 +794,37 @@ def collect_folded_world_channel(
     fw_web_users = sum(int(c.get("users") or 0) for c in fw_campaigns)
     fw_alerts_visits = sum(int(c.get("alerts_sessions") or 0) for c in fw_campaigns)
 
-    all_vids = set(reg_by_vid.keys()) | set(data_videos.keys()) | set(rss_videos.keys()) | set(prev_videos.keys())
+    all_vids = (
+        set(reg_by_vid.keys())
+        | set(ya["by_video"].keys())
+        | set(data_videos.keys())
+        | set(rss_videos.keys())
+        | set(prev_videos.keys())
+    )
     merged_videos: list[dict[str, Any]] = []
+    retention_calls = 0
     for vid in all_vids:
         reg = reg_by_vid.get(vid) or {}
         dv = data_videos.get(vid) or rss_videos.get(vid) or {}
         pv = prev_videos.get(vid) or {}
+        yv = ya["by_video"].get(vid) or {}
+
+        dur = dv.get("duration_seconds") if dv.get("duration_seconds") is not None else pv.get("duration_seconds")
+        ya_views = int(yv.get("views") or 0) if yv else 0
+        da_views = int(dv.get("views") or 0) if dv.get("views") is not None else 0
+        pv_views = int(pv.get("views") or 0) if (not yv and dv.get("views") is None) else 0
+        views = max(ya_views, da_views, pv_views)
+
+        retention_30s = None
+        if ya["connected"] and views > 0 and dur is not None and float(dur) >= 30.0 and retention_calls < 20:
+            time.sleep(0.2)
+            retention_30s = fetch_video_retention_30s(
+                session, "", vid, float(dur), end_date, oauth_token=fw_oauth_token
+            )
+            retention_calls += 1
+        if retention_30s is None:
+            retention_30s = pv.get("retention_30s_pct")
+
         utm_camp = reg.get("utm_campaign") or pv.get("utm_campaign") or "folded_world"
         camp_stats = ga4_camp_map.get(utm_camp.lower(), {})
         merged_videos.append({
@@ -732,11 +835,24 @@ def collect_folded_world_channel(
             "title": reg.get("title") or dv.get("title") or pv.get("title") or "",
             "watch_url": reg.get("watch_url") or dv.get("watch_url") or f"https://youtu.be/{vid}",
             "privacy_status": dv.get("privacy_status") or reg.get("privacy_status") or pv.get("privacy_status") or "public",
-            "duration_seconds": dv.get("duration_seconds") or pv.get("duration_seconds"),
+            "duration_seconds": dur,
             "utm_campaign": utm_camp,
-            "views": int(dv.get("views") if dv.get("views") is not None else (pv.get("views") or 0)),
-            "likes": int(dv.get("likes") if dv.get("likes") is not None else (pv.get("likes") or 0)),
-            "comments": int(dv.get("comments") if dv.get("comments") is not None else (pv.get("comments") or 0)),
+            "views": int(views or 0),
+            "watch_hours": float(yv.get("watch_hours") if yv else (pv.get("watch_hours") or 0.0)),
+            "avg_view_duration_sec": int(yv.get("avg_view_duration_sec") if yv else (pv.get("avg_view_duration_sec") or 0)),
+            "avg_view_percentage": float(yv.get("avg_view_percentage") if yv else (pv.get("avg_view_percentage") or 0.0)),
+            "retention_30s_pct": retention_30s,
+            "likes": max(
+                int(yv.get("likes") or 0) if yv else 0,
+                int(dv.get("likes") or 0) if dv.get("likes") is not None else 0,
+                int(pv.get("likes") or 0) if (not yv and dv.get("likes") is None) else 0,
+            ),
+            "comments": max(
+                int(yv.get("comments") or 0) if yv else 0,
+                int(dv.get("comments") or 0) if dv.get("comments") is not None else 0,
+                int(pv.get("comments") or 0) if (not yv and dv.get("comments") is None) else 0,
+            ),
+            "subscribers_gained": int(yv.get("subscribers_gained") if yv else (pv.get("subscribers_gained") or 0)),
             "web_visits": int(camp_stats.get("sessions") or 0),
             "web_users": int(camp_stats.get("users") or 0),
             "alerts_visits": int(camp_stats.get("alerts_sessions") or 0),
@@ -755,21 +871,25 @@ def collect_folded_world_channel(
             "url": fw_url,
         },
         "sources": {
-            "youtube_analytics": {"connected": False, "status": "data_api_only"},
+            "youtube_analytics": {
+                "connected": ya["connected"],
+                "status": ya["status"],
+                "auth_mode": ya.get("auth_mode", "oauth"),
+            },
             "youtube_data_api": {"connected": data_ok, "status": data_status, "auth_mode": data_auth_mode},
             "ga4": {"connected": ga4["connected"], "status": ga4["status"]},
         },
         "overview": {
             "subscribers_total": subs_total,
-            "subscribers_gained_28d": 0,
-            "subscribers_lost_28d": 0,
-            "views_28d": views_28d,
-            "watch_hours_28d": 0.0,
-            "watch_minutes_28d": 0,
-            "avg_view_duration_sec_28d": 0,
-            "avg_view_percentage_28d": 0.0,
-            "likes_28d": likes_28d,
-            "comments_28d": comments_28d,
+            "subscribers_gained_28d": int(ya_overview.get("subscribers_gained_28d") or 0),
+            "subscribers_lost_28d": int(ya_overview.get("subscribers_lost_28d") or 0),
+            "views_28d": max(int(ya_overview.get("views_28d") or 0), views_28d),
+            "watch_hours_28d": float(ya_overview.get("watch_hours_28d") or 0.0),
+            "watch_minutes_28d": int(ya_overview.get("watch_minutes_28d") or 0),
+            "avg_view_duration_sec_28d": int(ya_overview.get("avg_view_duration_sec_28d") or 0),
+            "avg_view_percentage_28d": float(ya_overview.get("avg_view_percentage_28d") or 0.0),
+            "likes_28d": max(int(ya_overview.get("likes_28d") or 0), likes_28d),
+            "comments_28d": max(int(ya_overview.get("comments_28d") or 0), comments_28d),
             "web_visits_28d": fw_web_visits,
             "web_users_28d": fw_web_users,
             "web_engaged_28d": fw_web_visits,
@@ -777,7 +897,7 @@ def collect_folded_world_channel(
             "alerts_users_28d": 0,
             "alerts_pageviews_28d": 0,
         },
-        "daily_28d": [],
+        "daily_28d": daily_28d,
         "videos": merged_videos,
         "ga4_youtube_campaigns": fw_campaigns,
     }
@@ -979,7 +1099,9 @@ def main() -> int:
     )
 
     prev_fw = (prev.get("channels") or {}).get("folded_world") or {}
-    fw_payload = collect_folded_world_channel(session, prev_fw, ga4, start_28d, yt_api_key)
+    fw_payload = collect_folded_world_channel(
+        session, prev_fw, ga4, start_28d, yt_api_key, end_date=end_date
+    )
 
     payload = {
         "updated_at": now_vn.isoformat(timespec="seconds"),
@@ -1061,7 +1183,9 @@ def main() -> int:
         f"[YT] subs={subs_total} | views_28d={payload['overview']['views_28d']} | "
         f"watch_h={payload['overview']['watch_hours_28d']} | web_28d={payload['overview']['web_visits_28d']} | "
         f"alerts_28d={payload['overview']['alerts_visits_28d']} | videos={len(merged_videos)} | "
-        f"fw_subs={fw_payload['overview']['subscribers_total']} | fw_videos={len(fw_payload['videos'])}"
+        f"fw_subs={fw_payload['overview']['subscribers_total']} | fw_videos={len(fw_payload['videos'])} | "
+        f"fw_ya={fw_payload['sources']['youtube_analytics']['status']} | "
+        f"fw_avd={fw_payload['overview']['avg_view_duration_sec_28d']}s"
     )
     if not args.dry_run:
         out_path.parent.mkdir(parents=True, exist_ok=True)
