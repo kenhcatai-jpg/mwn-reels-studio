@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-17T20:11:45+07:00",
+  "updated_at": "2026-12-17T22:11:35+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 294,
-    "total_sessions": 261,
+    "total_views": 296,
+    "total_sessions": 263,
     "total_engaged_sessions": 109,
-    "avg_session_duration_sec": 31.37,
+    "avg_session_duration_sec": 31.15,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 66,
-      "sessions": 52,
+      "screen_page_views": 67,
+      "sessions": 53,
       "engaged_sessions": 8,
-      "average_session_duration": 27.71,
+      "average_session_duration": 27.19,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1126,6 +1126,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/judge-dismisses-medicare-fraud-lawsuit-against-unitedhealth-8d2977.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 5.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1355,10 +1368,10 @@
     {
       "source": "(direct)",
       "medium": "(none)",
-      "sessions": 78,
+      "sessions": 79,
       "engaged_sessions": 20,
-      "avg_duration_sec": 42.16,
-      "event_count": 390,
+      "avg_duration_sec": 41.63,
+      "event_count": 393,
       "conversions": 0
     },
     {
@@ -1409,10 +1422,10 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
-      "sessions": 28,
+      "sessions": 29,
       "engaged_sessions": 2,
-      "avg_duration_sec": 2.18,
-      "event_count": 92,
+      "avg_duration_sec": 2.28,
+      "event_count": 96,
       "conversions": 0
     },
     {
@@ -1533,14 +1546,14 @@
       "engaged_sessions": 1
     },
     {
+      "state": "Illinois",
+      "sessions": 9,
+      "engaged_sessions": 1
+    },
+    {
       "state": "New York",
       "sessions": 8,
       "engaged_sessions": 5
-    },
-    {
-      "state": "Illinois",
-      "sessions": 8,
-      "engaged_sessions": 1
     },
     {
       "state": "Tennessee",

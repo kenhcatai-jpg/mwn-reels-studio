@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T20:11:45+07:00",
+  "updated_at": "2026-12-17T22:11:35+07:00",
   "overall_status": "ok",
   "paused_groups": [
     "acc1"
@@ -8,22 +8,22 @@
     "mwnd_24h": 3,
     "mwnd_7d": 14,
     "folded_world_24h": 2,
-    "folded_world_7d": 9,
-    "bsky_24h": 6,
-    "bsky_7d": 42,
+    "folded_world_7d": 10,
+    "bsky_24h": 7,
+    "bsky_7d": 43,
     "instagram_24h": 2,
-    "instagram_7d": 14,
+    "instagram_7d": 15,
     "telegram_members": 2,
-    "telegram_24h": 6,
+    "telegram_24h": 7,
     "telegram_7d": 43,
     "c2_7d": 3
   },
   "telegram": {
     "channel": "@mwnwire",
     "members": 2,
-    "posts_24h": 6,
+    "posts_24h": 7,
     "posts_7d": 43,
-    "detail": "2 thành viên · 6 bài/24h · 43 bài/7d"
+    "detail": "2 thành viên · 7 bài/24h · 43 bài/7d"
   },
   "pipelines": [
     {
@@ -32,7 +32,7 @@
       "file": "web_health.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-17T20:11:25+07:00",
+      "updated_at": "2026-12-17T22:11:18+07:00",
       "age_hours": 0.0,
       "detail": "HTTP 200 · SEO 100%"
     },
@@ -42,7 +42,7 @@
       "file": "ga4_metrics.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-17T20:11:45+07:00",
+      "updated_at": "2026-12-17T22:11:35+07:00",
       "age_hours": 0.0,
       "detail": "ok"
     },
@@ -53,8 +53,8 @@
       "status": "ok",
       "critical": true,
       "updated_at": "2026-12-17T18:46:32+07:00",
-      "age_hours": 1.4,
-      "detail": "1.4h trước"
+      "age_hours": 3.4,
+      "detail": "3.4h trước"
     },
     {
       "key": "mwn_dispatch",
@@ -63,7 +63,7 @@
       "status": "ok",
       "critical": true,
       "updated_at": "2026-12-17T18:44:05+07:00",
-      "age_hours": 1.5,
+      "age_hours": 3.5,
       "detail": "3 reel/24h · 14 reel/7d"
     },
     {
@@ -72,9 +72,9 @@
       "file": "folded_world_episodes.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-17T00:47:51+07:00",
-      "age_hours": 19.4,
-      "detail": "2 tập/24h · 9 tập/7d"
+      "updated_at": "2026-12-17T20:12:01+07:00",
+      "age_hours": 2.0,
+      "detail": "2 tập/24h · 10 tập/7d"
     },
     {
       "key": "youtube",
@@ -82,9 +82,9 @@
       "file": "youtube_metrics.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-17T08:25:17+07:00",
-      "age_hours": 11.8,
-      "detail": "11.8h trước"
+      "updated_at": "2026-12-17T20:25:19+07:00",
+      "age_hours": 1.8,
+      "detail": "1.8h trước"
     },
     {
       "key": "strategy",
@@ -93,8 +93,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-17T10:34:37+07:00",
-      "age_hours": 9.6,
-      "detail": "9.6h trước"
+      "age_hours": 11.6,
+      "detail": "11.6h trước"
     },
     {
       "key": "bluesky",
@@ -102,9 +102,9 @@
       "file": "bsky_posted.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-17T19:39:58+07:00",
-      "age_hours": 0.5,
-      "detail": "6 bài/24h · 42 bài/7d"
+      "updated_at": "2026-12-17T21:07:14+07:00",
+      "age_hours": 1.1,
+      "detail": "7 bài/24h · 43 bài/7d"
     },
     {
       "key": "instagram",
@@ -112,9 +112,9 @@
       "file": "ig_posted.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-17T00:59:57+07:00",
-      "age_hours": 19.2,
-      "detail": "2 reel/24h · 14 reel/7d"
+      "updated_at": "2026-12-17T20:25:31+07:00",
+      "age_hours": 1.8,
+      "detail": "2 reel/24h · 15 reel/7d"
     },
     {
       "key": "telegram",
@@ -122,11 +122,11 @@
       "file": "tg_posted.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-17T19:40:00+07:00",
-      "age_hours": 0.5,
-      "detail": "2 thành viên · 6 bài/24h · 43 bài/7d",
+      "updated_at": "2026-12-17T21:07:15+07:00",
+      "age_hours": 1.1,
+      "detail": "2 thành viên · 7 bài/24h · 43 bài/7d",
       "members": 2,
-      "posts_24h": 6,
+      "posts_24h": 7,
       "posts_7d": 43
     },
     {
@@ -136,7 +136,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-11T12:25:18+07:00",
-      "age_hours": 151.8,
+      "age_hours": 153.8,
       "detail": "3 C2/7d"
     }
   ]
