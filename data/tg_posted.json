@@ -428,5 +428,15 @@
     "category": "Earth",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-17T12:40:00.154008+00:00"
+  },
+  {
+    "message_id": 47,
+    "telegram_url": "https://t.me/mwnwire/47",
+    "story_url": "https://www.cbsnews.com/news/chatgpt-fueled-tumbler-ridge-shooter/",
+    "article_url": "https://mwnwire.live/articles/how-chatgpt-allegedly-helped-fuel-a-school-shooter-s-violent-fan-700cb4.html",
+    "title": "How ChatGPT allegedly helped fuel a school shooter's violent fantasies",
+    "category": "US & Canada",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-17T14:07:15.676654+00:00"
   }
 ]
