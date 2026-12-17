@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T07:29:30+07:00",
+  "updated_at": "2026-12-17T15:23:00+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,8 +11,8 @@
       "start_date": "2026-12-10",
       "end_date": "2026-12-17",
       "clicks": 37,
-      "impressions": 1286,
-      "ctr": 2.88,
+      "impressions": 1287,
+      "ctr": 2.87,
       "position": 11.9,
       "top_queries": [
         {
@@ -263,9 +263,9 @@
         {
           "query": "he invited neighbors over to pray. now it’s a supreme court case. →",
           "clicks": 0,
-          "impressions": 1,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 6.0
+          "position": 8.0
         },
         {
           "query": "herd of bison freed from swampy prison after heroic rescue mission in poland",
@@ -399,6 +399,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 10.0
+        },
+        {
+          "query": "lisnard bbc",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 76.0
         },
         {
           "query": "live alerts",
@@ -707,13 +714,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 5.0
-        },
-        {
-          "query": "site:denisonmines.mwnewsroom.com",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 6.0
         }
       ],
       "top_pages": [
@@ -1289,9 +1289,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 70,
+          "impressions": 71,
           "ctr": 0.0,
-          "position": 40.7
+          "position": 40.1
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
@@ -1524,7 +1524,7 @@
       "start_date": "2026-11-19",
       "end_date": "2026-12-17",
       "clicks": 39,
-      "impressions": 1639,
+      "impressions": 1640,
       "ctr": 2.38,
       "position": 11.3,
       "top_queries": [
@@ -1811,9 +1811,9 @@
         {
           "query": "he invited neighbors over to pray. now it’s a supreme court case. →",
           "clicks": 0,
-          "impressions": 1,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 6.0
+          "position": 8.0
         },
         {
           "query": "herd of bison freed from swampy prison after heroic rescue mission in poland",
@@ -1947,6 +1947,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 10.0
+        },
+        {
+          "query": "lisnard bbc",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 76.0
         },
         {
           "query": "live alerts",
@@ -2220,13 +2227,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 2.0
-        },
-        {
-          "query": "sap enable now maintenance end date what should customers do",
-          "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 5.0
         }
       ],
       "top_pages": [
@@ -2850,9 +2850,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 70,
+          "impressions": 71,
           "ctr": 0.0,
-          "position": 40.7
+          "position": 40.1
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
