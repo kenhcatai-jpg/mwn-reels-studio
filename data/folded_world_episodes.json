@@ -225,5 +225,32 @@
     "fb_thumbnail_ok": true,
     "yt_skipped_cap": true,
     "yt_skipped_reason": "daily_cap_2_reached"
+  },
+  {
+    "episode": "2026-12-17_FW_EP11_BigTech_Trump_AI_Pact",
+    "episode_folder_id": "1tn8fNlsSnvoWXYt2-n3ICAIXR-bcH9rc",
+    "fb_published": true,
+    "yt_published": true,
+    "fb_post_id": "1201075855768601",
+    "fb_comment_id": "1201075855768601_1043347624793929",
+    "yt_video_id": "E7PuCGEogLs",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/microsoft-and-amazon-join-trump-s-ai-pact-as-tech-boss-warns-of-7058b7.html",
+    "sha256": "fe1242cf1eb81cce951c4c8a4e2f7cd80d33ba8676a369c0c907504c0cc3490e",
+    "bytes": 28907762,
+    "published_at": "2026-12-17T17:43:38.801752+00:00",
+    "fb_title": "Why Microsoft & Amazon Just Joined Trump's AI Pact",
+    "fb_caption": "Microsoft and Amazon just locked arms with Washington inside a new White House AI pact — right as Microsoft's Vice Chair warns of mounting, more complex cyber-attacks.\n\nThat puts the cloud servers behind your banking apps, medical records, and daily messages at the center of national policy. Should two tech giants help write the data rules everyone else must follow?",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-17_FW_EP11_BigTech_Trump_AI_Pact/thumbnail_ig.jpg",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-17_FW_EP11_BigTech_Trump_AI_Pact.mp4",
+    "fb_published_at": "2026-12-17T17:43:38.801752+00:00",
+    "fb_thumbnail_ok": true,
+    "yt_published_at": "2026-12-17T17:47:05.972867+00:00",
+    "yt_watch_url": "https://youtu.be/E7PuCGEogLs",
+    "yt_title": "Why Microsoft & Amazon Just Joined Trump's AI Pact",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true
   }
 ]
