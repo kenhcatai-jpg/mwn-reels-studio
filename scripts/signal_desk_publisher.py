@@ -78,8 +78,14 @@ EXPECTED_PAGE_ID = "1590059920848200"
 EXPECTED_ACCOUNT_GROUP = "acc3"
 EPISODES_LOG_PATH = Path("data/signal_desk_episodes.json")
 DEFAULT_QUEUE_FOLDER_NAME = "SignalDesk_Queue"
+JITTER_MAX_SECONDS = 2700
 SITE_BASE = "https://mwnwire.live"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
+
+
+def compute_jitter_seconds(max_seconds: int = JITTER_MAX_SECONDS) -> int:
+    """Return random natural posting delay in [0, max_seconds] (default 0-45m = 0..2700s)."""
+    return random.randint(0, max(0, int(max_seconds)))
 
 _ASCII_REPLACEMENTS = {
     "\u2014": "-",
@@ -473,14 +479,15 @@ def _run_drive_queue_slot(
         if not folder_id:
             print(f"[SIGD DRIVE INFO] No '{DEFAULT_QUEUE_FOLDER_NAME}' folder on Drive yet; falling back to v7 investigative engine.")
             return None
-        ready = scan_ready_episodes(session, drive_auth, folder_id)
+        ready_items, _pending = scan_ready_episodes(session, drive_auth, folder_id)
     except Exception as exc:
+        if args.mode == "queue":
+            raise
         print(f"[SIGD DRIVE INFO] Queue unavailable ({exc}); falling back to v7 investigative engine.")
         return None
 
-    for item in ready:
+    for item, files in ready_items:
         ep_name = str(item.get("name") or "").strip()
-        files = drive_list_files(session, drive_auth, item["id"])
         by_name = {f.get("name", ""): f for f in files}
         meta_file = by_name.get("meta.json") or by_name.get("metadata.json")
         if not meta_file:
@@ -503,24 +510,22 @@ def _run_drive_queue_slot(
         with tempfile.TemporaryDirectory(prefix="sigd_q_") as tmpdir:
             tmp = Path(tmpdir)
             out_mp4 = tmp / f"{ep_name}.mp4"
-            if part_files:
-                with out_mp4.open("wb") as fh:
+            hasher = hashlib.sha256()
+            actual_bytes = 0
+            with out_mp4.open("wb") as fh:
+                if part_files:
                     for pf in part_files:
-                        part_tmp = tmp / pf["name"]
-                        drive_stream_to_file(session, drive_auth, pf["id"], part_tmp)
-                        fh.write(part_tmp.read_bytes())
-                        part_tmp.unlink(missing_ok=True)
-            else:
-                drive_stream_to_file(session, drive_auth, mp4_files[0]["id"], out_mp4)
+                        actual_bytes += drive_stream_to_file(session, drive_auth, pf["id"], fh, hasher=hasher)
+                else:
+                    actual_bytes += drive_stream_to_file(session, drive_auth, mp4_files[0]["id"], fh, hasher=hasher)
 
-            actual_bytes = out_mp4.stat().st_size
-            actual_sha = hashlib.sha256(out_mp4.read_bytes()).hexdigest()
+            actual_sha = hasher.hexdigest().lower()
             exp_sha = str(manifest.get("sha256") or meta.get("sha256") or "").strip().lower()
             if exp_sha and actual_sha != exp_sha:
                 raise RuntimeError(f"SHA-256 mismatch for {ep_name}: {actual_sha} != {exp_sha}")
 
             caption = sanitize_ascii_text(str(meta.get("fb_caption") or meta.get("caption") or title).strip())
-            thumb_file = select_thumbnail_file(files, "9:16")
+            thumb_file = select_thumbnail_file(files)
             if args.dry_run:
                 return {
                     "status": "dry_run_ok",
@@ -537,15 +542,21 @@ def _run_drive_queue_slot(
             fb_thumb_ok = False
             if thumb_file:
                 t_path = tmp / thumb_file["name"]
-                drive_stream_to_file(session, drive_auth, thumb_file["id"], t_path)
+                with t_path.open("wb") as tfh:
+                    drive_stream_to_file(session, drive_auth, thumb_file["id"], tfh)
                 t_res = upload_fb_reel_thumbnail(session, comp_key, page_id, post_id, t_path)
                 fb_thumb_ok = bool(t_res.get("ok"))
 
             utm_art = ensure_utm(art_url, "fb_sigd", "reels_comment", "signal_desk") if art_url else ""
             raw_c1 = str(meta.get("fb_first_comment") or meta.get("first_comment") or "").strip()
             comment_id = ""
-            if raw_c1 and utm_art and check_url_http_200(utm_art):
-                comment_id = post_first_comment_verified(session, comp_key, page_id, post_id, raw_c1, required_substring="mwnwire.live")
+            if raw_c1:
+                if utm_art:
+                    check_url_http_200(session, utm_art)
+                req_sub = "mwnwire.live" if "mwnwire.live" in raw_c1 else ""
+                comment_id = post_first_comment_verified(
+                    session, comp_key, page_id, post_id, raw_c1, required_substring=req_sub
+                )
 
             now_iso = utc_now_iso()
             ep_rec = {
@@ -601,7 +612,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Signal Desk (Acc3) Automated v7 Publishing Pipeline")
     ap.add_argument("--dry-run", action="store_true", help="Verify Cluster 3 auth, dedup, and v7 story selection without publishing")
     ap.add_argument("--verify-only", action="store_true", help="Verify Cluster 3 Composio connection and Signal Desk health only")
-    ap.add_argument("--skip-jitter", action="store_true", help="Skip 1-12m natural jitter before publishing")
+    ap.add_argument("--skip-jitter", action="store_true", help="Skip 0-45m natural jitter before publishing")
     ap.add_argument("--mode", choices=["auto", "queue", "v7"], default="auto")
     args = ap.parse_args()
 
@@ -663,9 +674,10 @@ def main() -> int:
         return 0
 
     if not args.dry_run and not args.skip_jitter:
-        wait_s = random.randint(45, 420)
-        print(f"[SIGD JITTER] Waiting {wait_s}s for natural U.S. prime-time timing...")
-        time.sleep(wait_s)
+        wait_s = compute_jitter_seconds()
+        print(f"[SIGD JITTER] Waiting {wait_s}s ({wait_s / 60.0:.1f}m) within 0-45m natural U.S. prime-time window...")
+        if wait_s > 0:
+            time.sleep(wait_s)
 
     session = requests.Session()
     if args.mode in ("auto", "queue"):

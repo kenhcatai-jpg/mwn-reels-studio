@@ -79,22 +79,30 @@
       "connection_id": "facebook_hummer-okee",
       "page_id": "1590059920848200",
       "engine_standard": "v7 High-Tempo Investigative Shorts",
-      "cron_job_id": "9104582",
+      "cron_job_id": "9104582 / 9104774 / 9104779",
       "workflow": "signal-desk-daily.yml",
       "slots_vn": [
-        "09:40"
+        "01:45",
+        "09:15",
+        "21:00"
       ],
-      "schedule_label_vn": "09:40 VN (1x/ngày)",
-      "schedule_label_us": "21:40 ET / 18:40 PT",
+      "jitter_window": "0-45m",
+      "gemini_build_slots_vn": [
+        "19:00",
+        "23:45",
+        "07:15"
+      ],
+      "schedule_label_vn": "21:00, 01:45, 09:15 VN (3x/ngày · jitter 0–45m)",
+      "schedule_label_us": "09:00, 13:45, 21:15 ET · 06:00, 10:45, 18:15 PT",
       "posts_24h": 0,
       "posts_7d": 0,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T09:40:00+07:00",
-      "next_run_utc": "2026-12-18T02:40:00+00:00",
+      "next_run_vn": "2026-12-18T01:45:00+07:00",
+      "next_run_utc": "2026-12-17T18:45:00+00:00",
       "last_run_at": "2026-12-18T00:33:35+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "Sẵn sàng · 0 tập (lịch 09:40 VN)",
+      "last_run_detail": "Sẵn sàng · 0 tập (3x/ngày: 21:00, 01:45, 09:15 VN)",
       "live_health_checked_at": "2026-12-18T00:36:06+07:00"
     },
     {

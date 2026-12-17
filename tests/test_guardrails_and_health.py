@@ -1,10 +1,11 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -329,9 +330,62 @@ def helper(items: list[str]) -> list[str]:
         sched = {row["channel"]: row for row in summary.get("daily_schedule", [])}
         self.assertIn("sigd", sched)
         self.assertEqual(sched["sigd"]["page_id"], "1590059920848200")
-        self.assertEqual(sched["sigd"]["cron_job_id"], "9104582")
+        self.assertEqual(sched["sigd"]["cron_job_id"], "9104582 / 9104774 / 9104779")
+        self.assertEqual(sched["sigd"]["slots_vn"], ["01:45", "09:15", "21:00"])
+        self.assertEqual(sched["sigd"]["jitter_window"], "0-45m")
+        self.assertEqual(sched["sigd"]["gemini_build_slots_vn"], ["19:00", "23:45", "07:15"])
         self.assertEqual(sched["sigd"]["connection_id"], "facebook_hummer-okee")
         self.assertTrue(sched["sigd"]["next_run_vn"])
+
+    def test_signal_desk_jitter_range_and_drive_queue_slot_signatures(self):
+        import hashlib
+        from types import SimpleNamespace
+        import signal_desk_publisher as sdp
+
+        self.assertEqual(sdp.JITTER_MAX_SECONDS, 2700)
+        for _ in range(25):
+            val = sdp.compute_jitter_seconds()
+            self.assertGreaterEqual(val, 0)
+            self.assertLessEqual(val, 2700)
+
+        sample_bytes = b"signal-desk-sample-video-bytes"
+        expected_sha = hashlib.sha256(sample_bytes).hexdigest()
+        fake_files = [
+            {"id": "f_meta", "name": "metadata.json"},
+            {"id": "f_man", "name": "manifest.json"},
+            {"id": "f_p1", "name": "video.mp4.part001"},
+            {"id": "f_th", "name": "thumbnail.jpg"},
+        ]
+        meta_bytes = json.dumps({
+            "title": "Why Replacing One U.S. Grid Transformer Now Takes 3 Years",
+            "caption": "Grid transformer backlog test caption.",
+            "article_url": "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html",
+            "first_comment": "Read more: https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html",
+        }).encode("utf-8")
+        man_bytes = json.dumps({"sha256": expected_sha, "size": len(sample_bytes)}).encode("utf-8")
+
+        def _fake_stream(sess, auth, fid, fh, hasher=None):
+            data = sample_bytes if fid == "f_p1" else b"thumb"
+            fh.write(data)
+            if hasher is not None:
+                hasher.update(data)
+            return len(data)
+
+        args = SimpleNamespace(dry_run=True, mode="queue")
+        dedup = {"own_urls": set(), "own_titles": set(), "own_recent_kw": [], "flagship_all_urls": set(), "flagship_all_titles": set(), "flagship_recent_kw": []}
+        with patch.dict(os.environ, {"GDRIVE_SIGNAL_DESK_QUEUE_FOLDER_ID": "1bwmxfC0fbr0Ml_Y1olhucx86HItxkRJe"}, clear=False), \
+             patch.object(sdp, "get_gdrive_client", return_value={"mode": "oauth", "token": "t"}), \
+             patch.object(sdp, "verify_drive_account", return_value="ok@example.com"), \
+             patch.object(sdp, "scan_ready_episodes", return_value=([({"id": "ep1", "name": "SD001_test"}, fake_files)], [])), \
+             patch.object(sdp, "drive_download_bytes", side_effect=[meta_bytes, man_bytes]), \
+             patch.object(sdp, "drive_stream_to_file", side_effect=_fake_stream):
+            res = sdp._run_drive_queue_slot(MagicMock(), "comp_acc3", "1590059920848200", {}, dedup, args)
+
+        self.assertIsNotNone(res)
+        self.assertEqual(res["status"], "dry_run_ok")
+        self.assertEqual(res["episode"], "SD001_test")
+        self.assertEqual(res["sha256"], expected_sha)
+        self.assertEqual(res["bytes"], len(sample_bytes))
 
 
 if __name__ == "__main__":

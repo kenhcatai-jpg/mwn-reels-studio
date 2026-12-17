@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_jitter:
-        description: "Skip 1-7 min natural jitter (set true for manual testing)"
+        description: "Skip 0-45 min natural jitter (set true for manual testing)"
         type: boolean
         default: false
         required: false
@@ -33,7 +33,7 @@ permissions:
 jobs:
   publish-signal-desk:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

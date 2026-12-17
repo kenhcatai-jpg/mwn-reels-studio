@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-18",
   "company": {
     "name": "Meridian World News",
     "hub_domain": "mwnwire.live",
@@ -43,7 +43,11 @@
       "episodes_log_path": "data/signal_desk_episodes.json",
       "channels": ["sigd"],
       "retired_channels": ["ss", "hg", "pc", "cc"],
-      "focus_note": "Active Cluster 3 flagship Signal Desk (sigd, page_id=1590059920848200) running v7 High-Tempo Viral Investigative Shorts standard; legacy stock-template satellites ss/hg/pc/cc remain retired."
+      "slots_vn": ["21:00", "01:45", "09:15"],
+      "slots_us_et": ["09:00", "13:45", "21:15"],
+      "jitter_window_minutes": [0, 45],
+      "gemini_build_slots_vn": ["19:00", "23:45", "07:15"],
+      "focus_note": "Active Cluster 3 flagship Signal Desk (sigd, page_id=1590059920848200) running 3x/day US Prime Slots (21:00, 01:45, 09:15 VN + 0-45m random jitter; Gemini builds 2h prior at 19:00, 23:45, 07:15 VN) with v7 High-Tempo Viral Investigative Shorts standard; legacy stock-template satellites ss/hg/pc/cc remain retired."
     },
     "instagram": {
       "status": "active",

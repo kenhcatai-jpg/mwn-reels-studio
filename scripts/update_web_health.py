@@ -494,7 +494,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                     social_counts["signal_desk_7d"] = c7
                     detail = f"{c24} tập/24h · {c7} tập/7d"
                     if not items:
-                        detail = "Sẵn sàng · 0 tập (lịch 09:40 VN)"
+                        detail = "Sẵn sàng · 0 tập (3x/ngày: 21:00, 01:45, 09:15 VN)"
                 elif key == "bluesky":
                     social_counts["bsky_24h"] = c24
                     social_counts["bsky_7d"] = c7
@@ -692,11 +692,13 @@ def build_daily_schedule_summary(
             ),
             "page_id": str(sigd_cfg.get("page_id") or "1590059920848200"),
             "engine_standard": "v7 High-Tempo Investigative Shorts",
-            "cron_job_id": "9104582",
+            "cron_job_id": "9104582 / 9104774 / 9104779",
             "workflow": "signal-desk-daily.yml",
-            "slots_vn": ["09:40"],
-            "schedule_label_vn": "09:40 VN (1x/ngày)",
-            "schedule_label_us": "21:40 ET / 18:40 PT",
+            "slots_vn": ["01:45", "09:15", "21:00"],
+            "jitter_window": "0-45m",
+            "gemini_build_slots_vn": ["19:00", "23:45", "07:15"],
+            "schedule_label_vn": "21:00, 01:45, 09:15 VN (3x/ngày · jitter 0–45m)",
+            "schedule_label_us": "09:00, 13:45, 21:15 ET · 06:00, 10:45, 18:15 PT",
             "posts_24h": social_counts.get("signal_desk_24h", 0),
             "posts_7d": social_counts.get("signal_desk_7d", 0),
             "cluster_status": "paused" if "acc3" in paused_groups else str(acc3_meta.get("status") or "active"),
