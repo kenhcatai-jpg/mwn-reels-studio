@@ -29,7 +29,7 @@ import tempfile
 import time
 import traceback
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -96,6 +96,8 @@ RAW_FW_EPISODE_TITLE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_FW_")
 YT_TITLE_MAX_CHARS = 65
 FB_CAPTION_MIN_CHARS = 20
 YOUTUBE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
+VN_TZ = timezone(timedelta(hours=7))
+DEFAULT_FW_SLOTS_VN = ("00:30", "06:30", "20:00")
 
 
 def ensure_jpeg_bytes(raw_bytes: bytes, src_filename: str) -> bytes:
@@ -418,15 +420,133 @@ def count_recent_fw_yt_uploads(
     return count
 
 
+def _slot_to_minutes(slot_str: str) -> int:
+    parts = str(slot_str or "").strip().split(":")
+    if len(parts) != 2:
+        raise ValueError(f"Invalid HH:MM slot format: {slot_str!r}")
+    return int(parts[0]) * 60 + int(parts[1])
+
+
+def resolve_fw_slot_vn(
+    now_vn: datetime,
+    slots_vn: list[str] | tuple[str, ...] = DEFAULT_FW_SLOTS_VN,
+) -> tuple[str, int]:
+    ordered = sorted([str(s).strip() for s in slots_vn if str(s).strip()], key=_slot_to_minutes)
+    if not ordered:
+        ordered = list(DEFAULT_FW_SLOTS_VN)
+    now_mins = now_vn.hour * 60 + now_vn.minute
+    best_idx = min(range(len(ordered)), key=lambda i: abs(now_mins - _slot_to_minutes(ordered[i])))
+    return ordered[best_idx], best_idx
+
+
+def select_fw_yt_daily_slots(
+    vn_date_iso: str,
+    slots_vn: list[str] | tuple[str, ...],
+    active_cap: int,
+    seed_salt: str = "fw-yt-spam-recovery-v1",
+    random_slot_mode: bool = True,
+) -> list[str]:
+    ordered = sorted([str(s).strip() for s in slots_vn if str(s).strip()], key=_slot_to_minutes)
+    if active_cap <= 0 or not ordered:
+        return []
+    if not random_slot_mode or active_cap >= len(ordered):
+        return ordered
+    seed_int = int(hashlib.sha256(f"{seed_salt}:{vn_date_iso}".encode("utf-8")).hexdigest()[:16], 16)
+    rng = random.Random(seed_int)
+    chosen = set(rng.sample(ordered, k=active_cap))
+    return [s for s in ordered if s in chosen]
+
+
+def count_fw_yt_uploads_on_vn_date(
+    episodes: list[dict[str, Any]],
+    vn_date_iso: str,
+) -> int:
+    count = 0
+    for ep in episodes:
+        if not isinstance(ep, dict) or not ep.get("yt_published"):
+            continue
+        ts = _parse_iso_utc(ep.get("yt_published_at") or ep.get("published_at"))
+        if ts is not None and ts.astimezone(VN_TZ).date().isoformat() == vn_date_iso:
+            count += 1
+    return count
+
+
+def get_hours_since_last_fw_yt_upload(
+    episodes: list[dict[str, Any]],
+    now_utc: datetime | None = None,
+) -> float | None:
+    now = (now_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    latest_ts: datetime | None = None
+    for ep in episodes:
+        if not isinstance(ep, dict) or not ep.get("yt_published"):
+            continue
+        ts = _parse_iso_utc(ep.get("yt_published_at") or ep.get("published_at"))
+        if ts is not None and ts <= now + timedelta(minutes=5):
+            if latest_ts is None or ts > latest_ts:
+                latest_ts = ts
+    if latest_ts is None:
+        return None
+    return max(0.0, (now - latest_ts).total_seconds() / 3600.0)
+
+
+def resolve_fw_yt_ramp_stage(pacing: dict[str, Any], vn_date_iso: str) -> dict[str, Any]:
+    start_iso = str(pacing.get("ramp_start_date") or "2026-12-18").strip()
+    day_number = max(1, (date.fromisoformat(vn_date_iso) - date.fromisoformat(start_iso)).days + 1)
+    week_number = ((day_number - 1) // 7) + 1
+    ramp_schedule = pacing.get("ramp_schedule") or []
+    matched = None
+    for st in ramp_schedule:
+        if not isinstance(st, dict):
+            continue
+        min_d = int(st.get("min_day") or 1)
+        max_d = int(st.get("max_day") or 9999)
+        if min_d <= day_number <= max_d:
+            matched = st
+            break
+    if matched is None and ramp_schedule:
+        last_item = ramp_schedule[-1]
+        if isinstance(last_item, dict):
+            matched = last_item
+    matched = matched or {}
+    return {
+        "ramp_start_date": start_iso,
+        "day_number": day_number,
+        "week_number": int(matched.get("week") or week_number),
+        "active_cap": int(matched.get("max_daily_shorts") or 1),
+        "min_gap_hours": float(matched.get("min_gap_hours") or 0),
+        "stage": str(matched.get("stage") or f"week{week_number}"),
+    }
+
+
+def compute_fw_jitter_seconds(
+    skip_jitter: bool,
+    rules: dict[str, Any] | None = None,
+    *,
+    extra_yt: bool = False,
+) -> int:
+    if skip_jitter:
+        return 0
+    pacing = get_fw_youtube_shorts_pacing(rules)
+    if extra_yt:
+        lo = int(pacing.get("yt_extra_jitter_min_sec") or 60)
+        hi = int(pacing.get("yt_extra_jitter_max_sec") or 300)
+    else:
+        lo = int(pacing.get("jitter_min_sec") or 60)
+        hi = int(pacing.get("jitter_max_sec") or 2700)
+    if hi <= 0:
+        return 0
+    return random.randint(min(lo, hi), max(lo, hi))
+
+
 def evaluate_fw_yt_daily_cap(
     episodes: list[dict[str, Any]],
     rules: dict[str, Any] | None = None,
     metrics_path: Path | None = None,
     now_utc: datetime | None = None,
 ) -> dict[str, Any]:
-    """Enforce 2 Shorts/day cap on @FoldedWorldv1 until avg views per Short > 300 (then 3/day)."""
+    """Enforce 3-week anti-spam recovery ramp (1->2->3 Shorts/day) with random 3-slot pacing on @FoldedWorldv1."""
     pacing = get_fw_youtube_shorts_pacing(rules)
-    default_cap = int(pacing.get("default_daily_cap") or 2)
+    default_cap = int(pacing.get("default_daily_cap") or 1)
     scaled_cap = int(pacing.get("scaled_daily_cap") or 3)
     threshold = float(pacing.get("scale_min_avg_views_per_short") or 300)
     window_hours = int(pacing.get("window_hours") or 24)
@@ -434,10 +554,87 @@ def evaluate_fw_yt_daily_cap(
     m_path = metrics_path or Path(str(pacing.get("metrics_path") or YOUTUBE_METRICS_PATH))
 
     avg_views, shorts_count = compute_fw_avg_views_per_short(m_path, channel_key=channel_key)
+    now = (now_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    now_vn = now.astimezone(VN_TZ)
+    vn_date_iso = now_vn.date().isoformat()
+
+    ramp_schedule = pacing.get("ramp_schedule")
+    if isinstance(ramp_schedule, list) and ramp_schedule:
+        stage_info = resolve_fw_yt_ramp_stage(pacing, vn_date_iso)
+        active_cap = stage_info["active_cap"]
+        min_gap_hours = stage_info["min_gap_hours"]
+        slots_vn = sorted(
+            [str(s).strip() for s in (pacing.get("slots_vn") or DEFAULT_FW_SLOTS_VN) if str(s).strip()],
+            key=_slot_to_minutes,
+        )
+        random_slot_mode = bool(pacing.get("random_slot_mode", True))
+        seed_salt = str(pacing.get("slot_seed_salt") or "fw-yt-spam-recovery-v1")
+        current_slot_vn, current_slot_idx = resolve_fw_slot_vn(now_vn, slots_vn)
+        selected_slots_vn = select_fw_yt_daily_slots(
+            vn_date_iso,
+            slots_vn,
+            active_cap,
+            seed_salt=seed_salt,
+            random_slot_mode=random_slot_mode,
+        )
+        recent_uploads = count_fw_yt_uploads_on_vn_date(episodes, vn_date_iso)
+        hours_since_last_yt = get_hours_since_last_fw_yt_upload(episodes, now_utc=now)
+        remaining_quota = max(0, active_cap - recent_uploads)
+
+        if remaining_quota <= 0:
+            allowed = False
+            slot_decision = "daily_cap_reached"
+            block_reason = f"daily_cap_{active_cap}_reached"
+        elif min_gap_hours > 0 and hours_since_last_yt is not None and hours_since_last_yt < min_gap_hours:
+            allowed = False
+            slot_decision = "min_gap_blocked"
+            gap_label = int(min_gap_hours) if float(min_gap_hours).is_integer() else min_gap_hours
+            block_reason = f"min_gap_{gap_label}h_not_met"
+        elif current_slot_vn in selected_slots_vn:
+            allowed = True
+            slot_decision = "selected_slot"
+            block_reason = ""
+        else:
+            future_selected = sum(
+                1 for i, s in enumerate(slots_vn) if i > current_slot_idx and s in selected_slots_vn
+            )
+            if future_selected < remaining_quota:
+                allowed = True
+                slot_decision = "catchup_missed_slot"
+                block_reason = ""
+            else:
+                allowed = False
+                slot_decision = "unselected_slot"
+                block_reason = f"slot_not_selected_{current_slot_vn}"
+
+        return {
+            "allowed": allowed,
+            "recent_uploads": recent_uploads,
+            "active_cap": active_cap,
+            "default_cap": default_cap,
+            "scaled_cap": scaled_cap,
+            "avg_views_per_short": round(avg_views, 2),
+            "shorts_sampled": shorts_count,
+            "scale_threshold": threshold,
+            "window_hours": window_hours,
+            "stage": stage_info["stage"],
+            "week_number": stage_info["week_number"],
+            "day_number": stage_info["day_number"],
+            "ramp_start_date": stage_info["ramp_start_date"],
+            "vn_date": vn_date_iso,
+            "current_slot_vn": current_slot_vn,
+            "selected_slots_vn": selected_slots_vn,
+            "slot_decision": slot_decision,
+            "block_reason": block_reason,
+            "min_gap_hours": min_gap_hours,
+            "hours_since_last_yt": round(hours_since_last_yt, 2) if hours_since_last_yt is not None else None,
+        }
+
     active_cap = scaled_cap if avg_views > threshold else default_cap
-    recent_uploads = count_recent_fw_yt_uploads(episodes, now_utc=now_utc, window_hours=window_hours)
+    recent_uploads = count_recent_fw_yt_uploads(episodes, now_utc=now, window_hours=window_hours)
+    allowed = recent_uploads < active_cap
     return {
-        "allowed": recent_uploads < active_cap,
+        "allowed": allowed,
         "recent_uploads": recent_uploads,
         "active_cap": active_cap,
         "default_cap": default_cap,
@@ -446,6 +643,17 @@ def evaluate_fw_yt_daily_cap(
         "shorts_sampled": shorts_count,
         "scale_threshold": threshold,
         "window_hours": window_hours,
+        "stage": "legacy_cap",
+        "week_number": None,
+        "day_number": None,
+        "ramp_start_date": None,
+        "vn_date": vn_date_iso,
+        "current_slot_vn": None,
+        "selected_slots_vn": [],
+        "slot_decision": "legacy_cap",
+        "block_reason": "" if allowed else f"daily_cap_{active_cap}_reached",
+        "min_gap_hours": 0,
+        "hours_since_last_yt": None,
     }
 
 
@@ -489,11 +697,12 @@ def mark_yt_skipped_cap(
     rec: dict[str, Any],
     yt_pacing: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Mark an episode record as permanently skipped on YouTube due to daily cap (no backfill)."""
-    active_cap = int((yt_pacing or {}).get("active_cap") or 2)
+    """Mark an episode record as permanently skipped on YouTube due to daily cap/slot pacing (no backfill)."""
+    active_cap = int((yt_pacing or {}).get("active_cap") or 1)
+    reason = str((yt_pacing or {}).get("block_reason") or f"daily_cap_{active_cap}_reached")
     rec["yt_published"] = False
     rec["yt_skipped_cap"] = True
-    rec["yt_skipped_reason"] = f"daily_cap_{active_cap}_reached"
+    rec["yt_skipped_reason"] = reason
     return rec
 
 
@@ -1110,32 +1319,37 @@ def main() -> int:
                 else "Extra YT Shorts uploads will be deferred."
             )
             print(
-                f"[YT PACING] Daily cap reached on @FoldedWorldv1: "
-                f"{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} Shorts in rolling "
-                f"{yt_pacing['window_hours']}h (avg_views={yt_pacing['avg_views_per_short']:.1f} <= "
-                f"{yt_pacing['scale_threshold']:.0f}). {action_note}"
+                f"[YT PACING] Pacing blocked on @FoldedWorldv1: "
+                f"stage={yt_pacing.get('stage')} (W{yt_pacing.get('week_number')}/D{yt_pacing.get('day_number')}), "
+                f"{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} Shorts on {yt_pacing.get('vn_date')}, "
+                f"slot={yt_pacing.get('current_slot_vn')} in {yt_pacing.get('selected_slots_vn')}, "
+                f"reason={yt_pacing.get('block_reason') or yt_pacing.get('slot_decision')}, "
+                f"hours_since_last={yt_pacing.get('hours_since_last_yt')}. {action_note}"
             )
             if args.platform == "yt":
                 payload = {
                     "status": "deferred",
-                    "reason": "Daily YouTube Shorts cap reached on @FoldedWorldv1.",
+                    "reason": f"YouTube Shorts pacing blocked on @FoldedWorldv1 ({yt_pacing.get('block_reason') or 'cap'}).",
                     "yt_pacing": yt_pacing,
                     "verified_yt_channel_id": yt_info.get("channel_id") if yt_info else None,
                     "timestamp": utc_now_iso(),
                 }
                 emit_json_result(payload)
                 write_step_summary(
-                    "### Folded World Queue — YouTube Deferred (Daily Cap)\n"
-                    f"- **Cap:** `{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']}` in rolling `{yt_pacing['window_hours']}h`\n"
-                    f"- **Avg views/Short:** `{yt_pacing['avg_views_per_short']}` (threshold `> {yt_pacing['scale_threshold']}`)"
+                    "### Folded World Queue — YouTube Deferred (Pacing)\n"
+                    f"- **Stage:** `{yt_pacing.get('stage')}` (Week `{yt_pacing.get('week_number')}`, Day `{yt_pacing.get('day_number')}`)\n"
+                    f"- **Quota:** `{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']}` on `{yt_pacing.get('vn_date')}`\n"
+                    f"- **Slots:** current `{yt_pacing.get('current_slot_vn')}` | selected `{yt_pacing.get('selected_slots_vn')}`\n"
+                    f"- **Reason:** `{yt_pacing.get('block_reason')}`"
                 )
                 return 0
         else:
             print(
                 f"[YT PACING] @FoldedWorldv1 quota OK: "
-                f"{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} Shorts in rolling "
-                f"{yt_pacing['window_hours']}h (avg_views={yt_pacing['avg_views_per_short']:.1f}, "
-                f"threshold>{yt_pacing['scale_threshold']:.0f})."
+                f"stage={yt_pacing.get('stage')} (W{yt_pacing.get('week_number')}/D{yt_pacing.get('day_number')}), "
+                f"{yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} Shorts on {yt_pacing.get('vn_date')}, "
+                f"slot={yt_pacing.get('current_slot_vn')} in {yt_pacing.get('selected_slots_vn')} "
+                f"({yt_pacing.get('slot_decision')})."
             )
 
     selected: tuple[dict[str, Any], list[dict[str, Any]]] | None = None
@@ -1397,7 +1611,7 @@ def main() -> int:
             )
             return 0
 
-        jitter_sec = 0 if args.skip_jitter else random.randint(60, 1800)
+        jitter_sec = compute_fw_jitter_seconds(args.skip_jitter, extra_yt=False)
         if jitter_sec > 0:
             print(f"[JITTER] Sleeping {jitter_sec}s (~{jitter_sec / 60:.1f} min) before publishing...")
             time.sleep(jitter_sec)
@@ -1511,12 +1725,17 @@ def main() -> int:
                     yt_deferred = True
                     print(
                         f"[YT PACING] Deferring YouTube Shorts upload for '{ep_name}': "
-                        f"daily cap reached ({yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} in rolling "
-                        f"{yt_pacing['window_hours']}h; avg_views={yt_pacing['avg_views_per_short']:.1f} <= "
-                        f"{yt_pacing['scale_threshold']:.0f}). Drive folder retained for next YT slot."
+                        f"stage={yt_pacing.get('stage')}, {yt_pacing['recent_uploads']}/{yt_pacing['active_cap']} "
+                        f"on {yt_pacing.get('vn_date')}, slot={yt_pacing.get('current_slot_vn')} in "
+                        f"{yt_pacing.get('selected_slots_vn')}, reason={yt_pacing.get('block_reason')}. "
+                        "Drive folder retained for next YT slot."
                     )
             else:
                 try:
+                    yt_extra_jitter = compute_fw_jitter_seconds(args.skip_jitter, extra_yt=True)
+                    if yt_extra_jitter > 0:
+                        print(f"[YT JITTER] Sleeping {yt_extra_jitter}s (~{yt_extra_jitter / 60:.1f} min) before YouTube Shorts upload...")
+                        time.sleep(yt_extra_jitter)
                     yt_video_id = upload_youtube_video_resumable(
                         session, yt_auth, out_mp4, yt_meta, privacy_status=args.privacy_status
                     )

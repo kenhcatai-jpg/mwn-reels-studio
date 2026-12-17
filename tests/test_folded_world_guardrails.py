@@ -82,50 +82,146 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
         self.assertNotIn("#shorts", meta["title"].lower())
         self.assertLessEqual(len(meta["title"]), 65)
 
-    def test_yt_daily_cap_2_until_avg_views_gt_300_then_3(self):
-        now = datetime(2026, 12, 16, 20, 0, tzinfo=timezone.utc)
-        episodes_2 = [
-            {"episode": "EP08", "yt_published": True, "yt_published_at": (now - timedelta(hours=6)).isoformat()},
-            {"episode": "EP09", "yt_published": True, "yt_published_at": (now - timedelta(hours=2)).isoformat()},
-            {"episode": "EP06", "yt_published": True, "yt_published_at": (now - timedelta(hours=30)).isoformat()},
-        ]
+    def test_yt_ramp_week1_cap_1_random_slot_and_skip_unselected(self):
         rules = ops_rules.load_ops_rules(Path(__file__).resolve().parents[1] / "data" / "ops_rules.json")
-        with tempfile.TemporaryDirectory() as tmp:
-            metrics_path = Path(tmp) / "youtube_metrics.json"
-            # Case 1: avg views = 200 <= 300 -> cap 2 -> blocked at 2 uploads
-            metrics_path.write_text(
-                json.dumps({"channels": {"folded_world": {"videos": [{"format": "9:16", "views": 100}, {"format": "9:16", "views": 300}]}}}),
-                encoding="utf-8",
-            )
-            res_low = fw.evaluate_fw_yt_daily_cap(episodes_2, rules=rules, metrics_path=metrics_path, now_utc=now)
-            self.assertEqual(res_low["active_cap"], 2)
-            self.assertEqual(res_low["recent_uploads"], 2)
-            self.assertFalse(res_low["allowed"])
+        # Find a Week 1 date (2026-12-18..2026-12-24) whose selected slot is 06:30 or 20:00
+        # so 00:30 VN is an earlier unselected slot.
+        target_day = None
+        selected_slot = None
+        for day_offset in range(7):
+            d_iso = f"2026-12-{18 + day_offset:02d}"
+            chosen = fw.select_fw_yt_daily_slots(d_iso, ("00:30", "06:30", "20:00"), 1)
+            if chosen and chosen[0] in ("06:30", "20:00"):
+                target_day = d_iso
+                selected_slot = chosen[0]
+                break
+        self.assertIsNotNone(target_day)
+        self.assertIsNotNone(selected_slot)
 
-            # Case 2: avg views = 300.0 (not > 300) -> still cap 2
-            metrics_path.write_text(
-                json.dumps({"channels": {"folded_world": {"videos": [{"format": "9:16", "views": 300}]}}}),
-                encoding="utf-8",
-            )
-            res_eq = fw.evaluate_fw_yt_daily_cap(episodes_2, rules=rules, metrics_path=metrics_path, now_utc=now)
-            self.assertEqual(res_eq["active_cap"], 2)
-            self.assertFalse(res_eq["allowed"])
+        hh, mm = [int(x) for x in selected_slot.split(":")]  # type: ignore[union-attr]
+        t_0030 = datetime.fromisoformat(f"{target_day}T00:30:00+07:00")
+        t_sel = datetime.fromisoformat(f"{target_day}T{hh:02d}:{mm:02d}:00+07:00")
+        t_2015 = datetime.fromisoformat(f"{target_day}T20:15:00+07:00")
 
-            # Case 3: avg views = 350 > 300 -> cap 3 -> allowed at 2 uploads, blocked at 3
-            metrics_path.write_text(
-                json.dumps({"channels": {"folded_world": {"videos": [{"format": "9:16", "views": 350}]}}}),
-                encoding="utf-8",
-            )
-            res_high = fw.evaluate_fw_yt_daily_cap(episodes_2, rules=rules, metrics_path=metrics_path, now_utc=now)
-            self.assertEqual(res_high["active_cap"], 3)
-            self.assertTrue(res_high["allowed"])
+        res_unselected = fw.evaluate_fw_yt_daily_cap([], rules=rules, now_utc=t_0030.astimezone(timezone.utc))
+        self.assertEqual(res_unselected["active_cap"], 1)
+        self.assertEqual(res_unselected["week_number"], 1)
+        self.assertEqual(res_unselected["stage"], "week1_cooldown_1_per_day")
+        self.assertFalse(res_unselected["allowed"])
+        self.assertEqual(res_unselected["block_reason"], "slot_not_selected_00:30")
 
-            episodes_3 = episodes_2 + [
-                {"episode": "EP10", "yt_published": True, "yt_published_at": (now - timedelta(hours=1)).isoformat()}
+        res_selected = fw.evaluate_fw_yt_daily_cap([], rules=rules, now_utc=t_sel.astimezone(timezone.utc))
+        self.assertTrue(res_selected["allowed"])
+        self.assertEqual(res_selected["slot_decision"], "selected_slot")
+        self.assertEqual(res_selected["selected_slots_vn"], [selected_slot])
+
+        episodes_1 = [
+            {"episode": "EP_W1", "yt_published": True, "yt_published_at": t_sel.astimezone(timezone.utc).isoformat()}
+        ]
+        res_capped = fw.evaluate_fw_yt_daily_cap(episodes_1, rules=rules, now_utc=t_2015.astimezone(timezone.utc))
+        self.assertFalse(res_capped["allowed"])
+        self.assertEqual(res_capped["recent_uploads"], 1)
+        self.assertEqual(res_capped["block_reason"], "daily_cap_1_reached")
+
+    def test_yt_ramp_week1_min_gap_8h_and_missed_slot_catchup(self):
+        rules = ops_rules.load_ops_rules(Path(__file__).resolve().parents[1] / "data" / "ops_rules.json")
+        # Find a Week 1 date whose selected slot is 00:30 VN
+        target_day = None
+        for day_offset in range(7):
+            d_iso = f"2026-12-{18 + day_offset:02d}"
+            chosen = fw.select_fw_yt_daily_slots(d_iso, ("00:30", "06:30", "20:00"), 1)
+            if chosen == ["00:30"]:
+                target_day = d_iso
+                break
+        self.assertIsNotNone(target_day)
+
+        t_0030 = datetime.fromisoformat(f"{target_day}T00:30:00+07:00")
+        t_0630 = datetime.fromisoformat(f"{target_day}T06:30:00+07:00")
+        prev_upload = t_0030 - timedelta(hours=4, minutes=15)  # 20:15 VN yesterday
+
+        episodes_prev = [
+            {"episode": "EP_PREV", "yt_published": True, "yt_published_at": prev_upload.astimezone(timezone.utc).isoformat()}
+        ]
+        res_gap_blocked = fw.evaluate_fw_yt_daily_cap(episodes_prev, rules=rules, now_utc=t_0030.astimezone(timezone.utc))
+        self.assertFalse(res_gap_blocked["allowed"])
+        self.assertEqual(res_gap_blocked["slot_decision"], "min_gap_blocked")
+        self.assertEqual(res_gap_blocked["block_reason"], "min_gap_8h_not_met")
+
+        # At 06:30 VN (> 10h after 20:15 VN), 00:30 was missed and 06:30 catches up
+        res_catchup = fw.evaluate_fw_yt_daily_cap(episodes_prev, rules=rules, now_utc=t_0630.astimezone(timezone.utc))
+        self.assertTrue(res_catchup["allowed"])
+        self.assertEqual(res_catchup["slot_decision"], "catchup_missed_slot")
+
+        # Also catch up when 00:30 was simply empty (0 uploads)
+        res_empty_catchup = fw.evaluate_fw_yt_daily_cap([], rules=rules, now_utc=t_0630.astimezone(timezone.utc))
+        self.assertTrue(res_empty_catchup["allowed"])
+        self.assertEqual(res_empty_catchup["slot_decision"], "catchup_missed_slot")
+
+    def test_yt_ramp_week2_cap_2_and_week3_cap_3(self):
+        rules = ops_rules.load_ops_rules(Path(__file__).resolve().parents[1] / "data" / "ops_rules.json")
+        # Week 2: Day 8 (2026-12-25) and Day 14 (2026-12-31)
+        for d_iso, exp_day in (("2026-12-25", 8), ("2026-12-31", 14)):
+            t_2000 = datetime.fromisoformat(f"{d_iso}T20:00:00+07:00")
+            res_w2 = fw.evaluate_fw_yt_daily_cap([], rules=rules, now_utc=t_2000.astimezone(timezone.utc))
+            self.assertEqual(res_w2["week_number"], 2)
+            self.assertEqual(res_w2["day_number"], exp_day)
+            self.assertEqual(res_w2["active_cap"], 2)
+            self.assertEqual(res_w2["stage"], "week2_ramp_2_per_day")
+            self.assertEqual(len(res_w2["selected_slots_vn"]), 2)
+            self.assertTrue(res_w2["allowed"])
+
+            episodes_2 = [
+                {"episode": "EP_A", "yt_published": True, "yt_published_at": f"{d_iso}T00:35:00+07:00"},
+                {"episode": "EP_B", "yt_published": True, "yt_published_at": f"{d_iso}T06:35:00+07:00"},
             ]
-            res_high_full = fw.evaluate_fw_yt_daily_cap(episodes_3, rules=rules, metrics_path=metrics_path, now_utc=now)
-            self.assertEqual(res_high_full["active_cap"], 3)
-            self.assertFalse(res_high_full["allowed"])
+            res_w2_full = fw.evaluate_fw_yt_daily_cap(episodes_2, rules=rules, now_utc=t_2000.astimezone(timezone.utc))
+            self.assertFalse(res_w2_full["allowed"])
+            self.assertEqual(res_w2_full["block_reason"], "daily_cap_2_reached")
+
+        # Week 3: Day 15 (2027-01-01) -> full 3/day
+        t_w3 = datetime.fromisoformat("2027-01-01T20:00:00+07:00")
+        episodes_w3_2 = [
+            {"episode": "EP_1", "yt_published": True, "yt_published_at": "2027-01-01T00:35:00+07:00"},
+            {"episode": "EP_2", "yt_published": True, "yt_published_at": "2027-01-01T06:35:00+07:00"},
+        ]
+        res_w3_open = fw.evaluate_fw_yt_daily_cap(episodes_w3_2, rules=rules, now_utc=t_w3.astimezone(timezone.utc))
+        self.assertEqual(res_w3_open["week_number"], 3)
+        self.assertEqual(res_w3_open["day_number"], 15)
+        self.assertEqual(res_w3_open["active_cap"], 3)
+        self.assertEqual(res_w3_open["stage"], "week3_full_3_per_day")
+        self.assertEqual(res_w3_open["selected_slots_vn"], ["00:30", "06:30", "20:00"])
+        self.assertTrue(res_w3_open["allowed"])
+
+        episodes_w3_3 = episodes_w3_2 + [
+            {"episode": "EP_3", "yt_published": True, "yt_published_at": "2027-01-01T20:05:00+07:00"}
+        ]
+        res_w3_full = fw.evaluate_fw_yt_daily_cap(episodes_w3_3, rules=rules, now_utc=t_w3.astimezone(timezone.utc))
+        self.assertFalse(res_w3_full["allowed"])
+        self.assertEqual(res_w3_full["block_reason"], "daily_cap_3_reached")
+
+    def test_yt_random_slot_distribution_uses_all_3_slots_deterministically(self):
+        base = datetime(2026, 12, 18, tzinfo=fw.VN_TZ).date()
+        seen_slots: set[str] = set()
+        for i in range(30):
+            d_iso = (base + timedelta(days=i)).isoformat()
+            first = fw.select_fw_yt_daily_slots(d_iso, ("00:30", "06:30", "20:00"), 1)
+            second = fw.select_fw_yt_daily_slots(d_iso, ("00:30", "06:30", "20:00"), 1)
+            self.assertEqual(first, second)
+            self.assertEqual(len(first), 1)
+            seen_slots.add(first[0])
+        self.assertEqual(seen_slots, {"00:30", "06:30", "20:00"})
+
+    def test_compute_fw_jitter_seconds_bounds_and_skip(self):
+        rules = ops_rules.load_ops_rules(Path(__file__).resolve().parents[1] / "data" / "ops_rules.json")
+        self.assertEqual(fw.compute_fw_jitter_seconds(True, rules=rules, extra_yt=False), 0)
+        self.assertEqual(fw.compute_fw_jitter_seconds(True, rules=rules, extra_yt=True), 0)
+        for _ in range(10):
+            j_main = fw.compute_fw_jitter_seconds(False, rules=rules, extra_yt=False)
+            j_yt = fw.compute_fw_jitter_seconds(False, rules=rules, extra_yt=True)
+            self.assertGreaterEqual(j_main, 60)
+            self.assertLessEqual(j_main, 2700)
+            self.assertGreaterEqual(j_yt, 60)
+            self.assertLessEqual(j_yt, 300)
 
     def test_build_fb_meta_rejects_empty_or_short_caption_and_url_only_caption(self):
         with self.assertRaises(ValueError) as ctx_empty:
@@ -239,6 +335,12 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
         self.assertEqual(rec_fb_ok["yt_skipped_reason"], "daily_cap_2_reached")
         self.assertTrue(fw.is_episode_drive_cleanup_ready(rec_fb_ok))
 
+        # When yt_pacing carries a specific block_reason (e.g. slot_not_selected_00:30), preserve it
+        rec_slot_skip = {"episode": "2026-12-18_FW_EP12_Test", "fb_published": True, "yt_published": False}
+        yt_pacing_slot = {"active_cap": 1, "block_reason": "slot_not_selected_00:30", "allowed": False}
+        self.assertTrue(fw.apply_yt_cap_skip_after_fb(rec_slot_skip, "both", True, yt_pacing_slot))
+        self.assertEqual(rec_slot_skip["yt_skipped_reason"], "slot_not_selected_00:30")
+
     def test_main_platform_both_cleans_drive_and_logs_yt_skipped_cap_when_cap_reached(self):
         import contextlib
         import hashlib
@@ -259,10 +361,12 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
             },
             "summary": "Utilities are adding grid-scale batteries to prevent blackouts.",
         }
-        now = datetime.now(timezone.utc)
+        now_vn = datetime.now(fw.VN_TZ)
+        today_vn_start = now_vn.replace(hour=0, minute=10, second=0, microsecond=0).astimezone(timezone.utc)
         initial_episodes = [
-            {"episode": "EP08", "yt_published": True, "yt_published_at": (now - timedelta(hours=5)).isoformat()},
-            {"episode": "EP09", "yt_published": True, "yt_published_at": (now - timedelta(hours=2)).isoformat()},
+            {"episode": "EP08", "yt_published": True, "yt_published_at": today_vn_start.isoformat()},
+            {"episode": "EP09", "yt_published": True, "yt_published_at": (today_vn_start + timedelta(minutes=15)).isoformat()},
+            {"episode": "EP10", "yt_published": True, "yt_published_at": (today_vn_start + timedelta(minutes=30)).isoformat()},
         ]
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -358,7 +462,7 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
             self.assertTrue(ep_rec["fb_published"])
             self.assertFalse(ep_rec["yt_published"])
             self.assertTrue(ep_rec["yt_skipped_cap"])
-            self.assertEqual(ep_rec["yt_skipped_reason"], "daily_cap_2_reached")
+            self.assertTrue(str(ep_rec["yt_skipped_reason"]).startswith("daily_cap_"))
             self.assertEqual(ep_rec["fb_title"], "Why Grid Operators Are Rethinking Backup Storage")
             self.assertEqual(ep_rec["fb_caption"], "Regional utilities are racing to add battery storage before peak demand hits.")
             self.assertEqual(ep_rec["summary"], "Utilities are adding grid-scale batteries to prevent blackouts.")

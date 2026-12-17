@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_jitter:
-        description: "Skip random 1-30 min natural jitter (set true for manual testing)"
+        description: "Skip random 1-45 min natural jitter + YT offset (set true for manual testing)"
         type: boolean
         default: false
         required: false
@@ -83,7 +83,7 @@ permissions:
 jobs:
   publish-folded-world-queue:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

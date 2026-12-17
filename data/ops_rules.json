@@ -111,11 +111,45 @@
     "folded_world": {
       "channel_id": "UCNnfExCxLPsuV4cZ_C5Emog",
       "handle": "@FoldedWorldv1",
-      "default_daily_cap": 2,
+      "default_daily_cap": 1,
       "scaled_daily_cap": 3,
       "scale_min_avg_views_per_short": 300,
       "window_hours": 24,
-      "timezone": "UTC",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "ramp_start_date": "2026-12-18",
+      "slots_vn": ["00:30", "06:30", "20:00"],
+      "random_slot_mode": true,
+      "slot_seed_salt": "fw-yt-spam-recovery-v1",
+      "jitter_min_sec": 60,
+      "jitter_max_sec": 2700,
+      "yt_extra_jitter_min_sec": 60,
+      "yt_extra_jitter_max_sec": 300,
+      "ramp_schedule": [
+        {
+          "week": 1,
+          "min_day": 1,
+          "max_day": 7,
+          "max_daily_shorts": 1,
+          "min_gap_hours": 8,
+          "stage": "week1_cooldown_1_per_day"
+        },
+        {
+          "week": 2,
+          "min_day": 8,
+          "max_day": 14,
+          "max_daily_shorts": 2,
+          "min_gap_hours": 3,
+          "stage": "week2_ramp_2_per_day"
+        },
+        {
+          "week": 3,
+          "min_day": 15,
+          "max_day": 9999,
+          "max_daily_shorts": 3,
+          "min_gap_hours": 3,
+          "stage": "week3_full_3_per_day"
+        }
+      ],
       "metrics_path": "data/youtube_metrics.json",
       "metrics_channel_key": "folded_world"
     }
