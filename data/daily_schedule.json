@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-18T00:36:29+07:00",
+  "updated_at": "2026-12-18T00:58:21+07:00",
   "overall_status": "ok",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-18T00:36:06+07:00",
+      "checked_at": "2026-12-18T00:57:58+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
@@ -60,14 +60,14 @@
       "schedule_label_vn": "00:30, 06:30, 20:00 VN (3x/ngày)",
       "schedule_label_us": "12:30, 18:30, 08:00 ET",
       "posts_24h": 2,
-      "posts_7d": 10,
+      "posts_7d": 11,
       "cluster_status": "active",
       "token_health": "ok",
       "next_run_vn": "2026-12-18T06:30:00+07:00",
       "next_run_utc": "2026-12-17T23:30:00+00:00",
-      "last_run_at": "2026-12-17T20:12:01+07:00",
+      "last_run_at": "2026-12-18T00:43:38+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "2 tập/24h · 10 tập/7d"
+      "last_run_detail": "2 tập/24h · 11 tập/7d"
     },
     {
       "key": "signal_desk",
@@ -94,16 +94,16 @@
       ],
       "schedule_label_vn": "21:00, 01:45, 09:15 VN (3x/ngày · jitter 0–45m)",
       "schedule_label_us": "09:00, 13:45, 21:15 ET · 06:00, 10:45, 18:15 PT",
-      "posts_24h": 0,
-      "posts_7d": 0,
+      "posts_24h": 1,
+      "posts_7d": 1,
       "cluster_status": "active",
       "token_health": "ok",
       "next_run_vn": "2026-12-18T01:45:00+07:00",
       "next_run_utc": "2026-12-17T18:45:00+00:00",
-      "last_run_at": "2026-12-18T00:33:35+07:00",
+      "last_run_at": "2026-12-18T00:56:12+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "Sẵn sàng · 0 tập (3x/ngày: 21:00, 01:45, 09:15 VN)",
-      "live_health_checked_at": "2026-12-18T00:36:06+07:00"
+      "last_run_detail": "1 tập/24h · 1 tập/7d",
+      "live_health_checked_at": "2026-12-18T00:57:58+07:00"
     },
     {
       "key": "instagram",
