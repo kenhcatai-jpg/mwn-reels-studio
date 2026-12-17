@@ -229,9 +229,18 @@ class TestAcc1AutoReopen(unittest.TestCase):
                     f"{ck} blocked on {day_vn}",
                 )
 
-        # Day-3 acc2 channel still blocked by warmup_d1_7
-        now_acc2_d3 = datetime(2026, 12, 14, 12, 0, tzinfo=VN_TZ).astimezone(timezone.utc)
-        self.assertTrue(fc2.is_channel_in_nolink_warmup("am", {"channel": "am"}, self.channels, now_acc2_d3))
+        # Day-3 synthetic non-acc1 channel still blocked by warmup_d1_7
+        now_d3 = datetime(2026, 12, 14, 12, 0, tzinfo=VN_TZ).astimezone(timezone.utc)
+        synthetic_cfg = {
+            **self.channels,
+            "sample_warm": {
+                "launch_date": "2026-12-12",
+                "ramp_schedule": [
+                    {"min_day": 1, "max_day": 7, "max_daily_posts": 2, "link_comment_prob": 0.15, "stage": "warmup_d1_7"}
+                ],
+            },
+        }
+        self.assertTrue(fc2.is_channel_in_nolink_warmup("sample_warm", {"channel": "sample_warm"}, synthetic_cfg, now_d3))
 
         # update_web_health respects paused_until in VN date
         with tempfile.TemporaryDirectory() as tmp:

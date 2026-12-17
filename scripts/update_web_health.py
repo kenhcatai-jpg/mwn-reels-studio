@@ -357,16 +357,6 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
     now_utc = now_utc or datetime.now(timezone.utc)
     now_vn = now_utc.astimezone(VN_TZ)
 
-    fb_page_count = 12
-    ch_path = data_dir.parent / "channels.json"
-    if ch_path.exists():
-        try:
-            ch_data = json.loads(ch_path.read_text(encoding="utf-8"))
-            if isinstance(ch_data, dict):
-                fb_page_count = sum(1 for v in ch_data.values() if isinstance(v, dict) and v.get("enabled", True) is not False)
-        except Exception:
-            pass
-
     paused_groups: set[str] = set()
     comment_paused_groups: set[str] = set()
     ops_path = data_dir / "ops_rules.json"
@@ -380,19 +370,35 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         except Exception:
             pass
 
+    fb_page_count = 2
+    ch_path = data_dir.parent / "channels.json"
+    if ch_path.exists():
+        try:
+            ch_data = json.loads(ch_path.read_text(encoding="utf-8"))
+            if isinstance(ch_data, dict):
+                fb_page_count = sum(
+                    1
+                    for v in ch_data.values()
+                    if isinstance(v, dict)
+                    and v.get("enabled", True) is not False
+                    and str(v.get("account_group") or "acc1").strip().lower() not in paused_groups
+                )
+        except Exception:
+            pass
+
+    fb_metrics_label = f"FB {fb_page_count} Flagships (3x/d)" if fb_page_count <= 2 else f"FB {fb_page_count} Pages (3x/d)"
     specs = [
         ("web_health", "Web & SEO (2h)", "web_health.json", "dict", ("updated_at",), 4.0, 8.0, True),
         ("ga4_metrics", "GA4 Quality", "ga4_metrics.json", "dict", ("updated_at", "last_checked_at"), 12.0, 24.0, True),
-        ("fb_metrics", f"FB {fb_page_count} Pages (3x/d)", "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
-        ("fb_reels_acc2", "FB Reels Acc2 (3+2p)", "posted_reels_acc2.json", "list", ("posted_at",), 14.0, 24.0, True),
-        ("fb_reels_acc3", "FB Reels Acc3 (4p)", "posted_reels_acc3.json", "list", ("posted_at",), 14.0, 24.0, True),
-        ("folded_world", "Folded World (FB+YT)", "folded_world_episodes.json", "list", ("published_at", "fb_published_at"), 24.0, 48.0, False),
-        ("youtube", "YouTube (@mwnwire)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
+        ("fb_metrics", fb_metrics_label, "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
+        ("mwn_dispatch", "MWN Dispatch (FB)", "posted_reels_acc2.json", "list", ("posted_at",), 26.0, 48.0, True),
+        ("folded_world", "Folded World (FB+YT)", "folded_world_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
+        ("youtube", "YouTube (@mwnwire + @FoldedWorldv1)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
         ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 56.0, 72.0, False),
-        ("bluesky", "Bluesky", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
+        ("bluesky", "Bluesky (@mwnwire.live)", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
         ("instagram", "Instagram (@mwnwire)", "ig_posted.json", "list", ("posted_at",), 24.0, 48.0, False),
         ("telegram", "Telegram (@mwnwire)", "tg_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
-        ("followup_c2", "FB Comment #2", "followup_c2_log.json", "posted_list", ("posted_c2_at",), 48.0, 96.0, False),
+        ("followup_c2", "FB Comment #2", "followup_c2_log.json", "posted_list", ("posted_c2_at",), 168.0, 336.0, False),
     ]
 
     tg_members = fetch_telegram_member_count("@mwnwire")
@@ -406,8 +412,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
 
     pipelines = []
     social_counts = {
-        "acc2_24h": 0, "acc2_7d": 0,
-        "acc3_24h": 0, "acc3_7d": 0,
+        "mwnd_24h": 0, "mwnd_7d": 0,
         "folded_world_24h": 0, "folded_world_7d": 0,
         "bsky_24h": 0, "bsky_7d": 0,
         "instagram_24h": 0, "instagram_7d": 0,
@@ -448,6 +453,11 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                     detail = str(raw_obj.get("status") or "ok")
             else:
                 items = raw_obj if isinstance(raw_obj, list) else (raw_obj.get("posted") or [] if isinstance(raw_obj, dict) else [])
+                if key == "mwn_dispatch":
+                    items = [
+                        it for it in items
+                        if isinstance(it, dict) and str(it.get("channel") or "").strip().lower() == "mwnd"
+                    ]
                 c24 = 0
                 c7 = 0
                 for it in items:
@@ -465,13 +475,9 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                             c24 += 1
                         if dt >= cutoff_7d:
                             c7 += 1
-                if key == "fb_reels_acc2":
-                    social_counts["acc2_24h"] = c24
-                    social_counts["acc2_7d"] = c7
-                    detail = f"{c24} reel/24h · {c7} reel/7d"
-                elif key == "fb_reels_acc3":
-                    social_counts["acc3_24h"] = c24
-                    social_counts["acc3_7d"] = c7
+                if key == "mwn_dispatch":
+                    social_counts["mwnd_24h"] = c24
+                    social_counts["mwnd_7d"] = c7
                     detail = f"{c24} reel/24h · {c7} reel/7d"
                 elif key == "folded_world":
                     social_counts["folded_world_24h"] = c24
@@ -515,11 +521,9 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
         if key == "instagram" and "instagram" in paused_groups and age_h > ok_h:
             st = "paused"
-        elif key in ("fb_reels_acc2", "folded_world") and "acc2" in paused_groups and age_h > ok_h:
+        elif key in ("mwn_dispatch", "folded_world") and "acc2" in paused_groups and age_h > ok_h:
             st = "paused"
-        elif key == "fb_reels_acc3" and "acc3" in paused_groups and age_h > ok_h:
-            st = "paused"
-        elif key == "followup_c2" and {"acc1", "acc2", "acc3"}.issubset(comment_paused_groups) and age_h > ok_h:
+        elif key == "followup_c2" and {"acc1", "acc2"}.issubset(comment_paused_groups) and age_h > ok_h:
             st = "paused"
         elif age_h <= ok_h:
             st = "ok"
@@ -554,6 +558,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
     return {
         "updated_at": now_vn.isoformat(timespec="seconds"),
         "overall_status": overall,
+        "paused_groups": sorted(paused_groups),
         "social_counts": social_counts,
         "telegram": telegram_summary,
         "pipelines": pipelines,

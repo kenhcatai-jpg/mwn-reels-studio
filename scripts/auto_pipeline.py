@@ -416,7 +416,7 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
     title_summary = f"{story.get('title', '')} {story.get('summary', '')}".strip()
     full_blob = " ".join([title_summary, " ".join((report or {}).get("paragraphs", [])[:2])])
 
-    if ck in ("atw", "msp", "sd", "am", "sr", "ed", "ss", "hg", "pc"):
+    if ck in ("atw", "msp", "sd"):
         if cat in {"Sport", "Sports", "Culture", "Entertainment", "Lifestyle"}:
             return False, "excluded_category"
         if NON_CORE_URL_RE.search(url) or NON_CORE_RE.search(title_summary):
@@ -439,58 +439,6 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
     if ck == "msp":
         if cat not in {"Business", "Economy", "Markets", "Personal Finance"} and not MSP_TOPIC_RE.search(title_summary):
             return False, "msp_missing_finance_topic"
-
-    if ck == "ed":
-        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url) or re.search(r"£\s*\d", title_summary)) and not US_GEO_RE.search(title_summary):
-            return False, "ed_foreign_local"
-        if re.search(r"\b(geopolitic\w*|sanction\w*|nato|diplomacy|red sea|hormuz|missile|airstrike|ceasefire|treaty|foreign minister|embassy|troops)\b", title_summary, re.I) and not re.search(r"\b(grocer\w*|mortgage|rent|401k|social security|paycheck|household|tax\w*|utility bill|cost of living|recall)\b", title_summary, re.I):
-            return False, "ed_foreign_geopolitics_yield_am"
-        if SR_TOPIC_RE.search(title_summary) and not re.search(r"\b(bill|rate hike|insurance|cost|price|mortgage|rent|grocer\w*|tax\w*|budget|household)\b", title_summary, re.I):
-            return False, "ed_storm_grid_yield_sr"
-        if not ED_TOPIC_RE.search(title_summary):
-            return False, "ed_missing_wallet_topic"
-
-    if ck == "ss":
-        if not SS_TOPIC_RE.search(title_summary) and cat != "Innovation":
-            return False, "ss_missing_tech_topic"
-
-    if ck == "hg":
-        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url)) and not US_GEO_RE.search(title_summary):
-            return False, "hg_foreign_local"
-        if WILDLIFE_NON_WEATHER_RE.search(title_summary) and not re.search(
-            r"\b(blackout|outage|power grid|hurricane|tornado|wildfire|emergency|evacuat)\b", title_summary, re.I
-        ):
-            return False, "hg_wildlife_non_weather"
-        if not SR_TOPIC_RE.search(title_summary) and cat != "Readiness":
-            return False, "hg_missing_grid_weather_topic"
-
-    if ck == "am":
-        if SR_TOPIC_RE.search(title_summary) and (
-            not AM_TOPIC_RE.search(title_summary)
-            or (
-                US_STATE_SPECIFIC_RE.search(title_summary)
-                and not re.search(
-                    r"\b(geopolitic\w*|tariff\w*|sanction\w*|opec|central bank|imf|world bank|sovereign debt|currency|shipping|red sea|hormuz|nato|diplomacy|global economy)\b",
-                    title_summary,
-                    re.I,
-                )
-            )
-        ):
-            return False, "am_us_storm_grid_yield_sr"
-        if not AM_TOPIC_RE.search(title_summary):
-            return False, "am_missing_macro_topic"
-
-    if ck == "sr":
-        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url)) and not US_GEO_RE.search(title_summary):
-            return False, "sr_foreign_local"
-        if re.search(r"\b(geopolitic\w*|sanction\w*|nato|diplomacy|red sea|hormuz|central bank|imf|world bank|tariff\w*)\b", title_summary, re.I) and not SR_TOPIC_RE.search(title_summary):
-            return False, "sr_foreign_geopolitics_yield_am"
-        if WILDLIFE_NON_WEATHER_RE.search(title_summary) and not re.search(
-            r"\b(blackout|outage|power grid|hurricane|tornado|wildfire|emergency|evacuat)\b", title_summary, re.I
-        ):
-            return False, "sr_wildlife_non_weather"
-        if not SR_TOPIC_RE.search(title_summary):
-            return False, "sr_missing_storm_grid_topic"
 
     return True, "ok"
 
@@ -568,31 +516,7 @@ _SATELLITE_DEFAULT_TAGS = {
     "atw": ("#GlobalBrief", "#TechExplained"),
     "msp": ("#MoneyPulse", "#CostOfLiving"),
     "sd": ("#DailyStory", "#USReadiness"),
-    "am": ("#AtlasMacro", "#GlobalEconomy"),
-    "sr": ("#StormlineReady", "#SevereWeather"),
-    "ed": ("#EverydayDollar", "#USCostOfLiving"),
-    "ss": ("#SiliconShift", "#TechExplained"),
-    "hg": ("#HomeGridGuide", "#GridReadiness"),
-    "pc": ("#PlainContext", "#60sExplainer"),
 }
-
-SS_TOPIC_RE = re.compile(
-    r"\b(ai|artificial intelligence|llm|chatgpt|openai|anthropic|claude|gemini|nvidia|amd|intel|tsmc|semiconductor\w*|chip\w*|gpu\w*|data center\w*|cybersecurity|ransomware|hack\w*|breach|robot\w*|autonomous|quantum|cloud|software|apple|google|microsoft|meta|tesla|big tech|silicon)\b",
-    re.I,
-)
-
-AM_TOPIC_RE = re.compile(
-    r"\b(geopolitic\w*|tariff\w*|sanction\w*|trade war|opec|central bank|fed|ecb|imf|world bank|sovereign debt|currency|dollar|euro|yuan|oil|crude|shipping|red sea|hormuz|nato|diplomacy|supply chain|global economy|export|import|gdp|inflation)\b",
-    re.I,
-)
-SR_TOPIC_RE = re.compile(
-    r"\b(storm|hurricane|tornado|blizzard|flood|wildfire|heatwave|freeze|power outage|outages?|grid|blackout|blackouts?|utility bill\w*|electric(?:ity)? bill\w*|power bill\w*|power line\w*|ercot|pjm|transformer\w*|electric rate\w*|rate hike\w*|substation\w*|noaa|nws|fema|evacuat\w*|emergency|severe weather|wind advisory|ice storm|thunderstorm)\b",
-    re.I,
-)
-ED_TOPIC_RE = re.compile(
-    r"\b(cost of living|grocer\w*|supermarket|food price\w*|inflation|housing|mortgage\w*|rent\w*|interest rate\w*|rate cut\w*|rate hike\w*|\bfed\b|tax\w*|\birs\b|tax refund|utility bill\w*|electric(?:ity)? bill\w*|gas bill\w*|water bill\w*|insurance|paycheck\w*|wage\w*|salary|layoff\w*|jobs|retire\w*|social security|401k|\bira\b|pension|medicare|credit card\w*|debt|loan\w*|student loan\w*|auto loan\w*|consumer\w*|budget\w*|savings|bank fee\w*|recall\w*|\bfda\b|\bcpsc\b|\bnhtsa\b|household\w*)\b",
-    re.I,
-)
 
 
 def is_true_emergency_story(story: dict) -> bool:
@@ -990,15 +914,6 @@ def build_channel_script(channel_key: str, story: dict, report: dict, is_emergen
     elif channel_key == "sd":
         kicker, heading, callout = "DAILY STORY", "FAMILY ACTION PLAN", "Practical Readiness Steps"
         outro = "Save this guide and follow Stateside Dispatch for daily stories."
-    elif channel_key == "ss":
-        kicker, heading, callout = "TECH SHIFT", "WHAT CHANGES NEXT", "Impact on Tech & Work"
-        outro = "Save this brief and follow Silicon Shift for daily AI and tech explainers."
-    elif channel_key == "hg":
-        kicker, heading, callout = "GRID GUIDE", "72-HOUR ACTION PLAN", "Practical Grid & Storm Steps"
-        outro = "Save this guide and follow Home Grid Guide for grid and storm readiness updates."
-    elif channel_key == "pc":
-        kicker, heading, callout = "PLAIN CONTEXT", "3 THINGS TO KNOW", "The Bottom Line"
-        outro = "Share this explainer and follow Plain Context for 60-second daily breakdowns."
     else:
         kicker, heading, callout = "DAILY BRIEF", "3 THINGS TO WATCH NOW", "Key Takeaways"
         outro = "Follow for daily explainers and practical updates."
@@ -1717,8 +1632,8 @@ def get_warmup_state(
     }
 
 
-NICHE_PRIORITY_CHANNELS = ("atw", "msp", "sd", "am", "sr", "ed", "ss", "hg")
-GENERAL_CHANNELS = ("mwn", "pc")
+NICHE_PRIORITY_CHANNELS = ("atw", "msp", "sd")
+GENERAL_CHANNELS = ("mwn",)
 
 
 def order_channels_niche_first(ch_list: list[str], rng=None) -> list[str]:
@@ -2033,7 +1948,7 @@ def main():
                     "summary": q_item.get("caption", ""),
                     "category": story.get("category", ""),
                 })
-                allow_gear = ck in ("sr", "sd", "hg") and is_readiness
+                allow_gear = ck == "sd" and is_readiness
                 used_urls_this_run.add(story["url"])
                 used_titles_this_run.add(normalize_title(story.get("title", "")))
                 used_variants_this_run.add(variant)
@@ -2096,13 +2011,8 @@ def main():
                 filtered_pool = [
                     a for a in base_pool
                     if passes_channel_hard_filter(ck, a, reports.get(a["url"]))[0]
-                    and (ck != "am" or AM_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
-                    and (ck != "sr" or SR_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
-                    and (ck != "ed" or ED_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
-                    and (ck != "ss" or SS_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}") or a.get("category") == "Innovation")
-                    and (ck != "hg" or SR_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}") or a.get("category") == "Readiness")
                     and not is_duplicate_topic_24h(
-                        ck, a.get("title", ""), posted, cross_channel=(ck in ("sd", "am", "sr", "ed", "ss", "hg", "pc")), extra_posts=(sd_photo_posts if ck == "sd" else None)
+                        ck, a.get("title", ""), posted, cross_channel=(ck == "sd"), extra_posts=(sd_photo_posts if ck == "sd" else None)
                     )[0]
                 ]
                 if not filtered_pool:
@@ -2164,7 +2074,7 @@ def main():
                 com_name, com_tpl = pick_comment_style(ch_strat)
                 article_url = with_utm(article_url, f"fb_{ck}", "reel_comment", ck, cap_name)
                 is_readiness = is_readiness_story(story)
-                allow_gear = (ck in ("sr", "sd", "hg") and is_readiness and random.random() < 0.35)
+                allow_gear = (ck == "sd" and is_readiness and random.random() < 0.35)
                 ai_pkg = ai_write_reel_package(
                     ch, ck, story, report, article_url, cap_name, com_name,
                     ch_strat.get("top_hook_narrations") or ch_strat.get("top_hooks"),
@@ -2367,10 +2277,7 @@ def main():
                             print(f"  [PAGE TRUST] Linkless discussion Comment #1 queued in {delay_s}s (~{delay_s/60:.1f}m)")
                     elif link_prob >= 1.0 or (link_prob > 0.0 and random.random() < link_prob):
                         comment_body = first_comment
-                        use_alerts_tool = (
-                            ck in ("sr", "hg")
-                            or (ck == "sd" and (allow_gear or is_readiness))
-                        )
+                        use_alerts_tool = (ck == "sd" and (allow_gear or is_readiness))
                         if use_alerts_tool and random.random() < 0.50:
                             alerts_url = f"https://mwnwire.live/alerts.html?utm_source=fb_{ck}&utm_medium=reel_comment&utm_campaign={ck}"
                             alerts_cta = f"Check live storm & power alerts for your state: {alerts_url}"

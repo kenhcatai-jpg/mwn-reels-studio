@@ -28,21 +28,20 @@
       "composio_key_env": "COMPOSIO_API_KEY_ACC2",
       "dedup_group": "cluster2",
       "posted_log_path": "data/posted_reels_acc2.json",
-      "channels": ["am", "sr", "ed", "mwnd", "fw"]
+      "channels": ["mwnd", "fw"],
+      "retired_satellites": ["am", "sr", "ed"],
+      "focus_note": "Focused exclusively on MWN Dispatch (mwnd) and Folded World (fw) flagships; stock-template satellites am/sr/ed retired 2026-12-17."
     },
     "acc3": {
-      "status": "active",
-      "comments_paused": false,
-      "comments_pacing_note": "Unpaused 2026-12-16; user-approved 25% random link-comment pacing (1/4 of daily posts)",
+      "status": "retired",
+      "comments_paused": true,
+      "retired_at": "2026-12-17",
+      "retire_reason": "Stock-template satellite pages retired to focus exclusively on Folded World (fw) and MWN Dispatch (mwnd) flagships.",
       "composio_key_env": "COMPOSIO_API_KEY_ACC3",
       "dedup_group": "cluster3",
       "posted_log_path": "data/posted_reels_acc3.json",
-      "channels": ["ss", "hg", "pc"],
-      "planned_niches": [
-        "Tech/AI",
-        "Thời tiết & Lưới điện",
-        "Phân tích tổng hợp 60s"
-      ]
+      "channels": [],
+      "retired_channels": ["ss", "hg", "pc", "cc"]
     },
     "instagram": {
       "status": "active",
@@ -58,7 +57,7 @@
     "satellite_forbidden_terms": ["MWN", "Meridian World News", "mwnwire", "BREAKING", "NEWS FLASH", "LIVE ALERT"],
     "allow_urls_in_reel_caption": false,
     "allow_elesurvivor_only_on_readiness": true,
-    "readiness_allowed_channels": ["mwn", "sd", "sr", "hg"]
+    "readiness_allowed_channels": ["mwn", "sd"]
   },
   "seo_rules": {
     "internal_links_per_article": 2,

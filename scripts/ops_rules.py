@@ -26,7 +26,7 @@ DEFAULT_OPS_RULES: dict = {
         ],
         "allow_urls_in_reel_caption": False,
         "allow_elesurvivor_only_on_readiness": True,
-        "readiness_allowed_channels": ["mwn", "sd", "sr", "hg"],
+        "readiness_allowed_channels": ["mwn", "sd"],
     },
     "seo_rules": {
         "internal_links_per_article": 2,

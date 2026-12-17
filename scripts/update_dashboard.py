@@ -11,6 +11,14 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
+try:
+    from ops_rules import get_paused_account_groups
+except Exception:
+    try:
+        from scripts.ops_rules import get_paused_account_groups
+    except Exception:
+        def get_paused_account_groups(rules=None, today_iso=None):
+            return set()
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -336,6 +344,7 @@ def main():
         str(p.get("page_id")): p for p in hist.get("pages", []) if isinstance(p, dict) and p.get("page_id")
     }
 
+    paused_groups = get_paused_account_groups(today_iso=today_str)
     monitored_pages = dict(channels)
     for ek, ev in EXTRA_DASHBOARD_PAGES.items():
         if ek not in monitored_pages:
@@ -345,6 +354,9 @@ def main():
 
     for ck, ch in monitored_pages.items():
         if ch.get("enabled", True) is False:
+            continue
+        ch_grp = str(ch.get("account_group") or "acc1").strip().lower()
+        if ch_grp in paused_groups:
             continue
         comp_key = resolve_composio_key(ch)
         pid = resolve_live_page_id(comp_key, ch, page_id_cache) if comp_key else str(ch.get("page_id") or "")

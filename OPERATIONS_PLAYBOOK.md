@@ -13,30 +13,26 @@
   - **Primary Storefront**: `https://elesurvivor.com/` (emergency power, storm/grid readiness & survival gear — promoted **exclusively** on readiness, severe-weather, blackout, and emergency-preparedness stories).
   - **Newsletter / Retention**: Beehiiv email capture + welcome sequence.
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
-- **Distribution Channels**:
-  - **Facebook Reels & Photo Posts**: 12 Fanpages across 3 independent brand groups (`acc1`: `mwn, atw, msp, sd` — **`paused_until: 2027-01-13`**, auto-reopen **`2027-01-14` VN**: d1–5 `14–18/01` `1 post/day` random slots `[0,5,8,20]` → d6–10 `19–23/01` `2 posts/day` random slots → d11+ `24/01` full 4 Reels/day + `sd` photo, Comment #1 100% & Comment #2 active; `acc2`: `am, sr, ed, fw` active, `mwnd` active via `youtube_shorts_queue` dual-publish from `MWN_YouTube_Queue`; `acc3`: `ss, hg, pc` active).
-  - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts; 70% Weather/Grid/Incidents + 30% US Breaking/Policy & Tech/Economy; 50-track `BGM_Library` on Drive).
-  - **Instagram**: `@mwnwire` (active, synced automatically from `folded-world-queue.yml` with natural 1–12m jitter + safety-net cron `9045388`; independent from `acc1` Facebook/Meta Accounts Center — shares `COMPOSIO_API_KEY` workspace key only, gated solely by `clusters.instagram` in `data/ops_rules.json`).
-  - **Bluesky**: `@mwnwire.live` (`data/bsky_strategy.json`).
+- **Distribution Channels (Unified Flagship Architecture — Updated 2026-12-17)**:
+  - **Active Facebook Flagships (`acc2` / `COMPOSIO_API_KEY_ACC2`)**: Exclusively **MWN Dispatch (`mwnd`)** (`1655842717605731`, dual-published 9:16 Shorts from `MWN_YouTube_Queue` via `youtube_queue_publisher.yml`) and **Folded World (`fw`)** (`1509029975620907`, handcrafted 2.5D papercraft explainers from `FoldedWorld_Queue` via `folded-world-queue.yml`).
+  - **Retired Satellite Fanpages**: Stock-template satellites `am` (Atlas Macro), `sr` (Stormline Ready), `ed` (Everyday Dollar), `ss` (Silicon Shift), `hg` (Home Grid Guide), `pc` (Plain Context), and `cc` (Clear Cents Daily) are permanently retired to prevent Meta cross-bans; `daily-reels-acc2.yml` and `daily-reels-acc3.yml` are disabled.
+  - **Cluster 1 (`acc1`: `mwn, atw, msp, sd`)**: Paused until **`2027-01-13`**, auto-reopen **`2027-01-14` VN** (d1–5 `1/day` → d6–10 `2/day` → d11+ `4/day`).
+  - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts) and `@FoldedWorldv1` (9:16 papercraft Shorts, capped at 2/day until avg >300 views then 3/day).
+  - **Instagram**: `@mwnwire` (active, synced from Folded World & MWN Shorts; independent from `acc1` Meta Accounts Center, gated solely by `clusters.instagram`).
+  - **Bluesky & Telegram**: `@mwnwire.live` (`data/bsky_strategy.json`) and `@mwnwire`.
 
 ---
 
-## 2. Channel Matrix & Brand Isolation (12 Fanpages, 3 Clusters)
+## 2. Channel Matrix & Brand Isolation (Active Flagships + Paused `acc1`)
 
-| Key | Fanpage Name | Cluster | Auth Secret Env | Dedup Group | Kokoro Voice | Badge | Niche Focus |
+| Key | Fanpage Name | Cluster | Auth Secret Env | Dedup Group | Voice / Source | Badge | Niche Focus |
 |---|---|---|---|---|---|---|---|
-| `mwn` | Meridian World News | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `bm_george` | `M \| W \| N` | Flagship U.S. & World newsroom |
-| `atw` | American Tech Wire | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `af_bella` | `GLOBAL BRIEF` | Tech, AI, energy & global industry impact |
-| `msp` | Main Street Pulse | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `af_heart` | `MSP` | Business, markets, economy, consumer finance |
-| `sd` | Stateside Dispatch | `acc1` | `COMPOSIO_API_KEY` | `cluster1` | `am_adam` | `DAILY STORY` | U.S. daily readiness & photo-post CTR testbed |
-| `am` | Atlas Macro | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `bf_emma` | `AM` | Global macro, geopolitics, tariffs, energy chokepoints |
-| `sr` | Stormline Ready | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `am_fenrir` | `SR` | U.S. severe weather, storm tracks, grid & home readiness |
-| `ed` | Everyday Dollar | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `af_sarah` | `ED` | U.S. household cost of living, bills, taxes, mortgages, recalls |
-| `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `MWN DISPATCH` | Page `1655842717605731` active via `youtube_shorts_queue` (`MWN_YouTube_Queue` 9:16 Shorts dual-publish with `@mwnwire`, 3x/day via external cron `9037938`) |
-| `fw` | Folded World | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `FOLDED WORLD` | Handcrafted 2.5D papercraft 60s US politics, tech & economy explainers |
-| `ss` | Silicon Shift | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_michael` | `TECH SHIFT` | AI, semiconductors, cybersecurity & Big Tech impact |
-| `hg` | Home Grid Guide | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_onyx` | `GRID GUIDE` | U.S. power grid, outages, severe weather & 72h readiness |
-| `pc` | Plain Context | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `bf_isabella` | `PLAIN CONTEXT` | 60-second explainers on economy, infrastructure, weather & tech |
+| `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `MWN DISPATCH` | Page `1655842717605731` active flagship via `youtube_shorts_queue` (`MWN_YouTube_Queue` 9:16 Shorts dual-publish with `@mwnwire`, 3x/day via external cron `9037938`) |
+| `fw` | Folded World | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `FOLDED WORLD` | Page `1509029975620907` active flagship: handcrafted 2.5D papercraft 60s US politics, tech & economy explainers (`@FoldedWorldv1` + FB + IG) |
+| `mwn` | Meridian World News | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `bm_george` | `M \| W \| N` | Flagship U.S. & World newsroom (auto-reopen `2027-01-14`) |
+| `atw` | American Tech Wire | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `af_bella` | `GLOBAL BRIEF` | Tech, AI, energy & global industry impact (auto-reopen `2027-01-14`) |
+| `msp` | Main Street Pulse | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `af_heart` | `MSP` | Business, markets, economy, consumer finance (auto-reopen `2027-01-14`) |
+| `sd` | Stateside Dispatch | `acc1` *(paused)* | `COMPOSIO_API_KEY` | `cluster1` | `am_adam` | `DAILY STORY` | U.S. daily readiness & photo-post CTR testbed (auto-reopen `2027-01-14`) |
 
 ### Strict Brand Hygiene Rules
 1. **Independent Channel Voice & Brand Separation (`ck != "mwn"`)**: Satellite Reels, scripts, captions, lower-thirds, and Facebook auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. Each page speaks as an independent American creator/brand.

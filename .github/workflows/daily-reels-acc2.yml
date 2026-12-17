@@ -1,22 +1,14 @@
-name: Daily Reels Auto-Pipeline (Cluster 2 - Acc2)
+name: Daily Reels Auto-Pipeline (Cluster 2 - Acc2 - RETIRED)
 
+# RETIRED 2026-12-17: Stock-template satellites (am, sr, ed) permanently decommissioned.
+# Cluster 2 (COMPOSIO_API_KEY_ACC2) now runs exclusively on MWN Dispatch (mwnd) and Folded World (fw).
 on:
   workflow_dispatch:
     inputs:
-      immediate:
-        description: "Run immediately without random jitter"
-        required: false
-        default: false
-        type: boolean
-      channels:
-        description: "Comma-separated Cluster 2 channels (default: am,sr,ed)"
-        required: false
-        default: "am,sr,ed"
-        type: string
       dry_run:
-        description: "Dry run without publishing to Facebook"
+        description: "Retired workflow (no-op)"
         required: false
-        default: false
+        default: true
         type: boolean
 
 concurrency:
@@ -24,10 +16,11 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   render-and-publish-acc2:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

@@ -1,40 +1,25 @@
-name: Daily Reels Auto-Pipeline (Cluster 3 - Acc3)
+name: Daily Reels Auto-Pipeline (Cluster 3 - Acc3 - RETIRED)
 
+# RETIRED 2026-12-17: Cluster 3 satellite Fanpages (ss, hg, pc, cc) permanently decommissioned.
 on:
-  # schedule: disabled — all 3 Acc3 channels (ss,hg,pc) are page_id_verified: true; triggered externally via cron-job.org / workflow_dispatch (keep cron commented to avoid duplicate runs)
-  #   - cron: "15 12,16,20,0 * * *"
   workflow_dispatch:
     inputs:
-      immediate:
-        description: "Run immediately without random jitter"
-        required: false
-        default: false
-        type: boolean
-      channels:
-        description: "Comma-separated Cluster 3 channels (default: ss,hg,pc)"
-        required: false
-        default: "ss,hg,pc"
-        type: string
       dry_run:
-        description: "Dry run without publishing to Facebook"
+        description: "Retired workflow (no-op)"
         required: false
-        default: false
+        default: true
         type: boolean
-      schedule_delay_min:
-        description: "Schedule Reels N minutes ahead (0 = publish immediately; default 25 for Acc3)"
-        required: false
-        default: "25"
-        type: string
 
 concurrency:
   group: mwn-reels-pipeline-acc3
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   render-and-publish-acc3:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

@@ -16,16 +16,6 @@
       "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 0
     },
-    "hg": {
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": [],
-      "status": "collecting_data",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 5
-    },
     "msp": {
       "status": "collecting_data",
       "updated_at": "2026-12-17T03:34:37.736362+00:00",
@@ -46,16 +36,6 @@
       "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 0
     },
-    "pc": {
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": [],
-      "status": "collecting_data",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 5
-    },
     "sd": {
       "status": "collecting_data",
       "updated_at": "2026-12-17T03:34:37.736362+00:00",
@@ -65,16 +45,6 @@
       "winning_hooks": [],
       "losing_patterns": [],
       "winning_topics": []
-    },
-    "ss": {
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": [],
-      "status": "collecting_data",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 6
     },
     "agw": {
       "status": "active",
@@ -99,29 +69,6 @@
         "Advanced nuclear commercialization"
       ]
     },
-    "am": {
-      "status": "active",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 10,
-      "avg_top3_score": 291.7,
-      "avg_bottom3_score": 78.0,
-      "winning_hooks": [
-        "[Country A] + [Action] + [Country B] + [Specific Economic Collapse]",
-        "[Geopolitical Pressure] + [Unexpected Regional Winner]",
-        "[Two Countries] + [Standoff] + [Specific Tax/Product Percentage]"
-      ],
-      "losing_patterns": [
-        "Long-distance logistics of Russian oil refineries",
-        "General market price drops without specific conflict",
-        "Real estate development plans following tariff announcements"
-      ],
-      "winning_topics": [
-        "Cuba energy crisis",
-        "Mexico trade advantage",
-        "India-UK trade standoff",
-        "Global oil blockades"
-      ]
-    },
     "atw": {
       "status": "active",
       "updated_at": "2026-12-17T03:34:37.736362+00:00",
@@ -143,29 +90,6 @@
         "Data center construction freeze",
         "Tesla-SpaceX merger status",
         "Josh Hawley tech policy"
-      ]
-    },
-    "ed": {
-      "status": "active",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 11,
-      "avg_top3_score": 181.0,
-      "avg_bottom3_score": 3.7,
-      "winning_hooks": [
-        "[Financial Institution] + [Action] + [Political Conflict] + [Personal Meaning]",
-        "[New Rule] + [Specific Account Type] + [Risk Level Warning]",
-        "[Medical/Social Trend] + [Financial Consequence] + [Specific Demographic]"
-      ],
-      "losing_patterns": [
-        "Steady inflation percentage updates without new conflict",
-        "Theoretical questions about interest rate efficacy",
-        "Bipartisan local hospital pricing success stories"
-      ],
-      "winning_topics": [
-        "Federal Reserve interest rates",
-        "401(k) private equity rules",
-        "Retirement savings crisis",
-        "Trump vs Fed policy"
       ]
     },
     "instagram": {
@@ -212,29 +136,6 @@
         "Kash Patel Russia visit",
         "Chuck Schumer retirement",
         "FBI international operations"
-      ]
-    },
-    "sr": {
-      "status": "active",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 10,
-      "avg_top3_score": 184.3,
-      "avg_bottom3_score": 3.3,
-      "winning_hooks": [
-        "[Visual Evidence] + [Specific Disaster Type] + [Hyper-Local Impact]",
-        "[Rescue Action] + [Specific State] + [Survival Instructions]",
-        "[Record Intensity Event] + [Direct Threat to Local Grid]"
-      ],
-      "losing_patterns": [
-        "General survival timeframes for hypothetical blackouts",
-        "Instructional guides on pipe maintenance and backup power",
-        "Repeat storm system updates without new visual hooks"
-      ],
-      "winning_topics": [
-        "Arkansas tornado damage",
-        "Arizona flash flood rescues",
-        "El Niño grid strain",
-        "Severe weather visuals"
       ]
     },
     "usfd": {

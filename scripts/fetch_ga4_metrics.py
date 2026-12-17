@@ -5,7 +5,7 @@ Pulls 7-day behavioral & conversion metrics by:
   1) pagePath: screenPageViews, engagedSessions, averageSessionDuration,
      scroll, click (outbound to elesurvivor.com), generate_lead / newsletter_signup
   2) sessionSource + sessionMedium: engagedSessions, eventCount, conversions
-     for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_am, fb_sr, fb_ed, fb_mwnd, fb_fw, fb_ss, fb_hg, fb_pc, bsky, telegram, instagram, youtube, yt_fw)
+     for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_mwnd, fb_fw, bsky, telegram, instagram, youtube, yt_fw)
 
 Graceful fallback: never raises on missing credentials, 24-48h GA4 lag (0 rows),
 or transient API errors.
@@ -23,14 +23,8 @@ TRACKED_UTM_CHANNELS = (
     "fb_atw",
     "fb_msp",
     "fb_sd",
-    "fb_am",
-    "fb_sr",
-    "fb_ed",
     "fb_mwnd",
     "fb_fw",
-    "fb_ss",
-    "fb_hg",
-    "fb_pc",
     "bsky",
     "telegram",
     "instagram",
@@ -127,22 +121,10 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         return "instagram"
     if "stateside" in s or ("facebook" in s and "stateside" in m):
         return "fb_sd"
-    if "atlas" in s or ("facebook" in s and "atlas" in m):
-        return "fb_am"
-    if "stormline" in s or ("facebook" in s and "stormline" in m):
-        return "fb_sr"
-    if "everyday" in s or "dollar" in s or ("facebook" in s and ("everyday" in m or "dollar" in m)):
-        return "fb_ed"
     if "mwndispatch" in s or "mwn_dispatch" in s or "mwn dispatch" in s or ("facebook" in s and "mwnd" in m):
         return "fb_mwnd"
     if "foldedworld" in s or "folded_world" in s or "folded world" in s or ("facebook" in s and "folded" in m):
         return "fb_fw"
-    if "silicon" in s or ("facebook" in s and "silicon" in m):
-        return "fb_ss"
-    if "homegrid" in s or "home grid" in s or ("facebook" in s and "homegrid" in m):
-        return "fb_hg"
-    if "plaincontext" in s or "plain context" in s or ("facebook" in s and "plain" in m):
-        return "fb_pc"
     if "youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts"):
         return "youtube"
     return None

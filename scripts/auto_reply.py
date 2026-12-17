@@ -482,7 +482,11 @@ def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, st
     scanned_reels = 0
     candidates = []
     page_id_cache: dict = {}
-    for item in posted[-80:]:
+    active_posted = [
+        item for item in posted
+        if str(item.get("channel") or "mwn") in active_channels
+    ]
+    for item in active_posted[-80:]:
         pid = str(item.get("post_id") or "").strip()
         comp_id = str(item.get("composite_id") or item.get("object_id") or "").strip()
         read_ids = list(dict.fromkeys(x for x in (comp_id, pid) if x))

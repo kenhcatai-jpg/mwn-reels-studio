@@ -24,7 +24,7 @@ IG_MAX_PER_DAY = 3
 IG_MAX_COVER_BYTES = 8 * 1024 * 1024
 TARGET_IG_USERNAME = "mwnwire"
 TARGET_IG_USER_ID = "29548820724745424"
-ALLOWED_CHANNELS = ("mwn", "am", "sr", "ed")
+ALLOWED_CHANNELS = ("mwn",)
 REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
 IG_SOURCE_QUEUE_PATH = Path("data/ig_source_queue.json")
@@ -37,7 +37,7 @@ CTA_LINE = "Full report & live U.S. alerts -> Link in bio (mwnwire.live)"
 
 IG_CAPTION_STYLES = ("question_hook", "stat_shock", "debate_split")
 
-ASSET_RE = re.compile(r"^(mwn|am|sr|ed)_(\d+)\.mp4$", re.IGNORECASE)
+ASSET_RE = re.compile(r"^(mwn)_(\d+)\.mp4$", re.IGNORECASE)
 URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 RAW_FW_SLUG_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_FW_", re.IGNORECASE)
 RAW_FW_SLUG_INLINE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}_FW_[A-Za-z0-9_.-]*\b", re.IGNORECASE)
