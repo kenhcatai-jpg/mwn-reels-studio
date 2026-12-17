@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T18:49:10+07:00",
+  "updated_at": "2026-12-17T23:20:09+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -8,7 +8,7 @@
     "Personal Finance": 0.9,
     "Economy": 0.9,
     "Markets": 0.9,
-    "Business": 1.15,
+    "Business": 1.13,
     "US & Canada": 1.15,
     "Innovation": 1.09,
     "World": 1.6,
@@ -39,17 +39,6 @@
       "score": 182.4
     },
     {
-      "category": "Business",
-      "weight": 1.15,
-      "page_count": 11,
-      "sessions": 21,
-      "engaged_sessions": 8,
-      "avg_duration_sec": 11.9,
-      "conversions": 4,
-      "norm_score": 6.49,
-      "score": 71.55
-    },
-    {
       "category": "Readiness",
       "weight": 1.15,
       "page_count": 9,
@@ -70,6 +59,17 @@
       "conversions": 2,
       "norm_score": 6.18,
       "score": 39.7
+    },
+    {
+      "category": "Business",
+      "weight": 1.13,
+      "page_count": 12,
+      "sessions": 22,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 11.6,
+      "conversions": 4,
+      "norm_score": 5.97,
+      "score": 71.64
     },
     {
       "category": "Innovation",
@@ -141,10 +141,10 @@
   "bluesky_priority": [
     "World",
     "US & Canada",
-    "Business"
+    "Readiness"
   ],
   "channel_signals": {
-    "facebook": 151,
+    "facebook": 152,
     "bluesky": 4,
     "youtube": 38,
     "search": 49
