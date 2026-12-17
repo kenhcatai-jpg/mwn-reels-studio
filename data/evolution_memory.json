@@ -6,16 +6,6 @@
   "min_samples": 8,
   "score_formula": "views + 20 * engagement",
   "channels": {
-    "cc": {
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": [],
-      "status": "collecting_data",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 5
-    },
     "fw": {
       "avg_top3_score": 0.0,
       "avg_bottom3_score": 0.0,

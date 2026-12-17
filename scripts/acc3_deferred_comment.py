@@ -128,7 +128,7 @@ def main():
     ap = argparse.ArgumentParser(description="Post deferred Comment #1 for scheduled Acc3 Reels")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-age-hours", type=float, default=24.0)
-    ap.add_argument("--channel", default="", help="Optional single channel filter (e.g. cc)")
+    ap.add_argument("--channel", default="", help="Optional single channel filter (e.g. ss)")
     ap.add_argument("--force-acc3-comment", action="store_true", help="Override acc3 comments_paused guard")
     args = ap.parse_args()
 
@@ -147,6 +147,9 @@ def main():
     if not POSTED_LOG.exists():
         print(f"[SKIP] {POSTED_LOG} not found")
         return
+
+    channels_path = Path(__file__).resolve().parent.parent / "channels.json"
+    channels_cfg = json.loads(channels_path.read_text(encoding="utf-8")) if channels_path.exists() else {}
 
     posted = json.loads(POSTED_LOG.read_text(encoding="utf-8"))
     if not isinstance(posted, list):
@@ -173,6 +176,11 @@ def main():
         rec = posted[idx]
         ck = str(rec.get("channel") or "").lower()
         if ch_filter and ck != ch_filter:
+            continue
+        if (channels_cfg and ck not in channels_cfg) or (channels_cfg.get(ck) or {}).get("enabled", True) is False:
+            rec["deferred_comment_status"] = "skipped"
+            dirty = True
+            print(f"[{ck.upper()}] [SKIP] Channel removed or disabled in channels.json (post_id={rec.get('post_id')})")
             continue
         checked += 1
 

@@ -1208,18 +1208,6 @@
         "pwa_install_clicks": 0,
         "alerts_state_changes": 0
       },
-      "fb_cc": {
-        "sessions": 0,
-        "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
-        "conversions": 0,
-        "custom_conversions": 0,
-        "elesurvivor_clicks": 0,
-        "newsletter_signups": 0,
-        "pwa_install_clicks": 0,
-        "alerts_state_changes": 0
-      },
       "fb_hg": {
         "sessions": 0,
         "engaged_sessions": 0,

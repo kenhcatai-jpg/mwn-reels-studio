@@ -153,6 +153,40 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(hl.validate_schemas(lessons, experiments), [])
         self.assertEqual(hl.check_live_invariants(lessons), [])
 
+    def test_clear_cents_daily_cc_removed_from_active_system(self):
+        import fetch_ga4_metrics as fgm
+        import followup_comment2 as fc2
+
+        repo_root = Path(__file__).resolve().parents[1]
+        channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
+        ops_rules = json.loads((repo_root / "data" / "ops_rules.json").read_text(encoding="utf-8"))
+        metrics_hist = json.loads((repo_root / "data" / "metrics_history.json").read_text(encoding="utf-8"))
+
+        self.assertNotIn("cc", channels)
+        self.assertNotIn("cc", (ops_rules.get("clusters") or {}).get("acc3", {}).get("channels", []))
+        self.assertNotIn("fb_cc", fgm.TRACKED_UTM_CHANNELS)
+        for page in metrics_hist.get("pages", []):
+            self.assertNotEqual(page.get("channel"), "cc")
+            self.assertNotEqual(str(page.get("page_id")), "1392553343951123")
+
+        now_utc = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+        posted_dt = (now_utc - timedelta(hours=7)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            (data_dir / "posted_reels_acc3.json").write_text(
+                json.dumps([{"channel": "cc", "page_id": "1392553343951123", "post_id": "p_cc_1", "posted_at": posted_dt}]),
+                encoding="utf-8",
+            )
+            res = fc2.run_followup_c2(
+                data_dir=data_dir,
+                channels_cfg=channels,
+                comp_key="",
+                dry_run=True,
+                now_utc=now_utc,
+            )
+        self.assertEqual(res["posted"], 0)
+        self.assertEqual(res["skipped"].get("cc:disabled"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

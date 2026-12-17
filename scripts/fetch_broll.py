@@ -24,7 +24,6 @@ VERIFIED_FALLBACKS = {
     "sr": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
     "ed": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "ss": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
-    "cc": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
     "hg": ["https://images-assets.nasa.gov/video/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season/GSFC_20190603_GPM_m13216_Atlantic_Hurricane_Season~medium.mp4"],
     "pc": ["https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~medium.mp4"],
 }
@@ -52,7 +51,7 @@ def build_queries(headline: str, channel: str) -> tuple[str, str]:
         return "data center server technology", "futuristic circuit microchip"
     if channel == "msp":
         return "wall street finance personal finance", "city lights earth night"
-    if channel in ("ed", "cc"):
+    if channel == "ed":
         if any(k in h for k in ("grocer", "food", "supermarket", "egg", "meat", "milk")):
             return "supermarket grocery shopping prices", "city lights earth night"
         if any(k in h for k in ("housing", "mortgage", "rent", "home", "house")):
@@ -583,7 +582,7 @@ def download_broll(
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed", "ss", "cc", "hg", "pc"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed", "ss", "hg", "pc"])
     ap.add_argument("--headline", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--count", type=int, default=1)

@@ -1,7 +1,7 @@
 name: Daily Reels Auto-Pipeline (Cluster 3 - Acc3)
 
 on:
-  # schedule: disabled — all 4 Acc3 channels (ss,cc,hg,pc) are page_id_verified: true; triggered externally via cron-job.org / workflow_dispatch (keep cron commented to avoid duplicate runs)
+  # schedule: disabled — all 3 Acc3 channels (ss,hg,pc) are page_id_verified: true; triggered externally via cron-job.org / workflow_dispatch (keep cron commented to avoid duplicate runs)
   #   - cron: "15 12,16,20,0 * * *"
   workflow_dispatch:
     inputs:
@@ -11,9 +11,9 @@ on:
         default: false
         type: boolean
       channels:
-        description: "Comma-separated Cluster 3 channels (default: ss,cc,hg,pc)"
+        description: "Comma-separated Cluster 3 channels (default: ss,hg,pc)"
         required: false
-        default: "ss,cc,hg,pc"
+        default: "ss,hg,pc"
         type: string
       dry_run:
         description: "Dry run without publishing to Facebook"
@@ -51,7 +51,7 @@ jobs:
           key: kokoro-onnx-v1.0
       - name: Install Python deps (incl. Kokoro-ONNX & bundled FFmpeg)
         run: pip install -r requirements.txt
-      - name: Run Cluster 3 Reels pipeline (ss, cc, hg, pc)
+      - name: Run Cluster 3 Reels pipeline (ss, hg, pc)
         env:
           COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -73,7 +73,7 @@ jobs:
           INPUT_IMMEDIATE: ${{ inputs.immediate }}
         run: |
           CHS="$INPUT_CHANNELS"
-          if [ -z "$CHS" ]; then CHS="ss,cc,hg,pc"; fi
+          if [ -z "$CHS" ]; then CHS="ss,hg,pc"; fi
           SCHED_DELAY="$INPUT_SCHEDULE_DELAY_MIN"
           if [ -z "$SCHED_DELAY" ]; then SCHED_DELAY="25"; fi
           EXTRA_FLAGS=()

@@ -14,14 +14,14 @@
   - **Newsletter / Retention**: Beehiiv email capture + welcome sequence.
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
 - **Distribution Channels**:
-  - **Facebook Reels & Photo Posts**: 13 Fanpages across 3 independent brand groups (`acc1`: `mwn, atw, msp, sd` — **`paused_until: 2027-01-13`**, auto-reopen **`2027-01-14` VN**: d1–5 `14–18/01` `1 post/day` random slots `[0,5,8,20]` → d6–10 `19–23/01` `2 posts/day` random slots → d11+ `24/01` full 4 Reels/day + `sd` photo, Comment #1 100% & Comment #2 active; `acc2`: `am, sr, ed, fw` active, `mwnd` active via `youtube_shorts_queue` dual-publish from `MWN_YouTube_Queue`; `acc3`: `ss, cc, hg, pc` active).
+  - **Facebook Reels & Photo Posts**: 12 Fanpages across 3 independent brand groups (`acc1`: `mwn, atw, msp, sd` — **`paused_until: 2027-01-13`**, auto-reopen **`2027-01-14` VN**: d1–5 `14–18/01` `1 post/day` random slots `[0,5,8,20]` → d6–10 `19–23/01` `2 posts/day` random slots → d11+ `24/01` full 4 Reels/day + `sd` photo, Comment #1 100% & Comment #2 active; `acc2`: `am, sr, ed, fw` active, `mwnd` active via `youtube_shorts_queue` dual-publish from `MWN_YouTube_Queue`; `acc3`: `ss, hg, pc` active).
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts; 70% Weather/Grid/Incidents + 30% US Breaking/Policy & Tech/Economy; 50-track `BGM_Library` on Drive).
   - **Instagram**: `@mwnwire` (active, synced automatically from `folded-world-queue.yml` with natural 1–12m jitter + safety-net cron `9045388`; independent from `acc1` Facebook/Meta Accounts Center — shares `COMPOSIO_API_KEY` workspace key only, gated solely by `clusters.instagram` in `data/ops_rules.json`).
   - **Bluesky**: `@mwnwire.live` (`data/bsky_strategy.json`).
 
 ---
 
-## 2. Channel Matrix & Brand Isolation (13 Fanpages, 3 Clusters)
+## 2. Channel Matrix & Brand Isolation (12 Fanpages, 3 Clusters)
 
 | Key | Fanpage Name | Cluster | Auth Secret Env | Dedup Group | Kokoro Voice | Badge | Niche Focus |
 |---|---|---|---|---|---|---|---|
@@ -35,7 +35,6 @@
 | `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `MWN DISPATCH` | Page `1655842717605731` active via `youtube_shorts_queue` (`MWN_YouTube_Queue` 9:16 Shorts dual-publish with `@mwnwire`, 3x/day via external cron `9037938`) |
 | `fw` | Folded World | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | `FOLDED WORLD` | Handcrafted 2.5D papercraft 60s US politics, tech & economy explainers |
 | `ss` | Silicon Shift | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_michael` | `TECH SHIFT` | AI, semiconductors, cybersecurity & Big Tech impact |
-| `cc` | Clear Cents Daily | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `af_nicole` | `MONEY BRIEF` | U.S. prices, bills, rates, housing & household finance |
 | `hg` | Home Grid Guide | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `am_onyx` | `GRID GUIDE` | U.S. power grid, outages, severe weather & 72h readiness |
 | `pc` | Plain Context | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `bf_isabella` | `PLAIN CONTEXT` | 60-second explainers on economy, infrastructure, weather & tech |
 

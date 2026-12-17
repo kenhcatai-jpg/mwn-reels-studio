@@ -455,7 +455,7 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
         while scroll_x < W:
             draw.text((scroll_x, ty0 + 8), ticker_msg, font=f_tick, fill=(254, 249, 195))
             scroll_x += msg_w
-    elif mode in ("silicon_indigo", "clearcents_amber", "homegrid_teal", "plain_violet"):
+    elif mode in ("silicon_indigo", "homegrid_teal", "plain_violet"):
         acc_dark = hex_rgb(ch["theme"].get("accent_dark", ch["theme"]["accent"]))
         sub_bg = hex_rgb(ch["theme"].get("sub_bg", ch["theme"]["bg"]))
         draw.rectangle([0, 0, W, 8], fill=acc)
@@ -470,14 +470,6 @@ def draw_channel_frame(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float):
                 draw.ellipse([cx + dx * b - 5, cy - 5, cx + dx * b + 5, cy + 5], fill=hi)
             ticker_msg = "SILICON SHIFT  \u2022  TECH SHIFT  \u2022  AI BRIEF  \u2022  SILICON WATCH  \u2022  "
             tick_col = (224, 242, 254)
-        elif mode == "clearcents_amber":
-            draw.line([(18, 172), (18, H - 150)], fill=acc_dark, width=3)
-            draw.line([(W - 18, 172), (W - 18, H - 150)], fill=acc_dark, width=3)
-            for (cx, cy, dx, dy) in [(18, 172, 1, 1), (W - 18, 172, -1, 1), (18, H - 150, 1, -1), (W - 18, H - 150, -1, -1)]:
-                draw.line([(cx, cy), (cx + dx * 32, cy)], fill=acc, width=4)
-                draw.line([(cx, cy), (cx, cy + dy * 32)], fill=hi, width=4)
-            ticker_msg = "CLEAR CENTS DAILY  \u2022  MONEY BRIEF  \u2022  WALLET CHECK  \u2022  HOUSEHOLD COST  \u2022  "
-            tick_col = (254, 243, 199)
         elif mode == "homegrid_teal":
             for ry in range(260, 1460, 130):
                 draw.line([(10, ry), (24, ry)], fill=acc, width=3)
@@ -533,7 +525,7 @@ def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: s
         draw.ellipse([rx0 + 18, 94, rx0 + 36, 112], fill=dot_col)
         draw.text((rx0 + 48, 88), lbl, font=f_live, fill=(248, 250, 252))
         return
-    if mode in ("atlas_forest", "stormline_cyan", "everyday_gold", "silicon_indigo", "clearcents_amber", "homegrid_teal", "plain_violet"):
+    if mode in ("atlas_forest", "stormline_cyan", "everyday_gold", "silicon_indigo", "homegrid_teal", "plain_violet"):
         acc = hex_rgb(th["accent"])
         acc_dark = hex_rgb(th.get("accent_dark", ch["theme"]["accent"]))
         hi = hex_rgb(th["highlight"])
@@ -543,7 +535,6 @@ def draw_badge(draw: ImageDraw.ImageDraw, ch: dict, t_sec: float, channel_key: s
             "everyday_gold": "WALLET BRIEF",
             "stormline_cyan": "STORM WATCH",
             "silicon_indigo": "TECH SHIFT",
-            "clearcents_amber": "MONEY BRIEF",
             "homegrid_teal": "GRID GUIDE",
             "plain_violet": "60S EXPLAINER",
         }
@@ -1420,7 +1411,7 @@ def classify_audio_mood(seed_text: str, channel_key: str = "") -> str:
         txt,
     ):
         return "tension_weather"
-    if ck in ("atw", "msp", "am", "ed", "ss", "cc") or re.search(
+    if ck in ("atw", "msp", "am", "ed", "ss") or re.search(
         r"\b(ai|artificial intelligence|chip|nvidia|semiconductor|openai|anthropic|google|apple|microsoft|tech|cyber|quantum|robot|space|nasa|rocket|startup|software|data center|fed|inflation|tariff|economy|market|stock|wall street|treasury|gdp|jobs|unemployment|mortgage|rate cut|bank|oil|gas price|recession|earnings|dollar|tax|budget|debt|wallet)\b",
         txt,
     ):
@@ -1455,10 +1446,6 @@ FALLBACK_BGM_POOLS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "ss": (
         ("atw_signal_03.mp3", ("tech_economy", "breaking_news")),
         ("usfd_flash_02.mp3", ("tech_economy", "general_briefing", "investigative")),
-    ),
-    "cc": (
-        ("msp_market_03.mp3", ("tech_economy", "general_briefing")),
-        ("sd_calm_04.mp3", ("investigative", "general_briefing", "breaking_news")),
     ),
     "hg": (
         ("agw_grid_03.mp3", ("tension_weather", "general_briefing")),
@@ -1663,7 +1650,7 @@ def render_video(channel_key: str, script_path: Path, out_mp4: Path, preview_png
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed", "ss", "cc", "hg", "pc"])
+    ap.add_argument("--channel", required=True, choices=["mwn", "atw", "msp", "sd", "am", "sr", "ed", "ss", "hg", "pc"])
     ap.add_argument("--script", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--preview", type=Path)

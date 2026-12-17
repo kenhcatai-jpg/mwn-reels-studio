@@ -193,25 +193,6 @@
       "posts_tracked": 11
     },
     {
-      "channel": "cc",
-      "account_group": "acc3",
-      "name": "Clear Cents Daily",
-      "page_id": "1392553343951123",
-      "url": "https://www.facebook.com/1392553343951123",
-      "reach": 0,
-      "views": 0,
-      "engagement": 0,
-      "daily_reach": 0,
-      "daily_views": 0,
-      "daily_engagement": 0,
-      "lifetime_reach": 432,
-      "lifetime_views": 461,
-      "lifetime_engagement": 0,
-      "followers": 0,
-      "posts_recent": 11,
-      "posts_tracked": 11
-    },
-    {
       "channel": "hg",
       "account_group": "acc3",
       "name": "Home Grid Guide",
@@ -1333,8 +1314,8 @@
       "daily_reach": 349,
       "daily_views": 401,
       "daily_engagement": 0,
-      "lifetime_reach": 27340,
-      "lifetime_views": 30565,
+      "lifetime_reach": 26908,
+      "lifetime_views": 30104,
       "lifetime_engagement": 11,
       "followers": 20,
       "by_page": {
@@ -1455,18 +1436,6 @@
           "daily_engagement": 0,
           "lifetime_reach": 615,
           "lifetime_views": 668,
-          "lifetime_engagement": 0,
-          "followers": 0
-        },
-        "1392553343951123": {
-          "reach": 0,
-          "views": 0,
-          "engagement": 0,
-          "daily_reach": 0,
-          "daily_views": 0,
-          "daily_engagement": 0,
-          "lifetime_reach": 432,
-          "lifetime_views": 461,
           "lifetime_engagement": 0,
           "followers": 0
         },

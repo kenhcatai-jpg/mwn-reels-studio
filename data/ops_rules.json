@@ -37,10 +37,9 @@
       "composio_key_env": "COMPOSIO_API_KEY_ACC3",
       "dedup_group": "cluster3",
       "posted_log_path": "data/posted_reels_acc3.json",
-      "channels": ["ss", "cc", "hg", "pc"],
+      "channels": ["ss", "hg", "pc"],
       "planned_niches": [
         "Tech/AI",
-        "Đời sống/Tiêu dùng",
         "Thời tiết & Lưới điện",
         "Phân tích tổng hợp 60s"
       ]

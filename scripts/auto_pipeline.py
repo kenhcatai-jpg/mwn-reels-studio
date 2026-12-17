@@ -416,7 +416,7 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
     title_summary = f"{story.get('title', '')} {story.get('summary', '')}".strip()
     full_blob = " ".join([title_summary, " ".join((report or {}).get("paragraphs", [])[:2])])
 
-    if ck in ("atw", "msp", "sd", "am", "sr", "ed", "ss", "cc", "hg", "pc"):
+    if ck in ("atw", "msp", "sd", "am", "sr", "ed", "ss", "hg", "pc"):
         if cat in {"Sport", "Sports", "Culture", "Entertainment", "Lifestyle"}:
             return False, "excluded_category"
         if NON_CORE_URL_RE.search(url) or NON_CORE_RE.search(title_summary):
@@ -449,16 +449,6 @@ def passes_channel_hard_filter(ck: str, story: dict, report: dict | None = None)
             return False, "ed_storm_grid_yield_sr"
         if not ED_TOPIC_RE.search(title_summary):
             return False, "ed_missing_wallet_topic"
-
-    if ck == "cc":
-        if (FOREIGN_LOCAL_RE.search(title_summary) or BBC_UK_VIDEO_RE.search(url) or re.search(r"£\s*\d", title_summary)) and not US_GEO_RE.search(title_summary):
-            return False, "cc_foreign_local"
-        if re.search(r"\b(geopolitic\w*|sanction\w*|nato|diplomacy|red sea|hormuz|missile|airstrike|ceasefire|treaty|foreign minister|embassy|troops)\b", title_summary, re.I) and not re.search(r"\b(grocer\w*|mortgage|rent|401k|social security|paycheck|household|tax\w*|utility bill|cost of living|recall)\b", title_summary, re.I):
-            return False, "cc_foreign_geopolitics"
-        if SR_TOPIC_RE.search(title_summary) and not re.search(r"\b(bill|rate hike|insurance|cost|price|mortgage|rent|grocer\w*|tax\w*|budget|household)\b", title_summary, re.I):
-            return False, "cc_storm_grid_yield_hg"
-        if not ED_TOPIC_RE.search(title_summary):
-            return False, "cc_missing_wallet_topic"
 
     if ck == "ss":
         if not SS_TOPIC_RE.search(title_summary) and cat != "Innovation":
@@ -582,7 +572,6 @@ _SATELLITE_DEFAULT_TAGS = {
     "sr": ("#StormlineReady", "#SevereWeather"),
     "ed": ("#EverydayDollar", "#USCostOfLiving"),
     "ss": ("#SiliconShift", "#TechExplained"),
-    "cc": ("#ClearCentsDaily", "#HouseholdFinance"),
     "hg": ("#HomeGridGuide", "#GridReadiness"),
     "pc": ("#PlainContext", "#60sExplainer"),
 }
@@ -1004,9 +993,6 @@ def build_channel_script(channel_key: str, story: dict, report: dict, is_emergen
     elif channel_key == "ss":
         kicker, heading, callout = "TECH SHIFT", "WHAT CHANGES NEXT", "Impact on Tech & Work"
         outro = "Save this brief and follow Silicon Shift for daily AI and tech explainers."
-    elif channel_key == "cc":
-        kicker, heading, callout = "MONEY BRIEF", "3 WALLET TAKEAWAYS", "What It Means For Your Budget"
-        outro = "Save this breakdown and follow Clear Cents Daily for daily household money briefs."
     elif channel_key == "hg":
         kicker, heading, callout = "GRID GUIDE", "72-HOUR ACTION PLAN", "Practical Grid & Storm Steps"
         outro = "Save this guide and follow Home Grid Guide for grid and storm readiness updates."
@@ -1731,7 +1717,7 @@ def get_warmup_state(
     }
 
 
-NICHE_PRIORITY_CHANNELS = ("atw", "msp", "sd", "am", "sr", "ed", "ss", "cc", "hg")
+NICHE_PRIORITY_CHANNELS = ("atw", "msp", "sd", "am", "sr", "ed", "ss", "hg")
 GENERAL_CHANNELS = ("mwn", "pc")
 
 
@@ -2114,10 +2100,9 @@ def main():
                     and (ck != "sr" or SR_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
                     and (ck != "ed" or ED_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
                     and (ck != "ss" or SS_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}") or a.get("category") == "Innovation")
-                    and (ck != "cc" or ED_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}"))
                     and (ck != "hg" or SR_TOPIC_RE.search(f"{a.get('title', '')} {a.get('summary', '')}") or a.get("category") == "Readiness")
                     and not is_duplicate_topic_24h(
-                        ck, a.get("title", ""), posted, cross_channel=(ck in ("sd", "am", "sr", "ed", "ss", "cc", "hg", "pc")), extra_posts=(sd_photo_posts if ck == "sd" else None)
+                        ck, a.get("title", ""), posted, cross_channel=(ck in ("sd", "am", "sr", "ed", "ss", "hg", "pc")), extra_posts=(sd_photo_posts if ck == "sd" else None)
                     )[0]
                 ]
                 if not filtered_pool:

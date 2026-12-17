@@ -501,7 +501,7 @@ def run_followup_c2(
     summary = {"checked": 0, "qualified": 0, "posted": 0, "skipped": {}, "actions": []}
     for p in all_posts:
         ck = str(p.get("channel") or "")
-        if (channels_cfg.get(ck) or {}).get("enabled", True) is False:
+        if (channels_cfg and ck not in channels_cfg) or (channels_cfg.get(ck) or {}).get("enabled", True) is False:
             summary["skipped"][f"{ck}:disabled"] = summary["skipped"].get(f"{ck}:disabled", 0) + 1
             continue
         ch_grp = str((channels_cfg.get(ck) or {}).get("account_group") or "acc1").strip().lower()
