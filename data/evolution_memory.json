@@ -1,21 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-15T03:32:39.772435+00:00",
+  "updated_at": "2026-12-17T03:34:37.736362+00:00",
   "window_days": 14,
   "min_age_hours": 24,
   "min_samples": 8,
   "score_formula": "views + 20 * engagement",
   "channels": {
-    "am": {
-      "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 6,
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": []
-    },
     "cc": {
       "avg_top3_score": 0.0,
       "avg_bottom3_score": 0.0,
@@ -23,18 +13,8 @@
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 4
-    },
-    "ed": {
-      "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 7,
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": []
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 5
     },
     "fw": {
       "avg_top3_score": 0.0,
@@ -43,8 +23,8 @@
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 2
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 0
     },
     "hg": {
       "avg_top3_score": 0.0,
@@ -53,12 +33,12 @@
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 4
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 5
     },
     "msp": {
       "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 4,
       "avg_top3_score": 0.0,
       "avg_bottom3_score": 0.0,
@@ -73,7 +53,7 @@
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 0
     },
     "pc": {
@@ -83,23 +63,13 @@
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 4
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 5
     },
     "sd": {
       "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 3,
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": []
-    },
-    "sr": {
-      "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 6,
       "avg_top3_score": 0.0,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [],
@@ -113,122 +83,191 @@
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 4
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 6
     },
     "agw": {
       "status": "active",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 25,
       "avg_top3_score": 225.3,
       "avg_bottom3_score": 6.3,
       "winning_hooks": [
-        "[State/Entity] + [Specific Dollar Amount] + [Exclusive Corporate Deal]",
-        "[Natural Disaster] + [Specific Impact Stat] + [Regional Location]",
-        "[State Name] + [Strategic Plan] + [Specific Energy Solution] to save [Critical Infrastructure]"
+        "[State/Entity] + [Large Dollar Amount] + [Specific Tech Giant] + [Consumer Impact]",
+        "[Natural Disaster] + [Specific Region] + [Utility/Home Impact Count]",
+        "[State] + [Future Energy Source] + [Solution to Grid Struggle]"
       ],
       "losing_patterns": [
-        "Internal data/abstract reports on labor shortages",
-        "Complex climate science terminology like 'carbon sinks'",
-        "Policy-heavy hooks focused on risk mitigation strategies"
+        "Internal data/dispatch reports on institutional points",
+        "Abstract climate shifts and carbon sink terminology",
+        "Policy debates regarding regional nuclear risk mitigation"
       ],
       "winning_topics": [
         "Texas energy grid",
         "Meta data centers",
-        "Nuclear power commercialization",
-        "Severe weather power outages"
+        "Severe storm power outages",
+        "Advanced nuclear commercialization"
+      ]
+    },
+    "am": {
+      "status": "active",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 10,
+      "avg_top3_score": 291.7,
+      "avg_bottom3_score": 78.0,
+      "winning_hooks": [
+        "[Country A] + [Action] + [Country B] + [Specific Economic Collapse]",
+        "[Geopolitical Pressure] + [Unexpected Regional Winner]",
+        "[Two Countries] + [Standoff] + [Specific Tax/Product Percentage]"
+      ],
+      "losing_patterns": [
+        "Long-distance logistics of Russian oil refineries",
+        "General market price drops without specific conflict",
+        "Real estate development plans following tariff announcements"
+      ],
+      "winning_topics": [
+        "Cuba energy crisis",
+        "Mexico trade advantage",
+        "India-UK trade standoff",
+        "Global oil blockades"
       ]
     },
     "atw": {
       "status": "active",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 25,
-      "avg_top3_score": 345.0,
-      "avg_bottom3_score": 6.7,
+      "avg_top3_score": 351.7,
+      "avg_bottom3_score": 7.0,
       "winning_hooks": [
-        "[Political Figure] + [Defense/Action] + [High-Profile Tech CEO]",
-        "[Senator Name] + [Specific Legislative Freeze] + [Industry Sector]",
-        "[Billionaire Name] + [Corporate Merger/Vision] + [Definitive Failure/Dead End]"
+        "[Political Figure] + [Defense/Action] + [Tech CEO Name]",
+        "[Senator Name] + [Specific Moratorium/Freeze] + [Industry Sector]",
+        "[Billionaire Name] + [Corporate Merger] + [Definitive Failure Status]"
       ],
       "losing_patterns": [
-        "Vague geopolitical 'nervousness' or race metaphors",
-        "Product feature launches for creative software",
-        "Speculative questions about legal settlement funding"
+        "Vague international races for chips and code",
+        "Software feature launches without human conflict",
+        "Speculative funding sources for construction projects"
       ],
       "winning_topics": [
         "Nvidia and Jensen Huang",
-        "Data center construction moratoriums",
-        "Elon Musk corporate strategy",
-        "Josh Hawley tech legislation"
+        "Data center construction freeze",
+        "Tesla-SpaceX merger status",
+        "Josh Hawley tech policy"
+      ]
+    },
+    "ed": {
+      "status": "active",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 11,
+      "avg_top3_score": 181.0,
+      "avg_bottom3_score": 3.7,
+      "winning_hooks": [
+        "[Financial Institution] + [Action] + [Political Conflict] + [Personal Meaning]",
+        "[New Rule] + [Specific Account Type] + [Risk Level Warning]",
+        "[Medical/Social Trend] + [Financial Consequence] + [Specific Demographic]"
+      ],
+      "losing_patterns": [
+        "Steady inflation percentage updates without new conflict",
+        "Theoretical questions about interest rate efficacy",
+        "Bipartisan local hospital pricing success stories"
+      ],
+      "winning_topics": [
+        "Federal Reserve interest rates",
+        "401(k) private equity rules",
+        "Retirement savings crisis",
+        "Trump vs Fed policy"
       ]
     },
     "instagram": {
       "status": "active",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
-      "sample_size": 9,
-      "avg_top3_score": 643.0,
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 14,
+      "avg_top3_score": 688.3,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [
-        "[Legal Authority] + [Direct Order] + [Specific Government Funding Release]",
-        "[Personal Anecdote] + [High-Profile Political Figure] + [Unexpected Location]",
-        "[Numbered List] + [Strong Emotional Verb] + [Market/Financial Sector]"
+        "[Court Order] + [Administration] + [Specific State Funding]",
+        "[Tech CEO] + [Shocking Admission] + [AI Mystery]",
+        "[Unexpected Personal Encounter] + [High Profile Politician]"
       ],
       "losing_patterns": [
-        "Abstract 'timelines' of corporate scandals",
-        "Generic placeholder titles or slot IDs",
-        "Lack of specific hook or narrative angle"
+        "Generic slot placeholders or system titles",
+        "Routine seasonal wrap-ups and checklist updates",
+        "Content lacking a specific hook or narrative angle"
       ],
       "winning_topics": [
         "California highway funds",
-        "Joe Biden public appearances",
-        "AI stock market volatility",
-        "Court rulings on administration"
+        "Anthropic AI transparency",
+        "Joe Biden public sightings",
+        "Federal court rulings"
       ]
     },
     "mwn": {
       "status": "active",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 26,
       "avg_top3_score": 585.0,
       "avg_bottom3_score": 13.3,
       "winning_hooks": [
-        "[Casualty Count] + [Specific Violent Event] + [International Location]",
-        "[Secret/Unannounced Visit] + [High-Ranking Official] + [Controversial Destination]",
-        "[Political Leader Name] + [Retirement/Exit Date] + [Legacy Duration]"
+        "[Casualty Count] + [Foreigner Involvement] + [Specific Attack Location]",
+        "[Secret Government Flight] + [High-Ranking Official] + [Destination]",
+        "[Political Leader] + [Retirement/Exit] + [Career Duration]"
       ],
       "losing_patterns": [
-        "Celebrity obituaries for older public figures",
-        "International regulatory fines for social media apps",
-        "Complex partisan disputes over diverted settlement funds"
+        "Celebrity death announcements of older figures",
+        "International fines for social media companies",
+        "Congressional inquiries into diverted settlement funds"
       ],
       "winning_topics": [
+        "Pakistan militant attacks",
         "Kash Patel Russia visit",
         "Chuck Schumer retirement",
-        "Pakistan militant attacks",
         "FBI international operations"
+      ]
+    },
+    "sr": {
+      "status": "active",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "sample_size": 10,
+      "avg_top3_score": 184.3,
+      "avg_bottom3_score": 3.3,
+      "winning_hooks": [
+        "[Visual Evidence] + [Specific Disaster Type] + [Hyper-Local Impact]",
+        "[Rescue Action] + [Specific State] + [Survival Instructions]",
+        "[Record Intensity Event] + [Direct Threat to Local Grid]"
+      ],
+      "losing_patterns": [
+        "General survival timeframes for hypothetical blackouts",
+        "Instructional guides on pipe maintenance and backup power",
+        "Repeat storm system updates without new visual hooks"
+      ],
+      "winning_topics": [
+        "Arkansas tornado damage",
+        "Arizona flash flood rescues",
+        "El Niño grid strain",
+        "Severe weather visuals"
       ]
     },
     "usfd": {
       "status": "active",
-      "updated_at": "2026-12-15T03:32:39.772435+00:00",
+      "updated_at": "2026-12-17T03:34:37.736362+00:00",
       "sample_size": 26,
       "avg_top3_score": 4078.3,
       "avg_bottom3_score": 10.7,
       "winning_hooks": [
-        "[Historical Figure/Role] + [Resolution of Mystery] + [Emotional Homecoming]",
-        "[Political Family Member] + [New Business Venture] + [Exclusive Access Promise]",
-        "[Key White House Staffer] + [Aggressive Persona Descriptor] + [Official Departure]"
+        "[Historical Figure/Soldier] + [Identification/Return] + [Emotional Resolution]",
+        "[Political Family Member] + [New Business Venture] + [Exclusive Access]",
+        "[High-Level Staffer] + [Resignation/Exit] + [Power Dynamic]"
       ],
       "losing_patterns": [
-        "Warnings about abstract regulatory backfires",
-        "General economic hardship and food benefit statistics",
-        "Pre-emptive legislative strikes against hypothetical bailouts"
+        "Warnings from business secretaries about AI laws",
+        "General reports on food bank demand and SNAP cuts",
+        "Legislative proposals against future industry bailouts"
       ],
       "winning_topics": [
         "Pearl Harbor identification",
         "Eric Trump venture capital",
         "Steven Cheung resignation",
-        "Trump administration staff changes"
+        "White House staff changes"
       ]
     }
   }

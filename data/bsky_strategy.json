@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-15T03:32:45.794367+00:00",
+  "updated_at": "2026-12-17T03:34:56.089550+00:00",
   "learning_status": "active",
-  "followers_count": 51,
-  "posts_count": 94,
+  "followers_count": 58,
+  "posts_count": 113,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -38,17 +38,21 @@
       "at": "2026-12-15T03:32:45.754653+00:00",
       "followers": 51,
       "posts": 94
+    },
+    {
+      "at": "2026-12-17T03:34:56.088199+00:00",
+      "followers": 58,
+      "posts": 113
     }
   ],
   "top_style": "wire_sharp",
   "top_categories": [
-    "US & Canada",
-    "World"
+    "US & Canada"
   ],
   "top_hooks": [
     "The Justice Department is using the newly enacted BAAJA law to block judicial oversight of President Trump’s D.C. golf course redesign. The ",
-    "Alexandria Ocasio-Cortez will run for the U.S. Senate in 2028, seeking the seat held by retiring Minority Leader Chuck Schumer. Her bid forc",
-    "Mitch McConnell returned to the Senate floor Wednesday for his first public remarks since a fall and hospitalization sidelined the GOP leade"
+    "Chief Raoni Metuktire, the Kayapó leader who turned the fight for the Amazon into a global movement, has died at 94. His passing removes a c",
+    "Gary Orfield, the scholar whose research on racial desegregation influenced landmark Supreme Court rulings and reshaped urban school maps, h"
   ],
   "top3": [
     {
@@ -61,16 +65,16 @@
       "replies": 1
     },
     {
-      "title": "Alexandria Ocasio-Cortez to run for Senate in 2028",
+      "title": "Brazil's Chief Raoni, who took the fight for the Amazon global, dies at 94",
       "style": "wire_sharp",
-      "category": "World",
-      "score": 6,
-      "likes": 1,
-      "reposts": 0,
-      "replies": 1
+      "category": "US & Canada",
+      "score": 9,
+      "likes": 5,
+      "reposts": 1,
+      "replies": 0
     },
     {
-      "title": "McConnell speaks on Senate floor for first time since hospitalization",
+      "title": "Gary Orfield Has Died. He Was a Relentless Advocate for School Integration.",
       "style": "wire_sharp",
       "category": "US & Canada",
       "score": 6,
