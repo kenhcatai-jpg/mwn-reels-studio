@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "post_uri": "at://did:plc:uo2fna47c4v6zcnklxfhcvjb/app.bsky.feed.post/3n4uh3iabik2v",
+    "author_did": "did:plc:uo2fna47c4v6zcnklxfhcvjb",
+    "author_handle": "cwebbonline.com",
+    "style_id": "household_ripple",
+    "reply_text": "Blocking transparency like this means regular families never get closure on how these networks operated in our own neighborhoods. It keeps the public in the dark about who was actually involved.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4unrk2bd32x",
+    "posted_at": "2026-12-17T14:09:02.696524+00:00"
+  }
+]
