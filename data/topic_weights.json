@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-16T23:29:23+07:00",
+  "updated_at": "2026-12-17T07:29:27+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.18,
-    "Earth": 1.06,
+    "Readiness": 1.15,
+    "Earth": 1.14,
     "Personal Finance": 0.9,
     "Economy": 0.9,
     "Markets": 0.9,
-    "Business": 1.16,
-    "US & Canada": 1.19,
+    "Business": 1.15,
+    "US & Canada": 1.15,
     "Innovation": 1.08,
     "World": 1.6,
     "Culture": 0.9,
@@ -19,39 +19,17 @@
     {
       "category": "World",
       "weight": 1.6,
-      "page_count": 14,
-      "sessions": 70,
-      "engaged_sessions": 46,
-      "avg_duration_sec": 53.7,
+      "page_count": 13,
+      "sessions": 66,
+      "engaged_sessions": 45,
+      "avg_duration_sec": 56.5,
       "conversions": 6,
-      "norm_score": 17.16,
-      "score": 240.23
-    },
-    {
-      "category": "US & Canada",
-      "weight": 1.19,
-      "page_count": 29,
-      "sessions": 60,
-      "engaged_sessions": 24,
-      "avg_duration_sec": 23.4,
-      "conversions": 11,
-      "norm_score": 7.04,
-      "score": 204.12
-    },
-    {
-      "category": "Readiness",
-      "weight": 1.18,
-      "page_count": 8,
-      "sessions": 22,
-      "engaged_sessions": 13,
-      "avg_duration_sec": 19.2,
-      "conversions": 3,
-      "norm_score": 6.86,
-      "score": 56.97
+      "norm_score": 18.21,
+      "score": 236.77
     },
     {
       "category": "Business",
-      "weight": 1.16,
+      "weight": 1.15,
       "page_count": 11,
       "sessions": 21,
       "engaged_sessions": 8,
@@ -61,26 +39,48 @@
       "score": 71.55
     },
     {
-      "category": "Innovation",
-      "weight": 1.08,
-      "page_count": 19,
-      "sessions": 40,
-      "engaged_sessions": 12,
-      "avg_duration_sec": 9.8,
-      "conversions": 4,
-      "norm_score": 4.5,
-      "score": 85.49
+      "category": "Readiness",
+      "weight": 1.15,
+      "page_count": 9,
+      "sessions": 24,
+      "engaged_sessions": 14,
+      "avg_duration_sec": 18.8,
+      "conversions": 3,
+      "norm_score": 6.42,
+      "score": 59.21
+    },
+    {
+      "category": "US & Canada",
+      "weight": 1.15,
+      "page_count": 28,
+      "sessions": 58,
+      "engaged_sessions": 22,
+      "avg_duration_sec": 21.5,
+      "conversions": 9,
+      "norm_score": 6.39,
+      "score": 178.81
     },
     {
       "category": "Earth",
-      "weight": 1.06,
-      "page_count": 10,
-      "sessions": 18,
+      "weight": 1.14,
+      "page_count": 6,
+      "sessions": 12,
       "engaged_sessions": 6,
-      "avg_duration_sec": 11.4,
+      "avg_duration_sec": 17.0,
       "conversions": 2,
-      "norm_score": 3.92,
+      "norm_score": 6.18,
       "score": 39.7
+    },
+    {
+      "category": "Innovation",
+      "weight": 1.08,
+      "page_count": 19,
+      "sessions": 37,
+      "engaged_sessions": 14,
+      "avg_duration_sec": 11.6,
+      "conversions": 4,
+      "norm_score": 4.74,
+      "score": 90.11
     },
     {
       "category": "Personal Finance",
@@ -140,24 +140,24 @@
   ],
   "bluesky_priority": [
     "World",
-    "US & Canada",
+    "Business",
     "Readiness"
   ],
   "channel_signals": {
-    "facebook": 147,
+    "facebook": 150,
     "bluesky": 4,
-    "youtube": 37,
+    "youtube": 38,
     "search": 49
   },
   "top_pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
       "category": "World",
-      "sessions": 46,
-      "engaged_sessions": 32,
-      "avg_duration_sec": 72.3,
+      "sessions": 44,
+      "engaged_sessions": 31,
+      "avg_duration_sec": 74.9,
       "conversions": 4,
-      "score": 157.71
+      "score": 154.25
     },
     {
       "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
@@ -205,15 +205,6 @@
       "score": 27.51
     },
     {
-      "page_path": "/articles/fallen-pearl-harbor-sailor-finally-identified-and-returned-home-e8d00b.html",
-      "category": "US & Canada",
-      "sessions": 3,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 58.0,
-      "conversions": 2,
-      "score": 27.47
-    },
-    {
       "page_path": "/articles/the-most-detailed-utility-data-ever-made-public-could-change-eve-20b203.html",
       "category": "Earth",
       "sessions": 2,
@@ -221,6 +212,15 @@
       "avg_duration_sec": 30.9,
       "conversions": 2,
       "score": 24.52
+    },
+    {
+      "page_path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
+      "category": "Business",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 30.5,
+      "conversions": 2,
+      "score": 24.51
     }
   ],
   "evergreen_rotation": [

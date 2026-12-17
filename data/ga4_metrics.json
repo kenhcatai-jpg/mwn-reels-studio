@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-17T06:11:40+07:00",
+  "updated_at": "2026-12-17T07:29:26+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 292,
-    "total_sessions": 259,
-    "total_engaged_sessions": 107,
-    "avg_session_duration_sec": 29.83,
+    "total_views": 293,
+    "total_sessions": 260,
+    "total_engaged_sessions": 108,
+    "avg_session_duration_sec": 29.81,
     "scroll_events": 104,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 1,
@@ -534,6 +534,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 445.69,
       "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 14.6,
+      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1100,19 +1113,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 5.99,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1285,10 +1285,10 @@
       "alerts_state_changes": 0
     },
     "fb_mwnd": {
-      "sessions": 12,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 12.34,
-      "event_count": 53,
+      "sessions": 13,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 13.18,
+      "event_count": 59,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -1533,6 +1533,15 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 8.88,
       "event_count": 14,
+      "conversions": 0
+    },
+    {
+      "source": "fb_mwnd",
+      "medium": "reels_comment",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 23.2,
+      "event_count": 6,
       "conversions": 0
     },
     {

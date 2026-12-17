@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-17T06:11:22+07:00",
+  "updated_at": "2026-12-17T07:29:06+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 167,
+    "ttfb_ms": 212,
     "seo_score": 100,
-    "published_articles": 420,
-    "sitemap_urls": 363,
+    "published_articles": 421,
+    "sitemap_urls": 364,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 167
+        "ms": 212
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 186,
-        "detail": "363 URL"
+        "ms": 238,
+        "detail": "364 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 133
+        "ms": 162
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 107,
+        "ms": 172,
         "detail": "20 mục"
       },
       {
@@ -160,20 +160,15 @@
     {
       "date": "2026-12-17",
       "status_code": 200,
-      "ttfb_ms": 167,
+      "ttfb_ms": 212,
       "seo_score": 100,
-      "published_articles": 420,
-      "sitemap_urls": 363
+      "published_articles": 421,
+      "sitemap_urls": 364
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-17",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-18",
         "visits": 0,
@@ -628,6 +623,11 @@
         "date": "2026-12-17",
         "visits": 5,
         "pageviews": 5
+      },
+      {
+        "date": "2026-12-18",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -698,6 +698,10 @@
       {
         "date": "2026-12-16",
         "visits": 5
+      },
+      {
+        "date": "2026-12-17",
+        "visits": 0
       }
     ],
     "channels": [
@@ -935,12 +939,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-17T06:11:40+07:00",
+    "updated_at": "2026-12-17T07:29:26+07:00",
     "summary": {
-      "total_views": 292,
-      "total_sessions": 259,
-      "total_engaged_sessions": 107,
-      "avg_session_duration_sec": 29.83,
+      "total_views": 293,
+      "total_sessions": 260,
+      "total_engaged_sessions": 108,
+      "avg_session_duration_sec": 29.81,
       "scroll_events": 104,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 1,
@@ -1169,10 +1173,10 @@
         "alerts_state_changes": 0
       },
       "fb_mwnd": {
-        "sessions": 12,
-        "engaged_sessions": 4,
-        "avg_duration_sec": 12.34,
-        "event_count": 53,
+        "sessions": 13,
+        "engaged_sessions": 5,
+        "avg_duration_sec": 13.18,
+        "event_count": 59,
         "conversions": 0,
         "custom_conversions": 2,
         "elesurvivor_clicks": 0,

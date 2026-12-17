@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T23:29:27+07:00",
+  "updated_at": "2026-12-17T07:29:30+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,12 +8,12 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-09",
-      "end_date": "2026-12-16",
-      "clicks": 38,
-      "impressions": 1373,
-      "ctr": 2.77,
-      "position": 12.1,
+      "start_date": "2026-12-10",
+      "end_date": "2026-12-17",
+      "clicks": 37,
+      "impressions": 1286,
+      "ctr": 2.88,
+      "position": 11.9,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -44,13 +44,6 @@
           "position": 3.0
         },
         {
-          "query": "72 hour blackout",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 41.0
-        },
-        {
           "query": "a.i. race creates leaves rest world",
           "clicks": 0,
           "impressions": 1,
@@ -65,13 +58,6 @@
           "position": 61.0
         },
         {
-          "query": "ai race",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 133.0
-        },
-        {
           "query": "alabama emergency alert today",
           "clicks": 0,
           "impressions": 1,
@@ -84,13 +70,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 10.0
-        },
-        {
-          "query": "australian surfer shark attack",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 46.0
         },
         {
           "query": "blackout time today",
@@ -450,13 +429,6 @@
           "position": 13.0
         },
         {
-          "query": "mindiworldnews",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 58.0
-        },
-        {
           "query": "mississippi weather alerts",
           "clicks": 0,
           "impressions": 1,
@@ -480,9 +452,9 @@
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 17,
+          "impressions": 12,
           "ctr": 0.0,
-          "position": 22.6
+          "position": 29.8
         },
         {
           "query": "mwn network",
@@ -611,6 +583,13 @@
           "position": 5.0
         },
         {
+          "query": "sap ecc end of life",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 94.0
+        },
+        {
           "query": "sap ecc end of life 2027",
           "clicks": 0,
           "impressions": 6,
@@ -714,6 +693,27 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 92.0
+        },
+        {
+          "query": "sap r3 support end date",
+          "clicks": 0,
+          "impressions": 2,
+          "ctr": 0.0,
+          "position": 79.0
+        },
+        {
+          "query": "senator hawley introduces a data center moratorium bill, the first from a republican | techcrunch",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 5.0
+        },
+        {
+          "query": "site:denisonmines.mwnewsroom.com",
+          "clicks": 0,
+          "impressions": 2,
+          "ctr": 0.0,
+          "position": 6.0
         }
       ],
       "top_pages": [
@@ -721,8 +721,8 @@
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "clicks": 26,
-          "impressions": 394,
-          "ctr": 6.6,
+          "impressions": 393,
+          "ctr": 6.62,
           "position": 4.9
         },
         {
@@ -750,14 +750,6 @@
           "position": 6.8
         },
         {
-          "page": "https://mwnwire.live/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
-          "path": "/articles/72-hour-winter-blackout-checklist-what-every-u-s-household-needs-bd1efe.html",
-          "clicks": 1,
-          "impressions": 2,
-          "ctr": 50.0,
-          "position": 21.0
-        },
-        {
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 1,
@@ -769,9 +761,9 @@
           "page": "https://mwnwire.live/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
           "path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
           "clicks": 1,
-          "impressions": 49,
-          "ctr": 2.04,
-          "position": 5.8
+          "impressions": 47,
+          "ctr": 2.13,
+          "position": 5.9
         },
         {
           "page": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
@@ -801,17 +793,17 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 12,
+          "impressions": 11,
           "ctr": 0.0,
-          "position": 22.7
+          "position": 24.1
         },
         {
           "page": "https://mwnwire.live/about.html",
           "path": "/about.html",
           "clicks": 0,
-          "impressions": 26,
+          "impressions": 17,
           "ctr": 0.0,
-          "position": 26.6
+          "position": 12.2
         },
         {
           "page": "https://mwnwire.live/alerts.html",
@@ -1105,9 +1097,9 @@
           "page": "https://mwnwire.live/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "path": "/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "clicks": 0,
-          "impressions": 31,
+          "impressions": 25,
           "ctr": 0.0,
-          "position": 4.8
+          "position": 5.1
         },
         {
           "page": "https://mwnwire.live/articles/a-group-that-reviews-civil-rights-era-cold-cases-could-be-shut-d-4da4c2.html",
@@ -1145,9 +1137,9 @@
           "page": "https://mwnwire.live/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
           "path": "/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
           "clicks": 0,
-          "impressions": 26,
+          "impressions": 24,
           "ctr": 0.0,
-          "position": 38.0
+          "position": 40.2
         },
         {
           "page": "https://mwnwire.live/articles/are-you-already-spending-too-much-here-s-how-to-stop-43bf54.html",
@@ -1161,9 +1153,9 @@
           "page": "https://mwnwire.live/articles/as-democrats-look-to-2028-the-center-left-seems-to-dominate-thei-b5a3e5.html",
           "path": "/articles/as-democrats-look-to-2028-the-center-left-seems-to-dominate-thei-b5a3e5.html",
           "clicks": 0,
-          "impressions": 20,
+          "impressions": 15,
           "ctr": 0.0,
-          "position": 5.0
+          "position": 5.9
         },
         {
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
@@ -1233,9 +1225,9 @@
           "page": "https://mwnwire.live/articles/christians-unite-against-ais-potential-threats-to-humanity-1c567f.html",
           "path": "/articles/christians-unite-against-ais-potential-threats-to-humanity-1c567f.html",
           "clicks": 0,
-          "impressions": 6,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 7.0
+          "position": 8.8
         },
         {
           "page": "https://mwnwire.live/articles/cia-downplayed-havana-syndrome-medical-findings-house-committee-4253e7.html",
@@ -1297,9 +1289,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 69,
+          "impressions": 70,
           "ctr": 0.0,
-          "position": 39.9
+          "position": 40.7
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
@@ -1353,9 +1345,9 @@
           "page": "https://mwnwire.live/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
           "path": "/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
           "clicks": 0,
-          "impressions": 17,
+          "impressions": 5,
           "ctr": 0.0,
-          "position": 4.6
+          "position": 4.4
         },
         {
           "page": "https://mwnwire.live/articles/french-right-winger-lisnard-shakes-up-presidential-race-and-chal-aa2761.html",
@@ -1393,9 +1385,9 @@
           "page": "https://mwnwire.live/articles/grid-operator-issues-power-supply-alert-in-great-britain-for-sec-2b6c3d.html",
           "path": "/articles/grid-operator-issues-power-supply-alert-in-great-britain-for-sec-2b6c3d.html",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 3.0
+          "position": 3.3
         },
         {
           "page": "https://mwnwire.live/articles/herd-of-bison-freed-from-swampy-prison-after-heroic-rescue-missi-b650b3.html",
@@ -1409,15 +1401,15 @@
           "page": "https://mwnwire.live/articles/house-passes-bill-to-avert-government-shutdown-but-a-deal-is-elu-74d8e3.html",
           "path": "/articles/house-passes-bill-to-avert-government-shutdown-but-a-deal-is-elu-74d8e3.html",
           "clicks": 0,
-          "impressions": 50,
+          "impressions": 44,
           "ctr": 0.0,
-          "position": 6.3
+          "position": 6.5
         },
         {
           "page": "https://mwnwire.live/articles/house-votes-to-ban-sales-of-chinese-cars-in-the-u-s-93b57e.html",
           "path": "/articles/house-votes-to-ban-sales-of-chinese-cars-in-the-u-s-93b57e.html",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 1,
           "ctr": 0.0,
           "position": 10.0
         },
@@ -1473,7 +1465,7 @@
           "page": "https://mwnwire.live/articles/jcb-boss-called-before-mps-over-claims-its-diggers-are-being-sol-5148cc.html",
           "path": "/articles/jcb-boss-called-before-mps-over-claims-its-diggers-are-being-sol-5148cc.html",
           "clicks": 0,
-          "impressions": 10,
+          "impressions": 9,
           "ctr": 0.0,
           "position": 10.0
         },
@@ -1481,9 +1473,9 @@
           "page": "https://mwnwire.live/articles/justices-will-weigh-whether-trump-policy-violates-anti-torture-l-468d61.html",
           "path": "/articles/justices-will-weigh-whether-trump-policy-violates-anti-torture-l-468d61.html",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 1,
           "ctr": 0.0,
-          "position": 8.0
+          "position": 6.0
         },
         {
           "page": "https://mwnwire.live/articles/life360s-new-apple-watch-app-tracks-kids-who-dont-have-a-smartph-4330af.html",
@@ -1513,20 +1505,28 @@
           "page": "https://mwnwire.live/articles/michael-caines-swaggering-style-made-him-as-memorable-off-screen-f8457c.html",
           "path": "/articles/michael-caines-swaggering-style-made-him-as-memorable-off-screen-f8457c.html",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 4,
           "ctr": 0.0,
           "position": 10.0
+        },
+        {
+          "page": "https://mwnwire.live/articles/nearly-5-million-under-tornado-watch-in-us-amid-severe-weather-i-72429d.html",
+          "path": "/articles/nearly-5-million-under-tornado-watch-in-us-amid-severe-weather-i-72429d.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 41.0
         }
       ]
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-18",
-      "end_date": "2026-12-16",
+      "start_date": "2026-11-19",
+      "end_date": "2026-12-17",
       "clicks": 39,
-      "impressions": 1638,
+      "impressions": 1639,
       "ctr": 2.38,
-      "position": 11.2,
+      "position": 11.3,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -2145,6 +2145,13 @@
           "position": 5.0
         },
         {
+          "query": "sap ecc end of life",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 94.0
+        },
+        {
           "query": "sap ecc end of life 2027",
           "clicks": 0,
           "impressions": 6,
@@ -2220,13 +2227,6 @@
           "impressions": 3,
           "ctr": 0.0,
           "position": 5.0
-        },
-        {
-          "query": "sap end of support 2027",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 78.0
         }
       ],
       "top_pages": [
@@ -2850,9 +2850,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 69,
+          "impressions": 70,
           "ctr": 0.0,
-          "position": 39.9
+          "position": 40.7
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
