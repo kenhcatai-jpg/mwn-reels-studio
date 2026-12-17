@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T00:11:39+07:00",
+  "updated_at": "2026-12-18T00:36:27+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
@@ -1032,6 +1032,18 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 8.88,
       "event_count": 14,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "fb_sigd": {
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,

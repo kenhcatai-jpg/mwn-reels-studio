@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T23:17:23+07:00",
+  "updated_at": "2026-12-18T00:33:41+07:00",
   "metric_mode": "daily_delta",
   "pages": [
     {
@@ -8,14 +8,14 @@
       "name": "MWN Dispatch",
       "page_id": "1655842717605731",
       "url": "https://www.facebook.com/MWNDispatch/",
-      "reach": 225,
-      "views": 257,
+      "reach": 7,
+      "views": 9,
       "engagement": 0,
-      "daily_reach": 225,
-      "daily_views": 257,
+      "daily_reach": 7,
+      "daily_views": 9,
       "daily_engagement": 0,
-      "lifetime_reach": 1260,
-      "lifetime_views": 1455,
+      "lifetime_reach": 1267,
+      "lifetime_views": 1464,
       "lifetime_engagement": 0,
       "followers": 0,
       "posts_recent": 30,
@@ -27,18 +27,37 @@
       "name": "Folded World",
       "page_id": "1509029975620907",
       "url": "https://www.facebook.com/FoldedWorld/",
-      "reach": 36,
-      "views": 49,
+      "reach": 8,
+      "views": 8,
       "engagement": 0,
-      "daily_reach": 36,
-      "daily_views": 49,
+      "daily_reach": 8,
+      "daily_views": 8,
       "daily_engagement": 0,
-      "lifetime_reach": 1114,
-      "lifetime_views": 1394,
+      "lifetime_reach": 1122,
+      "lifetime_views": 1401,
       "lifetime_engagement": 0,
       "followers": 3,
       "posts_recent": 12,
       "posts_tracked": 12
+    },
+    {
+      "channel": "sigd",
+      "account_group": "acc3",
+      "name": "Signal Desk",
+      "page_id": "1590059920848200",
+      "url": "https://www.facebook.com/1590059920848200",
+      "reach": 0,
+      "views": 0,
+      "engagement": 0,
+      "daily_reach": 0,
+      "daily_views": 0,
+      "daily_engagement": 0,
+      "lifetime_reach": 1,
+      "lifetime_views": 11,
+      "lifetime_engagement": 0,
+      "followers": 0,
+      "posts_recent": 2,
+      "posts_tracked": 2
     }
   ],
   "daily": [
@@ -780,6 +799,58 @@
           "lifetime_views": 1394,
           "lifetime_engagement": 0,
           "followers": 3
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "metric_mode": "daily_delta",
+      "reach": 15,
+      "views": 17,
+      "engagement": 0,
+      "daily_reach": 15,
+      "daily_views": 17,
+      "daily_engagement": 0,
+      "lifetime_reach": 2390,
+      "lifetime_views": 2876,
+      "lifetime_engagement": 0,
+      "followers": 3,
+      "by_page": {
+        "1655842717605731": {
+          "reach": 7,
+          "views": 9,
+          "engagement": 0,
+          "daily_reach": 7,
+          "daily_views": 9,
+          "daily_engagement": 0,
+          "lifetime_reach": 1267,
+          "lifetime_views": 1464,
+          "lifetime_engagement": 0,
+          "followers": 0
+        },
+        "1509029975620907": {
+          "reach": 8,
+          "views": 8,
+          "engagement": 0,
+          "daily_reach": 8,
+          "daily_views": 8,
+          "daily_engagement": 0,
+          "lifetime_reach": 1122,
+          "lifetime_views": 1401,
+          "lifetime_engagement": 0,
+          "followers": 3
+        },
+        "1590059920848200": {
+          "reach": 0,
+          "views": 0,
+          "engagement": 0,
+          "daily_reach": 0,
+          "daily_views": 0,
+          "daily_engagement": 0,
+          "lifetime_reach": 1,
+          "lifetime_views": 11,
+          "lifetime_engagement": 0,
+          "followers": 0
         }
       }
     }

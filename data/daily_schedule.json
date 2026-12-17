@@ -1,7 +1,15 @@
 {
-  "updated_at": "2026-12-18T00:32:34+07:00",
+  "updated_at": "2026-12-18T00:36:29+07:00",
   "overall_status": "ok",
-  "clusters_health": {},
+  "clusters_health": {
+    "acc3": {
+      "checked_at": "2026-12-18T00:36:06+07:00",
+      "connection_id": "facebook_hummer-okee",
+      "connection_status": "ACTIVE",
+      "page_id": "1590059920848200",
+      "token_health_ok": true
+    }
+  },
   "schedules": [
     {
       "key": "mwn_dispatch",
@@ -81,12 +89,13 @@
       "posts_24h": 0,
       "posts_7d": 0,
       "cluster_status": "active",
-      "token_health": "active",
+      "token_health": "ok",
       "next_run_vn": "2026-12-18T09:40:00+07:00",
       "next_run_utc": "2026-12-18T02:40:00+00:00",
-      "last_run_at": "2026-12-18T00:29:26+07:00",
+      "last_run_at": "2026-12-18T00:33:35+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "Sẵn sàng · 0 tập (lịch 09:40 VN)"
+      "last_run_detail": "Sẵn sàng · 0 tập (lịch 09:40 VN)",
+      "live_health_checked_at": "2026-12-18T00:36:06+07:00"
     },
     {
       "key": "instagram",

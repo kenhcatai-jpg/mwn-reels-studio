@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-17T23:20:09+07:00",
+  "updated_at": "2026-12-18T00:36:31+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.15,
-    "Earth": 1.14,
+    "Readiness": 1.06,
+    "Earth": 1.08,
     "Personal Finance": 0.9,
     "Economy": 0.9,
     "Markets": 0.9,
-    "Business": 1.13,
-    "US & Canada": 1.15,
-    "Innovation": 1.09,
+    "Business": 1.1,
+    "US & Canada": 1.1,
+    "Innovation": 1.06,
     "World": 1.6,
     "Culture": 0.9,
     "Sport": 0.9
@@ -19,68 +19,68 @@
     {
       "category": "World",
       "weight": 1.6,
-      "page_count": 13,
-      "sessions": 66,
-      "engaged_sessions": 45,
-      "avg_duration_sec": 56.5,
+      "page_count": 9,
+      "sessions": 55,
+      "engaged_sessions": 39,
+      "avg_duration_sec": 63.6,
       "conversions": 6,
-      "norm_score": 18.1,
-      "score": 235.27
+      "norm_score": 22.83,
+      "score": 210.47
     },
     {
       "category": "US & Canada",
-      "weight": 1.15,
-      "page_count": 28,
-      "sessions": 58,
-      "engaged_sessions": 22,
-      "avg_duration_sec": 28.5,
-      "conversions": 9,
-      "norm_score": 6.51,
-      "score": 182.4
-    },
-    {
-      "category": "Readiness",
-      "weight": 1.15,
-      "page_count": 9,
-      "sessions": 24,
-      "engaged_sessions": 14,
-      "avg_duration_sec": 18.8,
-      "conversions": 3,
-      "norm_score": 6.42,
-      "score": 59.21
-    },
-    {
-      "category": "Earth",
-      "weight": 1.14,
-      "page_count": 6,
-      "sessions": 12,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 17.0,
-      "conversions": 2,
-      "norm_score": 6.18,
-      "score": 39.7
+      "weight": 1.1,
+      "page_count": 24,
+      "sessions": 45,
+      "engaged_sessions": 21,
+      "avg_duration_sec": 36.1,
+      "conversions": 7,
+      "norm_score": 6.64,
+      "score": 159.27
     },
     {
       "category": "Business",
-      "weight": 1.13,
-      "page_count": 12,
-      "sessions": 22,
-      "engaged_sessions": 8,
-      "avg_duration_sec": 11.6,
+      "weight": 1.1,
+      "page_count": 10,
+      "sessions": 18,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 11.7,
       "conversions": 4,
-      "norm_score": 5.97,
-      "score": 71.64
+      "norm_score": 6.5,
+      "score": 65.83
+    },
+    {
+      "category": "Earth",
+      "weight": 1.08,
+      "page_count": 5,
+      "sessions": 10,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 14.2,
+      "conversions": 2,
+      "norm_score": 5.89,
+      "score": 32.19
+    },
+    {
+      "category": "Readiness",
+      "weight": 1.06,
+      "page_count": 7,
+      "sessions": 15,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 17.9,
+      "conversions": 2,
+      "norm_score": 5.2,
+      "score": 38.37
     },
     {
       "category": "Innovation",
-      "weight": 1.09,
-      "page_count": 19,
-      "sessions": 37,
-      "engaged_sessions": 15,
-      "avg_duration_sec": 12.4,
+      "weight": 1.06,
+      "page_count": 16,
+      "sessions": 30,
+      "engaged_sessions": 12,
+      "avg_duration_sec": 12.9,
       "conversions": 4,
-      "norm_score": 4.88,
-      "score": 92.64
+      "norm_score": 5.1,
+      "score": 81.56
     },
     {
       "category": "Personal Finance",
@@ -141,7 +141,7 @@
   "bluesky_priority": [
     "World",
     "US & Canada",
-    "Readiness"
+    "Business"
   ],
   "channel_signals": {
     "facebook": 152,
@@ -153,11 +153,11 @@
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
       "category": "World",
-      "sessions": 44,
-      "engaged_sessions": 31,
-      "avg_duration_sec": 74.9,
+      "sessions": 40,
+      "engaged_sessions": 28,
+      "avg_duration_sec": 79.0,
       "conversions": 4,
-      "score": 154.25
+      "score": 142.32
     },
     {
       "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
