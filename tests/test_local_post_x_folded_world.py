@@ -103,6 +103,26 @@ class TestLocalPostXFoldedWorld(unittest.TestCase):
                 ])
             self.assertEqual(rc, 1)
 
+    def test_verify_signed_in_handle_falls_back_to_profile_href_when_sidebar_collapsed(self) -> None:
+        fake_page = mock.MagicMock()
+        acct_loc = mock.MagicMock()
+        acct_loc.first.inner_text.return_value = ""
+        prof_loc = mock.MagicMock()
+        prof_loc.count.return_value = 1
+        prof_loc.first.get_attribute.return_value = "/MWNWire"
+
+        def _locator(sel: str) -> mock.MagicMock:
+            if "SideNav_AccountSwitcher_Button" in sel:
+                return acct_loc
+            return prof_loc
+
+        fake_page.locator.side_effect = _locator
+        self.assertEqual(xpub.verify_signed_in_handle(fake_page, "MWNWire"), "/MWNWire")
+
+        prof_loc.first.get_attribute.return_value = "/OtherUser"
+        with self.assertRaises(RuntimeError):
+            xpub.verify_signed_in_handle(fake_page, "MWNWire")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -464,6 +464,25 @@ def _get_or_open_x_page(ctx: Any) -> Any:
     return page
 
 
+def verify_signed_in_handle(page: Any, handle: str) -> str:
+    """Verify the signed-in X handle via AccountSwitcher text or Profile link href."""
+    acct_btn = page.locator('[data-testid="SideNav_AccountSwitcher_Button"]').first
+    acct_btn.wait_for(state="visible", timeout=20000)
+    acct_text = (acct_btn.inner_text() or "").strip()
+
+    profile_href = ""
+    prof_link = page.locator('[data-testid="AppTabBar_Profile_Link"]')
+    if prof_link.count() > 0:
+        profile_href = (prof_link.first.get_attribute("href") or "").strip()
+
+    norm_handle = handle.lstrip("@").lower()
+    if norm_handle in acct_text.lower() or profile_href.lstrip("/").lower() == norm_handle:
+        return acct_text or profile_href
+    raise RuntimeError(
+        f"Expected @{handle} signed in, found switcher={acct_text!r} profile_href={profile_href!r}"
+    )
+
+
 def post_episode_to_x(
     page: Any,
     video_path: Path,
@@ -483,11 +502,7 @@ def post_episode_to_x(
     if blocker:
         raise RuntimeError(blocker)
 
-    acct_btn = page.locator('[data-testid="SideNav_AccountSwitcher_Button"]').first
-    acct_btn.wait_for(state="visible", timeout=20000)
-    acct_text = acct_btn.inner_text()
-    if handle.lower() not in acct_text.lower():
-        raise RuntimeError(f"Expected @{handle} signed in, found: {acct_text!r}")
+    verify_signed_in_handle(page, handle)
 
     page.keyboard.press("Escape")
     time.sleep(0.3)
@@ -642,6 +657,7 @@ def post_episode_to_x(
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Local zero-prompt Playwright/CDP X publisher for Folded World.")
     parser.add_argument("--login", action="store_true", help="Open dedicated Chrome profile to sign in to @MWNWire once.")
+    parser.add_argument("--check-login", action="store_true", help="Auto-open Chrome, verify @MWNWire login, and auto-close.")
     parser.add_argument("--open-chrome", action="store_true", help="Launch dedicated Chrome on port 9223 and return.")
     parser.add_argument("--dry-run", action="store_true", help="Preview selected episodes and copy without posting.")
     parser.add_argument("--no-fetch", action="store_true", help="Skip git fetch origin/main; read local episodes JSON.")
@@ -674,6 +690,45 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.open_chrome:
         return launch_dedicated_chrome(profile_dir, args.cdp_port, X_HOME_URL, wait_close=False, logger=logger)
+
+    if args.check_login:
+        if sync_playwright is None:
+            logger.log("[ERROR] playwright is not installed. Run: pip install playwright")
+            return 1
+        ws_url = resolve_cdp_ws_url(cdp_port=args.cdp_port, use_default_chrome=args.cdp_default)
+        with sync_playwright() as p:
+            browser = None
+            ctx = None
+            try:
+                if ws_url:
+                    logger.log(f"[CDP] Connecting to Chrome at {ws_url}")
+                    browser = p.chromium.connect_over_cdp(ws_url, timeout=20000)
+                    ctx = browser.contexts[0]
+                else:
+                    logger.log(f"[CHROME] Auto-opening Chrome at {profile_dir}")
+                    ctx = p.chromium.launch_persistent_context(
+                        user_data_dir=str(profile_dir),
+                        channel="chrome",
+                        headless=False,
+                        viewport={"width": 1366, "height": 900},
+                        ignore_default_args=["--enable-automation"],
+                        args=["--disable-blink-features=AutomationControlled", "--lang=en-US"],
+                    )
+                page = _get_or_open_x_page(ctx)
+                if not (page.url or "").startswith("https://x.com/home"):
+                    page.goto(X_HOME_URL, wait_until="domcontentloaded", timeout=30000)
+                blocker = _check_x_blockers(page)
+                if blocker:
+                    raise RuntimeError(blocker)
+                verified = verify_signed_in_handle(page, args.handle)
+                logger.log(f"[CHECK-LOGIN] OK: signed in as @{args.handle} ({verified})")
+                return 0
+            finally:
+                if browser is None and ctx is not None:
+                    try:
+                        ctx.close()
+                    except Exception:
+                        pass
 
     custom_text = args.text
     if args.text_file:
