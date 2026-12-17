@@ -1458,5 +1458,20 @@
     "deferred_comment_status": "",
     "deferred_comment_due_at": "",
     "posted_at": "2026-12-16T14:21:30.430751+00:00"
+  },
+  {
+    "channel": "sigd",
+    "page_id": "1590059920848200",
+    "post_id": "3261651434023807",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD001_transformer_shortage.mp4",
+    "story_url": "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "article_url": "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "title": "Why Replacing One U.S. Grid Transformer Now Takes 3 Years",
+    "first_comment_text": "Full grid readiness & backup power checklist referenced in this briefing: https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "comment_id": "3261651434023807_1185828937501915",
+    "has_link": true,
+    "posted_at": "2026-12-17T17:56:12.402335+00:00",
+    "source": "signal_desk_drive_queue"
   }
 ]

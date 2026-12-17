@@ -1,1 +1,21 @@
-[]
+[
+  {
+    "episode": "SD001_transformer_shortage",
+    "channel": "sigd",
+    "account_group": "acc3",
+    "page_id": "1590059920848200",
+    "engine_standard": "v7_high_tempo_viral_investigative_shorts",
+    "source": "signal_desk_drive_queue",
+    "title": "Why Replacing One U.S. Grid Transformer Now Takes 3 Years",
+    "article_url": "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "sha256": "48bdd63fec12c424a5e594891c6f5706804a469b195d2c1d2e1b5fd0db1b135a",
+    "bytes": 37678804,
+    "fb_published": true,
+    "fb_post_id": "3261651434023807",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD001_transformer_shortage.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "3261651434023807_1185828937501915",
+    "published_at": "2026-12-17T17:56:12.402335+00:00",
+    "fb_published_at": "2026-12-17T17:56:12.402335+00:00"
+  }
+]
