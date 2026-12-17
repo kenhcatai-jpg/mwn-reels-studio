@@ -252,5 +252,28 @@
     "utm_campaign": "folded_world",
     "format": "9:16",
     "yt_thumbnail_ok": true
+  },
+  {
+    "episode": "2026-12-17_FW_EP12_Google_1B_AIFree_Search",
+    "episode_folder_id": "1yJrJAVnwZaiXWR4yIuoA0Y35M3BcjQHD",
+    "fb_published": true,
+    "yt_published": false,
+    "fb_post_id": "985507664431674",
+    "fb_comment_id": "985507664431674_1154292844067926",
+    "yt_video_id": null,
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/google-to-pay-1-billion-over-kids-privacy-offer-ai-free-search-4c3a59.html",
+    "sha256": "b684fd56ff60ed51d805c83609da70505668d97f5f9a8bcfceb1b4688a6c37e7",
+    "bytes": 23386555,
+    "published_at": "2026-12-17T23:52:36.690684+00:00",
+    "fb_title": "Google's $1 Billion Deal for AI-Free School Search",
+    "fb_caption": "Google just agreed to pay $1 billion over children's privacy concerns and finally give American schools an AI-free search option.\n\nFor months, districts were told turning off generative AI meant losing Google Search completely. Should every major tech platform be legally required to offer an AI off switch?",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-17_FW_EP12_Google_1B_AIFree_Search/thumbnail_ig.jpg",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-17_FW_EP12_Google_1B_AIFree_Search.mp4",
+    "fb_published_at": "2026-12-17T23:52:36.690684+00:00",
+    "fb_thumbnail_ok": true,
+    "yt_skipped_cap": true,
+    "yt_skipped_reason": "daily_cap_1_reached"
   }
 ]
