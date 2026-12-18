@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T20:54:24+07:00",
+  "updated_at": "2026-12-18T23:21:13+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,8 +11,8 @@
       "start_date": "2026-12-11",
       "end_date": "2026-12-18",
       "clicks": 23,
-      "impressions": 856,
-      "ctr": 2.69,
+      "impressions": 857,
+      "ctr": 2.68,
       "position": 14.5,
       "top_queries": [
         {
@@ -562,6 +562,13 @@
           "position": 2.0
         },
         {
+          "query": "sap ecc mainstream support ends in 2027. is dynamics 365 finance and supply chain management a realistic alternative to s/4hana for a mid-sized uk company?",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 2.0
+        },
+        {
           "query": "sap ecc support",
           "clicks": 0,
           "impressions": 1,
@@ -707,13 +714,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 5.0
-        },
-        {
-          "query": "what are our options for sap ecc after 2027 if we're not ready to move to s/4hana?",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 2.0
         }
       ],
       "top_pages": [
@@ -1241,9 +1241,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 69,
+          "impressions": 70,
           "ctr": 0.0,
-          "position": 39.4
+          "position": 38.9
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
@@ -1524,7 +1524,7 @@
       "start_date": "2026-11-20",
       "end_date": "2026-12-18",
       "clicks": 39,
-      "impressions": 1641,
+      "impressions": 1642,
       "ctr": 2.38,
       "position": 11.3,
       "top_queries": [
@@ -2208,6 +2208,13 @@
           "position": 2.0
         },
         {
+          "query": "sap ecc mainstream support ends in 2027. is dynamics 365 finance and supply chain management a realistic alternative to s/4hana for a mid-sized uk company?",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 2.0
+        },
+        {
           "query": "sap ecc support",
           "clicks": 0,
           "impressions": 1,
@@ -2220,13 +2227,6 @@
           "impressions": 7,
           "ctr": 0.0,
           "position": 68.9
-        },
-        {
-          "query": "sap ecc support end date 2030",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 78.0
         }
       ],
       "top_pages": [
@@ -2850,9 +2850,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 71,
+          "impressions": 72,
           "ctr": 0.0,
-          "position": 40.1
+          "position": 39.6
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
