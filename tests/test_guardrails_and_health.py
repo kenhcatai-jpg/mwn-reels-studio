@@ -68,6 +68,7 @@ def helper(items: list[str]) -> list[str]:
         self._write_json(data_dir / "posted_reels_acc2.json", [{"channel": "mwnd", "posted_at": iso_now}])
         self._write_json(data_dir / "folded_world_episodes.json", [{"published_at": iso_now}])
         self._write_json(data_dir / "signal_desk_episodes.json", [{"published_at": iso_now}])
+        self._write_json(data_dir / "geogrid_episodes.json", [{"published_at": iso_now}])
         self._write_json(data_dir / "ig_posted.json", [{"posted_at": iso_now}])
 
     def test_ops_summary_instagram_not_masked_by_acc1_pause(self):
@@ -193,11 +194,11 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc1", {}).get("status"), "retired")
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc1", {}).get("channels"), [])
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc2", {}).get("channels"), ["mwnd", "fw"])
-        self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("channels"), ["sigd"])
+        self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("channels"), ["sigd", "geogrid"])
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("status"), "active")
 
         for page in metrics_hist.get("pages", []):
-            self.assertIn(page.get("channel"), {"mwnd", "fw", "sigd"})
+            self.assertIn(page.get("channel"), {"mwnd", "fw", "sigd", "geogrid"})
             self.assertNotIn(page.get("channel"), retired)
             self.assertNotIn(str(page.get("page_id")), set(retired.values()))
 
@@ -207,6 +208,7 @@ def helper(items: list[str]) -> list[str]:
         self.assertIn("mwn_dispatch", pipe_keys)
         self.assertIn("folded_world", pipe_keys)
         self.assertIn("signal_desk", pipe_keys)
+        self.assertIn("geogrid", pipe_keys)
 
         now_utc = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
         posted_dt = (now_utc - timedelta(hours=7)).isoformat()
@@ -328,6 +330,44 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(sched["sigd"]["gemini_build_slots_vn"], ["19:00", "23:45", "07:15"])
         self.assertEqual(sched["sigd"]["connection_id"], "facebook_hummer-okee")
         self.assertTrue(sched["sigd"]["next_run_vn"])
+        self.assertIn("geogrid", sched)
+        self.assertEqual(sched["geogrid"]["page_id"], "1579920025201191")
+        self.assertEqual(sched["geogrid"]["cron_job_id"], "9110329 / 9110330")
+        self.assertEqual(sched["geogrid"]["slots_vn"], ["07:30", "20:30"])
+        self.assertEqual(sched["geogrid"]["gemini_build_slots_vn"], ["04:30", "17:30"])
+        self.assertEqual(sched["geogrid"]["connection_id"], "facebook_hummer-okee")
+        self.assertTrue(sched["geogrid"]["next_run_vn"])
+
+    def test_geogrid_72h_cross_channel_dedup_and_ga4_utm_matching(self):
+        import fetch_ga4_metrics as fgm
+        import geogrid_publisher as gp
+
+        self.assertIn("fb_geogrid", fgm.TRACKED_UTM_CHANNELS)
+        self.assertEqual(fgm._match_tracked_channel("facebook", "social", "fb_geogrid"), "fb_geogrid")
+        self.assertEqual(fgm._match_tracked_channel("fb_geogrid", "reels_comment", ""), "fb_geogrid")
+
+        now_utc = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+        recent = (now_utc - timedelta(hours=12)).isoformat()
+        stale = (now_utc - timedelta(hours=90)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            self._write_json(data_dir / "youtube_episodes.json", {"episodes": [
+                {"episode": "SH01", "title": "PJM Power Grid Alert Story", "article_url": "https://mwnwire.live/articles/pjm-recent.html", "published_at": recent},
+                {"episode": "SH00", "title": "Old Grid Story", "article_url": "https://mwnwire.live/articles/old-grid.html", "published_at": stale},
+            ]})
+            self._write_json(data_dir / "folded_world_episodes.json", [])
+            self._write_json(data_dir / "signal_desk_episodes.json", [
+                {"episode": "SD01", "title": "Texas Transformer Supply Crunch", "article_url": "https://mwnwire.live/articles/tx-transformer.html", "published_at": recent, "fb_published": True},
+            ])
+            self._write_json(data_dir / "geogrid_episodes.json", [])
+            dedup = gp.build_geogrid_dedup_index(data_dir, cross_cluster_hours=72.0, now_utc=now_utc)
+
+        b1, r1 = gp.is_geogrid_topic_blocked("Different Title", article_url="https://mwnwire.live/articles/tx-transformer.html?utm_campaign=fb_geogrid", dedup_index=dedup)
+        self.assertTrue(b1)
+        self.assertIn("sigd", r1)
+
+        b_old, _ = gp.is_geogrid_topic_blocked("Fresh Grid Angle", article_url="https://mwnwire.live/articles/old-grid.html", dedup_index=dedup)
+        self.assertFalse(b_old)
 
     def test_signal_desk_jitter_range_and_drive_queue_slot_signatures(self):
         import hashlib

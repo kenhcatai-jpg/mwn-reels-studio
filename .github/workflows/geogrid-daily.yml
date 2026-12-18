@@ -1,0 +1,107 @@
+name: GeoGrid Drive Queue Publisher (Cluster 3 - Acc3)
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_jitter:
+        description: "Skip optional jitter (set true for manual testing)"
+        type: boolean
+        default: false
+        required: false
+      dry_run:
+        description: "Verify Cluster 3 auth, cross-channel dedup, and Drive Queue without publishing"
+        type: boolean
+        default: false
+        required: false
+      mode:
+        description: "Execution mode (queue)"
+        type: choice
+        default: "queue"
+        options:
+          - queue
+        required: false
+
+concurrency:
+  group: mwn-geogrid-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-geogrid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python deps
+        run: pip install --quiet requests
+      - name: Run GeoGrid Drive Queue Pipeline (Cluster 3)
+        env:
+          COMPOSIO_API_KEY_ACC3: ${{ secrets.COMPOSIO_API_KEY_ACC3 }}
+          GDRIVE_COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_EXPECTED_EMAIL: ${{ secrets.GDRIVE_EXPECTED_EMAIL }}
+          GDRIVE_GEOGRID_QUEUE_FOLDER_ID: ${{ vars.GDRIVE_GEOGRID_QUEUE_FOLDER_ID || secrets.GDRIVE_GEOGRID_QUEUE_FOLDER_ID }}
+          INPUT_SKIP_JITTER: ${{ inputs.skip_jitter }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_MODE: ${{ inputs.mode || 'queue' }}
+        run: |
+          ARGS=(--mode "${INPUT_MODE:-queue}")
+          if [ "$INPUT_SKIP_JITTER" = "true" ]; then
+            ARGS+=(--skip-jitter)
+          fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python3 scripts/geogrid_publisher.py "${ARGS[@]}"
+      - name: Commit updated GeoGrid episode & Cluster 3 logs
+        if: always() && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          FILES="data/geogrid_episodes.json data/posted_reels_acc3.json"
+          MSG="chore(geogrid): record published episode $(date -u +'%Y-%m-%d %H:%M UTC')"
+          BACKUP_DIR="/tmp/local_json_backup"
+          rm -rf "$BACKUP_DIR"
+          mkdir -p "$BACKUP_DIR"
+          for f in $FILES; do
+            if [ -f "$f" ]; then
+              mkdir -p "$BACKUP_DIR/$(dirname "$f")"
+              cp "$f" "$BACKUP_DIR/$f"
+              git add "$f"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "$MSG"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --hard origin/main
+              python3 scripts/merge_json_logs.py "$BACKUP_DIR" $FILES
+              for f in $FILES; do
+                if [ -f "$f" ]; then git add "$f"; fi
+              done
+              if ! git diff --cached --quiet; then
+                git commit -m "$MSG"
+              fi
+              if git push origin main; then
+                break
+              fi
+              if [ "$i" -eq 5 ]; then
+                echo "Failed to merge/push after 5 attempts" >&2
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
+          fi

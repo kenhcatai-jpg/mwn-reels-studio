@@ -39,13 +39,17 @@
       "dedup_group": "cluster3",
       "posted_log_path": "data/posted_reels_acc3.json",
       "episodes_log_path": "data/signal_desk_episodes.json",
-      "channels": ["sigd"],
+      "geogrid_episodes_log_path": "data/geogrid_episodes.json",
+      "channels": ["sigd", "geogrid"],
       "retired_channels": ["ss", "hg", "pc", "cc"],
       "slots_vn": ["21:00", "01:45", "09:15"],
       "slots_us_et": ["09:00", "13:45", "21:15"],
       "jitter_window_minutes": [0, 45],
       "gemini_build_slots_vn": ["19:00", "23:45", "07:15"],
-      "focus_note": "Active Cluster 3 flagship Signal Desk (sigd, page_id=1590059920848200) running 3x/day US Prime Slots (21:00, 01:45, 09:15 VN + 0-45m random jitter; Gemini builds 2h prior at 19:00, 23:45, 07:15 VN) 100% via Drive Queue (SignalDesk_Queue; skips cleanly when empty, no B-roll fallback); legacy stock-template satellites ss/hg/pc/cc remain retired."
+      "geogrid_slots_vn": ["20:30", "07:30"],
+      "geogrid_slots_us_est": ["08:30", "19:30"],
+      "geogrid_gemini_build_slots_vn": ["17:30", "04:30"],
+      "focus_note": "Active Cluster 3 flagships Signal Desk (sigd, page_id=1590059920848200, 3x/day 21:00/01:45/09:15 VN + 0-45m jitter via SignalDesk_Queue) and GeoGrid (geogrid, page_id=1579920025201191, 2x/day 20:30/07:30 VN via GeoGrid_Queue, 72h cross-channel dedup vs mwnd/fw/sigd); legacy stock-template satellites ss/hg/pc/cc remain retired."
     },
     "instagram": {
       "status": "active",

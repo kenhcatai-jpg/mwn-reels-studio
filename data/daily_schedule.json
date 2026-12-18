@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T20:11:54+07:00",
+  "updated_at": "2026-12-18T20:48:51+07:00",
   "overall_status": "warn",
   "clusters_health": {
     "acc3": {
@@ -62,14 +62,14 @@
       "schedule_label_vn": "00:30, 06:30, 20:00 VN (FB 3x/ngày · YT ramp 1→2→3/ngày random 3 khung · jitter 0–30m)",
       "schedule_label_us": "12:30, 18:30, 08:00 ET",
       "posts_24h": 3,
-      "posts_7d": 12,
+      "posts_7d": 13,
       "cluster_status": "active",
       "token_health": "ok",
       "next_run_vn": "2026-12-19T00:30:00+07:00",
       "next_run_utc": "2026-12-18T17:30:00+00:00",
-      "last_run_at": "2026-12-18T06:52:36+07:00",
+      "last_run_at": "2026-12-18T20:18:01+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "3 tập/24h · 12 tập/7d"
+      "last_run_detail": "3 tập/24h · 13 tập/7d"
     },
     {
       "key": "signal_desk",
@@ -99,13 +99,44 @@
       "posts_24h": 2,
       "posts_7d": 2,
       "cluster_status": "active",
-      "token_health": "ok",
+      "token_health": "active",
       "next_run_vn": "2026-12-18T21:00:00+07:00",
       "next_run_utc": "2026-12-18T14:00:00+00:00",
       "last_run_at": "2026-12-18T09:28:23+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "2 tập/24h · 2 tập/7d",
-      "live_health_checked_at": "2026-12-18T20:11:28+07:00"
+      "last_run_detail": "2 tập/24h · 2 tập/7d"
+    },
+    {
+      "key": "geogrid",
+      "channel": "geogrid",
+      "name": "GeoGrid",
+      "platform": "FB Reels (Cluster 3)",
+      "cluster": "acc3",
+      "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+      "connection_id": "facebook_hummer-okee",
+      "page_id": "1579920025201191",
+      "engine_standard": "v3 Diegetic 3D Map Shorts",
+      "cron_job_id": "9110329 / 9110330",
+      "workflow": "geogrid-daily.yml",
+      "slots_vn": [
+        "07:30",
+        "20:30"
+      ],
+      "gemini_build_slots_vn": [
+        "04:30",
+        "17:30"
+      ],
+      "schedule_label_vn": "07:30, 20:30 VN (2x/ngày · Drive Queue)",
+      "schedule_label_us": "19:30, 08:30 EST",
+      "posts_24h": 0,
+      "posts_7d": 0,
+      "cluster_status": "active",
+      "token_health": "active",
+      "next_run_vn": "2026-12-19T07:30:00+07:00",
+      "next_run_utc": "2026-12-19T00:30:00+00:00",
+      "last_run_at": "2026-12-18T20:47:22+07:00",
+      "last_run_status": "ok",
+      "last_run_detail": "Sẵn sàng · 0 tập (2x/ngày: 07:30, 20:30 VN)"
     },
     {
       "key": "instagram",
@@ -127,14 +158,14 @@
       "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
       "schedule_label_us": "13:30, 19:30, 09:30 ET",
       "posts_24h": 3,
-      "posts_7d": 15,
+      "posts_7d": 16,
       "cluster_status": "active",
       "token_health": "ok",
       "next_run_vn": "2026-12-18T21:30:00+07:00",
       "next_run_utc": "2026-12-18T14:30:00+00:00",
-      "last_run_at": "2026-12-18T07:04:56+07:00",
+      "last_run_at": "2026-12-18T20:33:59+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "3 reel/24h · 15 reel/7d"
+      "last_run_detail": "3 reel/24h · 16 reel/7d"
     },
     {
       "key": "bluesky",

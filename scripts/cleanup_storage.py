@@ -131,6 +131,7 @@ def prune_json_targets(root: Path, retention_days: int, max_items: int, dry_run:
         ("data/ig_source_queue.json", ("queued_at", "created_at", "posted_at")),
         ("data/folded_world_episodes.json", ("posted_at", "published_at", "updated_at", "created_at")),
         ("data/signal_desk_episodes.json", ("published_at", "fb_published_at", "posted_at")),
+        ("data/geogrid_episodes.json", ("published_at", "fb_published_at", "posted_at")),
     ]
     for rel, keys in list_targets:
         p = root / rel

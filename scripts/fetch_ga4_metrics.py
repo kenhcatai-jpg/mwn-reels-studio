@@ -5,7 +5,7 @@ Pulls 7-day behavioral & conversion metrics by:
   1) pagePath: screenPageViews, engagedSessions, averageSessionDuration,
      scroll, click (outbound to elesurvivor.com), generate_lead / newsletter_signup
   2) sessionSource + sessionMedium: engagedSessions, eventCount, conversions
-     for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_mwnd, fb_fw, bsky, telegram, instagram, youtube, yt_fw)
+     for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_mwnd, fb_fw, fb_sigd, fb_geogrid, bsky, telegram, instagram, youtube, yt_fw)
 
 Graceful fallback: never raises on missing credentials, 24-48h GA4 lag (0 rows),
 or transient API errors.
@@ -26,6 +26,7 @@ TRACKED_UTM_CHANNELS = (
     "fb_mwnd",
     "fb_fw",
     "fb_sigd",
+    "fb_geogrid",
     "bsky",
     "telegram",
     "instagram",
@@ -93,9 +94,10 @@ def empty_ga4_payload(status: str = "not_configured", error: str | None = None, 
     return payload
 
 
-def _match_tracked_channel(source: str, medium: str) -> str | None:
+def _match_tracked_channel(source: str, medium: str, campaign: str = "") -> str | None:
     s = (source or "").strip().lower()
     m = (medium or "").strip().lower()
+    c = (campaign or "").strip().lower()
     if (
         s == "yt_fw"
         or s.startswith("yt_fw_")
@@ -105,14 +107,16 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         or (("youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts")) and ("folded" in s or "folded" in m))
     ):
         return "yt_fw"
+    if c in TRACKED_UTM_CHANNELS:
+        return c
     if s in TRACKED_UTM_CHANNELS:
         return s
     ordered_channels = sorted(TRACKED_UTM_CHANNELS, key=len, reverse=True)
     for ch in ordered_channels:
-        if s.startswith(f"{ch}_"):
+        if s.startswith(f"{ch}_") or c.startswith(f"{ch}_"):
             return ch
     for ch in ordered_channels:
-        if ch in s:
+        if ch in s or ch in c:
             return ch
     if "bluesky" in s or "bsky" in s:
         return "bsky"
@@ -122,12 +126,14 @@ def _match_tracked_channel(source: str, medium: str) -> str | None:
         return "instagram"
     if "stateside" in s or ("facebook" in s and "stateside" in m):
         return "fb_sd"
-    if "mwndispatch" in s or "mwn_dispatch" in s or "mwn dispatch" in s or ("facebook" in s and "mwnd" in m):
+    if "mwndispatch" in s or "mwn_dispatch" in s or "mwn dispatch" in s or ("facebook" in s and ("mwnd" in m or "mwn_dispatch" in c)):
         return "fb_mwnd"
-    if "foldedworld" in s or "folded_world" in s or "folded world" in s or ("facebook" in s and "folded" in m):
+    if "foldedworld" in s or "folded_world" in s or "folded world" in s or ("facebook" in s and ("folded" in m or "folded" in c)):
         return "fb_fw"
-    if "signaldesk" in s or "signal_desk" in s or "signal desk" in s or ("facebook" in s and "sigd" in m):
+    if "signaldesk" in s or "signal_desk" in s or "signal desk" in s or ("facebook" in s and ("sigd" in m or "signal_desk" in c)):
         return "fb_sigd"
+    if "geogrid" in s or "geo_grid" in s or "geo grid" in s or ("facebook" in s and ("geogrid" in m or "geogrid" in c)):
+        return "fb_geogrid"
     if "youtube" in s or "youtu.be" in s or s in ("yt", "yt_shorts", "youtube_shorts"):
         return "youtube"
     return None
@@ -348,15 +354,15 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             reverse=True,
         )
 
-        # 2. UTM Channel breakdown (sessionSource, sessionMedium)
+        # 2. UTM Channel breakdown (sessionSource, sessionMedium, sessionCampaignName)
         utm_metrics = ["sessions", "engagedSessions", "averageSessionDuration", "eventCount", "conversions"]
         try:
             req_utm = RunReportRequest(
                 property=prop_name,
-                dimensions=[Dimension(name="sessionSource"), Dimension(name="sessionMedium")],
+                dimensions=[Dimension(name="sessionSource"), Dimension(name="sessionMedium"), Dimension(name="sessionCampaignName")],
                 metrics=[Metric(name=m) for m in utm_metrics],
                 date_ranges=date_range,
-                limit=200,
+                limit=300,
             )
             resp_utm = client.run_report(req_utm)
             has_conversions = True
@@ -364,10 +370,10 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             utm_metrics = ["sessions", "engagedSessions", "averageSessionDuration", "eventCount"]
             req_utm = RunReportRequest(
                 property=prop_name,
-                dimensions=[Dimension(name="sessionSource"), Dimension(name="sessionMedium")],
+                dimensions=[Dimension(name="sessionSource"), Dimension(name="sessionMedium"), Dimension(name="sessionCampaignName")],
                 metrics=[Metric(name=m) for m in utm_metrics],
                 date_ranges=date_range,
-                limit=200,
+                limit=300,
             )
             resp_utm = client.run_report(req_utm)
             has_conversions = False
@@ -393,6 +399,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
         for row in resp_utm.rows:
             src = row.dimension_values[0].value or "(direct)"
             med = row.dimension_values[1].value or "(none)"
+            camp = row.dimension_values[2].value if len(row.dimension_values) > 2 else ""
             sess = int(float(row.metric_values[0].value or 0))
             eng = int(float(row.metric_values[1].value or 0))
             dur = round(float(row.metric_values[2].value or 0.0), 2)
@@ -403,6 +410,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 {
                     "source": src,
                     "medium": med,
+                    "campaign": camp,
                     "sessions": sess,
                     "engaged_sessions": eng,
                     "avg_duration_sec": dur,
@@ -410,7 +418,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                     "conversions": conv,
                 }
             )
-            matched = _match_tracked_channel(src, med)
+            matched = _match_tracked_channel(src, med, camp)
             if matched:
                 c = utm_channels[matched]
                 c["sessions"] += sess
@@ -430,7 +438,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
         try:
             req_src_ev = RunReportRequest(
                 property=prop_name,
-                dimensions=[Dimension(name="sessionSource"), Dimension(name="sessionMedium"), Dimension(name="eventName")],
+                dimensions=[Dimension(name="sessionSource"), Dimension(name="sessionMedium"), Dimension(name="sessionCampaignName"), Dimension(name="eventName")],
                 metrics=[Metric(name="eventCount")],
                 date_ranges=date_range,
                 limit=500,
@@ -441,11 +449,12 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             for row in resp_src_ev.rows:
                 src = row.dimension_values[0].value or ""
                 med = row.dimension_values[1].value or ""
-                ev_name = (row.dimension_values[2].value or "").strip().lower()
+                camp = row.dimension_values[2].value or ""
+                ev_name = (row.dimension_values[3].value or "").strip().lower()
                 cnt = int(float(row.metric_values[0].value or 0))
                 if ev_name == "pwa_standalone_open" and cnt > 0:
                     pwa_standalone_open_from_src += cnt
-                matched = _match_tracked_channel(src, med)
+                matched = _match_tracked_channel(src, med, camp)
                 if not matched or cnt <= 0:
                     continue
                 c = utm_channels[matched]

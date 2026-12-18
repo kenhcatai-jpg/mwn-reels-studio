@@ -398,6 +398,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         ("mwn_dispatch", "MWN Dispatch (FB)", "posted_reels_acc2.json", "list", ("posted_at",), 26.0, 48.0, True),
         ("folded_world", "Folded World (FB+YT)", "folded_world_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
         ("signal_desk", "Signal Desk (FB Acc3)", "signal_desk_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
+        ("geogrid", "GeoGrid (FB Acc3)", "geogrid_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
         ("youtube", "YouTube (@mwnwire + @FoldedWorldv1)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
         ("strategy", "Strategy Loop", "winning_strategy.json", "dict", ("updated_at",), 56.0, 72.0, False),
         ("bluesky", "Bluesky (@mwnwire.live)", "bsky_posted.json", "list", ("posted_at",), 18.0, 36.0, False),
@@ -420,6 +421,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         "mwnd_24h": 0, "mwnd_7d": 0,
         "folded_world_24h": 0, "folded_world_7d": 0,
         "signal_desk_24h": 0, "signal_desk_7d": 0,
+        "geogrid_24h": 0, "geogrid_7d": 0,
         "bsky_24h": 0, "bsky_7d": 0,
         "instagram_24h": 0, "instagram_7d": 0,
         "telegram_members": tg_members, "telegram_24h": 0, "telegram_7d": 0,
@@ -495,6 +497,12 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                     detail = f"{c24} tập/24h · {c7} tập/7d"
                     if not items:
                         detail = "Sẵn sàng · 0 tập (3x/ngày: 21:00, 01:45, 09:15 VN)"
+                elif key == "geogrid":
+                    social_counts["geogrid_24h"] = c24
+                    social_counts["geogrid_7d"] = c7
+                    detail = f"{c24} tập/24h · {c7} tập/7d"
+                    if not items:
+                        detail = "Sẵn sàng · 0 tập (2x/ngày: 07:30, 20:30 VN)"
                 elif key == "bluesky":
                     social_counts["bsky_24h"] = c24
                     social_counts["bsky_7d"] = c7
@@ -538,6 +546,10 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         elif key == "signal_desk" and "acc3" in paused_groups and age_h > ok_h:
             st = "paused"
         elif key == "signal_desk" and social_counts["signal_desk_7d"] == 0 and age_h <= ok_h:
+            st = "ok"
+        elif key == "geogrid" and "acc3" in paused_groups and age_h > ok_h:
+            st = "paused"
+        elif key == "geogrid" and social_counts["geogrid_7d"] == 0 and age_h <= ok_h:
             st = "ok"
         elif key == "followup_c2" and {"acc1", "acc2", "acc3"}.issubset(comment_paused_groups) and age_h > ok_h:
             st = "paused"
@@ -627,6 +639,7 @@ def build_daily_schedule_summary(
     live_map = live_cluster_health if isinstance(live_cluster_health, dict) else {}
 
     sigd_cfg = channels_data.get("sigd") if isinstance(channels_data.get("sigd"), dict) else {}
+    geogrid_cfg = channels_data.get("geogrid") if isinstance(channels_data.get("geogrid"), dict) else {}
     mwnd_cfg = channels_data.get("mwnd") if isinstance(channels_data.get("mwnd"), dict) else {}
     fw_cfg = channels_data.get("fw") if isinstance(channels_data.get("fw"), dict) else {}
 
@@ -635,6 +648,7 @@ def build_daily_schedule_summary(
     ig_meta = clusters.get("instagram") if isinstance(clusters.get("instagram"), dict) else {}
 
     acc3_live = live_map.get("acc3") if isinstance(live_map.get("acc3"), dict) else {}
+    acc3_geogrid_live = live_map.get("acc3_geogrid") if isinstance(live_map.get("acc3_geogrid"), dict) else acc3_live
 
     specs = [
         {
@@ -708,6 +722,36 @@ def build_daily_schedule_summary(
                 "ok"
                 if acc3_live.get("token_health_ok") is True
                 else ("error" if acc3_live.get("token_health_ok") is False else ("paused" if "acc3" in paused_groups else "active"))
+            ),
+        },
+        {
+            "key": "geogrid",
+            "channel": "geogrid",
+            "name": geogrid_cfg.get("name") or "GeoGrid",
+            "platform": "FB Reels (Cluster 3)",
+            "cluster": "acc3",
+            "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+            "connection_id": str(
+                acc3_geogrid_live.get("connection_id")
+                or geogrid_cfg.get("composio_connection_id")
+                or acc3_meta.get("connection_id")
+                or "facebook_hummer-okee"
+            ),
+            "page_id": str(geogrid_cfg.get("page_id") or "1579920025201191"),
+            "engine_standard": "v3 Diegetic 3D Map Shorts",
+            "cron_job_id": "9110329 / 9110330",
+            "workflow": "geogrid-daily.yml",
+            "slots_vn": ["07:30", "20:30"],
+            "gemini_build_slots_vn": ["04:30", "17:30"],
+            "schedule_label_vn": "07:30, 20:30 VN (2x/ngày · Drive Queue)",
+            "schedule_label_us": "19:30, 08:30 EST",
+            "posts_24h": social_counts.get("geogrid_24h", 0),
+            "posts_7d": social_counts.get("geogrid_7d", 0),
+            "cluster_status": "paused" if "acc3" in paused_groups else str(acc3_meta.get("status") or "active"),
+            "token_health": (
+                "ok"
+                if acc3_geogrid_live.get("token_health_ok") is True
+                else ("error" if acc3_geogrid_live.get("token_health_ok") is False else ("paused" if "acc3" in paused_groups else "active"))
             ),
         },
         {
@@ -920,6 +964,16 @@ def main():
                 "token_health_ok": tmatch.get("token_health_ok"),
             }
             print(f"[CLUSTER3] Live health checked: page_id={live_cluster_health['acc3']['page_id']} token_ok={live_cluster_health['acc3']['token_health_ok']}")
+            insp_gg = inspect_composio_cluster(acc3_key, target_name="GeoGrid")
+            gg_match = insp_gg.get("target_match") or {}
+            live_cluster_health["acc3_geogrid"] = {
+                "checked_at": now_vn.isoformat(timespec="seconds"),
+                "connection_id": live_cluster_health["acc3"]["connection_id"],
+                "connection_status": live_cluster_health["acc3"]["connection_status"],
+                "page_id": str(gg_match.get("id") or "1579920025201191"),
+                "token_health_ok": gg_match.get("token_health_ok"),
+            }
+            print(f"[CLUSTER3] GeoGrid live health checked: page_id={live_cluster_health['acc3_geogrid']['page_id']} token_ok={live_cluster_health['acc3_geogrid']['token_health_ok']}")
         except Exception as exc:
             print(f"[CLUSTER3 WARN] Live health check skipped: {exc}")
 
@@ -927,15 +981,17 @@ def main():
     ops_payload = build_ops_summary(Path("data"))
     if live_cluster_health and isinstance(ops_payload.get("daily_schedule"), list):
         acc3_live = live_cluster_health.get("acc3") or {}
+        gg_live = live_cluster_health.get("acc3_geogrid") or acc3_live
         for row in ops_payload["daily_schedule"]:
             if isinstance(row, dict) and row.get("cluster") == "acc3":
-                if acc3_live.get("connection_id"):
-                    row["connection_id"] = acc3_live["connection_id"]
-                if acc3_live.get("token_health_ok") is True:
+                row_live = gg_live if row.get("channel") == "geogrid" else acc3_live
+                if row_live.get("connection_id"):
+                    row["connection_id"] = row_live["connection_id"]
+                if row_live.get("token_health_ok") is True:
                     row["token_health"] = "ok"
-                elif acc3_live.get("token_health_ok") is False:
+                elif row_live.get("token_health_ok") is False:
                     row["token_health"] = "error"
-                row["live_health_checked_at"] = acc3_live.get("checked_at")
+                row["live_health_checked_at"] = row_live.get("checked_at")
     ops_path.write_text(json.dumps(ops_payload, indent=2, ensure_ascii=False), encoding="utf-8")
     sched_path = Path("data/daily_schedule.json")
     sched_payload = {

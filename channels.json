@@ -95,5 +95,66 @@
         "stage": "full_d15_plus"
       }
     ]
+  },
+  "geogrid": {
+    "enabled": true,
+    "account_group": "acc3",
+    "composio_key_env": "COMPOSIO_API_KEY_ACC3",
+    "composio_connection_id": "facebook_hummer-okee",
+    "dedup_group": "cluster3",
+    "pipeline_mode": "geogrid_drive_queue",
+    "engine_standard": "v3_diegetic_3d_map_shorts",
+    "name": "GeoGrid",
+    "badge": "GEOGRID",
+    "default_kicker": "GEOGRID",
+    "page_id": "1579920025201191",
+    "page_id_verified": true,
+    "url": "https://web.facebook.com/GeoGrid.us",
+    "utm_source": "facebook",
+    "utm_medium": "social",
+    "utm_campaign": "fb_geogrid",
+    "cta_line": "Follow GeoGrid for daily U.S. grid, infrastructure & geography breakdowns",
+    "launch_date": "2026-12-18",
+    "ramp_timezone": "Asia/Ho_Chi_Minh",
+    "allowed_slots_vn": [7, 20],
+    "link_comment_prob": 1.0,
+    "max_daily_posts": 2,
+    "ramp_schedule": [
+      {
+        "min_day": 1,
+        "max_day": 7,
+        "max_daily_posts": 2,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 300,
+        "comment_delay_max_sec": 600,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": false,
+        "stage": "warmup_d1_7"
+      },
+      {
+        "min_day": 8,
+        "max_day": 14,
+        "max_daily_posts": 2,
+        "link_comment_prob": 1.0,
+        "comment_delay_min_sec": 240,
+        "comment_delay_max_sec": 540,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": true,
+        "stage": "ramp_d8_14"
+      },
+      {
+        "min_day": 15,
+        "max_day": 9999,
+        "max_daily_posts": 2,
+        "link_comment_prob": 1.0,
+        "min_7d_avg_reach": 100,
+        "fallback_link_comment_prob": 0.45,
+        "comment_delay_min_sec": 180,
+        "comment_delay_max_sec": 480,
+        "random_slot_mode": false,
+        "allow_c2_during_stage": true,
+        "stage": "full_d15_plus"
+      }
+    ]
   }
 }
