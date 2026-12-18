@@ -580,8 +580,24 @@ def helper(items: list[str]) -> list[str]:
         self.assertTrue(norm_comment2.startswith("Read the full report: https://mwnwire.live/articles/sample-123.html?utm_source=fb_sigd"))
 
     def test_composio_mcp_call_retries_transient_timeout_only_when_enabled(self):
+        import types
         from unittest.mock import MagicMock, patch
-        import requests
+        try:
+            import requests
+        except ImportError:
+            requests = types.ModuleType("requests")
+            requests.Session = type("Session", (), {})
+            requests.Response = type("Response", (), {})
+            sys.modules["requests"] = requests
+        if not hasattr(requests, "exceptions"):
+            req_exc = types.ModuleType("requests.exceptions")
+            req_exc.RequestException = type("RequestException", (Exception,), {})
+            req_exc.Timeout = type("Timeout", (req_exc.RequestException,), {})
+            req_exc.ReadTimeout = type("ReadTimeout", (req_exc.Timeout,), {})
+            req_exc.ConnectionError = type("ConnectionError", (req_exc.RequestException,), {})
+            requests.RequestException = req_exc.RequestException
+            requests.exceptions = req_exc
+            sys.modules["requests.exceptions"] = req_exc
         import drive_queue_common as dqc
 
         ok_resp = MagicMock()

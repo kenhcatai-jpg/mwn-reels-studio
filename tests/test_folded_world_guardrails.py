@@ -10,10 +10,17 @@ try:
     import requests  # noqa: F401
 except ImportError:
     _req_stub = types.ModuleType("requests")
+    _req_exc = types.ModuleType("requests.exceptions")
+    _req_exc.RequestException = type("RequestException", (Exception,), {})
+    _req_exc.Timeout = type("Timeout", (_req_exc.RequestException,), {})
+    _req_exc.ReadTimeout = type("ReadTimeout", (_req_exc.Timeout,), {})
+    _req_exc.ConnectionError = type("ConnectionError", (_req_exc.RequestException,), {})
     _req_stub.Session = type("Session", (), {})
     _req_stub.Response = type("Response", (), {})
-    _req_stub.RequestException = Exception
+    _req_stub.RequestException = _req_exc.RequestException
+    _req_stub.exceptions = _req_exc
     sys.modules["requests"] = _req_stub
+    sys.modules["requests.exceptions"] = _req_exc
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
