@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-18T07:20:11+07:00",
+  "updated_at": "2026-12-18T08:11:50+07:00",
   "overall_status": "ok",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-18T07:19:47+07:00",
+      "checked_at": "2026-12-18T08:11:26+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
@@ -35,8 +35,8 @@
       "posts_7d": 16,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T08:00:00+07:00",
-      "next_run_utc": "2026-12-18T01:00:00+00:00",
+      "next_run_vn": "2026-12-18T22:00:00+07:00",
+      "next_run_utc": "2026-12-18T15:00:00+00:00",
       "last_run_at": "2026-12-18T03:22:56+07:00",
       "last_run_status": "ok",
       "last_run_detail": "3 reel/24h · 16 reel/7d"
@@ -105,7 +105,7 @@
       "last_run_at": "2026-12-18T00:56:12+07:00",
       "last_run_status": "ok",
       "last_run_detail": "1 tập/24h · 1 tập/7d",
-      "live_health_checked_at": "2026-12-18T07:19:47+07:00"
+      "live_health_checked_at": "2026-12-18T08:11:26+07:00"
     },
     {
       "key": "instagram",
@@ -130,8 +130,8 @@
       "posts_7d": 16,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T07:30:00+07:00",
-      "next_run_utc": "2026-12-18T00:30:00+00:00",
+      "next_run_vn": "2026-12-18T21:30:00+07:00",
+      "next_run_utc": "2026-12-18T14:30:00+00:00",
       "last_run_at": "2026-12-18T07:04:56+07:00",
       "last_run_status": "ok",
       "last_run_detail": "3 reel/24h · 16 reel/7d"
@@ -162,9 +162,9 @@
       "posts_7d": 43,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T07:30:00+07:00",
-      "next_run_utc": "2026-12-18T00:30:00+00:00",
-      "last_run_at": "2026-12-18T04:42:22+07:00",
+      "next_run_vn": "2026-12-18T10:30:00+07:00",
+      "next_run_utc": "2026-12-18T03:30:00+00:00",
+      "last_run_at": "2026-12-18T07:39:47+07:00",
       "last_run_status": "ok",
       "last_run_detail": "7 bài/24h · 43 bài/7d"
     }
