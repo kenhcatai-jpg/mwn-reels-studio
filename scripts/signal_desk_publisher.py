@@ -78,7 +78,41 @@ EPISODES_LOG_PATH = Path("data/signal_desk_episodes.json")
 DEFAULT_QUEUE_FOLDER_NAME = "SignalDesk_Queue"
 JITTER_MAX_SECONDS = 2700
 SITE_BASE = "https://mwnwire.live"
+SIGD_UTM_SOURCE = "fb_sigd"
+SIGD_UTM_MEDIUM = "reels_comment"
+SIGD_UTM_CAMPAIGN = "signal_desk"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
+
+
+def normalize_sigd_url(raw_url: str) -> str:
+    """Force Signal Desk article URLs to canonical utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk."""
+    u = str(raw_url or "").strip()
+    if not u:
+        return ""
+    return ensure_utm(u, SIGD_UTM_SOURCE, SIGD_UTM_MEDIUM, SIGD_UTM_CAMPAIGN, overwrite=True)
+
+
+def normalize_sigd_comment_and_url(art_url: str, raw_comment: str) -> tuple[str, str]:
+    """Normalize Signal Desk article_url and all URLs inside fb_first_comment to fb_sigd UTM params."""
+    base_url = str(art_url or "").strip() or extract_first_url(raw_comment)
+    utm_art = normalize_sigd_url(base_url) if base_url else ""
+    comment = str(raw_comment or "").strip()
+    if not comment:
+        return utm_art, ""
+
+    def _replace_url(match: re.Match[str]) -> str:
+        raw_found = match.group(0)
+        trimmed = re.sub(r"[.,!?;:]+$", "", raw_found)
+        trailing = raw_found[len(trimmed):]
+        return normalize_sigd_url(trimmed) + trailing
+
+    if URL_RE.search(comment):
+        normalized_comment = URL_RE.sub(_replace_url, comment)
+    elif utm_art:
+        normalized_comment = f"{comment} {utm_art}" if comment.endswith(":") else f"{comment}\n\n{utm_art}"
+    else:
+        normalized_comment = comment
+    return utm_art, normalized_comment
 
 
 def compute_jitter_seconds(max_seconds: int = JITTER_MAX_SECONDS) -> int:
@@ -485,15 +519,15 @@ def _run_drive_queue_slot(
                 t_res = upload_fb_reel_thumbnail(session, comp_key, page_id, post_id, t_path)
                 fb_thumb_ok = bool(t_res.get("ok"))
 
-            utm_art = ensure_utm(art_url, "fb_sigd", "reels_comment", "signal_desk") if art_url else ""
             raw_c1 = str(meta.get("fb_first_comment") or meta.get("first_comment") or "").strip()
+            utm_art, normalized_c1 = normalize_sigd_comment_and_url(art_url, raw_c1)
             comment_id = ""
-            if raw_c1:
+            if normalized_c1:
                 if utm_art:
                     check_url_http_200(session, utm_art)
-                req_sub = "mwnwire.live" if "mwnwire.live" in raw_c1 else ""
+                req_sub = "mwnwire.live" if "mwnwire.live" in normalized_c1 else ""
                 comment_id = post_first_comment_verified(
-                    session, comp_key, page_id, post_id, raw_c1, required_substring=req_sub
+                    session, comp_key, page_id, post_id, normalized_c1, required_substring=req_sub
                 )
 
             now_iso = utc_now_iso()
@@ -528,7 +562,7 @@ def _run_drive_queue_slot(
                     "story_url": art_url,
                     "article_url": utm_art or art_url,
                     "title": title,
-                    "first_comment_text": raw_c1,
+                    "first_comment_text": normalized_c1,
                     "comment_id": comment_id,
                     "has_link": bool(comment_id and utm_art),
                     "posted_at": now_iso,

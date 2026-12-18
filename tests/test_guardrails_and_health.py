@@ -557,6 +557,28 @@ def helper(items: list[str]) -> list[str]:
             for dead in dead_models:
                 self.assertNotIn(dead, txt, f"Dead/deprecated model {dead!r} still referenced in {py_file.name}")
 
+    def test_signal_desk_utm_normalization_and_ga4_tracking(self):
+        import fetch_ga4_metrics as fgm
+        import signal_desk_publisher as sdp
+
+        self.assertIn("fb_sigd", fgm.TRACKED_UTM_CHANNELS)
+        self.assertEqual(fgm._match_tracked_channel("fb_sigd", "reels_comment", "signal_desk"), "fb_sigd")
+
+        legacy_url = "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd"
+        legacy_comment = f"Full grid readiness checklist: {legacy_url}"
+        utm_art, norm_comment = sdp.normalize_sigd_comment_and_url(legacy_url, legacy_comment)
+        expected = "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk"
+        self.assertEqual(utm_art, expected)
+        self.assertEqual(norm_comment, f"Full grid readiness checklist: {expected}")
+
+        bare_url = "https://mwnwire.live/articles/sample-123.html"
+        utm_art2, norm_comment2 = sdp.normalize_sigd_comment_and_url(bare_url, "Read the full report:")
+        self.assertEqual(
+            utm_art2,
+            "https://mwnwire.live/articles/sample-123.html?utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk",
+        )
+        self.assertTrue(norm_comment2.startswith("Read the full report: https://mwnwire.live/articles/sample-123.html?utm_source=fb_sigd"))
+
 
 if __name__ == "__main__":
     unittest.main()
