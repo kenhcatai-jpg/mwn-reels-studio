@@ -325,5 +325,28 @@
     "utm_campaign": "folded_world",
     "format": "9:16",
     "yt_thumbnail_ok": true
+  },
+  {
+    "episode": "2026-12-19_FW_EP15_Amazon_vs_Walmart_30Min",
+    "episode_folder_id": "1WSOvurvKFkmjNi0c9wPr4b_qtcYe3TH4",
+    "fb_published": true,
+    "yt_published": false,
+    "fb_post_id": "2139898146667597",
+    "fb_comment_id": "2139898146667597_29036187026063233",
+    "yt_video_id": null,
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/amazon-versus-walmart-the-race-for-faster-delivery-41ef0d.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world_ep15",
+    "sha256": "f0a636655c2d2a1043d1157fc307b60a990737aeb3f9c8b302e10dacf727ff53",
+    "bytes": 24051682,
+    "published_at": "2026-12-18T23:32:54.381774+00:00",
+    "fb_title": "Amazon vs Walmart: The Surprising 30-Minute Delivery Leader",
+    "fb_caption": "Most shoppers assume Amazon owns ultra-fast delivery — until you look at Walmart's 4,600 neighborhood stores reaching 60% of Americans in under 30 minutes. Now both retail giants are spending billions to own your front porch, and analysts warn shoppers could pay higher subscription fees for the fastest drop-off. Would you pay extra for 30-minute delivery, or is next-day shipping fast enough? #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-19_FW_EP15_Amazon_vs_Walmart_30Min/thumbnail_ig.jpg",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-19_FW_EP15_Amazon_vs_Walmart_30Min.mp4",
+    "fb_published_at": "2026-12-18T23:32:54.381774+00:00",
+    "fb_thumbnail_ok": true,
+    "yt_skipped_cap": true,
+    "yt_skipped_reason": "daily_cap_1_reached"
   }
 ]
