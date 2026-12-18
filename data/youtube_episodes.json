@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T16:01:18.133627+00:00",
+  "updated_at": "2026-12-18T20:14:10.640920+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -439,6 +439,39 @@
       "sha256": "cce1fbed7107a27026496451d22bb86647d35c836c41f7d4539a1170c53f1909",
       "bytes": 56496084,
       "yt_thumbnail_ok": true
+    },
+    {
+      "video_id": "vg3TNxF7vNk",
+      "yt_published": true,
+      "episode": "SH013",
+      "episode_folder_id": "1ou5GjnZno4E7l1Dhlh0gqUJtbUQ5acDW",
+      "format": "9:16",
+      "parent_episode": "EP004",
+      "related_video_id": "o504dvFyIL8",
+      "published_at": "2026-12-18T20:09:18.464970+00:00",
+      "uploaded_at": "2026-12-18T20:09:18.464970+00:00",
+      "title": "The 1-Minute Blackout Boil Rule Most People Miss",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh013",
+      "duration_seconds": 25.02,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/vg3TNxF7vNk",
+      "first_comment_id": null,
+      "sha256": "12b9e1bff9e083c589ff41f08454f4c1162040e925ec33c730f30d575f805a93",
+      "bytes": 42116218,
+      "yt_thumbnail_ok": true,
+      "fb_published": true,
+      "fb_post_id": "4188448441460112",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH013_20261218.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/articles/how-to-boil-water-during-power-outage-a7bd8a.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
+      "fb_comment_id": "4188448441460112_1179257041259802",
+      "ig_synced": true
     }
   ]
 }
