@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-18T06:11:19+07:00",
+  "updated_at": "2026-12-18T07:19:47+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 308,
+    "ttfb_ms": 325,
     "seo_score": 100,
     "published_articles": 439,
     "sitemap_urls": 382,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 308
+        "ms": 325
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 300,
+        "ms": 235,
         "detail": "382 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 81
+        "ms": 216
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 233,
+        "ms": 390,
         "detail": "20 mục"
       },
       {
@@ -168,7 +168,7 @@
     {
       "date": "2026-12-18",
       "status_code": 200,
-      "ttfb_ms": 308,
+      "ttfb_ms": 325,
       "seo_score": 100,
       "published_articles": 439,
       "sitemap_urls": 382
@@ -177,11 +177,6 @@
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-18",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-19",
         "visits": 0,
@@ -634,6 +629,11 @@
       },
       {
         "date": "2026-12-18",
+        "visits": 3,
+        "pageviews": 3
+      },
+      {
+        "date": "2026-12-19",
         "visits": 0,
         "pageviews": 0
       }
@@ -709,7 +709,11 @@
       },
       {
         "date": "2026-12-17",
-        "visits": 2
+        "visits": 4
+      },
+      {
+        "date": "2026-12-18",
+        "visits": 0
       }
     ],
     "channels": [
@@ -719,11 +723,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 202
+        "visits": 204
       },
       {
         "name": "Direct",
-        "visits": 89
+        "visits": 90
       },
       {
         "name": "Referral",
@@ -734,12 +738,12 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 89
+        "visits": 90
       },
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 88
+        "visits": 89
       },
       {
         "source": "Google",
@@ -779,7 +783,7 @@
       {
         "source": "fb_fw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 7
+        "visits": 8
       },
       {
         "source": "bsky",
@@ -799,7 +803,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 282
+        "visits": 285
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -810,7 +814,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 185
+        "visits": 187
       },
       {
         "code": "VN",
@@ -843,6 +847,11 @@
         "visits": 5
       },
       {
+        "code": "AT",
+        "name": "Austria",
+        "visits": 3
+      },
+      {
         "code": "DE",
         "name": "Germany",
         "visits": 3
@@ -858,11 +867,6 @@
         "visits": 3
       },
       {
-        "code": "AT",
-        "name": "Austria",
-        "visits": 2
-      },
-      {
         "code": "FR",
         "name": "France",
         "visits": 2
@@ -872,7 +876,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 89,
+        "views": 90,
         "url": "https://mwnwire.live/"
       },
       {
@@ -947,7 +951,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-18T06:11:35+07:00",
+    "updated_at": "2026-12-18T07:20:08+07:00",
     "summary": {
       "total_views": 233,
       "total_sessions": 210,

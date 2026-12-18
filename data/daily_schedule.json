@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-18T06:11:37+07:00",
+  "updated_at": "2026-12-18T07:20:11+07:00",
   "overall_status": "ok",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-18T06:11:19+07:00",
+      "checked_at": "2026-12-18T07:19:47+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
@@ -61,15 +61,15 @@
       "jitter_window": "0-30m",
       "schedule_label_vn": "00:30, 06:30, 20:00 VN (FB 3x/ngày · YT ramp 1→2→3/ngày random 3 khung · jitter 0–30m)",
       "schedule_label_us": "12:30, 18:30, 08:00 ET",
-      "posts_24h": 2,
-      "posts_7d": 11,
+      "posts_24h": 3,
+      "posts_7d": 12,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T06:30:00+07:00",
-      "next_run_utc": "2026-12-17T23:30:00+00:00",
-      "last_run_at": "2026-12-18T00:43:38+07:00",
+      "next_run_vn": "2026-12-18T20:00:00+07:00",
+      "next_run_utc": "2026-12-18T13:00:00+00:00",
+      "last_run_at": "2026-12-18T06:52:36+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "2 tập/24h · 11 tập/7d"
+      "last_run_detail": "3 tập/24h · 12 tập/7d"
     },
     {
       "key": "signal_desk",
@@ -105,7 +105,7 @@
       "last_run_at": "2026-12-18T00:56:12+07:00",
       "last_run_status": "ok",
       "last_run_detail": "1 tập/24h · 1 tập/7d",
-      "live_health_checked_at": "2026-12-18T06:11:19+07:00"
+      "live_health_checked_at": "2026-12-18T07:19:47+07:00"
     },
     {
       "key": "instagram",
@@ -126,15 +126,15 @@
       ],
       "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
       "schedule_label_us": "13:30, 19:30, 09:30 ET",
-      "posts_24h": 2,
-      "posts_7d": 15,
+      "posts_24h": 3,
+      "posts_7d": 16,
       "cluster_status": "active",
       "token_health": "ok",
       "next_run_vn": "2026-12-18T07:30:00+07:00",
       "next_run_utc": "2026-12-18T00:30:00+00:00",
-      "last_run_at": "2026-12-18T01:12:19+07:00",
+      "last_run_at": "2026-12-18T07:04:56+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "2 reel/24h · 15 reel/7d"
+      "last_run_detail": "3 reel/24h · 16 reel/7d"
     },
     {
       "key": "bluesky",
