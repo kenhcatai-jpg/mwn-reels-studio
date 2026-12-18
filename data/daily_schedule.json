@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-18T14:11:38+07:00",
+  "updated_at": "2026-12-18T15:19:59+07:00",
   "overall_status": "warn",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-18T14:11:17+07:00",
+      "checked_at": "2026-12-18T15:19:41+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
@@ -105,7 +105,7 @@
       "last_run_at": "2026-12-18T09:28:23+07:00",
       "last_run_status": "ok",
       "last_run_detail": "2 tập/24h · 2 tập/7d",
-      "live_health_checked_at": "2026-12-18T14:11:17+07:00"
+      "live_health_checked_at": "2026-12-18T15:19:41+07:00"
     },
     {
       "key": "instagram",

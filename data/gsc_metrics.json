@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T07:20:15+07:00",
+  "updated_at": "2026-12-18T15:20:03+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,9 +11,9 @@
       "start_date": "2026-12-11",
       "end_date": "2026-12-18",
       "clicks": 23,
-      "impressions": 855,
+      "impressions": 856,
       "ctr": 2.69,
-      "position": 14.4,
+      "position": 14.5,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -84,6 +84,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 10.0
+        },
+        {
+          "query": "bom cost",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 93.0
         },
         {
           "query": "bom cost blowout",
@@ -707,13 +714,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 2.0
-        },
-        {
-          "query": "what happened to vibe",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 9.0
         }
       ],
       "top_pages": [
@@ -1524,7 +1524,7 @@
       "start_date": "2026-11-20",
       "end_date": "2026-12-18",
       "clicks": 39,
-      "impressions": 1640,
+      "impressions": 1641,
       "ctr": 2.38,
       "position": 11.3,
       "top_queries": [
@@ -1618,6 +1618,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 10.0
+        },
+        {
+          "query": "bom cost",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 93.0
         },
         {
           "query": "bom cost blowout",
@@ -2220,13 +2227,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 78.0
-        },
-        {
-          "query": "sap ecc6 end of support",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 2.0
         }
       ],
       "top_pages": [

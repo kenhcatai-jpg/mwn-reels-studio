@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T07:20:12+07:00",
+  "updated_at": "2026-12-18T15:19:59+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -9,7 +9,7 @@
     "Economy": 0.9,
     "Markets": 0.9,
     "Business": 1.1,
-    "US & Canada": 1.1,
+    "US & Canada": 1.09,
     "Innovation": 1.06,
     "World": 1.6,
     "Culture": 0.9,
@@ -28,17 +28,6 @@
       "score": 210.47
     },
     {
-      "category": "US & Canada",
-      "weight": 1.1,
-      "page_count": 24,
-      "sessions": 45,
-      "engaged_sessions": 21,
-      "avg_duration_sec": 36.1,
-      "conversions": 7,
-      "norm_score": 6.64,
-      "score": 159.27
-    },
-    {
       "category": "Business",
       "weight": 1.1,
       "page_count": 10,
@@ -48,6 +37,17 @@
       "conversions": 4,
       "norm_score": 6.5,
       "score": 65.83
+    },
+    {
+      "category": "US & Canada",
+      "weight": 1.09,
+      "page_count": 27,
+      "sessions": 51,
+      "engaged_sessions": 23,
+      "avg_duration_sec": 33.2,
+      "conversions": 7,
+      "norm_score": 6.18,
+      "score": 166.82
     },
     {
       "category": "Earth",
@@ -140,11 +140,11 @@
   ],
   "bluesky_priority": [
     "World",
-    "US & Canada",
-    "Business"
+    "Business",
+    "US & Canada"
   ],
   "channel_signals": {
-    "facebook": 154,
+    "facebook": 158,
     "bluesky": 4,
     "youtube": 38,
     "search": 49
