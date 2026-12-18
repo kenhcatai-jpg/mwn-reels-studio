@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T20:23:01.391931+00:00",
+  "updated_at": "2026-12-18T01:36:46.416094+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -347,6 +347,39 @@
       "fb_comment_has_link": true,
       "article_url": "https://mwnwire.live/articles/tired-of-bailouts-and-tariff-losses-farmers-want-a-farm-bill-tha-d7f5cb.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
       "fb_comment_id": "1162150743463875_1237473065465062",
+      "ig_synced": true
+    },
+    {
+      "video_id": "-rDGXsvkYBs",
+      "yt_published": true,
+      "episode": "SH011",
+      "episode_folder_id": "1M1hGn6KsvApnGWUBRp17ooKLVCQdMx3-",
+      "format": "9:16",
+      "parent_episode": "EP004",
+      "related_video_id": "o504dvFyIL8",
+      "published_at": "2026-12-18T01:30:55.373156+00:00",
+      "uploaded_at": "2026-12-18T01:30:55.373156+00:00",
+      "title": "Why U.S. Wildfire Crews Are Running Out of Backup",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh011",
+      "duration_seconds": 22.849,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/-rDGXsvkYBs",
+      "first_comment_id": null,
+      "sha256": "2904be46905558f00a13119ecd0a8e4f25c3a83c051403953ba04cc499ed5d51",
+      "bytes": 37711351,
+      "yt_thumbnail_ok": true,
+      "fb_published": true,
+      "fb_post_id": "1643747417437517",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH011_20261218.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/articles/why-u-s-resources-to-fight-the-worst-wildfires-could-shrink-even-a2fb5b.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
+      "fb_comment_id": "1643747417437517_1801206810944676",
       "ig_synced": true
     }
   ]
