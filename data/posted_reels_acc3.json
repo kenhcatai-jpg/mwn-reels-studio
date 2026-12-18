@@ -1504,5 +1504,20 @@
     "has_link": true,
     "posted_at": "2026-12-18T13:50:22.903358+00:00",
     "source": "geogrid_drive_queue"
+  },
+  {
+    "channel": "sigd",
+    "page_id": "1590059920848200",
+    "post_id": "1413036934081842",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD003_japan_rate_hike_us_wallet.mp4",
+    "story_url": "https://mwnwire.live/articles/japan-lifts-interest-rate-again-ending-the-year-with-most-hikes-9f2a8c.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "article_url": "https://mwnwire.live/articles/japan-lifts-interest-rate-again-ending-the-year-with-most-hikes-9f2a8c.html?utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk",
+    "title": "Japan's 3rd Rate Hike Just Put Your Mortgage and 401(k) on Alert",
+    "first_comment_text": "Full breakdown on how Japan's fastest rate-hike cycle since 1989 ripples into U.S. Treasury yields, mortgages, and 401(k) portfolios: https://mwnwire.live/articles/japan-lifts-interest-rate-again-ending-the-year-with-most-hikes-9f2a8c.html?utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk",
+    "comment_id": "1413036934081842_3614049238769117",
+    "has_link": true,
+    "posted_at": "2026-12-18T15:57:55.890163+00:00",
+    "source": "signal_desk_drive_queue"
   }
 ]
