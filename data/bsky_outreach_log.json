@@ -16,5 +16,14 @@
     "reply_text": "Export controls mean nothing when the enforcement budget is tiny and the supply chains are too messy to track. Most of these restricted chips just get laundered through shell companies in third countries.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4vh4tswxa22",
     "posted_at": "2026-12-17T21:42:45.569924+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:mcxwgi6ytwp72kzqmujcixep/app.bsky.feed.post/3n4xampgymk2w",
+    "author_did": "did:plc:mcxwgi6ytwp72kzqmujcixep",
+    "author_handle": "rgoodlaw.bsky.social",
+    "style_id": "pointed_question",
+    "reply_text": "How are export enforcement agencies supposed to track where those chips go once they land in the UAE?",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4xdg5xoof2w",
+    "posted_at": "2026-12-18T15:41:42.702991+00:00"
   }
 ]
