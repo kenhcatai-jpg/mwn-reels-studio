@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-18T08:11:50+07:00",
+  "updated_at": "2026-12-18T10:11:41+07:00",
   "overall_status": "ok",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-18T08:11:26+07:00",
+      "checked_at": "2026-12-18T10:11:20+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
@@ -31,15 +31,15 @@
       "jitter_window": "0-30m",
       "schedule_label_vn": "03:00, 08:00, 22:00 VN (3x/ngày · jitter 0–30m)",
       "schedule_label_us": "15:00, 20:00, 10:00 ET",
-      "posts_24h": 3,
-      "posts_7d": 16,
+      "posts_24h": 4,
+      "posts_7d": 17,
       "cluster_status": "active",
       "token_health": "ok",
       "next_run_vn": "2026-12-18T22:00:00+07:00",
       "next_run_utc": "2026-12-18T15:00:00+00:00",
-      "last_run_at": "2026-12-18T03:22:56+07:00",
+      "last_run_at": "2026-12-18T08:36:43+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "3 reel/24h · 16 reel/7d"
+      "last_run_detail": "4 reel/24h · 17 reel/7d"
     },
     {
       "key": "folded_world",
@@ -96,16 +96,16 @@
       ],
       "schedule_label_vn": "21:00, 01:45, 09:15 VN (3x/ngày · jitter 0–45m)",
       "schedule_label_us": "09:00, 13:45, 21:15 ET · 06:00, 10:45, 18:15 PT",
-      "posts_24h": 1,
-      "posts_7d": 1,
+      "posts_24h": 2,
+      "posts_7d": 2,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-18T09:15:00+07:00",
-      "next_run_utc": "2026-12-18T02:15:00+00:00",
-      "last_run_at": "2026-12-18T00:56:12+07:00",
+      "next_run_vn": "2026-12-18T21:00:00+07:00",
+      "next_run_utc": "2026-12-18T14:00:00+00:00",
+      "last_run_at": "2026-12-18T09:28:23+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "1 tập/24h · 1 tập/7d",
-      "live_health_checked_at": "2026-12-18T08:11:26+07:00"
+      "last_run_detail": "2 tập/24h · 2 tập/7d",
+      "live_health_checked_at": "2026-12-18T10:11:20+07:00"
     },
     {
       "key": "instagram",

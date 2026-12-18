@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-18T08:11:26+07:00",
+  "updated_at": "2026-12-18T10:11:20+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 163,
+    "ttfb_ms": 187,
     "seo_score": 100,
-    "published_articles": 439,
-    "sitemap_urls": 382,
+    "published_articles": 441,
+    "sitemap_urls": 384,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 163
+        "ms": 187
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 342,
-        "detail": "382 URL"
+        "ms": 218,
+        "detail": "384 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 186
+        "ms": 190
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 170,
+        "ms": 231,
         "detail": "20 mục"
       },
       {
@@ -168,10 +168,10 @@
     {
       "date": "2026-12-18",
       "status_code": 200,
-      "ttfb_ms": 163,
+      "ttfb_ms": 187,
       "seo_score": 100,
-      "published_articles": 439,
-      "sitemap_urls": 382
+      "published_articles": 441,
+      "sitemap_urls": 384
     }
   ],
   "traffic": {
@@ -589,8 +589,8 @@
       },
       {
         "date": "2026-12-10",
-        "visits": 31,
-        "pageviews": 31
+        "visits": 32,
+        "pageviews": 32
       },
       {
         "date": "2026-12-11",
@@ -629,8 +629,8 @@
       },
       {
         "date": "2026-12-18",
-        "visits": 3,
-        "pageviews": 3
+        "visits": 7,
+        "pageviews": 7
       },
       {
         "date": "2026-12-19",
@@ -713,7 +713,7 @@
       },
       {
         "date": "2026-12-18",
-        "visits": 0
+        "visits": 4
       }
     ],
     "channels": [
@@ -723,7 +723,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 204
+        "visits": 208
       },
       {
         "name": "Direct",
@@ -736,14 +736,14 @@
     ],
     "referrers": [
       {
+        "source": "www.facebook.com",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 91
+      },
+      {
         "source": "Direct",
         "channel": "Direct",
         "visits": 90
-      },
-      {
-        "source": "www.facebook.com",
-        "channel": "Social (Facebook/MXH)",
-        "visits": 89
       },
       {
         "source": "Google",
@@ -768,7 +768,7 @@
       {
         "source": "fb_mwnd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 11
+        "visits": 12
       },
       {
         "source": "fb_mwn",
@@ -786,14 +786,14 @@
         "visits": 8
       },
       {
-        "source": "bsky",
+        "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
         "visits": 4
       },
       {
-        "source": "Facebook",
+        "source": "bsky",
         "channel": "Social (Facebook/MXH)",
-        "visits": 3
+        "visits": 4
       }
     ],
     "devices": [
@@ -803,7 +803,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 285
+        "visits": 289
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -814,7 +814,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 187
+        "visits": 189
       },
       {
         "code": "VN",
@@ -824,12 +824,12 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 37
+        "visits": 38
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 35
+        "visits": 36
       },
       {
         "code": "CA",
@@ -951,12 +951,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-18T08:11:48+07:00",
+    "updated_at": "2026-12-18T10:11:39+07:00",
     "summary": {
-      "total_views": 233,
-      "total_sessions": 210,
-      "total_engaged_sessions": 91,
-      "avg_session_duration_sec": 32.91,
+      "total_views": 236,
+      "total_sessions": 213,
+      "total_engaged_sessions": 92,
+      "avg_session_duration_sec": 32.6,
       "scroll_events": 87,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -983,10 +983,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 52,
-        "sessions": 41,
+        "screen_page_views": 53,
+        "sessions": 42,
         "engaged_sessions": 5,
-        "average_session_duration": 18.95,
+        "average_session_duration": 18.5,
         "scroll_events": 3,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1161,10 +1161,10 @@
         "alerts_state_changes": 0
       },
       "fb_fw": {
-        "sessions": 3,
+        "sessions": 4,
         "engaged_sessions": 1,
-        "avg_duration_sec": 8.88,
-        "event_count": 14,
+        "avg_duration_sec": 8.8,
+        "event_count": 19,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1248,8 +1248,8 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 38,
-        "engaged_sessions": 10
+        "sessions": 40,
+        "engaged_sessions": 11
       },
       {
         "state": "North Carolina",
