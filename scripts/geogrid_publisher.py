@@ -78,6 +78,7 @@ from signal_desk_publisher import (  # noqa: E402
     _strip_url_tracking,
     _topic_keywords,
     count_recent_posts_24h,
+    has_disjoint_geo_entities,
     resolve_max_daily_posts,
     sanitize_ascii_text,
 )
@@ -241,13 +242,17 @@ def is_geogrid_topic_blocked(
 
     cand_kw = _topic_keywords(title)
     if len(cand_kw) >= 2:
-        for _prev_title, prev_kw in idx.get("own_recent_kw", []):
+        for prev_title, prev_kw in idx.get("own_recent_kw", []):
+            if has_disjoint_geo_entities(title, prev_title):
+                continue
             common = cand_kw & prev_kw
             ov = len(common) / max(1, min(len(cand_kw), len(prev_kw)))
             jac = len(common) / max(1, len(cand_kw | prev_kw))
             if len(common) >= 2 and (ov >= 0.45 or jac >= 0.30):
                 return True, f"geogrid_72h_topic_dup:{','.join(sorted(common)[:4])}"
-        for src_label, _prev_title, prev_kw in idx.get("cross_recent_kw", []):
+        for src_label, prev_title, prev_kw in idx.get("cross_recent_kw", []):
+            if has_disjoint_geo_entities(title, prev_title):
+                continue
             common = cand_kw & prev_kw
             ov = len(common) / max(1, min(len(cand_kw), len(prev_kw)))
             jac = len(common) / max(1, len(cand_kw | prev_kw))

@@ -55,6 +55,8 @@ def composio_mcp_call(
     tool_name: str,
     arguments: dict[str, Any],
     timeout: int = 120,
+    retries: int = 1,
+    retry_backoff_sec: float = 5.0,
 ) -> dict[str, Any]:
     payload = {
         "jsonrpc": "2.0",
@@ -62,17 +64,42 @@ def composio_mcp_call(
         "method": "tools/call",
         "params": {"name": tool_name, "arguments": arguments},
     }
-    resp = session.post(
-        COMPOSIO_MCP_URL,
-        json=payload,
-        headers={
-            "x-consumer-api-key": comp_key,
-            "Content-Type": "application/json",
-            "Accept": "application/json, text/event-stream",
-            "User-Agent": "MWN-Drive-Queue-Publisher/1.0",
-        },
-        timeout=timeout,
-    )
+    max_attempts = max(1, int(retries))
+    resp: requests.Response | None = None
+    for attempt in range(1, max_attempts + 1):
+        delay = max(0.0, float(retry_backoff_sec)) * attempt
+        try:
+            resp = session.post(
+                COMPOSIO_MCP_URL,
+                json=payload,
+                headers={
+                    "x-consumer-api-key": comp_key,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json, text/event-stream",
+                    "User-Agent": "MWN-Drive-Queue-Publisher/1.0",
+                },
+                timeout=timeout,
+            )
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+            if attempt < max_attempts:
+                print(
+                    f"[COMPOSIO RETRY] {tool_name} transient error "
+                    f"(attempt {attempt}/{max_attempts}): {exc}; retrying in {delay:.1f}s..."
+                )
+                if delay > 0:
+                    time.sleep(delay)
+                continue
+            raise
+        if resp.status_code in (429, 500, 502, 503, 504) and attempt < max_attempts:
+            print(
+                f"[COMPOSIO RETRY] {tool_name} HTTP {resp.status_code} "
+                f"(attempt {attempt}/{max_attempts}); retrying in {delay:.1f}s..."
+            )
+            if delay > 0:
+                time.sleep(delay)
+            continue
+        break
+    assert resp is not None
     if resp.status_code != 200:
         raise RuntimeError(f"Composio MCP HTTP {resp.status_code}: {resp.text[:500]}")
     raw = resp.text
@@ -156,6 +183,7 @@ def verify_drive_account(session: requests.Session, drive_auth: dict[str, str]) 
                 "method": "GET",
                 "endpoint": f"{GDRIVE_ABOUT_URL}?fields=user(emailAddress,displayName)",
             },
+            retries=3,
         )
         proxy_data = res.get("data") or {}
         if not res.get("successful") or proxy_data.get("status") != 200:
@@ -208,6 +236,7 @@ def drive_list_files(
                 drive_auth["comp_key"],
                 "COMPOSIO_PROXY_EXECUTE",
                 {"toolkit_slug": "googledrive", "method": "GET", "endpoint": ep},
+                retries=3,
             )
             proxy_data = res.get("data") or {}
             if not res.get("successful") or proxy_data.get("status") != 200:
@@ -286,6 +315,8 @@ def _composio_drive_download_url(session: requests.Session, comp_key: str, file_
         comp_key,
         "COMPOSIO_MULTI_EXECUTE_TOOL",
         {"tools": [{"tool_slug": "GOOGLEDRIVE_DOWNLOAD_FILE", "arguments": {"fileId": file_id}}]},
+        timeout=180,
+        retries=3,
     )
     results = (res.get("data") or {}).get("results") or []
     if not results:
@@ -301,11 +332,23 @@ def _composio_drive_download_url(session: requests.Session, comp_key: str, file_
 
 def drive_download_bytes(session: requests.Session, drive_auth: dict[str, str], file_id: str) -> bytes:
     if drive_auth["mode"] == "composio":
-        s3url = _composio_drive_download_url(session, drive_auth["comp_key"], file_id)
-        resp = session.get(s3url, timeout=120)
-        if resp.status_code != 200:
-            raise RuntimeError(f"Composio Drive S3 download failed ({resp.status_code})")
-        return resp.content
+        for attempt in (1, 2):
+            try:
+                s3url = _composio_drive_download_url(session, drive_auth["comp_key"], file_id)
+                resp = session.get(s3url, timeout=120)
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+                if attempt < 2:
+                    print(f"[DRIVE RETRY] S3 download transient error for {file_id}: {exc}; retrying in 3.0s...")
+                    time.sleep(3.0)
+                    continue
+                raise
+            if resp.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                print(f"[DRIVE RETRY] S3 download HTTP {resp.status_code} for {file_id}; retrying in 3.0s...")
+                time.sleep(3.0)
+                continue
+            if resp.status_code != 200:
+                raise RuntimeError(f"Composio Drive S3 download failed ({resp.status_code})")
+            return resp.content
     resp = session.get(
         f"{GDRIVE_FILES_URL}/{file_id}",
         params={"alt": "media", "supportsAllDrives": "true"},
@@ -733,6 +776,7 @@ def get_fb_page_access_token(
                 "method": "GET",
                 "endpoint": "https://graph.facebook.com/v22.0/me/accounts?fields=id,name,access_token",
             },
+            retries=2,
         )
         pdata = (acc_resp.get("data") or {}).get("data") or acc_resp.get("data") or {}
         if isinstance(pdata, dict):
@@ -755,6 +799,7 @@ def get_fb_page_access_token(
             comp_key,
             "COMPOSIO_MULTI_EXECUTE_TOOL",
             {"tools": [{"tool_slug": "FACEBOOK_LIST_MANAGED_PAGES", "arguments": {"fields": "id,name,access_token", "limit": 100}}]},
+            retries=2,
         )
         raw_pages = (((pages_res.get("data") or {}).get("results") or [{}])[0].get("response") or {}).get("data") or {}
         rows = raw_pages.get("data") or [] if isinstance(raw_pages, dict) else (raw_pages if isinstance(raw_pages, list) else [])
@@ -832,6 +877,7 @@ def _resolve_fb_target_object_id(
             comp_key,
             "COMPOSIO_MULTI_EXECUTE_TOOL",
             {"tools": [{"tool_slug": "FACEBOOK_GET_PAGE_POSTS", "arguments": {"page_id": page_id, "limit": 5}}]},
+            retries=2,
         )
         rows = (((gp.get("data") or {}).get("results") or [{}])[0].get("response") or {}).get("data", {}).get("data") or []
         suffix = post_id.split("_")[-1]

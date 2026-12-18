@@ -579,6 +579,105 @@ def helper(items: list[str]) -> list[str]:
         )
         self.assertTrue(norm_comment2.startswith("Read the full report: https://mwnwire.live/articles/sample-123.html?utm_source=fb_sigd"))
 
+    def test_composio_mcp_call_retries_transient_timeout_only_when_enabled(self):
+        from unittest.mock import MagicMock, patch
+        import requests
+        import drive_queue_common as dqc
+
+        ok_resp = MagicMock()
+        ok_resp.status_code = 200
+        ok_resp.text = json.dumps(
+            {
+                "result": {
+                    "content": [
+                        {
+                            "text": json.dumps(
+                                {
+                                    "data": {
+                                        "results": [
+                                            {
+                                                "response": {
+                                                    "successful": True,
+                                                    "data": {
+                                                        "downloaded_file_content": {
+                                                            "s3url": "https://s3.example.com/part001"
+                                                        }
+                                                    },
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            )
+                        }
+                    ]
+                }
+            }
+        )
+
+        sess_retry = MagicMock()
+        sess_retry.post.side_effect = [requests.exceptions.ReadTimeout("timed out"), ok_resp]
+        res = dqc.composio_mcp_call(sess_retry, "k", "COMPOSIO_PROXY_EXECUTE", {}, retries=3, retry_backoff_sec=0)
+        self.assertEqual(sess_retry.post.call_count, 2)
+        self.assertTrue(res["data"]["results"][0]["response"]["successful"])
+
+        sess_default = MagicMock()
+        sess_default.post.side_effect = [requests.exceptions.ReadTimeout("timed out"), ok_resp]
+        with self.assertRaises(requests.exceptions.ReadTimeout):
+            dqc.composio_mcp_call(sess_default, "k", "COMPOSIO_MULTI_EXECUTE_TOOL", {})
+        self.assertEqual(sess_default.post.call_count, 1)
+
+        sess_dl = MagicMock()
+        sess_dl.post.side_effect = [requests.exceptions.ReadTimeout("timed out"), ok_resp]
+        with patch.object(dqc.time, "sleep"):
+            s3url = dqc._composio_drive_download_url(sess_dl, "k", "fid123")
+        self.assertEqual(s3url, "https://s3.example.com/part001")
+        self.assertEqual(sess_dl.post.call_count, 2)
+
+    def test_cross_channel_dedup_allows_disjoint_geo_entities_ecb_vs_japan(self):
+        import geogrid_publisher as gp
+        import signal_desk_publisher as sdp
+
+        now_utc = datetime(2026, 12, 18, 15, 0, tzinfo=timezone.utc)
+        recent = (now_utc - timedelta(hours=2)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            self._write_json(
+                data_dir / "folded_world_episodes.json",
+                [
+                    {
+                        "episode": "2026-12-18_FW_EP13_ECB_Third_Rate_Hike",
+                        "fb_title": "Europe's 3rd Rate Hike Has a Twist for U.S. Wallets",
+                        "article_url": "https://mwnwire.live/articles/ecb-rate-hike.html",
+                        "published_at": recent,
+                        "fb_published": True,
+                    }
+                ],
+            )
+            self._write_json(data_dir / "signal_desk_episodes.json", [])
+            self._write_json(data_dir / "geogrid_episodes.json", [])
+            sd_dedup = sdp.build_cross_channel_dedup_index(data_dir, cross_cluster_hours=72.0, now_utc=now_utc)
+            gg_dedup = gp.build_geogrid_dedup_index(data_dir, cross_cluster_hours=72.0, now_utc=now_utc)
+
+        blocked_jp, reason_jp = sdp.is_topic_blocked_by_flagships(
+            "Japan's 3rd Rate Hike Hits U.S. Wallets",
+            dedup_index=sd_dedup,
+        )
+        self.assertFalse(blocked_jp, msg=f"Unexpected block: {reason_jp}")
+
+        blocked_ecb, reason_ecb = sdp.is_topic_blocked_by_flagships(
+            "ECB's 3rd Rate Hike Hits U.S. Wallets",
+            dedup_index=sd_dedup,
+        )
+        self.assertTrue(blocked_ecb)
+        self.assertIn("cross_channel_72h_topic_dup", reason_ecb)
+
+        blocked_gg_jp, reason_gg_jp = gp.is_geogrid_topic_blocked(
+            "Japan's 3rd Rate Hike Hits U.S. Wallets",
+            dedup_index=gg_dedup,
+        )
+        self.assertFalse(blocked_gg_jp, msg=f"Unexpected GeoGrid block: {reason_gg_jp}")
+
 
 if __name__ == "__main__":
     unittest.main()

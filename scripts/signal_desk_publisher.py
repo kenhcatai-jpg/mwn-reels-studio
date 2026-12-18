@@ -173,12 +173,51 @@ _TOPIC_STOPWORDS = {
     "its", "their", "his", "her", "you", "your", "out", "now", "just", "here",
     "report", "reports", "update", "updates", "breaking", "news", "latest",
     "american", "americans", "united", "states",
+    "1st", "2nd", "3rd", "4th", "5th", "first", "second", "third",
 }
 
 
 def _topic_keywords(title: str) -> set[str]:
     tokens = re.findall(r"[a-z0-9]{3,}", str(title or "").lower())
     return {t for t in tokens if t not in _TOPIC_STOPWORDS}
+
+
+_GEO_ENTITY_ALIASES: dict[str, set[str]] = {
+    "ecb_eu": {
+        "ecb", "euro", "eurozone", "europe", "european", "lagarde", "brussels",
+        "germany", "german", "france", "french", "italy", "italian", "spain", "spanish",
+    },
+    "japan": {"japan", "japanese", "boj", "yen", "tokyo", "ueda"},
+    "uk": {"boe", "britain", "british", "pound", "sterling", "london", "england"},
+    "china": {"china", "chinese", "pboc", "yuan", "rmb", "beijing", "shanghai"},
+    "canada": {"canada", "canadian", "boc", "ottawa", "loonie"},
+    "australia": {"australia", "australian", "rba", "sydney", "canberra"},
+    "switzerland": {"switzerland", "swiss", "snb", "franc", "zurich"},
+    "india": {"india", "indian", "rbi", "rupee", "delhi", "mumbai"},
+    "russia": {"russia", "russian", "moscow", "kremlin", "ruble"},
+    "iran": {"iran", "iranian", "tehran", "hormuz"},
+    "israel": {"israel", "israeli", "telaviv", "jerusalem"},
+    "saudi_opec": {"saudi", "riyadh", "opec"},
+    "korea": {"korea", "korean", "seoul", "bok", "won"},
+    "taiwan": {"taiwan", "taiwanese", "taipei", "tsmc"},
+    "mexico": {"mexico", "mexican", "banxico", "peso"},
+    "brazil": {"brazil", "brazilian", "brasilia"},
+    "fed_us": {"fed", "fomc", "powell"},
+}
+
+
+def _extract_geo_entities(title: str) -> set[str]:
+    tokens = set(re.findall(r"[a-z0-9]+", str(title or "").lower()))
+    if not tokens:
+        return set()
+    return {entity for entity, aliases in _GEO_ENTITY_ALIASES.items() if tokens & aliases}
+
+
+def has_disjoint_geo_entities(title_a: str, title_b: str) -> bool:
+    """Return True when both titles name distinct non-overlapping geo/central-bank entities."""
+    ent_a = _extract_geo_entities(title_a)
+    ent_b = _extract_geo_entities(title_b)
+    return bool(ent_a and ent_b and ent_a.isdisjoint(ent_b))
 
 
 def _parse_iso_dt(raw: Any) -> datetime | None:
@@ -344,12 +383,16 @@ def is_topic_blocked_by_flagships(
     cand_kw = _topic_keywords(title)
     if len(cand_kw) >= 2:
         for prev_title, prev_kw in idx.get("own_recent_kw", []):
+            if has_disjoint_geo_entities(title, prev_title):
+                continue
             common = cand_kw & prev_kw
             ov = len(common) / max(1, min(len(cand_kw), len(prev_kw)))
             jac = len(common) / max(1, len(cand_kw | prev_kw))
             if len(common) >= 2 and (ov >= 0.45 or jac >= 0.30):
                 return True, f"signal_desk_72h_topic_dup:{','.join(sorted(common)[:4])}"
         for src_label, prev_title, prev_kw in idx.get("flagship_recent_kw", []):
+            if has_disjoint_geo_entities(title, prev_title):
+                continue
             common = cand_kw & prev_kw
             ov = len(common) / max(1, min(len(cand_kw), len(prev_kw)))
             jac = len(common) / max(1, len(cand_kw | prev_kw))
