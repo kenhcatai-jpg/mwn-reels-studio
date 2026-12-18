@@ -1488,5 +1488,21 @@
     "has_link": true,
     "posted_at": "2026-12-18T02:28:23.861024+00:00",
     "source": "signal_desk_drive_queue"
+  },
+  {
+    "channel": "geogrid",
+    "page_id": "1579920025201191",
+    "post_id": "2255851469145284",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/geogrid_gg001_us_power_grid.mp4",
+    "reel_url": "https://www.facebook.com/reel/2255851469145284",
+    "story_url": "https://mwnwire.live/articles/us-power-grid-operator-warns-of-rolling-blackouts-next-summer-du-9ffabf.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_geogrid",
+    "article_url": "https://mwnwire.live/articles/us-power-grid-operator-warns-of-rolling-blackouts-next-summer-du-9ffabf.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_geogrid",
+    "title": "Why 13 U.S. States Are Facing Rolling Blackouts Over AI Data Centers",
+    "first_comment_text": "Full PJM grid warning, Q1 wholesale cost surge (+75.5%), and the 13 states facing summer blackout risk: https://mwnwire.live/articles/us-power-grid-operator-warns-of-rolling-blackouts-next-summer-du-9ffabf.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_geogrid",
+    "comment_id": "2255851469145284_1692339512670492",
+    "has_link": true,
+    "posted_at": "2026-12-18T13:50:22.903358+00:00",
+    "source": "geogrid_drive_queue"
   }
 ]

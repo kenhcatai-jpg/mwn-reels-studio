@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "episode": "GG001_us_power_grid",
+    "folder_name": "GG001_us_power_grid",
+    "channel": "geogrid",
+    "account_group": "acc3",
+    "page_id": "1579920025201191",
+    "engine_standard": "9:16_v3_diegetic_3d_map",
+    "source": "geogrid_drive_queue",
+    "title": "Why 13 U.S. States Are Facing Rolling Blackouts Over AI Data Centers",
+    "article_url": "https://mwnwire.live/articles/us-power-grid-operator-warns-of-rolling-blackouts-next-summer-du-9ffabf.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_geogrid",
+    "sha256": "8f0362c26c4ca74308437c3f8f7dd766b79272b19a2a22167d55d28a0a7d7361",
+    "bytes": 57731350,
+    "fb_published": true,
+    "fb_post_id": "2255851469145284",
+    "fb_reel_url": "https://www.facebook.com/reel/2255851469145284",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/geogrid_gg001_us_power_grid.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "2255851469145284_1692339512670492",
+    "published_at": "2026-12-18T13:50:22.903358+00:00",
+    "fb_published_at": "2026-12-18T13:50:22.903358+00:00"
+  }
+]
