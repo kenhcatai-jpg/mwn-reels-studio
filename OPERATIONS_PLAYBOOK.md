@@ -1,6 +1,6 @@
 # Meridian World News (MWN) — Company Operating Playbook (Single Source of Truth)
 
-> **Purpose**: Shared operational brain for **Gemini (Daily Audit & Strategy)**, **Antigravity (Engineering & Maintenance)**, and **Automation Scripts** (`youtube_queue_publisher.py`, `folded_world_queue_publisher.py`, `signal_desk_publisher.py`, `post_instagram.py`, `post_bluesky.py`, `auto_reply.py`, `followup_comment2.py`, `analyze_top3.py`, `update_dashboard.py`, `update_web_health.py`).
+> **Purpose**: Shared operational brain for **Gemini (Daily Audit & Strategy)**, **Antigravity (Engineering & Maintenance)**, and **Automation Scripts** (`youtube_queue_publisher.py`, `folded_world_queue_publisher.py`, `signal_desk_publisher.py`, `geogrid_publisher.py`, `post_instagram.py`, `post_bluesky.py`, `auto_reply.py`, `followup_comment2.py`, `analyze_top3.py`, `update_dashboard.py`, `update_web_health.py`).
 > Every operational decision, throttle/ramp change, prompt update, or code edit across `kenhcatai-jpg/mwn-reels-studio` and `kenhcatai-jpg/kenhcatai-jpg.github.io` **MUST** comply with this playbook and its machine-readable companion `data/ops_rules.json`.
 
 ---
@@ -13,9 +13,9 @@
   - **Primary Storefront**: `https://elesurvivor.com/` (emergency power, storm/grid readiness & survival gear — promoted **exclusively** on readiness, severe-weather, blackout, and emergency-preparedness stories).
   - **Newsletter / Retention**: Beehiiv email capture + welcome sequence.
   - **Analytics Stack**: GA4 (`fetch_ga4_metrics.py`), Google Search Console (GSC), GoatCounter, and unified executive dashboard (`mwnwire.live/dashboard.html`).
-- **Distribution Channels (3-Fanpage Drive-Queue Architecture — Updated 2026-12-18)**:
-  - **Active Facebook Flagships (`acc2` / `COMPOSIO_API_KEY_ACC2`)**: Exclusively **MWN Dispatch (`mwnd`)** (`1655842717605731`, dual-published 9:16 Shorts from `MWN_YouTube_Queue` via `youtube_queue_publisher.yml`, 3x/day) and **Folded World (`fw`)** (`1509029975620907`, handcrafted 2.5D papercraft explainers from `FoldedWorld_Queue` via `folded-world-queue.yml`, 3x/day).
-  - **Active Facebook Cluster 3 Flagship (`acc3` / `COMPOSIO_API_KEY_ACC3`)**: **Signal Desk (`sigd`)** (`1590059920848200`, connection `facebook_hummer-okee`, 100% Drive Queue from `SignalDesk_Queue` via `signal-desk-daily.yml` 3x/day `21:00, 01:45, 09:15 VN` + `0–45m` jitter; exits cleanly when empty).
+- **Distribution Channels (4-Fanpage Drive-Queue Architecture — Updated 2026-12-19)**:
+  - **Active Facebook Cluster 2 Flagships (`acc2` / `COMPOSIO_API_KEY_ACC2`)**: Exclusively **MWN Dispatch (`mwnd`)** (`1655842717605731`, dual-published 9:16 Shorts from `MWN_YouTube_Queue` via `youtube_queue_publisher.yml`, 3x/day) and **Folded World (`fw`)** (`1509029975620907`, handcrafted 2.5D papercraft explainers from `FoldedWorld_Queue` via `folded-world-queue.yml`, 3x/day).
+  - **Active Facebook Cluster 3 Flagships (`acc3` / `COMPOSIO_API_KEY_ACC3`, connection `facebook_hummer-okee`)**: **Signal Desk (`sigd`)** (`1590059920848200`, 100% Drive Queue from `SignalDesk_Queue` via `signal-desk-daily.yml` 3x/day `21:00, 01:45, 09:15 VN` + `0–45m` jitter) and **GeoGrid (`geogrid`)** (`1579920025201191`, 100% Drive Queue from `GeoGrid_Queue` via `geogrid-daily.yml` 2x/day `07:30, 20:30 VN`, 72h cross-channel dedup vs `mwnd`/`fw`/`sigd`); both exit cleanly when their Drive queue is empty.
   - **Retired Facebook Pages & Legacy Pipelines**: Cluster 1 Facebook pages (`acc1`: `mwn`, `atw`, `msp`, `sd`) and stock-template satellites (`am`, `sr`, `ed`, `ss`, `hg`, `pc`, `cc`) are **permanently retired** (auto-reopen removed). `daily-reels-4x.yml`, `daily-reels-acc2.yml`, `daily-reels-acc3.yml`, `stateside-photo-dispatch.yml`, `sync-broll-pool.yml`, `auto_pipeline.py`, `render_reel.py`, and Kokoro TTS are deleted.
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts) and `@FoldedWorldv1` (9:16 papercraft Shorts, capped at 2/day until avg >300 views then 3/day).
   - **Instagram**: `@mwnwire` (active, synced from `data/folded_world_episodes.json` & `data/ig_source_queue.json`; independent from Facebook clusters, shares `COMPOSIO_API_KEY` only for OAuth hosting and gated solely by `clusters.instagram`).
@@ -23,18 +23,19 @@
 
 ---
 
-## 2. Channel Matrix & Brand Isolation (3 Active FB Flagships)
+## 2. Channel Matrix & Brand Isolation (4 Active FB Flagships)
 
 | Key | Fanpage Name | Cluster | Auth Secret Env | Dedup Group | Source | Niche Focus |
 |---|---|---|---|---|---|---|
 | `mwnd` | MWN Dispatch | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | Page `1655842717605731` active flagship via `youtube_shorts_queue` (`MWN_YouTube_Queue` 9:16 Shorts dual-publish with `@mwnwire`, 3x/day `03:00, 08:00, 22:00 VN` via cron `9037938`) |
 | `fw` | Folded World | `acc2` | `COMPOSIO_API_KEY_ACC2` | `cluster2` | `Drive queue` | Page `1509029975620907` active flagship: handcrafted 2.5D papercraft 60s US politics, tech & economy explainers (`@FoldedWorldv1` + FB + IG, 3x/day `00:30, 06:30, 20:00 VN` via `9073077`/`9073078`) |
 | `sigd` | Signal Desk | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `Drive queue` | Page `1590059920848200` (`facebook_hummer-okee`) active Cluster 3 flagship: 100% Drive Queue (`SignalDesk_Queue`, skips cleanly when empty, 3x/day `21:00, 01:45, 09:15 VN` + `0-45m` jitter via `9104582`/`9104774`/`9104779`) |
+| `geogrid` | GeoGrid | `acc3` | `COMPOSIO_API_KEY_ACC3` | `cluster3` | `Drive queue` | Page `1579920025201191` (`facebook_hummer-okee`) active Cluster 3 flagship: 100% Drive Queue (`GeoGrid_Queue`, v3 Diegetic 3D Map Shorts, 72h cross-channel dedup, 2x/day `07:30, 20:30 VN` via `9110329`/`9110330`) |
 
 > **Cluster 1 (`acc1`) Retired**: Keep `COMPOSIO_API_KEY` active **only** for Google Drive (`GDRIVE_COMPOSIO_API_KEY`) and Instagram (`@mwnwire`).
 
 ### Strict Brand Hygiene Rules
-1. **Independent Channel Voice & Brand Separation (`ck != "mwnd"`)**: `fw` and `sigd` Reels, captions, and auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. `mwnd` is the flagship exempt from the `"MWN"` term ban.
+1. **Independent Channel Voice & Brand Separation (`ck != "mwnd"`)**: `fw`, `sigd`, and `geogrid` Reels, captions, and auto-replies must **never** mention `"MWN"`, `"Meridian World News"`, `"mwnwire"`, or sensational `"BREAKING"` banners. `mwnd` is the flagship exempt from the `"MWN"` term ban.
 2. **Zero URLs in Reel Captions**: Outbound links belong **only** in delayed Comment #1 / Comment #2, never inside video captions.
 3. **Zero Cross-Cluster Auth Contamination**: `acc2` workflows must never inject `COMPOSIO_API_KEY_ACC3`; `acc3` workflows must never inject `COMPOSIO_API_KEY_ACC2`. `resolve_composio_key()` is strictly **fail-closed**. *(Note: Google Drive via `GDRIVE_COMPOSIO_API_KEY` and Instagram `@mwnwire` share `COMPOSIO_API_KEY` only for OAuth hosting and are NOT linked to Facebook clusters.)*
 
@@ -55,7 +56,7 @@
 
 ### B. Facebook Reels & Comment Throttle (`mwn-reels-studio`)
 - **Warmup & Auto-Ramp (`ramp_schedule` in `channels.json`)**:
-  - Days 1–7 (`warmup_d1_7`): max **2 posts/day**, `link_comment_prob = 0.15`, comment delay `300–600s`.
+  - Days 1–7 (`warmup_d1_7`): max **2 posts/day** (or channel override, e.g. `sigd` `3/day`), `link_comment_prob = 0.15` (`geogrid` override `1.0`), comment delay `300–600s`.
   - Days 8–14 (`ramp_d8_14`): max **3 posts/day**, `link_comment_prob = 0.45`, comment delay `240–540s`.
   - Day 15+ (`full_d15_plus`): max **4 posts/day**, `link_comment_prob = 0.80` **ONLY IF** `7d_avg_reach >= 100`; otherwise hold at `fallback_link_comment_prob = 0.45`.
 - **Automatic Risk Signals — Reduce Frequency or Outbound Links**:
@@ -74,7 +75,7 @@
 
 Any code change violating these rules is an automatic **P0 FAIL**:
 1. **Fail-Closed Auth**: `scripts/composio_auth.py:resolve_composio_key()` must NEVER fall back across clusters (`COMPOSIO_API_KEY_ACC3` / `COMPOSIO_API_KEY_ACC2` / `COMPOSIO_API_KEY`).
-2. **Drive-Queue-Only Flagships**: `mwnd`, `fw`, and `sigd` publish strictly from Google Drive queues (`MWN_YouTube_Queue`, `FoldedWorld_Queue`, `SignalDesk_Queue`) and skip cleanly when empty; never re-introduce synthetic B-roll/TTS fallback rendering.
+2. **Drive-Queue-Only Flagships**: `mwnd`, `fw`, `sigd`, and `geogrid` publish strictly from Google Drive queues (`MWN_YouTube_Queue`, `FoldedWorld_Queue`, `SignalDesk_Queue`, `GeoGrid_Queue`) and skip cleanly when empty; never re-introduce synthetic B-roll/TTS fallback rendering.
 3. **Separated Cluster State**: `acc2` writes exclusively to `data/posted_reels_acc2.json`; `acc3` writes exclusively to `data/posted_reels_acc3.json`. Shared readers (`followup_comment2.py`, `auto_reply.py`) must NEVER write back into `posted_reels*.json`.
 4. **Snapshot Schema Consistency**: `data/post_snapshots.json` stores per-page post stats under `"latest_lifetime"` and `"prev_day_lifetime"` (each item containing `reach`, `views`, `engagement`, `created_date`, `last_seen`). `_compute_7d_avg_reach()` must read `"latest_lifetime"` first.
 5. **Zero-Overwrite Protection**: `update_dashboard.py` must use `25 -> 15 -> 10` post-fetch limit fallback and NEVER overwrite positive historical `lifetime_reach`, `lifetime_views`, `lifetime_engagement`, or `followers` with `0` on transient API failure.
@@ -85,6 +86,6 @@ Any code change violating these rules is an automatic **P0 FAIL**:
 
 ## 5. Daily Audit & Optimization Loop
 
-1. **Web & SEO Health (`web-health-2h.yml` / `dashboard-3x-daily.yml`)**: Live GA4, GSC, GoatCounter, and 3-flagship Facebook reach synced to `data/web_health.json`, `data/ops_summary.json`, `data/daily_schedule.json`, and `mwnwire.live/dashboard.html`.
+1. **Web & SEO Health (`web-health-2h.yml` / `dashboard-3x-daily.yml`)**: Live GA4, GSC, GoatCounter, and 4-flagship Facebook reach synced to `data/web_health.json`, `data/ops_summary.json`, `data/daily_schedule.json`, and `mwnwire.live/dashboard.html`.
 2. **Strategy Loop (`optimize-every-3days.yml`)**: `analyze_top3.py` scores Top 3 Facebook Reels, Comment #1/#2, Auto-Reply, and Instagram `@mwnwire` to update `data/winning_strategy.json` and `data/evolution_memory.json`.
 3. **Storage Cleanup (`weekly-cleanup.yml`)**: `cleanup_storage.py` trims GitHub Release assets (`reels-media`, `auto-reels-media`) and caps JSON logs weekly.
