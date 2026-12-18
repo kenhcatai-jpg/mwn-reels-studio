@@ -298,5 +298,32 @@
     "fb_thumbnail_ok": true,
     "yt_skipped_cap": true,
     "yt_skipped_reason": "daily_cap_1_reached"
+  },
+  {
+    "episode": "2026-12-18_FW_EP14_Meta_7_Gas_Plants_Law",
+    "episode_folder_id": "1B27zrlSi7Q_s0QKtehygUWwTSG9DIeKx",
+    "fb_published": true,
+    "yt_published": true,
+    "fb_post_id": "1506179954792978",
+    "fb_comment_id": "1506179954792978_1655487932529790",
+    "yt_video_id": "VK71DY2sIts",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/metas-massive-ai-data-center-is-putting-congress-new-permitting-9a38f7.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world_ep14",
+    "sha256": "5dd71f58c12f8a719ba8becf9715050214f603b71e24c1c6563753fe99ca5eee",
+    "bytes": 28091125,
+    "published_at": "2026-12-18T17:49:18.445493+00:00",
+    "fb_title": "7 Gas Plants Approved for 1 Meta AI Data Center",
+    "fb_caption": "Seven brand-new gas power plants just won approval in rural Louisiana to feed a single Meta AI data center — weeks after Congress passed a sweeping permitting law meant to protect everyday residents from higher electricity bills. Should Big Tech be forced to pay 100% of its own power grid costs, or should local utilities keep building?",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-18_FW_EP14_Meta_7_Gas_Plants_Law/thumbnail_ig.jpg",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-18_FW_EP14_Meta_7_Gas_Plants_Law.mp4",
+    "fb_published_at": "2026-12-18T17:49:18.445493+00:00",
+    "fb_thumbnail_ok": true,
+    "yt_published_at": "2026-12-18T18:22:33.652529+00:00",
+    "yt_watch_url": "https://youtu.be/VK71DY2sIts",
+    "yt_title": "7 Gas Plants Approved for 1 Meta AI Data Center",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true
   }
 ]
