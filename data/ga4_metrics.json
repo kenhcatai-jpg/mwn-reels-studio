@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-19T02:11:36+07:00",
+  "updated_at": "2026-12-19T04:11:42+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 174,
-    "total_sessions": 152,
-    "total_engaged_sessions": 51,
-    "avg_session_duration_sec": 27.03,
+    "total_views": 178,
+    "total_sessions": 156,
+    "total_engaged_sessions": 52,
+    "avg_session_duration_sec": 26.6,
     "scroll_events": 53,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -16,7 +16,7 @@
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 11,
+    "deep_read_pages": 10,
     "quick_bounce_pages": 1
   },
   "pages": [
@@ -53,6 +53,19 @@
       "engaged_sessions": 2,
       "average_session_duration": 11.77,
       "scroll_events": 4,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/japan-lifts-interest-rate-again-ending-the-year-with-most-hikes-9f2a8c.html",
+      "screen_page_views": 3,
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "average_session_duration": 21.28,
+      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -294,19 +307,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/japan-lifts-interest-rate-again-ending-the-year-with-most-hikes-9f2a8c.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 40.76,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -520,6 +520,19 @@
       "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 6.7,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/metas-massive-ai-data-center-is-putting-congress-new-permitting-9a38f7.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 8.57,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -794,10 +807,10 @@
       "alerts_state_changes": 0
     },
     "fb_fw": {
-      "sessions": 4,
+      "sessions": 5,
       "engaged_sessions": 1,
-      "avg_duration_sec": 8.8,
-      "event_count": 19,
+      "avg_duration_sec": 8.77,
+      "event_count": 24,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -806,10 +819,10 @@
       "alerts_state_changes": 0
     },
     "fb_sigd": {
-      "sessions": 1,
+      "sessions": 2,
       "engaged_sessions": 0,
-      "avg_duration_sec": 8.79,
-      "event_count": 5,
+      "avg_duration_sec": 8.31,
+      "event_count": 10,
       "conversions": 0,
       "custom_conversions": 0,
       "elesurvivor_clicks": 0,
@@ -915,10 +928,10 @@
       "source": "facebook.com",
       "medium": "referral",
       "campaign": "(referral)",
-      "sessions": 19,
+      "sessions": 20,
       "engaged_sessions": 7,
-      "avg_duration_sec": 13.04,
-      "event_count": 93,
+      "avg_duration_sec": 12.81,
+      "event_count": 98,
       "conversions": 0
     },
     {
@@ -1042,6 +1055,16 @@
       "conversions": 0
     },
     {
+      "source": "lm.facebook.com",
+      "medium": "referral",
+      "campaign": "(referral)",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 15.23,
+      "event_count": 5,
+      "conversions": 0
+    },
+    {
       "source": "fb_mwnd",
       "medium": "reel_comment",
       "campaign": "mwnd",
@@ -1103,6 +1126,16 @@
     },
     {
       "source": "facebook",
+      "medium": "reels",
+      "campaign": "folded_world_ep14",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 8.64,
+      "event_count": 5,
+      "conversions": 0
+    },
+    {
+      "source": "facebook",
       "medium": "social",
       "campaign": "fb_sigd",
       "sessions": 1,
@@ -1119,6 +1152,16 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 8.73,
       "event_count": 6,
+      "conversions": 0
+    },
+    {
+      "source": "fb_sigd",
+      "medium": "reels_comment",
+      "campaign": "signal_desk",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 7.84,
+      "event_count": 5,
       "conversions": 0
     },
     {
@@ -1145,7 +1188,7 @@
     },
     {
       "state": "Iowa",
-      "sessions": 8,
+      "sessions": 9,
       "engaged_sessions": 1
     },
     {
@@ -1169,6 +1212,11 @@
       "engaged_sessions": 1
     },
     {
+      "state": "Nebraska",
+      "sessions": 4,
+      "engaged_sessions": 3
+    },
+    {
       "state": "Tennessee",
       "sessions": 4,
       "engaged_sessions": 3
@@ -1187,11 +1235,6 @@
       "state": "New York",
       "sessions": 3,
       "engaged_sessions": 1
-    },
-    {
-      "state": "Nebraska",
-      "sessions": 2,
-      "engaged_sessions": 2
     },
     {
       "state": "Colorado",

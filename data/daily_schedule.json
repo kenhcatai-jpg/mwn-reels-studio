@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-19T02:11:40+07:00",
+  "updated_at": "2026-12-19T04:11:46+07:00",
   "overall_status": "warn",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-19T02:11:18+07:00",
+      "checked_at": "2026-12-19T04:11:22+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
       "token_health_ok": true
     },
     "acc3_geogrid": {
-      "checked_at": "2026-12-19T02:11:18+07:00",
+      "checked_at": "2026-12-19T04:11:22+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1579920025201191",
@@ -39,14 +39,14 @@
       "schedule_label_vn": "03:00, 08:00, 22:00 VN (3x/ngày · jitter 0–30m)",
       "schedule_label_us": "15:00, 20:00, 10:00 ET",
       "posts_24h": 3,
-      "posts_7d": 18,
+      "posts_7d": 19,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-19T03:00:00+07:00",
-      "next_run_utc": "2026-12-18T20:00:00+00:00",
-      "last_run_at": "2026-12-18T22:59:49+07:00",
+      "next_run_vn": "2026-12-19T08:00:00+07:00",
+      "next_run_utc": "2026-12-19T01:00:00+00:00",
+      "last_run_at": "2026-12-19T03:14:07+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "3 reel/24h · 18 reel/7d"
+      "last_run_detail": "3 reel/24h · 19 reel/7d"
     },
     {
       "key": "folded_world",
@@ -112,7 +112,7 @@
       "last_run_at": "2026-12-19T02:01:15+07:00",
       "last_run_status": "ok",
       "last_run_detail": "3 tập/24h · 4 tập/7d",
-      "live_health_checked_at": "2026-12-19T02:11:18+07:00"
+      "live_health_checked_at": "2026-12-19T04:11:22+07:00"
     },
     {
       "key": "geogrid",
@@ -145,7 +145,7 @@
       "last_run_at": "2026-12-18T20:50:22+07:00",
       "last_run_status": "ok",
       "last_run_detail": "1 tập/24h · 1 tập/7d",
-      "live_health_checked_at": "2026-12-19T02:11:18+07:00"
+      "live_health_checked_at": "2026-12-19T04:11:22+07:00"
     },
     {
       "key": "instagram",
@@ -167,14 +167,14 @@
       "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
       "schedule_label_us": "13:30, 19:30, 09:30 ET",
       "posts_24h": 4,
-      "posts_7d": 18,
+      "posts_7d": 17,
       "cluster_status": "active",
       "token_health": "ok",
       "next_run_vn": "2026-12-19T07:30:00+07:00",
       "next_run_utc": "2026-12-19T00:30:00+00:00",
       "last_run_at": "2026-12-19T01:37:20+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "4 reel/24h · 18 reel/7d"
+      "last_run_detail": "4 reel/24h · 17 reel/7d"
     },
     {
       "key": "bluesky",

@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-19T02:11:18+07:00",
+  "updated_at": "2026-12-19T04:11:22+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 105,
+    "ttfb_ms": 199,
     "seo_score": 100,
     "published_articles": 451,
     "sitemap_urls": 394,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 105
+        "ms": 199
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 156,
+        "ms": 217,
         "detail": "394 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 79
+        "ms": 213
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 176,
+        "ms": 209,
         "detail": "20 mục"
       },
       {
@@ -176,7 +176,7 @@
     {
       "date": "2026-12-19",
       "status_code": 200,
-      "ttfb_ms": 105,
+      "ttfb_ms": 199,
       "seo_score": 100,
       "published_articles": 451,
       "sitemap_urls": 394
@@ -959,12 +959,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-19T02:11:36+07:00",
+    "updated_at": "2026-12-19T04:11:42+07:00",
     "summary": {
-      "total_views": 174,
-      "total_sessions": 152,
-      "total_engaged_sessions": 51,
-      "avg_session_duration_sec": 27.03,
+      "total_views": 178,
+      "total_sessions": 156,
+      "total_engaged_sessions": 52,
+      "avg_session_duration_sec": 26.6,
       "scroll_events": 53,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -972,7 +972,7 @@
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 11,
+      "deep_read_pages": 10,
       "quick_bounce_pages": 1
     },
     "top_quality_pages": [
@@ -1009,6 +1009,19 @@
         "engaged_sessions": 2,
         "average_session_duration": 11.77,
         "scroll_events": 4,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/japan-lifts-interest-rate-again-ending-the-year-with-most-hikes-9f2a8c.html",
+        "screen_page_views": 3,
+        "sessions": 3,
+        "engaged_sessions": 2,
+        "average_session_duration": 21.28,
+        "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1092,19 +1105,6 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/google-to-pay-1-billion-over-kids-privacy-offer-ai-free-search-4c3a59.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 1,
-        "average_session_duration": 16.45,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
@@ -1169,10 +1169,10 @@
         "alerts_state_changes": 0
       },
       "fb_fw": {
-        "sessions": 4,
+        "sessions": 5,
         "engaged_sessions": 1,
-        "avg_duration_sec": 8.8,
-        "event_count": 19,
+        "avg_duration_sec": 8.77,
+        "event_count": 24,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1181,10 +1181,10 @@
         "alerts_state_changes": 0
       },
       "fb_sigd": {
-        "sessions": 1,
+        "sessions": 2,
         "engaged_sessions": 0,
-        "avg_duration_sec": 8.79,
-        "event_count": 5,
+        "avg_duration_sec": 8.31,
+        "event_count": 10,
         "conversions": 0,
         "custom_conversions": 0,
         "elesurvivor_clicks": 0,
@@ -1278,7 +1278,7 @@
       },
       {
         "state": "Iowa",
-        "sessions": 8,
+        "sessions": 9,
         "engaged_sessions": 1
       },
       {
@@ -1302,6 +1302,11 @@
         "engaged_sessions": 1
       },
       {
+        "state": "Nebraska",
+        "sessions": 4,
+        "engaged_sessions": 3
+      },
+      {
         "state": "Tennessee",
         "sessions": 4,
         "engaged_sessions": 3
@@ -1320,11 +1325,6 @@
         "state": "New York",
         "sessions": 3,
         "engaged_sessions": 1
-      },
-      {
-        "state": "Nebraska",
-        "sessions": 2,
-        "engaged_sessions": 2
       },
       {
         "state": "Colorado",
