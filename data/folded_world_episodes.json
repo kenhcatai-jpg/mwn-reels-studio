@@ -275,5 +275,28 @@
     "fb_thumbnail_ok": true,
     "yt_skipped_cap": true,
     "yt_skipped_reason": "daily_cap_1_reached"
+  },
+  {
+    "episode": "2026-12-18_FW_EP13_ECB_Third_Rate_Hike",
+    "episode_folder_id": "1O11VByUwQHsin1TTOzqKDxsE1cfkWPki",
+    "fb_published": true,
+    "yt_published": false,
+    "fb_post_id": "4838207703078839",
+    "fb_comment_id": "4838207703078839_1156624580469780",
+    "yt_video_id": null,
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/european-central-bank-raises-rates-for-third-time-this-year-166a52.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world_ep13",
+    "sha256": "7313a8e5f88029c7d1b1684d6b660693ad284f5f8507769c7a8ca09b2f8738c0",
+    "bytes": 44026071,
+    "published_at": "2026-12-18T13:18:01.452096+00:00",
+    "fb_title": "Europe's 3rd Rate Hike Has a Twist for U.S. Wallets",
+    "fb_caption": "Europe's central bank just raised interest rates for the third time this year — but here is the twist: higher rates cannot pump oil or flip a power switch, and the domino wave hits U.S. imports, bond funds, and gas pumps. Can rate hikes really beat energy-driven inflation, or do everyday families just pay twice?",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-18_FW_EP13_ECB_Third_Rate_Hike/thumbnail_ig.jpg",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-18_FW_EP13_ECB_Third_Rate_Hike.mp4",
+    "fb_published_at": "2026-12-18T13:18:01.452096+00:00",
+    "fb_thumbnail_ok": true,
+    "yt_skipped_cap": true,
+    "yt_skipped_reason": "daily_cap_1_reached"
   }
 ]
