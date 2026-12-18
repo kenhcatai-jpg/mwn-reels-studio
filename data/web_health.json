@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-19T00:11:26+07:00",
+  "updated_at": "2026-12-19T02:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 237,
+    "ttfb_ms": 105,
     "seo_score": 100,
-    "published_articles": 449,
-    "sitemap_urls": 392,
+    "published_articles": 451,
+    "sitemap_urls": 394,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 237
+        "ms": 105
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 166,
-        "detail": "392 URL"
+        "ms": 156,
+        "detail": "394 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 200
+        "ms": 79
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 166,
+        "ms": 176,
         "detail": "20 mục"
       },
       {
@@ -176,10 +176,10 @@
     {
       "date": "2026-12-19",
       "status_code": 200,
-      "ttfb_ms": 237,
+      "ttfb_ms": 105,
       "seo_score": 100,
-      "published_articles": 449,
-      "sitemap_urls": 392
+      "published_articles": 451,
+      "sitemap_urls": 394
     }
   ],
   "traffic": {
@@ -642,8 +642,8 @@
       },
       {
         "date": "2026-12-19",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 2,
+        "pageviews": 2
       }
     ],
     "fb_daily": [
@@ -721,7 +721,7 @@
       },
       {
         "date": "2026-12-18",
-        "visits": 6
+        "visits": 8
       }
     ],
     "channels": [
@@ -731,7 +731,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 213
+        "visits": 215
       },
       {
         "name": "Direct",
@@ -751,7 +751,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 91
+        "visits": 92
       },
       {
         "source": "Google",
@@ -796,7 +796,7 @@
       {
         "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
-        "visits": 4
+        "visits": 5
       },
       {
         "source": "bsky",
@@ -811,7 +811,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 295
+        "visits": 297
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -822,7 +822,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 191
+        "visits": 192
       },
       {
         "code": "VN",
@@ -832,7 +832,7 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 38
+        "visits": 39
       },
       {
         "code": "IE",
@@ -959,12 +959,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-19T00:11:46+07:00",
+    "updated_at": "2026-12-19T02:11:36+07:00",
     "summary": {
-      "total_views": 173,
-      "total_sessions": 151,
-      "total_engaged_sessions": 50,
-      "avg_session_duration_sec": 26.94,
+      "total_views": 174,
+      "total_sessions": 152,
+      "total_engaged_sessions": 51,
+      "avg_session_duration_sec": 27.03,
       "scroll_events": 53,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -972,7 +972,7 @@
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 10,
+      "deep_read_pages": 11,
       "quick_bounce_pages": 1
     },
     "top_quality_pages": [
@@ -1268,8 +1268,8 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 30,
-        "engaged_sessions": 6
+        "sessions": 31,
+        "engaged_sessions": 7
       },
       {
         "state": "Texas",
@@ -1322,6 +1322,11 @@
         "engaged_sessions": 1
       },
       {
+        "state": "Nebraska",
+        "sessions": 2,
+        "engaged_sessions": 2
+      },
+      {
         "state": "Colorado",
         "sessions": 2,
         "engaged_sessions": 1
@@ -1333,11 +1338,6 @@
       },
       {
         "state": "District of Columbia",
-        "sessions": 1,
-        "engaged_sessions": 1
-      },
-      {
-        "state": "Maryland",
         "sessions": 1,
         "engaged_sessions": 1
       }
