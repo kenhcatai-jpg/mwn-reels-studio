@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T20:11:53+07:00",
+  "updated_at": "2026-12-18T20:54:16+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
@@ -1079,6 +1079,18 @@
       "alerts_state_changes": 0
     },
     "fb_sigd": {
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 8.79,
+      "event_count": 5,
+      "conversions": 0,
+      "custom_conversions": 0,
+      "elesurvivor_clicks": 0,
+      "newsletter_signups": 0,
+      "pwa_install_clicks": 0,
+      "alerts_state_changes": 0
+    },
+    "fb_geogrid": {
       "sessions": 0,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
@@ -1155,6 +1167,7 @@
     {
       "source": "google",
       "medium": "organic",
+      "campaign": "(organic)",
       "sessions": 33,
       "engaged_sessions": 26,
       "avg_duration_sec": 88.23,
@@ -1164,6 +1177,7 @@
     {
       "source": "facebook.com",
       "medium": "referral",
+      "campaign": "(referral)",
       "sessions": 33,
       "engaged_sessions": 19,
       "avg_duration_sec": 18.42,
@@ -1173,6 +1187,7 @@
     {
       "source": "(direct)",
       "medium": "(none)",
+      "campaign": "(direct)",
       "sessions": 66,
       "engaged_sessions": 17,
       "avg_duration_sec": 37.85,
@@ -1182,6 +1197,7 @@
     {
       "source": "fb_mwn",
       "medium": "reel_comment",
+      "campaign": "mwn",
       "sessions": 9,
       "engaged_sessions": 5,
       "avg_duration_sec": 15.33,
@@ -1189,17 +1205,9 @@
       "conversions": 0
     },
     {
-      "source": "fb_mwnd",
-      "medium": "reel_comment",
-      "sessions": 10,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 14.81,
-      "event_count": 47,
-      "conversions": 0
-    },
-    {
       "source": "fb_atw",
       "medium": "reel_comment",
+      "campaign": "atw",
       "sessions": 8,
       "engaged_sessions": 4,
       "avg_duration_sec": 15.97,
@@ -1207,8 +1215,19 @@
       "conversions": 0
     },
     {
+      "source": "fb_mwnd",
+      "medium": "reel_comment",
+      "campaign": "mwnd",
+      "sessions": 9,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 13.52,
+      "event_count": 41,
+      "conversions": 0
+    },
+    {
       "source": "fb_usfd",
       "medium": "reel_comment",
+      "campaign": "usfd",
       "sessions": 7,
       "engaged_sessions": 3,
       "avg_duration_sec": 13.94,
@@ -1218,6 +1237,7 @@
     {
       "source": "fb_agw",
       "medium": "reel_comment",
+      "campaign": "agw",
       "sessions": 6,
       "engaged_sessions": 3,
       "avg_duration_sec": 15.39,
@@ -1227,6 +1247,7 @@
     {
       "source": "m.facebook.com",
       "medium": "referral",
+      "campaign": "(referral)",
       "sessions": 19,
       "engaged_sessions": 2,
       "avg_duration_sec": 3.48,
@@ -1234,26 +1255,9 @@
       "conversions": 0
     },
     {
-      "source": "(not set)",
-      "medium": "(not set)",
-      "sessions": 6,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 6.0,
-      "event_count": 18,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "social",
-      "sessions": 3,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 22.82,
-      "event_count": 14,
-      "conversions": 0
-    },
-    {
       "source": "fb_mwnd",
       "medium": "reels_comment",
+      "campaign": "mwn_dispatch",
       "sessions": 3,
       "engaged_sessions": 2,
       "avg_duration_sec": 12.16,
@@ -1263,6 +1267,7 @@
     {
       "source": "fb_fw",
       "medium": "social",
+      "campaign": "fb_fw",
       "sessions": 4,
       "engaged_sessions": 1,
       "avg_duration_sec": 8.8,
@@ -1270,8 +1275,29 @@
       "conversions": 0
     },
     {
+      "source": "(not set)",
+      "medium": "(not set)",
+      "campaign": "business",
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 4.69,
+      "event_count": 10,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "social",
+      "campaign": "bsky_us_canada",
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 16.15,
+      "event_count": 8,
+      "conversions": 0
+    },
+    {
       "source": "fb_agw",
       "medium": "social",
+      "campaign": "alerts_c2",
       "sessions": 2,
       "engaged_sessions": 1,
       "avg_duration_sec": 15.51,
@@ -1279,8 +1305,39 @@
       "conversions": 0
     },
     {
+      "source": "(not set)",
+      "medium": "(not set)",
+      "campaign": "us_canada",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 21.54,
+      "event_count": 4,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "social",
+      "campaign": "bsky_innovation",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 36.17,
+      "event_count": 6,
+      "conversions": 0
+    },
+    {
+      "source": "fb_mwnd",
+      "medium": "reel_comment",
+      "campaign": "gn_2026_12_15_slot2",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 26.39,
+      "event_count": 6,
+      "conversions": 0
+    },
+    {
       "source": "fb_sd",
       "medium": "reel_comment",
+      "campaign": "sd",
       "sessions": 1,
       "engaged_sessions": 1,
       "avg_duration_sec": 31.14,
@@ -1290,6 +1347,7 @@
     {
       "source": "l.facebook.com",
       "medium": "referral",
+      "campaign": "(referral)",
       "sessions": 1,
       "engaged_sessions": 1,
       "avg_duration_sec": 11.61,
@@ -1299,6 +1357,7 @@
     {
       "source": "fb_am",
       "medium": "reel_comment",
+      "campaign": "am",
       "sessions": 3,
       "engaged_sessions": 0,
       "avg_duration_sec": 4.6,
@@ -1306,8 +1365,29 @@
       "conversions": 0
     },
     {
+      "source": "(not set)",
+      "medium": "(not set)",
+      "campaign": "(not set)",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.4,
+      "event_count": 2,
+      "conversions": 0
+    },
+    {
+      "source": "(not set)",
+      "medium": "(not set)",
+      "campaign": "general",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 2,
+      "conversions": 0
+    },
+    {
       "source": "facebook",
       "medium": "social",
+      "campaign": "fb_sigd",
       "sessions": 1,
       "engaged_sessions": 0,
       "avg_duration_sec": 8.79,
@@ -1317,6 +1397,7 @@
     {
       "source": "fb_ed",
       "medium": "reel_comment",
+      "campaign": "ed",
       "sessions": 1,
       "engaged_sessions": 0,
       "avg_duration_sec": 8.73,
@@ -1326,6 +1407,7 @@
     {
       "source": "fb_sr",
       "medium": "reel_comment",
+      "campaign": "sr",
       "sessions": 1,
       "engaged_sessions": 0,
       "avg_duration_sec": 8.38,

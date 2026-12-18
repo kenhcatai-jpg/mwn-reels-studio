@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-18T20:11:28+07:00",
+  "updated_at": "2026-12-18T20:53:54+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 152,
+    "ttfb_ms": 138,
     "seo_score": 100,
     "published_articles": 447,
     "sitemap_urls": 390,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 152
+        "ms": 138
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 128,
+        "ms": 132,
         "detail": "390 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 249
+        "ms": 137
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 142,
+        "ms": 123,
         "detail": "20 mục"
       },
       {
@@ -168,7 +168,7 @@
     {
       "date": "2026-12-18",
       "status_code": 200,
-      "ttfb_ms": 152,
+      "ttfb_ms": 138,
       "seo_score": 100,
       "published_articles": 447,
       "sitemap_urls": 390
@@ -951,7 +951,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-18T20:11:53+07:00",
+    "updated_at": "2026-12-18T20:54:16+07:00",
     "summary": {
       "total_views": 240,
       "total_sessions": 217,
@@ -1173,6 +1173,18 @@
         "alerts_state_changes": 0
       },
       "fb_sigd": {
+        "sessions": 1,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 8.79,
+        "event_count": 5,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0
+      },
+      "fb_geogrid": {
         "sessions": 0,
         "engaged_sessions": 0,
         "avg_duration_sec": 0.0,
