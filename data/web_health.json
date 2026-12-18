@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-18T12:11:21+07:00",
+  "updated_at": "2026-12-18T14:11:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 159,
+    "ttfb_ms": 143,
     "seo_score": 100,
-    "published_articles": 441,
-    "sitemap_urls": 384,
+    "published_articles": 443,
+    "sitemap_urls": 386,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 159
+        "ms": 143
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 220,
-        "detail": "384 URL"
+        "ms": 183,
+        "detail": "386 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 155
+        "ms": 133
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 156,
+        "ms": 300,
         "detail": "20 mục"
       },
       {
@@ -168,10 +168,10 @@
     {
       "date": "2026-12-18",
       "status_code": 200,
-      "ttfb_ms": 159,
+      "ttfb_ms": 143,
       "seo_score": 100,
-      "published_articles": 441,
-      "sitemap_urls": 384
+      "published_articles": 443,
+      "sitemap_urls": 386
     }
   ],
   "traffic": {
@@ -951,12 +951,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-18T12:11:42+07:00",
+    "updated_at": "2026-12-18T14:11:36+07:00",
     "summary": {
-      "total_views": 239,
-      "total_sessions": 216,
+      "total_views": 240,
+      "total_sessions": 217,
       "total_engaged_sessions": 93,
-      "avg_session_duration_sec": 32.26,
+      "avg_session_duration_sec": 32.15,
       "scroll_events": 89,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1258,7 +1258,7 @@
       },
       {
         "state": "Texas",
-        "sessions": 13,
+        "sessions": 14,
         "engaged_sessions": 4
       },
       {

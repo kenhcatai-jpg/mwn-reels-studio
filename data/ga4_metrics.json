@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-18T12:11:42+07:00",
+  "updated_at": "2026-12-18T14:11:36+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 239,
-    "total_sessions": 216,
+    "total_views": 240,
+    "total_sessions": 217,
     "total_engaged_sessions": 93,
-    "avg_session_duration_sec": 32.26,
+    "avg_session_duration_sec": 32.15,
     "scroll_events": 89,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -749,6 +749,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/kamala-harris-calls-for-25-minimum-wage-as-she-weighs-2028-run-5a037d.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 7.3,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/meta-is-ripping-books-apart-to-scan-them-in-a-desperate-bid-to-c-a2a4f7.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -949,19 +962,6 @@
       "sessions": 1,
       "engaged_sessions": 0,
       "average_session_duration": 5.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/kamala-harris-calls-for-25-minimum-wage-as-she-weighs-2028-run-5a037d.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 5.81,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1306,6 +1306,15 @@
       "conversions": 0
     },
     {
+      "source": "facebook",
+      "medium": "social",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 8.79,
+      "event_count": 5,
+      "conversions": 0
+    },
+    {
       "source": "fb_ed",
       "medium": "reel_comment",
       "sessions": 1,
@@ -1337,7 +1346,7 @@
     },
     {
       "state": "Texas",
-      "sessions": 13,
+      "sessions": 14,
       "engaged_sessions": 4
     },
     {
