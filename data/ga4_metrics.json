@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-18T10:11:39+07:00",
+  "updated_at": "2026-12-18T12:11:42+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 236,
-    "total_sessions": 213,
-    "total_engaged_sessions": 92,
-    "avg_session_duration_sec": 32.6,
-    "scroll_events": 87,
+    "total_views": 239,
+    "total_sessions": 216,
+    "total_engaged_sessions": 93,
+    "avg_session_duration_sec": 32.26,
+    "scroll_events": 89,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 26,
@@ -489,6 +489,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/why-u-s-resources-to-fight-the-worst-wildfires-could-shrink-even-a2fb5b.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 9.49,
+      "scroll_events": 2,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/apple-delays-watch-features-that-overheard-more-than-wearers-bar-63a4b7.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -944,6 +957,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/kamala-harris-calls-for-25-minimum-wage-as-she-weighs-2028-run-5a037d.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 5.81,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -1029,10 +1055,10 @@
       "alerts_state_changes": 0
     },
     "fb_mwnd": {
-      "sessions": 12,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 14.27,
-      "event_count": 56,
+      "sessions": 13,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 14.2,
+      "event_count": 62,
       "conversions": 0,
       "custom_conversions": 2,
       "elesurvivor_clicks": 0,
@@ -1138,10 +1164,10 @@
     {
       "source": "facebook.com",
       "medium": "referral",
-      "sessions": 31,
+      "sessions": 33,
       "engaged_sessions": 19,
-      "avg_duration_sec": 19.24,
-      "event_count": 158,
+      "avg_duration_sec": 18.42,
+      "event_count": 167,
       "conversions": 0
     },
     {
@@ -1226,6 +1252,15 @@
       "conversions": 0
     },
     {
+      "source": "fb_mwnd",
+      "medium": "reels_comment",
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 12.16,
+      "event_count": 15,
+      "conversions": 0
+    },
+    {
       "source": "fb_fw",
       "medium": "social",
       "sessions": 4,
@@ -1241,15 +1276,6 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 15.51,
       "event_count": 7,
-      "conversions": 0
-    },
-    {
-      "source": "fb_mwnd",
-      "medium": "reels_comment",
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 11.6,
-      "event_count": 9,
       "conversions": 0
     },
     {
@@ -1306,7 +1332,7 @@
     },
     {
       "state": "North Carolina",
-      "sessions": 15,
+      "sessions": 16,
       "engaged_sessions": 10
     },
     {

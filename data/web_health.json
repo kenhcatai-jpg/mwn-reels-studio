@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-18T10:11:20+07:00",
+  "updated_at": "2026-12-18T12:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 187,
+    "ttfb_ms": 159,
     "seo_score": 100,
     "published_articles": 441,
     "sitemap_urls": 384,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 187
+        "ms": 159
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 218,
+        "ms": 220,
         "detail": "384 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 190
+        "ms": 155
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 231,
+        "ms": 156,
         "detail": "20 mục"
       },
       {
@@ -168,7 +168,7 @@
     {
       "date": "2026-12-18",
       "status_code": 200,
-      "ttfb_ms": 187,
+      "ttfb_ms": 159,
       "seo_score": 100,
       "published_articles": 441,
       "sitemap_urls": 384
@@ -951,13 +951,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-18T10:11:39+07:00",
+    "updated_at": "2026-12-18T12:11:42+07:00",
     "summary": {
-      "total_views": 236,
-      "total_sessions": 213,
-      "total_engaged_sessions": 92,
-      "avg_session_duration_sec": 32.6,
-      "scroll_events": 87,
+      "total_views": 239,
+      "total_sessions": 216,
+      "total_engaged_sessions": 93,
+      "avg_session_duration_sec": 32.26,
+      "scroll_events": 89,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 26,
@@ -1149,10 +1149,10 @@
         "alerts_state_changes": 0
       },
       "fb_mwnd": {
-        "sessions": 12,
-        "engaged_sessions": 5,
-        "avg_duration_sec": 14.27,
-        "event_count": 56,
+        "sessions": 13,
+        "engaged_sessions": 6,
+        "avg_duration_sec": 14.2,
+        "event_count": 62,
         "conversions": 0,
         "custom_conversions": 2,
         "elesurvivor_clicks": 0,
@@ -1253,7 +1253,7 @@
       },
       {
         "state": "North Carolina",
-        "sessions": 15,
+        "sessions": 16,
         "engaged_sessions": 10
       },
       {
