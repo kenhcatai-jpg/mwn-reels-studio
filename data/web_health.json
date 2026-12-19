@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-19T20:11:24+07:00",
+  "updated_at": "2026-12-19T22:11:25+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 239,
+    "ttfb_ms": 157,
     "seo_score": 83,
-    "published_articles": 464,
-    "sitemap_urls": 411,
+    "published_articles": 465,
+    "sitemap_urls": 412,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 239
+        "ms": 157
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 403,
-        "detail": "411 URL"
+        "ms": 180,
+        "detail": "412 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 193
+        "ms": 155
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 215,
+        "ms": 153,
         "detail": "20 mục"
       },
       {
@@ -176,10 +176,10 @@
     {
       "date": "2026-12-19",
       "status_code": 200,
-      "ttfb_ms": 239,
+      "ttfb_ms": 157,
       "seo_score": 83,
-      "published_articles": 464,
-      "sitemap_urls": 411
+      "published_articles": 465,
+      "sitemap_urls": 412
     }
   ],
   "traffic": {
@@ -637,8 +637,8 @@
       },
       {
         "date": "2026-12-19",
-        "visits": 4,
-        "pageviews": 4
+        "visits": 6,
+        "pageviews": 6
       },
       {
         "date": "2026-12-20",
@@ -725,7 +725,7 @@
       },
       {
         "date": "2026-12-19",
-        "visits": 0
+        "visits": 2
       }
     ],
     "channels": [
@@ -735,7 +735,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 216
+        "visits": 218
       },
       {
         "name": "Direct",
@@ -755,7 +755,7 @@
       {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
-        "visits": 92
+        "visits": 93
       },
       {
         "source": "Google",
@@ -815,7 +815,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 297
+        "visits": 299
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -826,7 +826,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 194
+        "visits": 196
       },
       {
         "code": "VN",
@@ -963,13 +963,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-19T20:11:45+07:00",
+    "updated_at": "2026-12-19T22:11:49+07:00",
     "summary": {
-      "total_views": 178,
-      "total_sessions": 156,
-      "total_engaged_sessions": 52,
+      "total_views": 180,
+      "total_sessions": 157,
+      "total_engaged_sessions": 53,
       "avg_session_duration_sec": 26.6,
-      "scroll_events": 53,
+      "scroll_events": 55,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -995,11 +995,11 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 48,
-        "sessions": 37,
-        "engaged_sessions": 5,
-        "average_session_duration": 20.52,
-        "scroll_events": 3,
+        "screen_page_views": 49,
+        "sessions": 38,
+        "engaged_sessions": 6,
+        "average_session_duration": 20.2,
+        "scroll_events": 4,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1217,10 +1217,10 @@
         "alerts_state_changes": 0
       },
       "bsky": {
-        "sessions": 3,
-        "engaged_sessions": 2,
-        "avg_duration_sec": 22.82,
-        "event_count": 14,
+        "sessions": 4,
+        "engaged_sessions": 3,
+        "avg_duration_sec": 23.92,
+        "event_count": 22,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
