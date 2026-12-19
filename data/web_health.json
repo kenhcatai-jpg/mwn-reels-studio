@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-19T06:11:22+07:00",
+  "updated_at": "2026-12-19T07:20:23+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 130,
+    "ttfb_ms": 439,
     "seo_score": 100,
-    "published_articles": 453,
-    "sitemap_urls": 396,
+    "published_articles": 455,
+    "sitemap_urls": 398,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 130
+        "ms": 439
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 75,
-        "detail": "396 URL"
+        "ms": 253,
+        "detail": "398 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 62
+        "ms": 139
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 173,
+        "ms": 136,
         "detail": "20 mục"
       },
       {
@@ -176,20 +176,15 @@
     {
       "date": "2026-12-19",
       "status_code": 200,
-      "ttfb_ms": 130,
+      "ttfb_ms": 439,
       "seo_score": 100,
-      "published_articles": 453,
-      "sitemap_urls": 396
+      "published_articles": 455,
+      "sitemap_urls": 398
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-19",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-20",
         "visits": 0,
@@ -644,6 +639,11 @@
         "date": "2026-12-19",
         "visits": 2,
         "pageviews": 2
+      },
+      {
+        "date": "2026-12-20",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -722,6 +722,10 @@
       {
         "date": "2026-12-18",
         "visits": 8
+      },
+      {
+        "date": "2026-12-19",
+        "visits": 0
       }
     ],
     "channels": [
@@ -959,7 +963,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-19T06:11:39+07:00",
+    "updated_at": "2026-12-19T07:20:43+07:00",
     "summary": {
       "total_views": 178,
       "total_sessions": 156,

@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-18T23:21:10+07:00",
+  "updated_at": "2026-12-19T07:20:49+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.06,
-    "Earth": 1.08,
+    "Readiness": 0.96,
+    "Earth": 0.98,
     "Personal Finance": 0.9,
     "Economy": 0.9,
     "Markets": 0.9,
-    "Business": 1.1,
-    "US & Canada": 1.09,
-    "Innovation": 1.06,
+    "Business": 0.98,
+    "US & Canada": 1.02,
+    "Innovation": 0.97,
     "World": 1.6,
     "Culture": 0.9,
     "Sport": 0.9
@@ -19,68 +19,68 @@
     {
       "category": "World",
       "weight": 1.6,
-      "page_count": 9,
-      "sessions": 55,
-      "engaged_sessions": 39,
-      "avg_duration_sec": 63.6,
-      "conversions": 6,
-      "norm_score": 22.83,
-      "score": 210.47
-    },
-    {
-      "category": "Business",
-      "weight": 1.1,
-      "page_count": 10,
-      "sessions": 18,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 11.7,
-      "conversions": 4,
-      "norm_score": 6.5,
-      "score": 65.83
+      "page_count": 6,
+      "sessions": 38,
+      "engaged_sessions": 25,
+      "avg_duration_sec": 54.1,
+      "conversions": 0,
+      "norm_score": 15.33,
+      "score": 98.52
     },
     {
       "category": "US & Canada",
-      "weight": 1.09,
-      "page_count": 27,
-      "sessions": 51,
-      "engaged_sessions": 23,
-      "avg_duration_sec": 33.2,
-      "conversions": 7,
-      "norm_score": 6.18,
-      "score": 166.82
+      "weight": 1.02,
+      "page_count": 19,
+      "sessions": 31,
+      "engaged_sessions": 12,
+      "avg_duration_sec": 26.2,
+      "conversions": 0,
+      "norm_score": 2.58,
+      "score": 49.02
+    },
+    {
+      "category": "Business",
+      "weight": 0.98,
+      "page_count": 8,
+      "sessions": 15,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 8.2,
+      "conversions": 0,
+      "norm_score": 1.74,
+      "score": 14.42
     },
     {
       "category": "Earth",
-      "weight": 1.08,
-      "page_count": 5,
-      "sessions": 10,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 14.2,
-      "conversions": 2,
-      "norm_score": 5.89,
-      "score": 32.19
-    },
-    {
-      "category": "Readiness",
-      "weight": 1.06,
-      "page_count": 7,
-      "sessions": 15,
-      "engaged_sessions": 8,
-      "avg_duration_sec": 17.9,
-      "conversions": 2,
-      "norm_score": 5.2,
-      "score": 38.37
+      "weight": 0.98,
+      "page_count": 4,
+      "sessions": 8,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 10.0,
+      "conversions": 0,
+      "norm_score": 1.71,
+      "score": 7.67
     },
     {
       "category": "Innovation",
-      "weight": 1.06,
-      "page_count": 16,
-      "sessions": 30,
-      "engaged_sessions": 12,
-      "avg_duration_sec": 12.9,
-      "conversions": 4,
-      "norm_score": 5.1,
-      "score": 81.56
+      "weight": 0.97,
+      "page_count": 12,
+      "sessions": 22,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 9.3,
+      "conversions": 0,
+      "norm_score": 1.59,
+      "score": 19.03
+    },
+    {
+      "category": "Readiness",
+      "weight": 0.96,
+      "page_count": 5,
+      "sessions": 9,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 12.7,
+      "conversions": 0,
+      "norm_score": 1.33,
+      "score": 7.24
     },
     {
       "category": "Personal Finance",
@@ -140,11 +140,11 @@
   ],
   "bluesky_priority": [
     "World",
-    "Business",
-    "US & Canada"
+    "US & Canada",
+    "Business"
   ],
   "channel_signals": {
-    "facebook": 158,
+    "facebook": 160,
     "bluesky": 4,
     "youtube": 41,
     "search": 49
@@ -153,74 +153,74 @@
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
       "category": "World",
-      "sessions": 40,
-      "engaged_sessions": 28,
-      "avg_duration_sec": 79.0,
-      "conversions": 4,
-      "score": 142.32
+      "sessions": 29,
+      "engaged_sessions": 19,
+      "avg_duration_sec": 64.4,
+      "conversions": 0,
+      "score": 69.07
     },
     {
-      "page_path": "/articles/don-mclean-american-pie-singer-dies-at-81-9cb098.html",
+      "page_path": "/readiness/2026-12-12-6537a41a",
       "category": "World",
-      "sessions": 2,
+      "sessions": 3,
       "engaged_sessions": 2,
-      "avg_duration_sec": 31.2,
-      "conversions": 2,
-      "score": 27.52
+      "avg_duration_sec": 11.8,
+      "conversions": 0,
+      "score": 10.2
     },
     {
-      "page_path": "/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html",
-      "category": "Innovation",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 31.0,
-      "conversions": 2,
-      "score": 27.52
-    },
-    {
-      "page_path": "/articles/special-agent-trump-at-f-b-i-a-president-eager-for-titles-gains-711f2d.html",
+      "page_path": "/articles/jensen-huang-nvidias-c-e-o-wont-be-among-the-billionaires-at-the-42dbf6.html",
       "category": "US & Canada",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 30.7,
-      "conversions": 2,
-      "score": 27.51
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 489.1,
+      "conversions": 0,
+      "score": 8.5
     },
     {
-      "page_path": "/articles/state-unemployment-benefits-systems-are-hit-in-cyberattack-122c02.html",
-      "category": "Business",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 30.7,
-      "conversions": 2,
-      "score": 27.51
-    },
-    {
-      "page_path": "/articles/two-emerging-timelines-in-the-nvidia-scandal-5d7c6f.html",
-      "category": "US & Canada",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 30.7,
-      "conversions": 2,
-      "score": 27.51
-    },
-    {
-      "page_path": "/articles/the-most-detailed-utility-data-ever-made-public-could-change-eve-20b203.html",
+      "page_path": "/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html",
       "category": "Earth",
       "sessions": 2,
       "engaged_sessions": 2,
-      "avg_duration_sec": 30.9,
-      "conversions": 2,
-      "score": 24.52
+      "avg_duration_sec": 31.1,
+      "conversions": 0,
+      "score": 7.52
     },
     {
-      "page_path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
-      "category": "Business",
+      "page_path": "/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html",
+      "category": "US & Canada",
       "sessions": 2,
       "engaged_sessions": 2,
-      "avg_duration_sec": 30.5,
-      "conversions": 2,
-      "score": 24.51
+      "avg_duration_sec": 30.2,
+      "conversions": 0,
+      "score": 7.5
+    },
+    {
+      "page_path": "/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html",
+      "category": "Innovation",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 29.6,
+      "conversions": 0,
+      "score": 7.49
+    },
+    {
+      "page_path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
+      "category": "World",
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 10.0,
+      "conversions": 0,
+      "score": 6.67
+    },
+    {
+      "page_path": "/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html",
+      "category": "Business",
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 9.7,
+      "conversions": 0,
+      "score": 5.16
     }
   ],
   "evergreen_rotation": [
