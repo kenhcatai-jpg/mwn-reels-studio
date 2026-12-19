@@ -394,5 +394,24 @@
     "fb_thumbnail_ok": true,
     "yt_skipped_cap": true,
     "yt_skipped_reason": "slot_not_selected_00:30"
+  },
+  {
+    "episode": "2026-12-19_FW_EP18_Jensen_Huang_Nvidia_Megaspeed",
+    "episode_folder_id": "1c9DkL0c3N1ZLjaSx95nPsPIDAv16zSh5",
+    "fb_published": false,
+    "yt_published": false,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": null,
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/letitia-james-probing-nvidia-over-jensen-huang-megaspeed-3146b5.html",
+    "sha256": "0047b2cdbfbb85b9021e77c8bfa58db05a59f09d889f0a8ce96154eea8349e1c",
+    "bytes": 16427420,
+    "published_at": null,
+    "fb_title": "Why New York Just Subpoenaed Nvidia Over Jensen Huang",
+    "fb_caption": "Jensen Huang resigned from Nvidia in November—then got reinstated 11 days later on the exact same day Washington blacklisted Megaspeed. Now New York Attorney General Letitia James wants every board record back to 2023.\n\nDid Nvidia's board make the right call bringing Jensen Huang back, or did they cross a line? Drop A (Right call) or B (Crossed a line) below.\n\n#Nvidia #JensenHuang #AI #WallStreet #TechNews",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-19_FW_EP18_Jensen_Huang_Nvidia_Megaspeed/thumbnail_ig.jpg",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-19_FW_EP18_Jensen_Huang_Nvidia_Megaspeed.mp4"
   }
 ]
