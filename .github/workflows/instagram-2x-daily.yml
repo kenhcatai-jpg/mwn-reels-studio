@@ -72,6 +72,7 @@ jobs:
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_IMMEDIATE: ${{ inputs.immediate }}
         run: |
+          git pull --rebase --autostash origin main || git rebase --abort 2>/dev/null || true
           if [ -n "$INPUT_TEST_COVER_URL" ]; then
             python3 scripts/post_instagram.py --test-cover-url "$INPUT_TEST_COVER_URL"
           else

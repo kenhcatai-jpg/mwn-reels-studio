@@ -28,6 +28,7 @@ REPO_SLUG = "kenhcatai-jpg/mwn-reels-studio"
 RELEASE_TAG = "reels-media"
 IG_SOURCE_QUEUE_PATH = Path("data/ig_source_queue.json")
 FOLDED_WORLD_EPISODES_PATH = Path("data/folded_world_episodes.json")
+IG_POSTED_PATH = Path("data/ig_posted.json")
 COMP_URL = "https://connect.composio.dev/mcp"
 UA = "Mozilla/5.0 (compatible; MWN-IG-Publisher/1.0; +https://mwnwire.live)"
 VN_TZ = timezone(timedelta(hours=7))
@@ -378,6 +379,119 @@ def build_caption(candidate: dict, caption_style: str = "question_hook") -> str:
     return caption[:2100]
 
 
+def load_ig_posted(ig_posted_path: Path = IG_POSTED_PATH) -> list[dict]:
+    if not ig_posted_path.exists():
+        return []
+    try:
+        loaded = json.loads(ig_posted_path.read_text(encoding="utf-8-sig"))
+        if isinstance(loaded, list):
+            return [x for x in loaded if isinstance(x, dict)]
+    except Exception as exc:
+        print(f"[IG WARN] Could not load {ig_posted_path}: {exc}")
+    return []
+
+
+def sync_git_main(repo_dir: Path | None = None) -> bool:
+    """Pull latest origin/main so pre-publish dedup sees commits made during jitter."""
+    cwd = str(repo_dir) if repo_dir else None
+    try:
+        res = subprocess.run(
+            ["git", "pull", "--rebase", "--autostash", "origin", "main"],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+        if res.returncode == 0:
+            print("[IG] Synced origin/main before publish check.")
+            return True
+        err_out = (res.stderr or res.stdout or "").strip()
+        print(f"[IG WARN] git pull --rebase --autostash origin main failed (rc={res.returncode}): {err_out[:240]}")
+        subprocess.run(["git", "rebase", "--abort"], cwd=cwd, capture_output=True, text=True, timeout=15)
+    except Exception as exc:
+        print(f"[IG WARN] git pull --rebase --autostash origin main error: {exc}")
+    return False
+
+
+def _record_slugs(rec: dict) -> set[str]:
+    slugs: set[str] = set()
+    ep = str(rec.get("episode") or "").strip()
+    if ep:
+        slugs.add(ep.lower())
+    for key in ("asset_name", "source_asset_name"):
+        val = str(rec.get(key) or "").strip()
+        if val:
+            slugs.add(Path(val).stem.lower())
+    for key in ("video_url", "source_video_url"):
+        val = str(rec.get(key) or "").strip()
+        if val:
+            fname = urllib.parse.unquote(Path(urllib.parse.urlsplit(val).path).name).strip()
+            if fname:
+                slugs.add(Path(fname).stem.lower())
+    return {s for s in slugs if s}
+
+
+def find_ig_duplicate(cand: dict, ig_posted: list[dict]) -> tuple[str, dict] | None:
+    """Return (match_reason, matching_record) if cand already exists in ig_posted."""
+    cand_fb_id = str(cand.get("fb_post_id") or "").strip()
+    cand_asset = str(cand.get("asset_name") or "").strip().lower()
+    cand_slugs = _record_slugs(cand)
+    cand_video_url = str(cand.get("video_url") or "").strip()
+    cand_story_url = strip_utm_params(str(cand.get("story_url") or "").strip())
+
+    for rec in ig_posted:
+        if not isinstance(rec, dict):
+            continue
+        rec_fb_id = str(rec.get("fb_post_id") or "").strip()
+        if cand_fb_id and rec_fb_id and cand_fb_id == rec_fb_id:
+            return ("fb_post_id", rec)
+
+        rec_assets = {
+            str(rec.get(k) or "").strip().lower()
+            for k in ("asset_name", "source_asset_name")
+            if str(rec.get(k) or "").strip()
+        }
+        if cand_asset and cand_asset in rec_assets:
+            return ("asset_name", rec)
+
+        if cand_slugs and (cand_slugs & _record_slugs(rec)):
+            return ("episode_slug", rec)
+
+        rec_video_urls = {
+            str(rec.get(k) or "").strip()
+            for k in ("video_url", "source_video_url")
+            if str(rec.get(k) or "").strip()
+        }
+        if cand_video_url and cand_video_url in rec_video_urls:
+            return ("video_url", rec)
+
+        rec_story = strip_utm_params(str(rec.get("story_url") or "").strip())
+        if cand_story_url and rec_story and cand_story_url == rec_story:
+            return ("story_url", rec)
+
+    return None
+
+
+def pre_container_dedup_guard(
+    cand: dict,
+    ig_posted_path: Path = IG_POSTED_PATH,
+    sync_git: bool = True,
+) -> tuple[bool, list[dict], str]:
+    """Sync origin/main, reload ig_posted.json, and block duplicate or over-quota publish."""
+    if sync_git:
+        sync_git_main()
+    fresh_posted = load_ig_posted(ig_posted_path)
+    today_count = count_today_vn(fresh_posted, datetime.now(timezone.utc))
+    if today_count >= IG_MAX_PER_DAY:
+        return False, fresh_posted, f"daily_quota_reached ({today_count}/{IG_MAX_PER_DAY})"
+    dup = find_ig_duplicate(cand, fresh_posted)
+    if dup is not None:
+        reason, rec = dup
+        existing_id = rec.get("ig_media_id") or rec.get("creation_id") or "unknown"
+        return False, fresh_posted, f"duplicate_{reason} (existing ig_media_id={existing_id})"
+    return True, fresh_posted, ""
+
+
 def count_today_vn(ig_posted: list[dict], now_utc: datetime) -> int:
     today_vn = now_utc.astimezone(VN_TZ).strftime("%Y-%m-%d")
     cnt = 0
@@ -400,6 +514,7 @@ def select_candidates(
 ) -> list[dict]:
     posted_video_urls = set()
     posted_assets = set()
+    posted_slugs = set()
     for p in ig_posted:
         if p.get("video_url"):
             posted_video_urls.add(p["video_url"])
@@ -409,6 +524,7 @@ def select_candidates(
             posted_assets.add(p["asset_name"])
         if p.get("source_asset_name"):
             posted_assets.add(p["source_asset_name"])
+        posted_slugs.update(_record_slugs(p))
 
     posted_fb_ids = {str(p.get("fb_post_id")) for p in ig_posted if p.get("fb_post_id")}
     posted_story_urls = set()
@@ -479,7 +595,10 @@ def select_candidates(
         story_url = strip_utm_params(str(ep.get("article_url") or ""))
         fb_post_id = str(ep.get("fb_post_id") or "").strip()
 
+        ep_slug = (ep_name or Path(asset_name).stem).strip().lower()
         if asset_name in posted_assets or video_url in posted_video_urls:
+            continue
+        if ep_slug and ep_slug in posted_slugs:
             continue
         if fb_post_id and fb_post_id in posted_fb_ids:
             continue
@@ -886,8 +1005,8 @@ def main():
     if not comp_key and not args.dry_run:
         raise RuntimeError("COMPOSIO_API_KEY is missing")
 
-    ig_posted_path = Path("data/ig_posted.json")
-    ig_posted = json.loads(ig_posted_path.read_text(encoding="utf-8-sig")) if ig_posted_path.exists() else []
+    ig_posted_path = IG_POSTED_PATH
+    ig_posted = load_ig_posted(ig_posted_path)
     posted_reels: list[dict] = []
 
     ig_source_queue: list[dict] = []
@@ -1056,8 +1175,30 @@ def main():
         print(f"[IG] Natural jitter sleep {wait_s}s (~{wait_s/60:.1f}m) before publishing...")
         time.sleep(wait_s)
 
-    published_any = False
+    sync_git_main()
+    ig_posted = load_ig_posted(ig_posted_path)
+    post_sleep_today = count_today_vn(ig_posted, datetime.now(timezone.utc))
+    if post_sleep_today >= IG_MAX_PER_DAY:
+        print(f"[IG SKIP] Daily quota reached after pre-publish sync ({post_sleep_today}/{IG_MAX_PER_DAY}). Exiting cleanly.")
+        return
+
+    eligible_after_sync: list[dict] = []
     for cand in selected:
+        dup = find_ig_duplicate(cand, ig_posted)
+        if dup is not None:
+            reason, rec = dup
+            print(
+                f"[IG SKIP] Pre-publish sync detected duplicate {cand.get('asset_name') or cand.get('episode')} "
+                f"(matched {reason}, existing ig_media_id={rec.get('ig_media_id') or 'unknown'}). Skipping."
+            )
+            continue
+        eligible_after_sync.append(cand)
+    if not eligible_after_sync:
+        print("[IG SKIP] All selected candidates already present in synced data/ig_posted.json. Exiting cleanly.")
+        return
+
+    published_any = False
+    for cand in eligible_after_sync:
         cap_style = pick_ig_caption_style(learning_ctx)
         caption = build_caption(cand, caption_style=cap_style)
         print(f"[IG] Publishing P{cand.get('priority')} {cand['asset_name']} ({cand['channel'].upper()}, style={cap_style}) -> @{username}")
@@ -1074,6 +1215,16 @@ def main():
                 print(f"[IG] Uploaded temp asset: {clean_video_url}")
                 try:
                     cover_url, thumb_used = resolve_candidate_cover(cand)
+                    allowed, fresh_ig_posted, skip_reason = pre_container_dedup_guard(
+                        cand, ig_posted_path=ig_posted_path, sync_git=True
+                    )
+                    ig_posted = fresh_ig_posted
+                    if not allowed:
+                        print(
+                            f"[IG SKIP] Pre-container dedup guard blocked {cand['asset_name']} "
+                            f"({skip_reason}); exiting cleanly without creating container."
+                        )
+                        continue
                     creation_id, media_id = publish_reel(
                         comp_key,
                         account_id,
@@ -1096,6 +1247,7 @@ def main():
                 "username": username,
                 "channel": cand["channel"],
                 "source_priority": cand.get("priority", 2),
+                "episode": cand.get("episode") or "",
                 "fb_post_id": cand["fb_post_id"],
                 "asset_name": cand["asset_name"],
                 "clean_asset_name": cleaned["clean_name"],
