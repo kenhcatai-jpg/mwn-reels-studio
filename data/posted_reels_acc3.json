@@ -1565,5 +1565,20 @@
     "has_link": true,
     "posted_at": "2026-12-19T13:31:46.820947+00:00",
     "source": "geogrid_drive_queue"
+  },
+  {
+    "channel": "sigd",
+    "page_id": "1590059920848200",
+    "post_id": "1857451725461674",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD006_fed_bank_capital_rules.mp4",
+    "story_url": "https://mwnwire.live/articles/fed-vote-on-bank-rules-shows-trumps-influence-cb36af.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "article_url": "https://mwnwire.live/articles/fed-vote-on-bank-rules-shows-trumps-influence-cb36af.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd006_fed_bank_capital_rules",
+    "title": "Fed Softens Bank Capital Rules After Divided Vote",
+    "first_comment_text": "Full breakdown on the divided Federal Reserve vote and what softer bank capital rules mean for loans, deposits, and public backstops: https://mwnwire.live/articles/fed-vote-on-bank-rules-shows-trumps-influence-cb36af.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd006_fed_bank_capital_rules",
+    "comment_id": "1857451725461674_1890680948810905",
+    "has_link": true,
+    "posted_at": "2026-12-19T14:32:14.606900+00:00",
+    "source": "signal_desk_drive_queue"
   }
 ]
