@@ -19,5 +19,26 @@
     "fb_comment_id": "2255851469145284_1692339512670492",
     "published_at": "2026-12-18T13:50:22.903358+00:00",
     "fb_published_at": "2026-12-18T13:50:22.903358+00:00"
+  },
+  {
+    "episode": "GG003_us_minimum_wage_map",
+    "folder_name": "GG003_us_minimum_wage_map",
+    "channel": "geogrid",
+    "account_group": "acc3",
+    "page_id": "1579920025201191",
+    "engine_standard": "v3_diegetic_3d_map_shorts",
+    "source": "geogrid_drive_queue",
+    "title": "America Split in Two: 20 States Frozen at $7.25 vs the $25 Wage Push",
+    "article_url": "https://mwnwire.live/articles/after-17-years-at-7-25-the-federal-minimum-wage-faces-a-25-push-4d25ad.html?utm_source=fb_geogrid&utm_medium=comment1&utm_campaign=gg003_us_minimum_wage_map",
+    "sha256": "2092a98ac0ab53c12055daf891ebd5a7df317ed15151ce2ad0f76525a5225735",
+    "bytes": 61792750,
+    "fb_published": true,
+    "fb_post_id": "1153272837586536",
+    "fb_reel_url": "https://www.facebook.com/reel/1153272837586536",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GeoGrid_EP03_US_Minimum_Wage_Map.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "1153272837586536_2217276028878473",
+    "published_at": "2026-12-19T13:31:46.820947+00:00",
+    "fb_published_at": "2026-12-19T13:31:46.820947+00:00"
   }
 ]
