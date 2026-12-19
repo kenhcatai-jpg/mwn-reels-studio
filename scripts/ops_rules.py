@@ -11,8 +11,8 @@ DEFAULT_OPS_RULES: dict = {
     "schema_version": "1.0.0",
     "updated_at": "2026-12-12",
     "brand_hygiene": {
-        "flagship_channel": "mwnd",
-        "flagship_channels": ["mwnd"],
+        "flagship_channel": "",
+        "flagship_channels": [],
         "satellite_forbidden_terms": [
             "MWN",
             "Meridian World News",
@@ -23,7 +23,7 @@ DEFAULT_OPS_RULES: dict = {
         ],
         "allow_urls_in_reel_caption": False,
         "allow_elesurvivor_only_on_readiness": True,
-        "readiness_allowed_channels": ["mwnd"],
+        "readiness_allowed_channels": [],
     },
     "seo_rules": {
         "internal_links_per_article": 2,

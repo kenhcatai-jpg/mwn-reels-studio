@@ -459,9 +459,6 @@ def pick_copy_variant(
     episode_slug: str = "",
 ) -> tuple[str, str]:
     last_id = str(last_variant_by_channel.get(channel) or "")
-    if channel == "mwnd" and not last_id.startswith("tg_") and random.random() < TELEGRAM_ROTATION_PROB:
-        vid, tpl = random.choice(TELEGRAM_COPY_VARIANTS)
-        return vid, tpl.format(url=TELEGRAM_CHANNEL_URL)
     pool = EMERGENCY_COPY_VARIANTS if is_emg else GENERAL_TOP_COPY_VARIANTS
     candidates = [v for v in pool if v[0] != last_id] or pool
     vid, tpl = random.choice(candidates)

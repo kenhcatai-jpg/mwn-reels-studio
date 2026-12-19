@@ -39,8 +39,8 @@ except Exception as _ops_exc:
 
 OPS_RULES = load_ops_rules()
 REPLY_VOICE_DIRECTIVE = str((OPS_RULES.get("gemini_prompt_directives") or {}).get("reply_voice") or "").strip()
-FLAGSHIP_CHANNEL = str((OPS_RULES.get("brand_hygiene") or {}).get("flagship_channel") or "mwnd").lower()
-FLAGSHIP_CHANNELS = {FLAGSHIP_CHANNEL, "mwnd"} | {
+FLAGSHIP_CHANNEL = str((OPS_RULES.get("brand_hygiene") or {}).get("flagship_channel") or "").strip().lower()
+FLAGSHIP_CHANNELS = ({FLAGSHIP_CHANNEL} if FLAGSHIP_CHANNEL else set()) | {
     str(c).strip().lower()
     for c in ((OPS_RULES.get("brand_hygiene") or {}).get("flagship_channels") or [])
     if str(c).strip()
@@ -73,7 +73,7 @@ def _apply_gemini_gen_cfg(gen_cfg: dict, model: str) -> dict:
 OWN_PAGE_IDS = (
     {str(v.get("page_id", "")) for v in json.loads(Path("channels.json").read_text(encoding="utf-8")).values() if v.get("page_id")}
     if Path("channels.json").exists()
-    else {"1655842717605731", "1509029975620907", "1590059920848200"}
+    else {"1509029975620907", "1590059920848200", "1579920025201191"}
 )
 MAX_REPLIES_PER_RUN = 6
 

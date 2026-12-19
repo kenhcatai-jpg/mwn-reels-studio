@@ -5,7 +5,7 @@ GeoGrid (geogrid / Composio Cluster 3 / acc3) Drive Queue Publishing Pipeline.
 Features:
 - Fail-closed Cluster 3 auth (`COMPOSIO_API_KEY_ACC3` -> connection `facebook_hummer-okee`,
   verified Fanpage `GeoGrid`, `page_id=1579920025201191`).
-- 72-hour cross-channel article & topic deduplication against MWN Dispatch (`mwnd`),
+- 72-hour cross-channel article & topic deduplication against YouTube (`@mwnwire`),
   Folded World (`fw`), Signal Desk (`sigd`), and GeoGrid's own history.
 - 100% Drive Queue (`GeoGrid_Queue` when `_READY.txt` episode is staged);
   reassembles chunked MP4 parts per `manifest.json` with strict per-part and full-file
@@ -100,7 +100,7 @@ def build_geogrid_dedup_index(
 ) -> dict[str, Any]:
     """
     Build dedup index across GeoGrid's own history (all-time episode/URL/title)
-    and 72-hour cross-channel window against `mwnd`, `fw`, and `sigd`.
+    and 72-hour cross-channel window against YouTube (`@mwnwire`), `fw`, and `sigd`.
     """
     now_utc = now_utc or datetime.now(timezone.utc)
     cutoff = now_utc - timedelta(hours=cross_cluster_hours)
@@ -218,7 +218,7 @@ def is_geogrid_topic_blocked(
     dedup_index: dict[str, Any] | None = None,
     episode: str = "",
 ) -> tuple[bool, str]:
-    """Return (True, reason) if episode/topic duplicates GeoGrid or 72h mwnd/fw/sigd."""
+    """Return (True, reason) if episode/topic duplicates GeoGrid or 72h YouTube (@mwnwire)/fw/sigd."""
     idx = dedup_index or {}
     if episode and episode.strip().lower() in idx.get("own_episodes", set()):
         return True, f"already_published_episode:{episode}"

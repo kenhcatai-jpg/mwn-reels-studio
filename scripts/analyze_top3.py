@@ -89,9 +89,9 @@ def _clean_string_list(items: list, max_items: int, max_len: int, is_satellite: 
 
 def _get_flagship_channels(ops_rules: dict | None) -> set[str]:
     hygiene = (ops_rules or {}).get("brand_hygiene") or {}
-    flagship = str(hygiene.get("flagship_channel") or "mwnd").strip().lower()
+    flagship = str(hygiene.get("flagship_channel") or "").strip().lower()
     extra = {str(c).strip().lower() for c in (hygiene.get("flagship_channels") or []) if str(c).strip()}
-    return {flagship, "mwnd", "instagram"} | extra
+    return (({flagship} if flagship else set()) | {"instagram"}) | extra
 
 
 def sanitize_evolution_entry(ck: str, entry: dict, ops_rules: dict) -> dict:
@@ -255,7 +255,7 @@ def build_evolution_memory(
         ops_rules = load_ops_rules()
 
     hygiene = ops_rules.get("brand_hygiene") or {}
-    flagship = str(hygiene.get("flagship_channel") or "mwnd").strip().lower()
+    flagship = str(hygiene.get("flagship_channel") or "").strip().lower()
     forbidden_terms = [str(t).strip() for t in (hygiene.get("satellite_forbidden_terms") or []) if str(t).strip()]
     paused_groups = get_paused_account_groups(ops_rules)
 

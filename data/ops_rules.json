@@ -26,9 +26,10 @@
       "composio_key_env": "COMPOSIO_API_KEY_ACC2",
       "dedup_group": "cluster2",
       "posted_log_path": "data/posted_reels_acc2.json",
-      "channels": ["mwnd", "fw"],
+      "channels": ["fw"],
+      "retired_channels": ["mwnd"],
       "retired_satellites": ["am", "sr", "ed"],
-      "focus_note": "Focused exclusively on MWN Dispatch (mwnd) and Folded World (fw) flagships; stock-template satellites am/sr/ed retired 2026-12-17."
+      "focus_note": "MWN Dispatch (mwnd, 1655842717605731) was permanently retired 2026-12-20 (FB Page suspended); acc2 now focuses exclusively on Folded World (fw). Stock-template satellites am/sr/ed retired 2026-12-17."
     },
     "acc3": {
       "status": "active",
@@ -49,7 +50,7 @@
       "geogrid_slots_vn": ["20:30", "07:30"],
       "geogrid_slots_us_est": ["08:30", "19:30"],
       "geogrid_gemini_build_slots_vn": ["17:30", "04:30"],
-      "focus_note": "Active Cluster 3 flagships Signal Desk (sigd, page_id=1590059920848200, 3x/day 21:00/01:45/09:15 VN + 0-45m jitter via SignalDesk_Queue) and GeoGrid (geogrid, page_id=1579920025201191, 2x/day 20:30/07:30 VN via GeoGrid_Queue, 72h cross-channel dedup vs mwnd/fw/sigd); legacy stock-template satellites ss/hg/pc/cc remain retired."
+      "focus_note": "Active Cluster 3 flagships Signal Desk (sigd, page_id=1590059920848200, 3x/day 21:00/01:45/09:15 VN + 0-45m jitter via SignalDesk_Queue) and GeoGrid (geogrid, page_id=1579920025201191, 2x/day 20:30/07:30 VN via GeoGrid_Queue, 72h cross-channel dedup vs yt(@mwnwire)/fw/sigd); legacy stock-template satellites ss/hg/pc/cc remain retired."
     },
     "instagram": {
       "status": "active",
@@ -61,12 +62,12 @@
     }
   },
   "brand_hygiene": {
-    "flagship_channel": "mwnd",
-    "flagship_channels": ["mwnd"],
+    "flagship_channel": "",
+    "flagship_channels": [],
     "satellite_forbidden_terms": ["MWN", "Meridian World News", "mwnwire", "BREAKING", "NEWS FLASH", "LIVE ALERT"],
     "allow_urls_in_reel_caption": false,
     "allow_elesurvivor_only_on_readiness": true,
-    "readiness_allowed_channels": ["mwnd"]
+    "readiness_allowed_channels": []
   },
   "seo_rules": {
     "internal_links_per_article": 2,

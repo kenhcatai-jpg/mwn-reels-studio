@@ -69,28 +69,6 @@
         "Artificial intelligence interpretability mystery",
         "Northeast corridor political train encounter"
       ]
-    },
-    "mwnd": {
-      "status": "active",
-      "updated_at": "2026-12-19T03:31:23.038430+00:00",
-      "sample_size": 17,
-      "avg_top3_score": 181.3,
-      "avg_bottom3_score": 4.7,
-      "winning_hooks": [
-        "[Targeted economic sector] + [surprising policy reversal demand motif]",
-        "[Massive financial value asset loss] + [high-profile geographic recovery angle]",
-        "[Critical emergency response shortage] + [escalating resource strain hook]"
-      ],
-      "losing_patterns": [
-        "Unlabeled scheduling slots missing descriptive content",
-        "Outdated weather safety checklists after seasonal relevance",
-        "Placeholder file naming conventions causing total zero engagement"
-      ],
-      "winning_topics": [
-        "Agricultural subsidy protests and federal bailout reform",
-        "California semiconductor hardware heist recovery",
-        "Wildfire emergency response crew resource shortages"
-      ]
     }
   }
 }

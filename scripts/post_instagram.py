@@ -2,7 +2,7 @@
 """
 Automated Instagram Reels Publisher (@mwnwire) via Composio MCP for MWN.
 Publishes synced 9:16 Reels from data/folded_world_episodes.json and data/ig_source_queue.json
-(MWN Dispatch YouTube/Drive queue), applies natural random jitter, deduplicates via
+(MWN YouTube/Drive queue), applies natural random jitter, deduplicates via
 data/ig_posted.json, and handles IG API rate limits safely.
 """
 import argparse

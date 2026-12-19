@@ -395,7 +395,6 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         ("web_health", "Web & SEO (2h)", "web_health.json", "dict", ("updated_at",), 4.0, 8.0, True),
         ("ga4_metrics", "GA4 Quality", "ga4_metrics.json", "dict", ("updated_at", "last_checked_at"), 12.0, 24.0, True),
         ("fb_metrics", fb_metrics_label, "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
-        ("mwn_dispatch", "MWN Dispatch (FB)", "posted_reels_acc2.json", "list", ("posted_at",), 26.0, 48.0, True),
         ("folded_world", "Folded World (FB+YT)", "folded_world_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
         ("signal_desk", "Signal Desk (FB Acc3)", "signal_desk_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
         ("geogrid", "GeoGrid (FB Acc3)", "geogrid_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
@@ -418,7 +417,6 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
 
     pipelines = []
     social_counts = {
-        "mwnd_24h": 0, "mwnd_7d": 0,
         "folded_world_24h": 0, "folded_world_7d": 0,
         "signal_desk_24h": 0, "signal_desk_7d": 0,
         "geogrid_24h": 0, "geogrid_7d": 0,
@@ -461,11 +459,6 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                     detail = str(raw_obj.get("status") or "ok")
             else:
                 items = raw_obj if isinstance(raw_obj, list) else (raw_obj.get("posted") or [] if isinstance(raw_obj, dict) else [])
-                if key == "mwn_dispatch":
-                    items = [
-                        it for it in items
-                        if isinstance(it, dict) and str(it.get("channel") or "").strip().lower() == "mwnd"
-                    ]
                 c24 = 0
                 c7 = 0
                 for it in items:
@@ -483,11 +476,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
                             c24 += 1
                         if dt >= cutoff_7d:
                             c7 += 1
-                if key == "mwn_dispatch":
-                    social_counts["mwnd_24h"] = c24
-                    social_counts["mwnd_7d"] = c7
-                    detail = f"{c24} reel/24h · {c7} reel/7d"
-                elif key == "folded_world":
+                if key == "folded_world":
                     social_counts["folded_world_24h"] = c24
                     social_counts["folded_world_7d"] = c7
                     detail = f"{c24} tập/24h · {c7} tập/7d"
@@ -541,7 +530,7 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
         if key == "instagram" and "instagram" in paused_groups and age_h > ok_h:
             st = "paused"
-        elif key in ("mwn_dispatch", "folded_world") and "acc2" in paused_groups and age_h > ok_h:
+        elif key == "folded_world" and "acc2" in paused_groups and age_h > ok_h:
             st = "paused"
         elif key == "signal_desk" and "acc3" in paused_groups and age_h > ok_h:
             st = "paused"
@@ -640,7 +629,6 @@ def build_daily_schedule_summary(
 
     sigd_cfg = channels_data.get("sigd") if isinstance(channels_data.get("sigd"), dict) else {}
     geogrid_cfg = channels_data.get("geogrid") if isinstance(channels_data.get("geogrid"), dict) else {}
-    mwnd_cfg = channels_data.get("mwnd") if isinstance(channels_data.get("mwnd"), dict) else {}
     fw_cfg = channels_data.get("fw") if isinstance(channels_data.get("fw"), dict) else {}
 
     acc2_meta = clusters.get("acc2") if isinstance(clusters.get("acc2"), dict) else {}
@@ -652,25 +640,24 @@ def build_daily_schedule_summary(
 
     specs = [
         {
-            "key": "mwn_dispatch",
-            "channel": "mwnd",
-            "name": mwnd_cfg.get("name") or "MWN Dispatch",
-            "platform": "FB Reels + YT Shorts",
-            "cluster": "acc2",
-            "composio_key_env": "COMPOSIO_API_KEY_ACC2",
-            "connection_id": str(acc2_meta.get("connection_id") or "acc2_oauth"),
-            "page_id": str(mwnd_cfg.get("page_id") or "1655842717605731"),
-            "engine_standard": "MWN_YouTube_Queue (9:16)",
+            "key": "youtube_mwnwire",
+            "pipe_key": "youtube",
+            "channel": "youtube",
+            "name": "YouTube (@mwnwire)",
+            "platform": "YT Longform + Shorts",
+            "cluster": "youtube",
+            "composio_key_env": "YOUTUBE_REFRESH_TOKEN",
+            "connection_id": "youtube_oauth",
+            "page_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
+            "engine_standard": "MWN_YouTube_Queue",
             "cron_job_id": "9037938",
             "workflow": "youtube_queue_publisher.yml",
             "slots_vn": ["03:00", "08:00", "22:00"],
             "jitter_window": "0-30m",
             "schedule_label_vn": "03:00, 08:00, 22:00 VN (3x/ngày · jitter 0–30m)",
             "schedule_label_us": "15:00, 20:00, 10:00 ET",
-            "posts_24h": social_counts.get("mwnd_24h", 0),
-            "posts_7d": social_counts.get("mwnd_7d", 0),
-            "cluster_status": "paused" if "acc2" in paused_groups else str(acc2_meta.get("status") or "active"),
-            "token_health": "ok" if "acc2" not in paused_groups else "paused",
+            "cluster_status": "active",
+            "token_health": "ok",
         },
         {
             "key": "folded_world",
@@ -763,7 +750,7 @@ def build_daily_schedule_summary(
             "composio_key_env": "COMPOSIO_API_KEY",
             "connection_id": "ig_independent_oauth",
             "page_id": str(ig_meta.get("username") or "mwnwire"),
-            "engine_standard": "Synced FW/MWND Reels",
+            "engine_standard": "Synced FW/YT Reels",
             "cron_job_id": "9045388",
             "workflow": "instagram-2x-daily.yml",
             "slots_vn": ["01:30", "07:30", "21:30"],
@@ -798,7 +785,7 @@ def build_daily_schedule_summary(
 
     rows: list[dict] = []
     for sp in specs:
-        pipe = by_pipe.get(sp["key"], {})
+        pipe = by_pipe.get(sp["key"]) or by_pipe.get(sp.get("pipe_key") or "", {})
         next_vn, next_utc = _next_slot_vn(now_utc, sp["slots_vn"])
         rows.append({
             **sp,

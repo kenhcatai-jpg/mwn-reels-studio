@@ -3,25 +3,6 @@
   "metric_mode": "daily_delta",
   "pages": [
     {
-      "channel": "mwnd",
-      "account_group": "acc2",
-      "name": "MWN Dispatch",
-      "page_id": "1655842717605731",
-      "url": "https://www.facebook.com/MWNDispatch/",
-      "reach": 548,
-      "views": 636,
-      "engagement": 0,
-      "daily_reach": 548,
-      "daily_views": 636,
-      "daily_engagement": 0,
-      "lifetime_reach": 1927,
-      "lifetime_views": 2207,
-      "lifetime_engagement": 0,
-      "followers": 0,
-      "posts_recent": 34,
-      "posts_tracked": 30
-    },
-    {
       "channel": "fw",
       "account_group": "acc2",
       "name": "Folded World",

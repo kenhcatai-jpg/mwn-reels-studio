@@ -1,21 +1,4 @@
 {
-  "mwnd": {
-    "enabled": true,
-    "account_group": "acc2",
-    "composio_key_env": "COMPOSIO_API_KEY_ACC2",
-    "dedup_group": "cluster2",
-    "pipeline_mode": "youtube_shorts_queue",
-    "name": "MWN Dispatch",
-    "badge": "MWN DISPATCH",
-    "default_kicker": "MWN DISPATCH",
-    "page_id": "1655842717605731",
-    "page_id_verified": true,
-    "url": "https://www.facebook.com/MWNDispatch/",
-    "utm_source": "fb_mwnd",
-    "utm_medium": "reels_comment",
-    "utm_campaign": "mwn_dispatch",
-    "cta_line": "Follow MWN Dispatch for daily U.S. & world visual briefings"
-  },
   "fw": {
     "enabled": true,
     "account_group": "acc2",

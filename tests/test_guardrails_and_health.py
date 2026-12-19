@@ -65,7 +65,7 @@ def helper(items: list[str]) -> list[str]:
         self._write_json(data_dir / "bsky_posted.json", [{"posted_at": iso_now}])
         self._write_json(data_dir / "tg_posted.json", [{"posted_at": iso_now}])
         self._write_json(data_dir / "followup_c2_log.json", {"posted": [{"posted_c2_at": iso_now}]})
-        self._write_json(data_dir / "posted_reels_acc2.json", [{"channel": "mwnd", "posted_at": iso_now}])
+        self._write_json(data_dir / "posted_reels_acc2.json", [{"channel": "fw", "posted_at": iso_now}])
         self._write_json(data_dir / "folded_world_episodes.json", [{"published_at": iso_now}])
         self._write_json(data_dir / "signal_desk_episodes.json", [{"published_at": iso_now}])
         self._write_json(data_dir / "geogrid_episodes.json", [{"published_at": iso_now}])
@@ -82,7 +82,7 @@ def helper(items: list[str]) -> list[str]:
                 {
                     "clusters": {
                         "acc1": {"status": "paused"},
-                        "acc2": {"status": "active", "channels": ["mwnd", "fw"]},
+                        "acc2": {"status": "active", "channels": ["fw"]},
                         "acc3": {"status": "retired", "channels": []},
                         "instagram": {"status": "active", "independent_from_acc1_meta": True},
                     }
@@ -95,7 +95,7 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(by_key["instagram"]["status"], "warn")
         self.assertNotEqual(by_key["instagram"]["status"], "paused")
 
-    def test_ops_summary_flags_stale_mwn_dispatch_and_folded_world(self):
+    def test_ops_summary_flags_stale_folded_world(self):
         now_utc = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
         stale_50h = (now_utc - timedelta(hours=50)).isoformat()
         with tempfile.TemporaryDirectory() as tmp:
@@ -106,24 +106,24 @@ def helper(items: list[str]) -> list[str]:
                 {
                     "clusters": {
                         "acc1": {"status": "paused"},
-                        "acc2": {"status": "active", "channels": ["mwnd", "fw"]},
+                        "acc2": {"status": "active", "channels": ["fw"]},
                         "acc3": {"status": "retired", "channels": []},
                         "instagram": {"status": "active"},
                     }
                 },
             )
-            self._write_json(data_dir / "posted_reels_acc2.json", [{"channel": "mwnd", "posted_at": stale_50h}])
+            self._write_json(data_dir / "posted_reels_acc2.json", [{"channel": "fw", "posted_at": stale_50h}])
             self._write_json(data_dir / "folded_world_episodes.json", [{"published_at": stale_50h}])
             with patch.object(uwh, "fetch_telegram_member_count", return_value=None):
                 summary = uwh.build_ops_summary(data_dir, now_utc=now_utc)
         by_key = {p["key"]: p for p in summary["pipelines"]}
         self.assertNotIn("fb_reels_acc2", by_key)
         self.assertNotIn("fb_reels_acc3", by_key)
-        self.assertEqual(by_key["mwn_dispatch"]["status"], "stale")
+        self.assertNotIn("mwn_dispatch", by_key)
         self.assertEqual(by_key["folded_world"]["status"], "stale")
         self.assertEqual(summary["overall_status"], "stale")
 
-    def test_ops_summary_healthy_flagships_mwnd_and_folded_world(self):
+    def test_ops_summary_healthy_folded_world(self):
         now_utc = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
         recent_2h = (now_utc - timedelta(hours=2)).isoformat()
         with tempfile.TemporaryDirectory() as tmp:
@@ -134,7 +134,7 @@ def helper(items: list[str]) -> list[str]:
                 {
                     "clusters": {
                         "acc1": {"status": "paused"},
-                        "acc2": {"status": "active", "channels": ["mwnd", "fw"]},
+                        "acc2": {"status": "active", "channels": ["fw"]},
                         "acc3": {"status": "retired", "channels": []},
                         "instagram": {"status": "active"},
                     }
@@ -143,7 +143,7 @@ def helper(items: list[str]) -> list[str]:
             self._write_json(
                 data_dir / "posted_reels_acc2.json",
                 [
-                    {"channel": "mwnd", "posted_at": recent_2h},
+                    {"channel": "fw", "posted_at": recent_2h},
                     {"channel": "am", "posted_at": recent_2h},
                 ],
             )
@@ -151,9 +151,8 @@ def helper(items: list[str]) -> list[str]:
             with patch.object(uwh, "fetch_telegram_member_count", return_value=12):
                 summary = uwh.build_ops_summary(data_dir, now_utc=now_utc)
         by_key = {p["key"]: p for p in summary["pipelines"]}
-        self.assertEqual(by_key["mwn_dispatch"]["status"], "ok")
+        self.assertNotIn("mwn_dispatch", by_key)
         self.assertEqual(by_key["folded_world"]["status"], "ok")
-        self.assertEqual(summary["social_counts"]["mwnd_24h"], 1)
         self.assertEqual(summary["social_counts"]["folded_world_24h"], 1)
         self.assertEqual(summary["overall_status"], "ok")
 
@@ -172,12 +171,14 @@ def helper(items: list[str]) -> list[str]:
         ops_rules = json.loads((repo_root / "data" / "ops_rules.json").read_text(encoding="utf-8"))
         metrics_hist = json.loads((repo_root / "data" / "metrics_history.json").read_text(encoding="utf-8"))
         ops_summary = json.loads((repo_root / "data" / "ops_summary.json").read_text(encoding="utf-8"))
+        daily_sched = json.loads((repo_root / "data" / "daily_schedule.json").read_text(encoding="utf-8"))
 
         retired = {
             "mwn": "1531460410046280",
             "atw": "1489084377623417",
             "msp": "1460361837166267",
             "sd": "1494306517102766",
+            "mwnd": "1655842717605731",
             "am": "1523656500824745",
             "sr": "1515558098297111",
             "ed": "1514664931722380",
@@ -193,22 +194,26 @@ def helper(items: list[str]) -> list[str]:
 
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc1", {}).get("status"), "retired")
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc1", {}).get("channels"), [])
-        self.assertEqual((ops_rules.get("clusters") or {}).get("acc2", {}).get("channels"), ["mwnd", "fw"])
+        self.assertEqual((ops_rules.get("clusters") or {}).get("acc2", {}).get("channels"), ["fw"])
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("channels"), ["sigd", "geogrid"])
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("status"), "active")
 
         for page in metrics_hist.get("pages", []):
-            self.assertIn(page.get("channel"), {"mwnd", "fw", "sigd", "geogrid"})
+            self.assertIn(page.get("channel"), {"fw", "sigd", "geogrid"})
             self.assertNotIn(page.get("channel"), retired)
             self.assertNotIn(str(page.get("page_id")), set(retired.values()))
 
         pipe_keys = {p.get("key") for p in ops_summary.get("pipelines", [])}
         self.assertNotIn("fb_reels_acc2", pipe_keys)
         self.assertNotIn("fb_reels_acc3", pipe_keys)
-        self.assertIn("mwn_dispatch", pipe_keys)
+        self.assertNotIn("mwn_dispatch", pipe_keys)
         self.assertIn("folded_world", pipe_keys)
         self.assertIn("signal_desk", pipe_keys)
         self.assertIn("geogrid", pipe_keys)
+
+        sched_rows = daily_sched.get("schedules", [])
+        self.assertFalse(any(r.get("channel") == "mwnd" or r.get("key") == "mwn_dispatch" or r.get("page_id") == "1655842717605731" for r in sched_rows))
+        self.assertTrue(any(r.get("key") == "youtube_mwnwire" and r.get("cron_job_id") == "9037938" for r in sched_rows))
 
         now_utc = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
         posted_dt = (now_utc - timedelta(hours=7)).isoformat()
@@ -426,10 +431,10 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(res["sha256"], expected_sha)
         self.assertEqual(res["bytes"], len(sample_bytes))
 
-    def test_goi_a_followup_c2_bare_post_id_and_mwnd_telegram_rotation(self):
+    def test_goi_a_followup_c2_bare_post_id_and_alerts_copy(self):
         import followup_comment2 as fc2
 
-        post = {"channel": "mwnd", "page_id": "1655842717605731", "post_id": "vid_999"}
+        post = {"channel": "fw", "page_id": "1509029975620907", "post_id": "vid_999"}
         with patch.object(fc2, "mcp_proxy_get", side_effect=[
             {"data": {"access_token": "ptok"}},
             {"data": {"data": [{"name": "fb_reels_total_plays", "values": [{"value": 850}]}]}},
@@ -444,20 +449,20 @@ def helper(items: list[str]) -> list[str]:
         self.assertGreater(stats["real_engagement"], 0)
 
         with patch.object(fc2.random, "random", return_value=0.0):
-            vid, msg = fc2.pick_copy_variant("mwnd", False, {}, state_code=None)
-        self.assertTrue(vid.startswith("tg_"))
-        self.assertIn(fc2.TELEGRAM_CHANNEL_URL, msg)
+            vid, msg = fc2.pick_copy_variant("fw", False, {}, state_code=None)
+        self.assertFalse(vid.startswith("tg_"))
+        self.assertIn("utm_source=fb_fw", msg)
 
     def test_goi_a_analyze_top3_per_channel_reply_key_and_evolution_fallback(self):
         import analyze_top3 as at3
 
         channels_cfg = {
-            "mwnd": {"enabled": True, "account_group": "acc2", "page_id": "1655842717605731"},
+            "fw": {"enabled": True, "account_group": "acc2", "page_id": "1509029975620907"},
             "sigd": {"enabled": True, "account_group": "acc3", "page_id": "1590059920848200"},
         }
         now_iso = datetime.now(timezone.utc).isoformat()
         replied = [
-            {"platform": "facebook", "channel": "mwnd", "reply_style": "short_human", "reply_id": "r1", "comment_id": "c1", "replied_at": now_iso},
+            {"platform": "facebook", "channel": "fw", "reply_style": "short_human", "reply_id": "r1", "comment_id": "c1", "replied_at": now_iso},
             {"platform": "facebook", "channel": "sigd", "reply_style": "short_human", "reply_id": "r2", "comment_id": "c2", "replied_at": now_iso},
         ]
         seen_keys: list[str] = []
@@ -468,7 +473,7 @@ def helper(items: list[str]) -> list[str]:
 
         with patch.dict(os.environ, {"COMPOSIO_API_KEY": "k1", "COMPOSIO_API_KEY_ACC2": "k2", "COMPOSIO_API_KEY_ACC3": "k3"}, clear=False), \
              patch.object(at3, "get_page_token", side_effect=_fake_get_tok):
-            res = at3.fetch_reply_performance("k1", replied, channels_cfg, {"1655842717605731", "1590059920848200"}, {}, dry_run=False)
+            res = at3.fetch_reply_performance("k1", replied, channels_cfg, {"1509029975620907", "1590059920848200"}, {}, dry_run=False)
         self.assertEqual(len(res), 2)
         self.assertEqual(seen_keys, ["k2", "k3"])
 
@@ -477,27 +482,28 @@ def helper(items: list[str]) -> list[str]:
             data_dir = Path(tmp)
             self._write_json(data_dir / "post_snapshots.json", {"pages": {"1531460410046280": {"channel": "mwn", "latest_lifetime": {}}}})
             self._write_json(data_dir / "posted_reels_acc2.json", [
-                {"channel": "mwnd", "page_id": "1655842717605731", "post_id": f"p{i}", "title": f"Story {i}", "posted_at": old_iso}
+                {"channel": "fw", "page_id": "1509029975620907", "post_id": f"p{i}", "title": f"Story {i}", "posted_at": old_iso}
                 for i in range(9)
             ])
             fb_scored = [
-                {"channel": "mwnd", "post_id": f"p{i}", "title": f"Story {i}", "views": 100 + i, "unique_views": 90 + i, "likes": 2, "comments": 1}
+                {"channel": "fw", "post_id": f"p{i}", "title": f"Story {i}", "views": 100 + i, "unique_views": 90 + i, "likes": 2, "comments": 1}
                 for i in range(9)
             ]
-            ops_rules = {"clusters": {"acc1": {"status": "retired"}, "acc2": {"status": "active"}, "acc3": {"status": "active"}}, "brand_hygiene": {"flagship_channel": "mwnd", "flagship_channels": ["mwnd"]}}
+            ops_rules = {"clusters": {"acc1": {"status": "retired"}, "acc2": {"status": "active"}, "acc3": {"status": "active"}}, "brand_hygiene": {"flagship_channel": "", "flagship_channels": []}}
             evo = at3.build_evolution_memory(data_dir, channels_cfg=channels_cfg, ops_rules=ops_rules, dry_run=True, no_write=True, fb_scored=fb_scored)
         self.assertNotIn("mwn", evo["channels"])
-        self.assertIn("mwnd", evo["channels"])
-        self.assertEqual(evo["channels"]["mwnd"]["sample_size"], 9)
-        self.assertEqual(evo["channels"]["mwnd"]["status"], "active")
+        self.assertIn("fw", evo["channels"])
+        self.assertEqual(evo["channels"]["fw"]["sample_size"], 9)
+        self.assertEqual(evo["channels"]["fw"]["status"], "active")
 
-    def test_goi_a_auto_reply_flagship_mwnd_and_cleanup_release_tags(self):
+    def test_goi_a_auto_reply_satellite_hygiene_and_cleanup_release_tags(self):
         import auto_reply as ar
         import cleanup_storage as cs
 
-        self.assertTrue(ar.is_valid_human_reply("Thanks for reading MWN Dispatch today.", channel_key="mwnd"))
+        self.assertTrue(ar.is_valid_human_reply("Grid strain in Texas is worth watching closely.", channel_key="fw"))
         self.assertFalse(ar.is_valid_human_reply("Thanks for reading MWN today.", channel_key="fw"))
         self.assertFalse(ar.is_valid_human_reply("Thanks for reading MWN today.", channel_key="sigd"))
+        self.assertFalse(ar.is_valid_human_reply("Thanks for reading MWN today.", channel_key="geogrid"))
 
         self.assertEqual(set(cs.RELEASE_TAGS), {"reels-media", "auto-reels-media"})
         with tempfile.TemporaryDirectory() as tmp:
@@ -567,8 +573,9 @@ def helper(items: list[str]) -> list[str]:
         import youtube_queue_publisher as yqp
 
         self.assertIn("fb_sigd", fgm.TRACKED_UTM_CHANNELS)
+        self.assertNotIn("fb_mwnd", fgm.TRACKED_UTM_CHANNELS)
         self.assertEqual(fgm._match_tracked_channel("fb_sigd", "comment1", "sd001_grid_strain"), "fb_sigd")
-        self.assertEqual(fgm._match_tracked_channel("fb_mwnd", "comment1", "ep_01_us_grid"), "fb_mwnd")
+        self.assertNotEqual(fgm._match_tracked_channel("fb_mwnd", "comment1", "ep_01_us_grid"), "fb_mwnd")
         self.assertEqual(fgm._match_tracked_channel("fb_fw", "comment1", "2026_12_18_fw_ep14"), "fb_fw")
         self.assertEqual(fgm._match_tracked_channel("fb_geogrid", "comment1", "gg001_blackout"), "fb_geogrid")
 
@@ -579,13 +586,7 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(utm_art, expected)
         self.assertEqual(norm_comment, f"Full grid readiness checklist: {expected}")
 
-        # Unified UTM check across mwnd, fw, geogrid + followup_comment2
-        mwnd_payload = yqp.build_mwnd_fb_payload(
-            {"title": "Grid Alert", "fb_caption": "Grid reserve margins tightened across PJM states today.", "article_url": "https://mwnwire.live/articles/sample.html"},
-            "2026-12-19_MWND_Grid",
-        )
-        self.assertIn("utm_source=fb_mwnd&utm_medium=comment1&utm_campaign=2026-12-19_mwnd_grid", mwnd_payload["comment"])
-
+        # Unified UTM check across fw, geogrid + followup_comment2
         _, fw_url, fw_has_link = fwp.build_fb_comment(
             {"article_url": "https://mwnwire.live/articles/sample.html"},
             {},
@@ -598,8 +599,8 @@ def helper(items: list[str]) -> list[str]:
         gg_url = dqc.build_fb_utm_url("https://mwnwire.live/articles/sample.html", "geogrid", "comment1", "GG001_Texas")
         self.assertEqual(gg_url, "https://mwnwire.live/articles/sample.html?utm_source=fb_geogrid&utm_medium=comment1&utm_campaign=gg001_texas")
 
-        c2_url = fc2.build_alerts_url("mwnd", state_code="tx", episode_slug="EP15_Grid")
-        self.assertEqual(c2_url, "https://mwnwire.live/alerts.html?state=TX&utm_source=fb_mwnd&utm_medium=comment2&utm_campaign=ep15_grid")
+        c2_url = fc2.build_alerts_url("fw", state_code="tx", episode_slug="EP15_Grid")
+        self.assertEqual(c2_url, "https://mwnwire.live/alerts.html?state=TX&utm_source=fb_fw&utm_medium=comment2&utm_campaign=ep15_grid")
 
         # compute_topic_weights excludes noindex_paths and prioritizes Readiness / Personal Finance
         tw = ctw.compute_weights(
@@ -841,15 +842,15 @@ def helper(items: list[str]) -> list[str]:
                     ])
                 if dim_names == ["sessionSource", "sessionMedium", "sessionCampaignName"]:
                     return SimpleNamespace(rows=[
-                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch"], [10, 7, 42.0, 25, 4]),
+                        _row(["fb_fw", "reels_comment", "folded_world"], [10, 7, 42.0, 25, 4]),
                     ])
                 if dim_names == ["sessionSource", "sessionMedium", "sessionCampaignName", "eventName"]:
                     return SimpleNamespace(rows=[
-                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "click"], [3]),
-                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "outbound_click"], [3]),
-                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "elesurvivor_click"], [2]),
-                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "pwa_install_click"], [1]),
-                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "newsletter_signup"], [1]),
+                        _row(["fb_fw", "reels_comment", "folded_world", "click"], [3]),
+                        _row(["fb_fw", "reels_comment", "folded_world", "outbound_click"], [3]),
+                        _row(["fb_fw", "reels_comment", "folded_world", "elesurvivor_click"], [2]),
+                        _row(["fb_fw", "reels_comment", "folded_world", "pwa_install_click"], [1]),
+                        _row(["fb_fw", "reels_comment", "folded_world", "newsletter_signup"], [1]),
                     ])
                 if dim_names == [] and "screenPageViews" in met_names:
                     return SimpleNamespace(rows=[_row([], [44, 34, 27, 39.5])])
@@ -900,12 +901,12 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(payload["summary"]["pwa_app_installed"], 1)
         self.assertEqual(payload["pwa_metrics"]["install_clicks"], 5)
 
-        mwnd = payload["utm_channels"]["fb_mwnd"]
-        self.assertEqual(mwnd["outbound_clicks"], 3)
-        self.assertEqual(mwnd["elesurvivor_clicks"], 2)
-        self.assertEqual(mwnd["pwa_install_clicks"], 1)
-        self.assertEqual(mwnd["newsletter_signups"], 1)
-        self.assertEqual(mwnd["custom_conversions"], 4)
+        fw_utm = payload["utm_channels"]["fb_fw"]
+        self.assertEqual(fw_utm["outbound_clicks"], 3)
+        self.assertEqual(fw_utm["elesurvivor_clicks"], 2)
+        self.assertEqual(fw_utm["pwa_install_clicks"], 1)
+        self.assertEqual(fw_utm["newsletter_signups"], 1)
+        self.assertEqual(fw_utm["custom_conversions"], 4)
 
     def test_followup_c2_qualifies_100_view_zero_reaction_flagship_posts(self):
         import followup_comment2 as fc2
@@ -921,9 +922,9 @@ def helper(items: list[str]) -> list[str]:
             (data_dir / "posted_reels_acc2.json").write_text(
                 json.dumps([
                     {
-                        "channel": "mwnd",
-                        "page_id": "1655842717605731",
-                        "post_id": "p_mwnd_1",
+                        "channel": "fw",
+                        "page_id": "1509029975620907",
+                        "post_id": "p_fw_1",
                         "title": "13 States Revolt Against America's Biggest Power Grid",
                         "posted_at": posted_dt,
                         "metrics": {"views": 180, "likes": 0, "comments": 0, "shares": 0},
@@ -961,7 +962,7 @@ def helper(items: list[str]) -> list[str]:
             )
         self.assertEqual(res["qualified"], 1)
         self.assertEqual(res["posted"], 1)
-        self.assertEqual(res["actions"][0]["post_id"], "p_mwnd_1")
+        self.assertEqual(res["actions"][0]["post_id"], "p_fw_1")
         self.assertEqual(res["skipped"].get("below_engagement_floor"), 1)
         self.assertEqual(res["skipped"].get("warmup_no_link"), 1)
 
@@ -978,7 +979,7 @@ def helper(items: list[str]) -> list[str]:
             "sys.meta_path.insert(0, BlockRequests())\n"
             "sys.path.insert(0, 'scripts')\n"
             "import followup_comment2 as fc2\n"
-            "print(fc2.build_alerts_url('mwnd', 'Texas power grid outage', episode_slug='ep_01'))\n"
+            "print(fc2.build_alerts_url('fw', 'Texas power grid outage', episode_slug='ep_01'))\n"
         )
         proc = subprocess.run(
             [sys.executable, "-c", code],
@@ -988,7 +989,37 @@ def helper(items: list[str]) -> list[str]:
             timeout=30,
         )
         self.assertEqual(proc.returncode, 0, f"stderr: {proc.stderr}")
-        self.assertIn("utm_source=fb_mwnd&utm_medium=comment2&utm_campaign=ep_01", proc.stdout)
+        self.assertIn("utm_source=fb_fw&utm_medium=comment2&utm_campaign=ep_01", proc.stdout)
+
+    def test_mwnd_retired_and_youtube_queue_completes_without_fb(self):
+        import fetch_ga4_metrics as fgm
+        import folded_world_queue_publisher as fwp
+        import youtube_queue_publisher as yqp
+
+        repo_root = Path(__file__).resolve().parents[1]
+        channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
+        ops_rules = json.loads((repo_root / "data" / "ops_rules.json").read_text(encoding="utf-8"))
+        metrics_hist = json.loads((repo_root / "data" / "metrics_history.json").read_text(encoding="utf-8"))
+        ops_summary = json.loads((repo_root / "data" / "ops_summary.json").read_text(encoding="utf-8"))
+        daily_sched = json.loads((repo_root / "data" / "daily_schedule.json").read_text(encoding="utf-8"))
+
+        self.assertNotIn("mwnd", channels)
+        self.assertNotIn("mwnd", (ops_rules.get("clusters") or {}).get("acc2", {}).get("channels", []))
+        self.assertFalse(any(p.get("channel") == "mwnd" or str(p.get("page_id")) == "1655842717605731" for p in metrics_hist.get("pages", [])))
+        self.assertFalse(any(p.get("key") == "mwn_dispatch" for p in ops_summary.get("pipelines", [])))
+        self.assertFalse(any(s.get("channel") == "mwnd" or s.get("key") == "mwn_dispatch" or str(s.get("page_id")) == "1655842717605731" for s in daily_sched.get("schedules", [])))
+        self.assertNotIn("fb_mwnd", fgm.TRACKED_UTM_CHANNELS)
+
+        self.assertTrue(yqp.is_episode_fully_complete({"video_id": "v1", "yt_thumbnail_ok": True}, "9:16"))
+        for sym in (
+            "MAX_THUMBNAIL_BYTES",
+            "post_youtube_first_comment",
+            "upload_youtube_thumbnail_resumable",
+            "upload_youtube_thumbnail_verified",
+            "upload_youtube_video_resumable",
+            "wait_for_youtube_video_processed",
+        ):
+            self.assertTrue(hasattr(fwp, sym), f"folded_world_queue_publisher missing {sym}")
 
 
 if __name__ == "__main__":

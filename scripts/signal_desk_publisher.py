@@ -5,7 +5,7 @@ Signal Desk (sigd / Composio Cluster 3 / acc3) Drive Queue Publishing Pipeline.
 Features:
 - Fail-closed Cluster 3 auth (`COMPOSIO_API_KEY_ACC3` -> connection `facebook_hummer-okee`,
   verified Fanpage `Signal Desk`, `page_id=1590059920848200`).
-- Cross-channel topic deduplication against MWN Dispatch (`mwnd` / `@mwnwire`),
+- Cross-channel topic deduplication against YouTube (`@mwnwire`),
   Folded World (`fw` / `@FoldedWorldv1`), and Signal Desk's own history via
   URL (UTM-stripped), normalized title, and 72-hour topic keyword overlap.
 - 100% Drive Queue (`SignalDesk_Queue` when `_READY.txt` episode is staged);
@@ -258,7 +258,7 @@ def build_cross_channel_dedup_index(
     now_utc: datetime | None = None,
 ) -> dict[str, Any]:
     """
-    Build dedup index across Signal Desk's own history plus MWN Dispatch (mwnd)
+    Build dedup index across Signal Desk's own history plus YouTube (@mwnwire)
     and Folded World (fw) episodes/posts so Signal Desk never duplicates their topics.
     """
     now_utc = now_utc or datetime.now(timezone.utc)
@@ -365,7 +365,7 @@ def is_topic_blocked_by_flagships(
     episode: str = "",
     check_flagship_urls: bool = True,
 ) -> tuple[bool, str]:
-    """Return (True, reason) if episode/topic duplicates Signal Desk, MWN Dispatch, or Folded World."""
+    """Return (True, reason) if episode/topic duplicates Signal Desk, YouTube (@mwnwire), or Folded World."""
     idx = dedup_index or {}
     if episode and episode.strip().lower() in idx.get("own_episodes", set()):
         return True, f"already_published_episode:{episode}"

@@ -6,7 +6,7 @@ Pulls 7-day behavioral & conversion metrics by:
      scroll / deep_read_scroll, click / outbound_click (outbound links),
      elesurvivor_click, pwa_install_click, generate_lead / newsletter_signup
   2) sessionSource + sessionMedium: engagedSessions, eventCount, conversions
-     for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_mwnd, fb_fw, fb_sigd, fb_geogrid, bsky, telegram, instagram, youtube, yt_fw)
+     for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_fw, fb_sigd, fb_geogrid, bsky, telegram, instagram, youtube, yt_fw)
 
 Graceful fallback: never raises on missing credentials, 24-48h GA4 lag (0 rows),
 or transient API errors.
@@ -24,7 +24,6 @@ TRACKED_UTM_CHANNELS = (
     "fb_atw",
     "fb_msp",
     "fb_sd",
-    "fb_mwnd",
     "fb_fw",
     "fb_sigd",
     "fb_geogrid",
@@ -132,8 +131,6 @@ def _match_tracked_channel(source: str, medium: str, campaign: str = "") -> str 
         return "instagram"
     if "stateside" in s or ("facebook" in s and "stateside" in m):
         return "fb_sd"
-    if "mwndispatch" in s or "mwn_dispatch" in s or "mwn dispatch" in s or ("facebook" in s and ("mwnd" in m or "mwn_dispatch" in c)):
-        return "fb_mwnd"
     if "foldedworld" in s or "folded_world" in s or "folded world" in s or ("facebook" in s and ("folded" in m or "folded" in c)):
         return "fb_fw"
     if "signaldesk" in s or "signal_desk" in s or "signal desk" in s or ("facebook" in s and ("sigd" in m or "signal_desk" in c)):

@@ -1,4 +1,4 @@
-name: YouTube + MWN Dispatch Queue Publisher
+name: YouTube Queue Publisher (@mwnwire)
 
 on:
   workflow_dispatch:
@@ -9,18 +9,16 @@ on:
         default: false
         required: false
       dry_run:
-        description: "Verify auth, Drive queue, SHA-256, thumbnail & FB payload without publishing or deleting"
+        description: "Verify auth, Drive queue, SHA-256 & thumbnail without publishing or deleting"
         type: boolean
         default: false
         required: false
       platform:
-        description: "Target platform(s) for 9:16 Shorts (16:9 always publishes to YouTube only)"
+        description: "Target platform (YouTube @mwnwire only; MWN Dispatch FB retired)"
         type: choice
         options:
-          - both
           - yt
-          - fb
-        default: both
+        default: yt
         required: false
       privacy_status:
         description: "YouTube privacy status (public for scheduled cron, unlisted/private for manual review)"
@@ -59,12 +57,11 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: pip install --quiet requests
-      - name: Publish ready episode(s) from Google Drive (YT + MWN Dispatch)
+      - name: Publish ready episode(s) from Google Drive (YouTube @mwnwire)
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           GDRIVE_COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           YOUTUBE_COMPOSIO_API_KEY: ${{ secrets.YOUTUBE_COMPOSIO_API_KEY }}
           YOUTUBE_COMPOSIO_ACCOUNT: ${{ secrets.YOUTUBE_COMPOSIO_ACCOUNT }}
@@ -77,11 +74,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INPUT_SKIP_JITTER: ${{ inputs.skip_jitter }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
-          INPUT_PLATFORM: ${{ inputs.platform || 'both' }}
+          INPUT_PLATFORM: ${{ inputs.platform || 'yt' }}
           INPUT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           INPUT_FORMAT_FILTER: ${{ inputs.format_filter }}
         run: |
-          ARGS=(--platform "${INPUT_PLATFORM:-both}")
+          ARGS=(--platform "${INPUT_PLATFORM:-yt}")
           if [ "$INPUT_SKIP_JITTER" = "true" ]; then
             ARGS+=(--skip-jitter)
           fi
@@ -99,7 +96,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          FILES="data/youtube_episodes.json data/ig_source_queue.json data/posted_reels_acc2.json"
+          FILES="data/youtube_episodes.json data/ig_source_queue.json"
           MSG="chore(youtube): record published episode metadata $(date -u +'%Y-%m-%d %H:%M UTC')"
           BACKUP_DIR="/tmp/local_json_backup"
           rm -rf "$BACKUP_DIR"
