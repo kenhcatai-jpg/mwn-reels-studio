@@ -82,6 +82,7 @@ SIGD_UTM_SOURCE = "fb_sigd"
 SIGD_UTM_MEDIUM = "reels_comment"
 SIGD_UTM_CAMPAIGN = "signal_desk"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
+VN_TZ = timezone(timedelta(hours=7))
 
 
 def normalize_sigd_url(raw_url: str) -> str:
@@ -422,6 +423,26 @@ def count_recent_posts_24h(
     return cnt
 
 
+def count_posts_today_vn(
+    posted_items: list[dict[str, Any]],
+    channel_key: str,
+    now_utc: datetime | None = None,
+) -> int:
+    """Count posts published for `channel_key` on the current Vietnam (UTC+7) calendar date."""
+    now_dt = (now_utc or datetime.now(timezone.utc)).astimezone(VN_TZ)
+    today_vn = now_dt.date()
+    cnt = 0
+    for item in posted_items or []:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("channel") or "").strip().lower() != channel_key.strip().lower():
+            continue
+        dt = _parse_iso_dt(item.get("posted_at") or item.get("published_at") or item.get("fb_published_at"))
+        if dt and dt.astimezone(VN_TZ).date() == today_vn:
+            cnt += 1
+    return cnt
+
+
 def resolve_max_daily_posts(ch: dict[str, Any], default: int = 3) -> int:
     """Determine daily post cap from channel ramp_schedule without auto_pipeline."""
     ramp = ch.get("ramp_schedule")
@@ -535,7 +556,7 @@ def _run_drive_queue_slot(
                     actual_bytes += drive_stream_to_file(session, drive_auth, mp4_files[0]["id"], fh, hasher=hasher)
 
             actual_sha = hasher.hexdigest().lower()
-            exp_sha = str(manifest.get("sha256") or meta.get("sha256") or "").strip().lower()
+            exp_sha = str(manifest.get("sha256") or manifest.get("total_sha256") or meta.get("sha256") or "").strip().lower()
             if exp_sha and actual_sha != exp_sha:
                 raise RuntimeError(f"SHA-256 mismatch for {ep_name}: {actual_sha} != {exp_sha}")
 
@@ -679,10 +700,10 @@ def main() -> int:
     dedup_index = build_cross_channel_dedup_index(Path("data"), cross_cluster_hours=cross_hours)
 
     posted_acc3 = _load_json_safe(get_posted_log_path(EXPECTED_ACCOUNT_GROUP, Path("data")), [])
-    recent_24h = count_recent_posts_24h(posted_acc3, CHANNEL_KEY)
+    posts_today = count_posts_today_vn(posted_acc3, CHANNEL_KEY)
     max_daily = resolve_max_daily_posts(ch, default=3)
-    if recent_24h >= max_daily and not args.dry_run:
-        print(f"[SIGD QUOTA] Skipping today (daily_quota_reached): {recent_24h}/{max_daily}")
+    if posts_today >= max_daily and not args.dry_run:
+        print(f"[SIGD QUOTA] Skipping today (daily_quota_reached): {posts_today}/{max_daily} (VN day)")
         _emit_result({"status": "skipped_quota", "reason": "daily_quota_reached", "channel": CHANNEL_KEY, "page_id": page_id, "timestamp": utc_now_iso()})
         return 0
 

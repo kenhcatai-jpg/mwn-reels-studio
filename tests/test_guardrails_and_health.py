@@ -694,6 +694,59 @@ def helper(items: list[str]) -> list[str]:
         )
         self.assertFalse(blocked_gg_jp, msg=f"Unexpected GeoGrid block: {reason_gg_jp}")
 
+    def test_signal_desk_and_geogrid_quota_uses_vn_calendar_day_not_rolling_24h(self):
+        import signal_desk_publisher as sdp
+
+        posted = [
+            {"channel": "sigd", "posted_at": "2026-12-18T02:28:23+00:00"},   # 2026-12-18 09:28 VN
+            {"channel": "sigd", "posted_at": "2026-12-18T15:57:55+00:00"},   # 2026-12-18 22:57 VN
+            {"channel": "sigd", "posted_at": "2026-12-18T19:01:15+00:00"},   # 2026-12-19 02:01 VN
+            {"channel": "geogrid", "posted_at": "2026-12-18T13:50:22+00:00"},  # 2026-12-18 20:50 VN
+        ]
+        now_0915_vn = datetime(2026, 12, 19, 2, 15, tzinfo=timezone.utc)
+        self.assertEqual(sdp.count_recent_posts_24h(posted, "sigd", now_utc=now_0915_vn), 3)
+        self.assertEqual(sdp.count_posts_today_vn(posted, "sigd", now_utc=now_0915_vn), 1)
+        self.assertEqual(sdp.count_posts_today_vn(posted, "geogrid", now_utc=now_0915_vn), 0)
+
+        posted_with_evening = posted + [
+            {"channel": "sigd", "posted_at": "2026-12-19T02:30:00+00:00"},   # 2026-12-19 09:30 VN
+            {"channel": "sigd", "posted_at": "2026-12-19T14:10:00+00:00"},   # 2026-12-19 21:10 VN
+        ]
+        now_2100_vn = datetime(2026, 12, 19, 14, 0, tzinfo=timezone.utc)
+        self.assertEqual(sdp.count_posts_today_vn(posted_with_evening, "sigd", now_utc=now_2100_vn), 3)
+
+    def test_geogrid_manifest_supports_legacy_and_v2_filename_size_bytes_schema(self):
+        import geogrid_publisher as gp
+
+        self.assertEqual(
+            gp.resolve_manifest_part_spec({"name": "p1", "size": 100, "sha256": "ABC"}),
+            ("p1", "abc", 100),
+        )
+        self.assertEqual(
+            gp.resolve_manifest_part_spec({"filename": "video.mp4.part001", "size_bytes": 4800000, "sha256": "DEF"}),
+            ("video.mp4.part001", "def", 4800000),
+        )
+        self.assertEqual(
+            gp.resolve_manifest_part_spec("video.mp4.part002"),
+            ("video.mp4.part002", "", None),
+        )
+        self.assertEqual(
+            gp.resolve_manifest_totals(
+                {"filename": "legacy.mp4", "sha256": "AAA", "size": 123},
+                {},
+                "EP01",
+            ),
+            ("legacy.mp4", "aaa", 123),
+        )
+        self.assertEqual(
+            gp.resolve_manifest_totals(
+                {"target_filename": "GeoGrid_EP03.mp4", "total_sha256": "BBB", "total_size_bytes": 61792750},
+                {},
+                "GG003_us_minimum_wage_map",
+            ),
+            ("GeoGrid_EP03.mp4", "bbb", 61792750),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

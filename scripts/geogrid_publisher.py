@@ -77,7 +77,7 @@ from signal_desk_publisher import (  # noqa: E402
     _parse_iso_dt,
     _strip_url_tracking,
     _topic_keywords,
-    count_recent_posts_24h,
+    count_posts_today_vn,
     has_disjoint_geo_entities,
     resolve_max_daily_posts,
     sanitize_ascii_text,
@@ -351,6 +351,39 @@ def _emit_result(payload: dict[str, Any]) -> None:
     print("=== END_RESULT_JSON ===")
 
 
+def resolve_manifest_part_spec(part_spec: Any) -> tuple[str, str, int | None]:
+    """Extract (filename, sha256, size_bytes) from a manifest part entry supporting legacy and v2 schemas."""
+    if isinstance(part_spec, str):
+        return part_spec.strip(), "", None
+    if not isinstance(part_spec, dict):
+        return "", "", None
+    pname = str(part_spec.get("name") or part_spec.get("filename") or part_spec.get("file") or "").strip()
+    exp_p_sha = str(part_spec.get("sha256") or "").strip().lower()
+    raw_p_size = part_spec.get("size") if part_spec.get("size") is not None else part_spec.get("size_bytes")
+    exp_p_size = int(raw_p_size) if raw_p_size is not None else None
+    return pname, exp_p_sha, exp_p_size
+
+
+def resolve_manifest_totals(
+    manifest: dict[str, Any],
+    meta: dict[str, Any],
+    ep_name: str,
+) -> tuple[str, str, int | None]:
+    """Extract (out_filename, expected_sha256, expected_size_bytes) supporting legacy and v2 manifest schemas."""
+    m = manifest if isinstance(manifest, dict) else {}
+    mt = meta if isinstance(meta, dict) else {}
+    out_filename = str(
+        m.get("filename")
+        or m.get("target_filename")
+        or mt.get("video_filename")
+        or f"{ep_name}.mp4"
+    ).strip()
+    exp_sha = str(m.get("sha256") or m.get("total_sha256") or mt.get("sha256") or "").strip().lower()
+    raw_size = m.get("size") if m.get("size") is not None else m.get("total_size_bytes")
+    exp_size = int(raw_size) if raw_size is not None else None
+    return out_filename, exp_sha, exp_size
+
+
 def _run_drive_queue_slot(
     session: requests.Session,
     comp_key: str,
@@ -422,7 +455,7 @@ def _run_drive_queue_slot(
 
         with tempfile.TemporaryDirectory(prefix="geogrid_q_") as tmpdir:
             tmp = Path(tmpdir)
-            out_filename = str(manifest.get("filename") or meta.get("video_filename") or f"{ep_name}.mp4").strip()
+            out_filename, exp_sha, exp_size = resolve_manifest_totals(manifest, meta, ep_name)
             out_mp4 = tmp / out_filename
             hasher = hashlib.sha256()
             actual_bytes = 0
@@ -430,7 +463,7 @@ def _run_drive_queue_slot(
             with out_mp4.open("wb") as fh:
                 if manifest_parts:
                     for part_spec in manifest_parts:
-                        pname = str(part_spec.get("name") or "").strip()
+                        pname, exp_p_sha, exp_p_size = resolve_manifest_part_spec(part_spec)
                         pf = by_name.get(pname)
                         if not pf:
                             raise RuntimeError(f"Missing manifest part '{pname}' in Drive folder '{ep_name}'")
@@ -439,8 +472,6 @@ def _run_drive_queue_slot(
                         with part_path.open("wb") as pfh:
                             p_bytes = drive_stream_to_file(session, drive_auth, pf["id"], pfh, hasher=part_hasher)
                         p_sha = part_hasher.hexdigest().lower()
-                        exp_p_sha = str(part_spec.get("sha256") or "").strip().lower()
-                        exp_p_size = part_spec.get("size")
                         if exp_p_sha and p_sha != exp_p_sha:
                             raise RuntimeError(f"Part SHA-256 mismatch for {pname}: {p_sha} != {exp_p_sha}")
                         if exp_p_size is not None and p_bytes != int(exp_p_size):
@@ -457,8 +488,6 @@ def _run_drive_queue_slot(
                     actual_bytes += drive_stream_to_file(session, drive_auth, mp4_files[0]["id"], fh, hasher=hasher)
 
             actual_sha = hasher.hexdigest().lower()
-            exp_sha = str(manifest.get("sha256") or meta.get("sha256") or "").strip().lower()
-            exp_size = manifest.get("size")
             if exp_sha and actual_sha != exp_sha:
                 raise RuntimeError(f"SHA-256 mismatch for {ep_name}: {actual_sha} != {exp_sha}")
             if exp_size is not None and actual_bytes != int(exp_size):
@@ -624,10 +653,10 @@ def main() -> int:
     dedup_index = build_geogrid_dedup_index(Path("data"), cross_cluster_hours=cross_hours)
 
     posted_acc3 = _load_json_safe(get_posted_log_path(EXPECTED_ACCOUNT_GROUP, Path("data")), [])
-    recent_24h = count_recent_posts_24h(posted_acc3, CHANNEL_KEY)
+    posts_today = count_posts_today_vn(posted_acc3, CHANNEL_KEY)
     max_daily = resolve_max_daily_posts(ch, default=2)
-    if recent_24h >= max_daily and not args.dry_run:
-        print(f"[GEOGRID QUOTA] Skipping today (daily_quota_reached): {recent_24h}/{max_daily}")
+    if posts_today >= max_daily and not args.dry_run:
+        print(f"[GEOGRID QUOTA] Skipping today (daily_quota_reached): {posts_today}/{max_daily} (VN day)")
         _emit_result({"status": "skipped_quota", "reason": "daily_quota_reached", "channel": CHANNEL_KEY, "page_id": page_id, "timestamp": utc_now_iso()})
         return 0
 
