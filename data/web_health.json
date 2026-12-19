@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-19T18:11:24+07:00",
+  "updated_at": "2026-12-19T20:11:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 118,
-    "seo_score": 100,
-    "published_articles": 463,
-    "sitemap_urls": 406,
+    "ttfb_ms": 239,
+    "seo_score": 83,
+    "published_articles": 464,
+    "sitemap_urls": 411,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 118
+        "ms": 239
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 274,
-        "detail": "406 URL"
+        "ms": 403,
+        "detail": "411 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 116
+        "ms": 193
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 49,
+        "ms": 215,
         "detail": "20 mục"
       },
       {
@@ -53,10 +53,10 @@
       {
         "name": "Link cửa hàng EleSurvivor",
         "url": "https://elesurvivor.com/",
-        "status": 200,
-        "ok": true,
+        "status": 0,
+        "ok": false,
         "ms": 0,
-        "detail": "Hoạt động"
+        "detail": "Thiếu link"
       }
     ]
   },
@@ -176,10 +176,10 @@
     {
       "date": "2026-12-19",
       "status_code": 200,
-      "ttfb_ms": 118,
-      "seo_score": 100,
-      "published_articles": 463,
-      "sitemap_urls": 406
+      "ttfb_ms": 239,
+      "seo_score": 83,
+      "published_articles": 464,
+      "sitemap_urls": 411
     }
   ],
   "traffic": {
@@ -637,8 +637,8 @@
       },
       {
         "date": "2026-12-19",
-        "visits": 2,
-        "pageviews": 2
+        "visits": 4,
+        "pageviews": 4
       },
       {
         "date": "2026-12-20",
@@ -735,7 +735,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 215
+        "visits": 216
       },
       {
         "name": "Direct",
@@ -811,7 +811,7 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 77
+        "visits": 79
       },
       {
         "name": "Máy tính (Desktop)",
@@ -826,7 +826,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 192
+        "visits": 194
       },
       {
         "code": "VN",
@@ -888,7 +888,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 92,
+        "views": 93,
         "url": "https://mwnwire.live/"
       },
       {
@@ -934,6 +934,12 @@
         "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
       },
       {
+        "path": "/about.html",
+        "title": "About Us — Meridian World News (MWN)",
+        "views": 4,
+        "url": "https://mwnwire.live/about.html"
+      },
+      {
         "path": "/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html",
         "title": "The Vast Shadow Stock Market That Most People Can’t Partake In — MWN",
         "views": 3,
@@ -950,12 +956,6 @@
         "title": "Of All the Trains on the Northeast Corridor, Joe Biden Walked Onto Mine — MWN",
         "views": 3,
         "url": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html"
-      },
-      {
-        "path": "/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html",
-        "title": "Planning for a Retirement They Didn’t Think They’d Live to See — MWN",
-        "views": 3,
-        "url": "https://mwnwire.live/articles/planning-for-a-retirement-they-didnt-think-theyd-live-to-see-b537fc.html"
       }
     ]
   },
@@ -963,7 +963,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-19T18:11:42+07:00",
+    "updated_at": "2026-12-19T20:11:45+07:00",
     "summary": {
       "total_views": 178,
       "total_sessions": 156,
