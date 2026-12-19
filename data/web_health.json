@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-20T00:11:35+07:00",
+  "updated_at": "2026-12-20T02:11:26+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 190,
+    "ttfb_ms": 563,
     "seo_score": 83,
-    "published_articles": 465,
-    "sitemap_urls": 412,
+    "published_articles": 467,
+    "sitemap_urls": 414,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 190
+        "ms": 563
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 146,
-        "detail": "412 URL"
+        "ms": 234,
+        "detail": "414 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 146
+        "ms": 185
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 118,
+        "ms": 214,
         "detail": "20 mục"
       },
       {
@@ -184,10 +184,10 @@
     {
       "date": "2026-12-20",
       "status_code": 200,
-      "ttfb_ms": 190,
+      "ttfb_ms": 563,
       "seo_score": 83,
-      "published_articles": 465,
-      "sitemap_urls": 412
+      "published_articles": 467,
+      "sitemap_urls": 414
     }
   ],
   "traffic": {
@@ -971,12 +971,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-20T00:11:57+07:00",
+    "updated_at": "2026-12-20T02:11:48+07:00",
     "summary": {
-      "total_views": 100,
-      "total_sessions": 91,
+      "total_views": 101,
+      "total_sessions": 92,
       "total_engaged_sessions": 30,
-      "avg_session_duration_sec": 23.72,
+      "avg_session_duration_sec": 23.47,
       "scroll_events": 29,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1003,10 +1003,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 20,
-        "sessions": 20,
+        "screen_page_views": 21,
+        "sessions": 21,
         "engaged_sessions": 2,
-        "average_session_duration": 3.48,
+        "average_session_duration": 3.31,
         "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1297,14 +1297,14 @@
         "engaged_sessions": 4
       },
       {
+        "state": "Iowa",
+        "sessions": 9,
+        "engaged_sessions": 1
+      },
+      {
         "state": "Texas",
         "sessions": 8,
         "engaged_sessions": 3
-      },
-      {
-        "state": "Iowa",
-        "sessions": 8,
-        "engaged_sessions": 1
       },
       {
         "state": "Illinois",
