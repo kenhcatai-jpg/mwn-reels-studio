@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-20T04:11:22+07:00",
+  "updated_at": "2026-12-20T06:11:22+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 164,
+    "ttfb_ms": 215,
     "seo_score": 83,
-    "published_articles": 469,
-    "sitemap_urls": 416,
+    "published_articles": 470,
+    "sitemap_urls": 417,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 164
+        "ms": 215
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 108,
-        "detail": "416 URL"
+        "ms": 216,
+        "detail": "417 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 194
+        "ms": 216
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 152,
+        "ms": 261,
         "detail": "20 mục"
       },
       {
@@ -184,10 +184,10 @@
     {
       "date": "2026-12-20",
       "status_code": 200,
-      "ttfb_ms": 164,
+      "ttfb_ms": 215,
       "seo_score": 83,
-      "published_articles": 469,
-      "sitemap_urls": 416
+      "published_articles": 470,
+      "sitemap_urls": 417
     }
   ],
   "traffic": {
@@ -971,12 +971,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-20T04:11:41+07:00",
+    "updated_at": "2026-12-20T06:11:41+07:00",
     "summary": {
-      "total_views": 101,
-      "total_sessions": 92,
+      "total_views": 104,
+      "total_sessions": 95,
       "total_engaged_sessions": 30,
-      "avg_session_duration_sec": 23.47,
+      "avg_session_duration_sec": 22.85,
       "scroll_events": 29,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1003,10 +1003,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 21,
-        "sessions": 21,
+        "screen_page_views": 22,
+        "sessions": 22,
         "engaged_sessions": 2,
-        "average_session_duration": 3.31,
+        "average_session_duration": 3.32,
         "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1186,10 +1186,10 @@
         "alerts_state_changes": 0
       },
       "fb_sigd": {
-        "sessions": 2,
+        "sessions": 3,
         "engaged_sessions": 0,
-        "avg_duration_sec": 8.31,
-        "event_count": 10,
+        "avg_duration_sec": 8.42,
+        "event_count": 15,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1294,6 +1294,11 @@
         "engaged_sessions": 3
       },
       {
+        "state": "North Carolina",
+        "sessions": 6,
+        "engaged_sessions": 1
+      },
+      {
         "state": "Illinois",
         "sessions": 5,
         "engaged_sessions": 1
@@ -1302,11 +1307,6 @@
         "state": "Nebraska",
         "sessions": 4,
         "engaged_sessions": 3
-      },
-      {
-        "state": "North Carolina",
-        "sessions": 4,
-        "engaged_sessions": 1
       },
       {
         "state": "Georgia",
@@ -1319,12 +1319,12 @@
         "engaged_sessions": 2
       },
       {
-        "state": "California",
-        "sessions": 2,
+        "state": "Virginia",
+        "sessions": 3,
         "engaged_sessions": 0
       },
       {
-        "state": "Virginia",
+        "state": "California",
         "sessions": 2,
         "engaged_sessions": 0
       },
