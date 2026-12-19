@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-19T18:15:47+07:00",
+  "updated_at": "2026-12-19T23:20:40+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.6,
-    "Earth": 1.23,
+    "Earth": 1.28,
     "Personal Finance": 1.12,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.2,
-    "US & Canada": 1.27,
-    "Innovation": 1.1,
+    "Business": 1.25,
+    "US & Canada": 1.33,
+    "Innovation": 1.14,
     "World": 1.36,
     "Culture": 0.75,
     "Sport": 0.75
@@ -30,28 +30,28 @@
     {
       "category": "World",
       "weight": 1.36,
-      "page_count": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 77.5,
+      "page_count": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 48.2,
       "conversions": 0,
-      "norm_score": 4.93,
-      "score": 6.29
+      "norm_score": 4.2,
+      "score": 10.11
     },
     {
       "category": "US & Canada",
-      "weight": 1.27,
-      "page_count": 19,
-      "sessions": 31,
-      "engaged_sessions": 12,
-      "avg_duration_sec": 26.2,
+      "weight": 1.33,
+      "page_count": 20,
+      "sessions": 33,
+      "engaged_sessions": 13,
+      "avg_duration_sec": 25.3,
       "conversions": 0,
-      "norm_score": 2.58,
-      "score": 49.02
+      "norm_score": 2.56,
+      "score": 51.23
     },
     {
       "category": "Earth",
-      "weight": 1.23,
+      "weight": 1.28,
       "page_count": 4,
       "sessions": 8,
       "engaged_sessions": 2,
@@ -62,7 +62,7 @@
     },
     {
       "category": "Business",
-      "weight": 1.2,
+      "weight": 1.25,
       "page_count": 8,
       "sessions": 15,
       "engaged_sessions": 3,
@@ -70,6 +70,17 @@
       "conversions": 0,
       "norm_score": 1.74,
       "score": 14.42
+    },
+    {
+      "category": "Innovation",
+      "weight": 1.14,
+      "page_count": 12,
+      "sessions": 22,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 9.3,
+      "conversions": 0,
+      "norm_score": 1.59,
+      "score": 19.03
     },
     {
       "category": "Personal Finance",
@@ -81,17 +92,6 @@
       "conversions": 0,
       "norm_score": 0.0,
       "score": 0.0
-    },
-    {
-      "category": "Innovation",
-      "weight": 1.1,
-      "page_count": 12,
-      "sessions": 22,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 9.3,
-      "conversions": 0,
-      "norm_score": 1.59,
-      "score": 19.03
     },
     {
       "category": "Economy",
@@ -144,7 +144,7 @@
     "US & Canada"
   ],
   "channel_signals": {
-    "facebook": 160,
+    "facebook": 161,
     "bluesky": 4,
     "youtube": 41,
     "search": 49

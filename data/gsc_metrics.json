@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T15:20:40+07:00",
+  "updated_at": "2026-12-19T23:20:43+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,9 +11,9 @@
       "start_date": "2026-12-12",
       "end_date": "2026-12-19",
       "clicks": 7,
-      "impressions": 564,
-      "ctr": 1.24,
-      "position": 16.4,
+      "impressions": 568,
+      "ctr": 1.23,
+      "position": 16.3,
       "top_queries": [
         {
           "query": "we don't need cowardly public figures",
@@ -631,9 +631,9 @@
           "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "clicks": 1,
-          "impressions": 18,
-          "ctr": 5.56,
-          "position": 6.6
+          "impressions": 20,
+          "ctr": 5.0,
+          "position": 6.8
         },
         {
           "page": "https://mwnwire.live/articles/we-don-t-need-cowardly-public-figures-china-celebrities-urged-to-cad368.html",
@@ -1079,9 +1079,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 62,
+          "impressions": 64,
           "ctr": 0.0,
-          "position": 37.4
+          "position": 36.3
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
@@ -1426,8 +1426,8 @@
       "start_date": "2026-11-21",
       "end_date": "2026-12-19",
       "clicks": 39,
-      "impressions": 1642,
-      "ctr": 2.38,
+      "impressions": 1646,
+      "ctr": 2.37,
       "position": 11.3,
       "top_queries": [
         {
@@ -2144,9 +2144,9 @@
           "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "clicks": 2,
-          "impressions": 23,
-          "ctr": 8.7,
-          "position": 6.6
+          "impressions": 25,
+          "ctr": 8.0,
+          "position": 6.8
         },
         {
           "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
@@ -2752,9 +2752,9 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 72,
+          "impressions": 74,
           "ctr": 0.0,
-          "position": 39.6
+          "position": 38.6
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",

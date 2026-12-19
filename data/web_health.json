@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-19T22:11:25+07:00",
+  "updated_at": "2026-12-19T23:20:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 157,
+    "ttfb_ms": 122,
     "seo_score": 83,
     "published_articles": 465,
     "sitemap_urls": 412,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 157
+        "ms": 122
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 180,
+        "ms": 61,
         "detail": "412 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 155
+        "ms": 174
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 153,
+        "ms": 132,
         "detail": "20 mục"
       },
       {
@@ -176,7 +176,7 @@
     {
       "date": "2026-12-19",
       "status_code": 200,
-      "ttfb_ms": 157,
+      "ttfb_ms": 122,
       "seo_score": 83,
       "published_articles": 465,
       "sitemap_urls": 412
@@ -963,12 +963,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-19T22:11:49+07:00",
+    "updated_at": "2026-12-19T23:20:35+07:00",
     "summary": {
-      "total_views": 180,
-      "total_sessions": 157,
-      "total_engaged_sessions": 53,
-      "avg_session_duration_sec": 26.6,
+      "total_views": 182,
+      "total_sessions": 159,
+      "total_engaged_sessions": 54,
+      "avg_session_duration_sec": 26.42,
       "scroll_events": 55,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1098,12 +1098,12 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
+        "page_path": "/articles/after-17-years-at-7-25-the-federal-minimum-wage-faces-a-25-push-4d25ad.html",
         "screen_page_views": 2,
         "sessions": 2,
         "engaged_sessions": 1,
-        "average_session_duration": 16.15,
-        "scroll_events": 1,
+        "average_session_duration": 12.23,
+        "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1204,10 +1204,10 @@
         "alerts_state_changes": 0
       },
       "fb_geogrid": {
-        "sessions": 0,
-        "engaged_sessions": 0,
-        "avg_duration_sec": 0.0,
-        "event_count": 0,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 15.91,
+        "event_count": 5,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1285,7 +1285,7 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 31,
+        "sessions": 32,
         "engaged_sessions": 7
       },
       {
@@ -1299,14 +1299,14 @@
         "engaged_sessions": 1
       },
       {
+        "state": "North Carolina",
+        "sessions": 7,
+        "engaged_sessions": 3
+      },
+      {
         "state": "Virginia",
         "sessions": 7,
         "engaged_sessions": 1
-      },
-      {
-        "state": "North Carolina",
-        "sessions": 6,
-        "engaged_sessions": 2
       },
       {
         "state": "Alabama",
