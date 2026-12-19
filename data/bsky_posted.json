@@ -999,5 +999,16 @@
     "style": "wire_sharp",
     "text": "Amazon and Target are stripping printed prices from their holiday catalogs this year, forcing shoppers to scan QR codes just to see what toys cost. Why retailers made the quiet shift before peak season — details below 👇",
     "posted_at": "2026-12-19T18:41:34.745797+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n52htc2sy62u",
+    "cid": "bafyreifbl23otqt75t3i4v72myofjp622wu42jlhcvforkesnaum22gidm",
+    "story_url": "https://techcrunch.com/2026/12/18/eff-calls-on-google-to-let-everyone-turn-off-ai-in-search-launches-an-ai-removing-extension/",
+    "article_url": "https://mwnwire.live/articles/eff-calls-on-google-to-let-everyone-turn-off-ai-in-search-launch-d45859.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
+    "title": "EFF calls on Google to let everyone turn off AI in Search, launches an AI-removing extension",
+    "category": "Innovation",
+    "style": "wire_sharp",
+    "text": "The Electronic Frontier Foundation just released a free browser extension that completely strips AI summaries from Google and Bing, escalating the fight over forced generative search. What the software does and how tech giants are reacting — details in the report 👇",
+    "posted_at": "2026-12-19T21:38:37.958177+00:00"
   }
 ]

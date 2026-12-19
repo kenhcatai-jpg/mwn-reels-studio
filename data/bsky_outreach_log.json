@@ -43,5 +43,15 @@
     "reply_text": "Back during the last tech boom, permits cleared fast and nobody worried about running out of grid power for server farms.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n4zu5kpwc72u",
     "posted_at": "2026-12-19T15:46:27.171176+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:5o6k7jvowuyaquloafzn3cfw/app.bsky.feed.post/3n52c7or4c22z",
+    "root_uri": "at://did:plc:5o6k7jvowuyaquloafzn3cfw/app.bsky.feed.post/3n52c7or4c22z",
+    "author_did": "did:plc:5o6k7jvowuyaquloafzn3cfw",
+    "author_handle": "thetnholler.bsky.social",
+    "style_id": "local_bottleneck",
+    "reply_text": "Getting local code inspectors to actually sign off on those permits takes six months before you can even break ground.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n52hzhy7zl26",
+    "posted_at": "2026-12-19T21:42:04.948394+00:00"
   }
 ]
