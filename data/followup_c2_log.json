@@ -66,6 +66,17 @@
       "variant_id": "emg_2",
       "message": "Quick resource for anyone prepping backup power or water ahead of severe weather — live NWS state alerts + offline 72h calculator: https://mwnwire.live/alerts.html?state=VA&utm_source=fb_agw&utm_medium=social&utm_campaign=alerts_c2",
       "posted_c2_at": "2026-12-11T05:25:18.122579+00:00"
+    },
+    {
+      "channel": "mwnd",
+      "page_id": "1655842717605731",
+      "post_id": "4364775270319566",
+      "composite_id": "",
+      "title": "13 States Revolt Against America's Biggest Power Grid",
+      "reason": "emergency_topic",
+      "variant_id": "emg_2",
+      "message": "Quick resource for anyone prepping backup power or water ahead of severe weather — live NWS state alerts + offline 72h calculator: https://mwnwire.live/alerts.html?utm_source=fb_mwnd&utm_medium=social&utm_campaign=alerts_c2",
+      "posted_c2_at": "2026-12-19T10:48:34.956261+00:00"
     }
   ]
 }
