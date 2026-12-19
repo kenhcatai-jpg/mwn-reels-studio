@@ -52,7 +52,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          METRICS_FILES="data/metrics_history.json data/web_health.json data/ga4_metrics.json data/topic_weights.json data/post_snapshots.json data/ops_summary.json data/daily_schedule.json data/gsc_metrics.json"
+          METRICS_FILES="data/metrics_history.json data/web_health.json data/ga4_metrics.json data/topic_weights.json data/post_snapshots.json data/ops_summary.json data/daily_schedule.json data/gsc_metrics.json data/gsc_striking_distance.json"
           mkdir -p /tmp/mwn_dashboard_metrics_backup/data
           for f in $METRICS_FILES; do
             if [ -f "$f" ]; then
