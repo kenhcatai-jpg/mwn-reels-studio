@@ -1,86 +1,64 @@
 {
-  "updated_at": "2026-12-19T23:20:40+07:00",
+  "updated_at": "2026-12-20T02:41:07+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.6,
-    "Earth": 1.28,
+    "Readiness": 1.41,
+    "Earth": 0.98,
     "Personal Finance": 1.12,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.25,
-    "US & Canada": 1.33,
-    "Innovation": 1.14,
+    "Business": 1.34,
+    "US & Canada": 1.46,
+    "Innovation": 1.11,
     "World": 1.36,
     "Culture": 0.75,
     "Sport": 0.75
   },
   "category_breakdown": [
     {
-      "category": "Readiness",
-      "weight": 1.6,
-      "page_count": 6,
-      "sessions": 12,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 12.5,
+      "category": "US & Canada",
+      "weight": 1.46,
+      "page_count": 10,
+      "sessions": 17,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 40.3,
       "conversions": 0,
-      "norm_score": 2.71,
-      "score": 17.44
+      "norm_score": 3.31,
+      "score": 33.48
+    },
+    {
+      "category": "Readiness",
+      "weight": 1.41,
+      "page_count": 6,
+      "sessions": 10,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 11.5,
+      "conversions": 0,
+      "norm_score": 1.36,
+      "score": 8.75
     },
     {
       "category": "World",
       "weight": 1.36,
-      "page_count": 2,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 48.2,
+      "page_count": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 18.9,
       "conversions": 0,
-      "norm_score": 4.2,
-      "score": 10.11
-    },
-    {
-      "category": "US & Canada",
-      "weight": 1.33,
-      "page_count": 20,
-      "sessions": 33,
-      "engaged_sessions": 13,
-      "avg_duration_sec": 25.3,
-      "conversions": 0,
-      "norm_score": 2.56,
-      "score": 51.23
-    },
-    {
-      "category": "Earth",
-      "weight": 1.28,
-      "page_count": 4,
-      "sessions": 8,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 10.0,
-      "conversions": 0,
-      "norm_score": 1.71,
-      "score": 7.67
+      "norm_score": 4.16,
+      "score": 5.32
     },
     {
       "category": "Business",
-      "weight": 1.25,
-      "page_count": 8,
-      "sessions": 15,
+      "weight": 1.34,
+      "page_count": 6,
+      "sessions": 11,
       "engaged_sessions": 3,
-      "avg_duration_sec": 8.2,
+      "avg_duration_sec": 11.1,
       "conversions": 0,
-      "norm_score": 1.74,
+      "norm_score": 2.24,
       "score": 14.42
-    },
-    {
-      "category": "Innovation",
-      "weight": 1.14,
-      "page_count": 12,
-      "sessions": 22,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 9.3,
-      "conversions": 0,
-      "norm_score": 1.59,
-      "score": 19.03
     },
     {
       "category": "Personal Finance",
@@ -92,6 +70,28 @@
       "conversions": 0,
       "norm_score": 0.0,
       "score": 0.0
+    },
+    {
+      "category": "Innovation",
+      "weight": 1.11,
+      "page_count": 8,
+      "sessions": 12,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 12.1,
+      "conversions": 0,
+      "norm_score": 1.39,
+      "score": 11.54
+    },
+    {
+      "category": "Earth",
+      "weight": 0.98,
+      "page_count": 2,
+      "sessions": 4,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 4.5,
+      "conversions": 0,
+      "norm_score": 0.06,
+      "score": 0.15
     },
     {
       "category": "Economy",
@@ -139,26 +139,17 @@
     }
   ],
   "bluesky_priority": [
+    "US & Canada",
     "Readiness",
-    "World",
-    "US & Canada"
+    "World"
   ],
   "channel_signals": {
-    "facebook": 161,
+    "facebook": 162,
     "bluesky": 4,
     "youtube": 41,
     "search": 49
   },
   "top_pages": [
-    {
-      "page_path": "/readiness/2026-12-12-6537a41a",
-      "category": "Readiness",
-      "sessions": 3,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 11.8,
-      "conversions": 0,
-      "score": 10.2
-    },
     {
       "page_path": "/articles/jensen-huang-nvidias-c-e-o-wont-be-among-the-billionaires-at-the-42dbf6.html",
       "category": "US & Canada",
@@ -167,33 +158,6 @@
       "avg_duration_sec": 489.1,
       "conversions": 0,
       "score": 8.5
-    },
-    {
-      "page_path": "/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html",
-      "category": "Earth",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 31.1,
-      "conversions": 0,
-      "score": 7.52
-    },
-    {
-      "page_path": "/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html",
-      "category": "US & Canada",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 30.2,
-      "conversions": 0,
-      "score": 7.5
-    },
-    {
-      "page_path": "/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html",
-      "category": "Innovation",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 29.6,
-      "conversions": 0,
-      "score": 7.49
     },
     {
       "page_path": "/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html",
@@ -214,13 +178,49 @@
       "score": 5.16
     },
     {
-      "page_path": "/articles/trump-congratulates-new-israeli-pm-eisenkot-as-netanyahu-vows-to-b977a5.html",
+      "page_path": "/articles/japan-lifts-interest-rate-again-ending-the-year-with-most-hikes-9f2a8c.html",
+      "category": "Business",
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 21.3,
+      "conversions": 0,
+      "score": 4.35
+    },
+    {
+      "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
+      "category": "Innovation",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 36.2,
+      "conversions": 0,
+      "score": 4.1
+    },
+    {
+      "page_path": "/about.html",
       "category": "World",
       "sessions": 1,
       "engaged_sessions": 1,
-      "avg_duration_sec": 77.5,
+      "avg_duration_sec": 18.9,
       "conversions": 0,
-      "score": 4.79
+      "score": 3.82
+    },
+    {
+      "page_path": "/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
+      "category": "US & Canada",
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 16.1,
+      "conversions": 0,
+      "score": 3.77
+    },
+    {
+      "page_path": "/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html",
+      "category": "Business",
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 8.2,
+      "conversions": 0,
+      "score": 3.14
     }
   ],
   "evergreen_rotation": [

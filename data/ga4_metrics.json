@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T02:11:48+07:00",
+  "updated_at": "2026-12-20T02:41:00+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
@@ -526,10 +526,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 0,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 0,
+      "sessions": 8,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 11.79,
+      "event_count": 40,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -569,19 +569,6 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
       "event_count": 0,
-      "conversions": 0,
-      "custom_conversions": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "newsletter_signups": 0,
-      "pwa_install_clicks": 0,
-      "alerts_state_changes": 0
-    },
-    "fb_mwnd": {
-      "sessions": 8,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 11.79,
-      "event_count": 40,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
