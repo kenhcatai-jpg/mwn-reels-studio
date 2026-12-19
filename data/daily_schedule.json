@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-19T07:20:47+07:00",
+  "updated_at": "2026-12-19T08:11:54+07:00",
   "overall_status": "warn",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-19T07:20:23+07:00",
+      "checked_at": "2026-12-19T08:11:28+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
       "token_health_ok": true
     },
     "acc3_geogrid": {
-      "checked_at": "2026-12-19T07:20:23+07:00",
+      "checked_at": "2026-12-19T08:11:28+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1579920025201191",
@@ -42,8 +42,8 @@
       "posts_7d": 19,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-19T08:00:00+07:00",
-      "next_run_utc": "2026-12-19T01:00:00+00:00",
+      "next_run_vn": "2026-12-19T22:00:00+07:00",
+      "next_run_utc": "2026-12-19T15:00:00+00:00",
       "last_run_at": "2026-12-19T03:14:07+07:00",
       "last_run_status": "ok",
       "last_run_detail": "3 reel/24h · 19 reel/7d"
@@ -112,7 +112,7 @@
       "last_run_at": "2026-12-19T02:01:15+07:00",
       "last_run_status": "ok",
       "last_run_detail": "3 tập/24h · 4 tập/7d",
-      "live_health_checked_at": "2026-12-19T07:20:23+07:00"
+      "live_health_checked_at": "2026-12-19T08:11:28+07:00"
     },
     {
       "key": "geogrid",
@@ -140,12 +140,12 @@
       "posts_7d": 1,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-19T07:30:00+07:00",
-      "next_run_utc": "2026-12-19T00:30:00+00:00",
+      "next_run_vn": "2026-12-19T20:30:00+07:00",
+      "next_run_utc": "2026-12-19T13:30:00+00:00",
       "last_run_at": "2026-12-18T20:50:22+07:00",
       "last_run_status": "ok",
       "last_run_detail": "1 tập/24h · 1 tập/7d",
-      "live_health_checked_at": "2026-12-19T07:20:23+07:00"
+      "live_health_checked_at": "2026-12-19T08:11:28+07:00"
     },
     {
       "key": "instagram",
@@ -170,8 +170,8 @@
       "posts_7d": 18,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-19T07:30:00+07:00",
-      "next_run_utc": "2026-12-19T00:30:00+00:00",
+      "next_run_vn": "2026-12-19T21:30:00+07:00",
+      "next_run_utc": "2026-12-19T14:30:00+00:00",
       "last_run_at": "2026-12-19T06:43:23+07:00",
       "last_run_status": "ok",
       "last_run_detail": "4 reel/24h · 18 reel/7d"
@@ -202,9 +202,9 @@
       "posts_7d": 43,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-19T07:30:00+07:00",
-      "next_run_utc": "2026-12-19T00:30:00+00:00",
-      "last_run_at": "2026-12-19T04:40:15+07:00",
+      "next_run_vn": "2026-12-19T10:30:00+07:00",
+      "next_run_utc": "2026-12-19T03:30:00+00:00",
+      "last_run_at": "2026-12-19T07:47:35+07:00",
       "last_run_status": "ok",
       "last_run_detail": "6 bài/24h · 43 bài/7d"
     }
