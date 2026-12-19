@@ -1,32 +1,32 @@
 {
-  "updated_at": "2026-12-19T23:20:35+07:00",
+  "updated_at": "2026-12-20T00:11:57+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 182,
-    "total_sessions": 159,
-    "total_engaged_sessions": 54,
-    "avg_session_duration_sec": 26.42,
-    "scroll_events": 55,
+    "total_views": 100,
+    "total_sessions": 91,
+    "total_engaged_sessions": 30,
+    "avg_session_duration_sec": 23.72,
+    "scroll_events": 29,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 10,
-    "quick_bounce_pages": 1
+    "deep_read_pages": 6,
+    "quick_bounce_pages": 0
   },
   "pages": [
     {
       "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 30,
-      "sessions": 29,
-      "engaged_sessions": 19,
-      "average_session_duration": 64.36,
-      "scroll_events": 20,
+      "screen_page_views": 16,
+      "sessions": 15,
+      "engaged_sessions": 10,
+      "average_session_duration": 60.47,
+      "scroll_events": 8,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -35,24 +35,11 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 49,
-      "sessions": 38,
-      "engaged_sessions": 6,
-      "average_session_duration": 20.2,
-      "scroll_events": 4,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/readiness/2026-12-12-6537a41a",
-      "screen_page_views": 5,
-      "sessions": 3,
+      "screen_page_views": 20,
+      "sessions": 20,
       "engaged_sessions": 2,
-      "average_session_duration": 11.77,
-      "scroll_events": 4,
+      "average_session_duration": 3.48,
+      "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -66,45 +53,6 @@
       "engaged_sessions": 2,
       "average_session_duration": 21.28,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/as-el-nino-menaces-noaa-debuts-ocean-forecast-for-northeast-paci-b7b08b.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "average_session_duration": 31.06,
-      "scroll_events": 2,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "average_session_duration": 29.65,
-      "scroll_events": 2,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/mississippi-passes-state-legislative-redistricting-plan-in-bid-t-fb2872.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "average_session_duration": 30.24,
-      "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -255,19 +203,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/trump-administration-escalates-pressure-on-cubas-leadership-to-t-b55c31.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 15.46,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/why-u-s-resources-to-fight-the-worst-wildfires-could-shrink-even-a2fb5b.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -333,32 +268,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 21.54,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/pelosi-departs-seeing-darkness-of-trump-and-hope-in-a-new-congre-9a9ca4.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 33.25,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -398,38 +307,12 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/trump-congratulates-new-israeli-pm-eisenkot-as-netanyahu-vows-to-b977a5.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 77.49,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/we-don-t-need-cowardly-public-figures-china-celebrities-urged-to-cad368.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 33.61,
       "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/ryanair-reports-",
-      "screen_page_views": 4,
-      "sessions": 4,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -450,63 +333,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/5-reasons-investors-are-freaking-out-about-ai-and-fleeing-stocks-1d92dc.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/anthropic-boss-says-we-don-t-know-how-ai-models-work-b3e895.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 6.88,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/appeals-court-sides-with-mark-kelly-in-legal-battle-with-pentago-c364ee.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/elizabeth-warren-is-sharpening-her-knives-for-ai-industry-cfc3a6.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -580,46 +411,7 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/new-permitting-law-will-lead-to-more-power-lines-and-pipelines-716cde.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/nuclear-developers-vying-to-build-in-new-york-outline-risk-mitig-569f71.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/nvidias-stock-erases-gains-since-jensen-huangs-return-b644b0.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/oil-price-falls-to-lowest-since-august-on-us-iran-war-peace-hope-cb065d.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
@@ -645,20 +437,7 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/robloxs-ai-game-making-tool-is-rolling-out-in-the-us-1a5852.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/senate-democrats-ask-how-tiktok-settlement-was-diverted-to-fund-c65e18.html",
+      "page_path": "/articles/ryanair-reports-",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 0,
@@ -676,19 +455,6 @@
       "sessions": 2,
       "engaged_sessions": 0,
       "average_session_duration": 7.17,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/thomas-markle-sr-pleads-not-guilty-in-child-sex-abuse-material-c-d076ea.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -736,25 +502,12 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
+      "page_path": "/readiness/2026-12-12-6537a41a",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 4.2,
-      "scroll_events": 0,
+      "average_session_duration": 0.4,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -773,10 +526,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 4,
+      "sessions": 0,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.0,
-      "event_count": 12,
+      "event_count": 0,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -786,10 +539,10 @@
       "alerts_state_changes": 0
     },
     "fb_atw": {
-      "sessions": 4,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 6.95,
-      "event_count": 14,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -812,10 +565,10 @@
       "alerts_state_changes": 0
     },
     "fb_sd": {
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 31.14,
-      "event_count": 6,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -825,10 +578,10 @@
       "alerts_state_changes": 0
     },
     "fb_mwnd": {
-      "sessions": 9,
+      "sessions": 8,
       "engaged_sessions": 3,
-      "avg_duration_sec": 10.47,
-      "event_count": 43,
+      "avg_duration_sec": 11.79,
+      "event_count": 40,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -947,40 +700,30 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 57,
-      "engaged_sessions": 16,
-      "avg_duration_sec": 41.63,
-      "event_count": 283,
+      "sessions": 33,
+      "engaged_sessions": 10,
+      "avg_duration_sec": 42.09,
+      "event_count": 167,
       "conversions": 0
     },
     {
       "source": "google",
       "medium": "organic",
       "campaign": "(organic)",
-      "sessions": 18,
-      "engaged_sessions": 13,
-      "avg_duration_sec": 56.82,
-      "event_count": 99,
+      "sessions": 9,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 26.02,
+      "event_count": 44,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
       "campaign": "(referral)",
-      "sessions": 21,
-      "engaged_sessions": 7,
-      "avg_duration_sec": 12.61,
-      "event_count": 103,
-      "conversions": 0
-    },
-    {
-      "source": "m.facebook.com",
-      "medium": "referral",
-      "campaign": "(referral)",
-      "sessions": 14,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 3.58,
-      "event_count": 49,
+      "sessions": 17,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 8.75,
+      "event_count": 81,
       "conversions": 0
     },
     {
@@ -994,26 +737,6 @@
       "conversions": 0
     },
     {
-      "source": "l.facebook.com",
-      "medium": "referral",
-      "campaign": "(referral)",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 26.19,
-      "event_count": 11,
-      "conversions": 0
-    },
-    {
-      "source": "fb_atw",
-      "medium": "reel_comment",
-      "campaign": "atw",
-      "sessions": 4,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 6.95,
-      "event_count": 14,
-      "conversions": 0
-    },
-    {
       "source": "fb_fw",
       "medium": "social",
       "campaign": "fb_fw",
@@ -1024,23 +747,13 @@
       "conversions": 0
     },
     {
-      "source": "(not set)",
-      "medium": "(not set)",
-      "campaign": "business",
+      "source": "m.facebook.com",
+      "medium": "referral",
+      "campaign": "(referral)",
       "sessions": 3,
       "engaged_sessions": 1,
-      "avg_duration_sec": 4.69,
-      "event_count": 10,
-      "conversions": 0
-    },
-    {
-      "source": "fb_usfd",
-      "medium": "reel_comment",
-      "campaign": "usfd",
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 10.08,
-      "event_count": 12,
+      "avg_duration_sec": 6.41,
+      "event_count": 13,
       "conversions": 0
     },
     {
@@ -1056,11 +769,11 @@
     {
       "source": "(not set)",
       "medium": "(not set)",
-      "campaign": "us_canada",
+      "campaign": "business",
       "sessions": 1,
       "engaged_sessions": 1,
-      "avg_duration_sec": 21.54,
-      "event_count": 4,
+      "avg_duration_sec": 14.08,
+      "event_count": 6,
       "conversions": 0
     },
     {
@@ -1094,16 +807,6 @@
       "conversions": 0
     },
     {
-      "source": "fb_sd",
-      "medium": "reel_comment",
-      "campaign": "sd",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 31.14,
-      "event_count": 6,
-      "conversions": 0
-    },
-    {
       "source": "go.bsky.app",
       "medium": "referral",
       "campaign": "(referral)",
@@ -1111,6 +814,16 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 27.22,
       "event_count": 8,
+      "conversions": 0
+    },
+    {
+      "source": "l.facebook.com",
+      "medium": "referral",
+      "campaign": "(referral)",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 40.76,
+      "event_count": 4,
       "conversions": 0
     },
     {
@@ -1127,40 +840,20 @@
       "source": "fb_mwnd",
       "medium": "reel_comment",
       "campaign": "mwnd",
-      "sessions": 5,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 6.28,
-      "event_count": 22,
-      "conversions": 0
-    },
-    {
-      "source": "fb_mwn",
-      "medium": "reel_comment",
-      "campaign": "mwn",
       "sessions": 4,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 12,
+      "avg_duration_sec": 7.86,
+      "event_count": 19,
       "conversions": 0
     },
     {
       "source": "fb_am",
       "medium": "reel_comment",
       "campaign": "am",
-      "sessions": 3,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 4.6,
-      "event_count": 14,
-      "conversions": 0
-    },
-    {
-      "source": "fb_agw",
-      "medium": "reel_comment",
-      "campaign": "agw",
       "sessions": 2,
       "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 6,
+      "avg_duration_sec": 6.91,
+      "event_count": 11,
       "conversions": 0
     },
     {
@@ -1170,16 +863,6 @@
       "sessions": 1,
       "engaged_sessions": 0,
       "avg_duration_sec": 0.4,
-      "event_count": 2,
-      "conversions": 0
-    },
-    {
-      "source": "(not set)",
-      "medium": "(not set)",
-      "campaign": "general",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
       "event_count": 2,
       "conversions": 0
     },
@@ -1201,6 +884,16 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 8.79,
       "event_count": 5,
+      "conversions": 0
+    },
+    {
+      "source": "fb_agw",
+      "medium": "reel_comment",
+      "campaign": "agw",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 3,
       "conversions": 0
     },
     {
@@ -1237,32 +930,17 @@
   "us_states": [
     {
       "state": "Oregon",
-      "sessions": 32,
-      "engaged_sessions": 7
-    },
-    {
-      "state": "Texas",
-      "sessions": 11,
+      "sessions": 16,
       "engaged_sessions": 4
     },
     {
-      "state": "Iowa",
-      "sessions": 9,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "North Carolina",
-      "sessions": 7,
+      "state": "Texas",
+      "sessions": 8,
       "engaged_sessions": 3
     },
     {
-      "state": "Virginia",
-      "sessions": 7,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "Alabama",
-      "sessions": 6,
+      "state": "Iowa",
+      "sessions": 8,
       "engaged_sessions": 1
     },
     {
@@ -1276,29 +954,29 @@
       "engaged_sessions": 3
     },
     {
-      "state": "Tennessee",
+      "state": "North Carolina",
       "sessions": 4,
-      "engaged_sessions": 3
+      "engaged_sessions": 1
     },
     {
       "state": "Georgia",
-      "sessions": 4,
+      "sessions": 3,
+      "engaged_sessions": 2
+    },
+    {
+      "state": "Tennessee",
+      "sessions": 3,
       "engaged_sessions": 2
     },
     {
       "state": "California",
-      "sessions": 4,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "New York",
-      "sessions": 3,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "Colorado",
       "sessions": 2,
-      "engaged_sessions": 1
+      "engaged_sessions": 0
+    },
+    {
+      "state": "Virginia",
+      "sessions": 2,
+      "engaged_sessions": 0
     },
     {
       "state": "Arkansas",
@@ -1309,6 +987,21 @@
       "state": "District of Columbia",
       "sessions": 1,
       "engaged_sessions": 1
+    },
+    {
+      "state": "Missouri",
+      "sessions": 1,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "Colorado",
+      "sessions": 1,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "New Mexico",
+      "sessions": 1,
+      "engaged_sessions": 0
     }
   ]
 }
