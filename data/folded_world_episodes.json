@@ -348,5 +348,28 @@
     "fb_thumbnail_ok": true,
     "yt_skipped_cap": true,
     "yt_skipped_reason": "daily_cap_1_reached"
+  },
+  {
+    "episode": "2026-12-19_FW_EP16_CoreWeave_47B_AI_Debt",
+    "episode_folder_id": "1olSl2txhkBq4F-Y-9Pw41a9YLeSw6UsQ",
+    "fb_published": true,
+    "yt_published": false,
+    "fb_post_id": "1478667800438929",
+    "fb_comment_id": "1478667800438929_4210339405930455",
+    "yt_video_id": null,
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/coreweave-is-propping-up-the-a-i-boom-what-if-it-collapses-ab1898.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world_ep16",
+    "sha256": "fd2ece70fb3be9903f2886c13c7dd5237b17fbefe0d9ae752d7d8b9c154a5752",
+    "bytes": 23096986,
+    "published_at": "2026-12-19T13:02:14.531360+00:00",
+    "fb_title": "The $47B Debt Tower Quietly Propping Up the AI Boom",
+    "fb_caption": "CoreWeave quietly became the data-center backbone feeding Microsoft, OpenAI, and Nvidia — yet it's carrying $47 billion in debt, nearly double its market value, with just $4 billion in equity cushion. Will CoreWeave survive the AI boom or trigger the first big crash — Survive or Crash? #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-19_FW_EP16_CoreWeave_47B_AI_Debt/thumbnail_ig.jpg",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-19_FW_EP16_CoreWeave_47B_AI_Debt.mp4",
+    "fb_published_at": "2026-12-19T13:02:14.531360+00:00",
+    "fb_thumbnail_ok": true,
+    "yt_skipped_cap": true,
+    "yt_skipped_reason": "daily_cap_1_reached"
   }
 ]
