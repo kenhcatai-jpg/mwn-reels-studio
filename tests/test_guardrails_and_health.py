@@ -867,6 +867,64 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(mwnd["newsletter_signups"], 1)
         self.assertEqual(mwnd["custom_conversions"], 4)
 
+    def test_followup_c2_qualifies_100_view_zero_reaction_flagship_posts(self):
+        import followup_comment2 as fc2
+
+        self.assertEqual(fc2.MIN_C2_VIEWS, 100)
+        self.assertEqual(fc2.MIN_C2_REAL_ENGAGEMENT, 0)
+        repo_root = Path(__file__).resolve().parents[1]
+        channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
+        now_utc = datetime(2026, 12, 19, 10, 0, tzinfo=timezone.utc)
+        posted_dt = (now_utc - timedelta(hours=8)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            (data_dir / "posted_reels_acc2.json").write_text(
+                json.dumps([
+                    {
+                        "channel": "mwnd",
+                        "page_id": "1655842717605731",
+                        "post_id": "p_mwnd_1",
+                        "title": "13 States Revolt Against America's Biggest Power Grid",
+                        "posted_at": posted_dt,
+                        "metrics": {"views": 180, "likes": 0, "comments": 0, "shares": 0},
+                    },
+                    {
+                        "channel": "fw",
+                        "page_id": "1509029975620907",
+                        "post_id": "p_fw_low",
+                        "title": "Low View Short",
+                        "posted_at": posted_dt,
+                        "metrics": {"views": 60, "likes": 0, "comments": 0, "shares": 0},
+                    },
+                ]),
+                encoding="utf-8",
+            )
+            (data_dir / "posted_reels_acc3.json").write_text(
+                json.dumps([
+                    {
+                        "channel": "sigd",
+                        "page_id": "1590059920848200",
+                        "post_id": "p_sigd_warmup",
+                        "title": "Texas Power Grid Outage",
+                        "posted_at": posted_dt,
+                        "metrics": {"views": 340, "likes": 1, "comments": 0, "shares": 0},
+                    }
+                ]),
+                encoding="utf-8",
+            )
+            res = fc2.run_followup_c2(
+                data_dir=data_dir,
+                channels_cfg=channels,
+                comp_key="",
+                dry_run=True,
+                now_utc=now_utc,
+            )
+        self.assertEqual(res["qualified"], 1)
+        self.assertEqual(res["posted"], 1)
+        self.assertEqual(res["actions"][0]["post_id"], "p_mwnd_1")
+        self.assertEqual(res["skipped"].get("below_engagement_floor"), 1)
+        self.assertEqual(res["skipped"].get("warmup_no_link"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

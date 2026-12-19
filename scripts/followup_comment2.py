@@ -35,8 +35,8 @@ COMP_URL = "https://connect.composio.dev/mcp"
 ALERTS_BASE_URL = "https://mwnwire.live/alerts.html"
 MAX_C2_PER_PAGE_PER_DAY = 2
 MIN_TOP_ENGAGEMENT_SCORE = 100
-MIN_C2_VIEWS = 300
-MIN_C2_REAL_ENGAGEMENT = 1
+MIN_C2_VIEWS = 100
+MIN_C2_REAL_ENGAGEMENT = 0
 
 EMERGENCY_CATEGORIES = {"earth", "readiness"}
 EMERGENCY_RE = re.compile(
