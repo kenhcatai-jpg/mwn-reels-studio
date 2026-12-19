@@ -45,6 +45,7 @@ from composio_auth import (  # noqa: E402
 from drive_queue_common import (  # noqa: E402
     cleanup_old_release_assets,
     composio_mcp_call,
+    build_fb_utm_url,
     drive_delete_folder,
     drive_download_bytes,
     drive_list_files,
@@ -72,7 +73,7 @@ from ops_rules import get_comment_paused_account_groups, get_paused_account_grou
 EXPECTED_YT_CHANNEL_ID = "UC4FHLKLesqWHcQuDCQ_b9fw"
 MWND_CHANNEL_KEY = "mwnd"
 MWND_UTM_SOURCE = "fb_mwnd"
-MWND_UTM_MEDIUM = "reels_comment"
+MWND_UTM_MEDIUM = "comment1"
 MWND_UTM_CAMPAIGN = "mwn_dispatch"
 MWN_REQUIRED_DOMAIN = "mwnwire.live"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
@@ -1286,11 +1287,11 @@ def build_mwnd_fb_payload(meta: dict[str, Any], episode_name: str) -> dict[str, 
             f"9:16 Short '{episode_name}' requires a valid {MWN_REQUIRED_DOMAIN} 'article_url' "
             f"for mandatory MWN Dispatch Comment #1 (got: '{raw_article_url or 'empty'}')."
         )
-    utm_url = ensure_utm(
+    utm_url = build_fb_utm_url(
         raw_article_url,
-        source=MWND_UTM_SOURCE,
-        medium=MWND_UTM_MEDIUM,
-        campaign=MWND_UTM_CAMPAIGN,
+        MWND_CHANNEL_KEY,
+        MWND_UTM_MEDIUM,
+        episode_name or MWND_UTM_CAMPAIGN,
         overwrite=True,
     )
 

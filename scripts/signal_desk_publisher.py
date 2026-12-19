@@ -44,6 +44,7 @@ from composio_auth import (  # noqa: E402
 from drive_queue_common import (  # noqa: E402
     append_json_record,
     check_url_http_200,
+    build_fb_utm_url,
     cleanup_old_release_assets,
     drive_delete_folder,
     drive_download_bytes,
@@ -79,24 +80,28 @@ DEFAULT_QUEUE_FOLDER_NAME = "SignalDesk_Queue"
 JITTER_MAX_SECONDS = 2700
 SITE_BASE = "https://mwnwire.live"
 SIGD_UTM_SOURCE = "fb_sigd"
-SIGD_UTM_MEDIUM = "reels_comment"
+SIGD_UTM_MEDIUM = "comment1"
 SIGD_UTM_CAMPAIGN = "signal_desk"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
 VN_TZ = timezone(timedelta(hours=7))
 
 
-def normalize_sigd_url(raw_url: str) -> str:
-    """Force Signal Desk article URLs to canonical utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk."""
+def normalize_sigd_url(raw_url: str, episode_slug: str = "") -> str:
+    """Force Signal Desk article URLs to canonical utm_source=fb_sigd&utm_medium=comment1&utm_campaign=<episode_slug>."""
     u = str(raw_url or "").strip()
     if not u:
         return ""
-    return ensure_utm(u, SIGD_UTM_SOURCE, SIGD_UTM_MEDIUM, SIGD_UTM_CAMPAIGN, overwrite=True)
+    return build_fb_utm_url(u, "sigd", SIGD_UTM_MEDIUM, episode_slug or SIGD_UTM_CAMPAIGN, overwrite=True)
 
 
-def normalize_sigd_comment_and_url(art_url: str, raw_comment: str) -> tuple[str, str]:
+def normalize_sigd_comment_and_url(
+    art_url: str,
+    raw_comment: str,
+    episode_slug: str = "",
+) -> tuple[str, str]:
     """Normalize Signal Desk article_url and all URLs inside fb_first_comment to fb_sigd UTM params."""
     base_url = str(art_url or "").strip() or extract_first_url(raw_comment)
-    utm_art = normalize_sigd_url(base_url) if base_url else ""
+    utm_art = normalize_sigd_url(base_url, episode_slug=episode_slug) if base_url else ""
     comment = str(raw_comment or "").strip()
     if not comment:
         return utm_art, ""
@@ -105,7 +110,7 @@ def normalize_sigd_comment_and_url(art_url: str, raw_comment: str) -> tuple[str,
         raw_found = match.group(0)
         trimmed = re.sub(r"[.,!?;:]+$", "", raw_found)
         trailing = raw_found[len(trimmed):]
-        return normalize_sigd_url(trimmed) + trailing
+        return normalize_sigd_url(trimmed, episode_slug=episode_slug) + trailing
 
     if URL_RE.search(comment):
         normalized_comment = URL_RE.sub(_replace_url, comment)
@@ -584,7 +589,11 @@ def _run_drive_queue_slot(
                 fb_thumb_ok = bool(t_res.get("ok"))
 
             raw_c1 = str(meta.get("fb_first_comment") or meta.get("first_comment") or "").strip()
-            utm_art, normalized_c1 = normalize_sigd_comment_and_url(art_url, raw_c1)
+            utm_art, normalized_c1 = normalize_sigd_comment_and_url(
+                art_url,
+                raw_c1,
+                episode_slug=str(meta.get("episode") or ep_name),
+            )
             comment_id = ""
             if normalized_c1:
                 if utm_art:

@@ -10,7 +10,7 @@ Anti-spam guardrails:
   (b) Post is in the top 1-2 highest-reach/engagement posts of the last 24h on that page (score >= 100).
 - Hard cap: max 1-2 Comment #2s per page per UTC day (enforced at <= 2).
 - Uses randomized natural copy variants (never repeating the last variant on the same page)
-  linking to https://mwnwire.live/alerts.html?utm_source=fb_<page>&utm_medium=social&utm_campaign=alerts_c2
+  linking to https://mwnwire.live/alerts.html?utm_source=fb_<page>&utm_medium=comment2&utm_campaign=<episode_slug>
 """
 import argparse
 import json
@@ -22,6 +22,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
+from drive_queue_common import build_fb_utm_url
 try:
     from ops_rules import get_comment_paused_account_groups
 except Exception as _ops_exc:
@@ -141,9 +142,10 @@ def detect_us_state(text: str) -> str | None:
     return None
 
 
-def build_alerts_url(channel: str, state_code: str | None = None) -> str:
+def build_alerts_url(channel: str, state_code: str | None = None, episode_slug: str = "") -> str:
     state_part = f"state={state_code.upper()}&" if (state_code and re.fullmatch(r"[A-Za-z]{2}", state_code)) else ""
-    return f"{ALERTS_BASE_URL}?{state_part}utm_source=fb_{channel}&utm_medium=social&utm_campaign=alerts_c2"
+    base = f"{ALERTS_BASE_URL}?{state_part}".rstrip("?")
+    return build_fb_utm_url(base, channel, "comment2", episode_slug or "alerts_c2", overwrite=True)
 
 
 def parse_iso_dt(val: str | None) -> datetime | None:
@@ -454,6 +456,7 @@ def pick_copy_variant(
     is_emg: bool,
     last_variant_by_channel: dict[str, str],
     state_code: str | None = None,
+    episode_slug: str = "",
 ) -> tuple[str, str]:
     last_id = str(last_variant_by_channel.get(channel) or "")
     if channel == "mwnd" and not last_id.startswith("tg_") and random.random() < TELEGRAM_ROTATION_PROB:
@@ -462,7 +465,7 @@ def pick_copy_variant(
     pool = EMERGENCY_COPY_VARIANTS if is_emg else GENERAL_TOP_COPY_VARIANTS
     candidates = [v for v in pool if v[0] != last_id] or pool
     vid, tpl = random.choice(candidates)
-    url = build_alerts_url(channel, state_code=state_code)
+    url = build_alerts_url(channel, state_code=state_code, episode_slug=episode_slug)
     return vid, tpl.format(url=url)
 
 
@@ -610,7 +613,8 @@ def run_followup_c2(
             summary["qualified"] += 1
             reason = "emergency_topic" if emg else "top_engagement"
             state_code = detect_us_state(f"{p.get('title', '')} {p.get('hook', '')}")
-            vid, msg = pick_copy_variant(ck, emg, last_variant_by_channel, state_code=state_code)
+            ep_slug = str(p.get("episode") or p.get("episode_id") or p.get("slug") or p.get("post_id") or "").strip()
+            vid, msg = pick_copy_variant(ck, emg, last_variant_by_channel, state_code=state_code, episode_slug=ep_slug)
             page_id = str(p.get("page_id") or "")
             if not dry_run:
                 ch_comp_key = resolve_composio_key(channels_cfg.get(ck))

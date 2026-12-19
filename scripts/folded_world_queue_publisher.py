@@ -46,6 +46,7 @@ from drive_queue_common import (  # noqa: E402
     check_url_http_200,
     cleanup_old_release_assets,
     composio_mcp_call,
+    build_fb_utm_url,
     drive_delete_folder,
     drive_download_bytes,
     drive_list_files,
@@ -273,6 +274,7 @@ def build_fb_comment(
     fb_meta: dict[str, Any],
     root_meta: dict[str, Any],
     in_warmup: bool,
+    episode_slug: str = "",
 ) -> tuple[str, str, bool]:
     raw_comment = str(
         fb_meta.get("first_comment")
@@ -295,7 +297,8 @@ def build_fb_comment(
     if not raw_url:
         return sanitize_caption(raw_comment), "", False
 
-    utm_url = ensure_utm(raw_url, source="fb_fw", medium="social", campaign="fb_fw")
+    ep_slug = episode_slug or str(fb_meta.get("episode") or root_meta.get("episode") or "fw").strip()
+    utm_url = build_fb_utm_url(raw_url, "fw", "comment1", ep_slug, overwrite=True)
     if raw_comment and raw_url in raw_comment:
         comment_text = raw_comment.replace(raw_url, utm_url)
     elif raw_comment:
@@ -993,7 +996,7 @@ def run_fix_fb_comment(session: requests.Session, target_post_id: str) -> int:
     if not post_id or not raw_url:
         raise RuntimeError(f"Episode {ep.get('episode')} missing fb_post_id or article_url")
 
-    utm_url = ensure_utm(raw_url, source="fb_fw", medium="social", campaign="fb_fw")
+    utm_url = build_fb_utm_url(raw_url, "fw", "comment1", str(ep.get("episode") or "fw"), overwrite=True)
     if session.get(utm_url, timeout=20, allow_redirects=True).status_code != 200:
         raise RuntimeError(f"Article URL did not return HTTP 200: {utm_url}")
 
@@ -1473,7 +1476,7 @@ def main() -> int:
     fb_caption = fb_payload["caption"]
     fb_title = fb_payload["title"]
     ep_summary = str(meta.get("summary") or fb_meta.get("summary") or yt_raw_meta.get("summary") or "").strip()
-    fb_comment, fb_article_url, fb_has_link = build_fb_comment(fb_meta, meta, in_warmup)
+    fb_comment, fb_article_url, fb_has_link = build_fb_comment(fb_meta, meta, in_warmup, episode_slug=ep_name)
     yt_article_url = str(yt_raw_meta.get("article_url") or meta.get("article_url") or fb_article_url).strip()
     yt_meta = build_yt_meta(yt_raw_meta, meta, ep_name, yt_article_url)
 

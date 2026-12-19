@@ -558,26 +558,66 @@ def helper(items: list[str]) -> list[str]:
                 self.assertNotIn(dead, txt, f"Dead/deprecated model {dead!r} still referenced in {py_file.name}")
 
     def test_signal_desk_utm_normalization_and_ga4_tracking(self):
+        import compute_topic_weights as ctw
+        import drive_queue_common as dqc
         import fetch_ga4_metrics as fgm
+        import followup_comment2 as fc2
+        import folded_world_queue_publisher as fwp
         import signal_desk_publisher as sdp
+        import youtube_queue_publisher as yqp
 
         self.assertIn("fb_sigd", fgm.TRACKED_UTM_CHANNELS)
-        self.assertEqual(fgm._match_tracked_channel("fb_sigd", "reels_comment", "signal_desk"), "fb_sigd")
+        self.assertEqual(fgm._match_tracked_channel("fb_sigd", "comment1", "sd001_grid_strain"), "fb_sigd")
+        self.assertEqual(fgm._match_tracked_channel("fb_mwnd", "comment1", "ep_01_us_grid"), "fb_mwnd")
+        self.assertEqual(fgm._match_tracked_channel("fb_fw", "comment1", "2026_12_18_fw_ep14"), "fb_fw")
+        self.assertEqual(fgm._match_tracked_channel("fb_geogrid", "comment1", "gg001_blackout"), "fb_geogrid")
 
         legacy_url = "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd"
         legacy_comment = f"Full grid readiness checklist: {legacy_url}"
-        utm_art, norm_comment = sdp.normalize_sigd_comment_and_url(legacy_url, legacy_comment)
-        expected = "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk"
+        utm_art, norm_comment = sdp.normalize_sigd_comment_and_url(legacy_url, legacy_comment, episode_slug="SD001_Grid")
+        expected = "https://mwnwire.live/articles/home-backup-power-checklist-3ce980.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd001_grid"
         self.assertEqual(utm_art, expected)
         self.assertEqual(norm_comment, f"Full grid readiness checklist: {expected}")
 
-        bare_url = "https://mwnwire.live/articles/sample-123.html"
-        utm_art2, norm_comment2 = sdp.normalize_sigd_comment_and_url(bare_url, "Read the full report:")
-        self.assertEqual(
-            utm_art2,
-            "https://mwnwire.live/articles/sample-123.html?utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk",
+        # Unified UTM check across mwnd, fw, geogrid + followup_comment2
+        mwnd_payload = yqp.build_mwnd_fb_payload(
+            {"title": "Grid Alert", "fb_caption": "Grid reserve margins tightened across PJM states today.", "article_url": "https://mwnwire.live/articles/sample.html"},
+            "2026-12-19_MWND_Grid",
         )
-        self.assertTrue(norm_comment2.startswith("Read the full report: https://mwnwire.live/articles/sample-123.html?utm_source=fb_sigd"))
+        self.assertIn("utm_source=fb_mwnd&utm_medium=comment1&utm_campaign=2026-12-19_mwnd_grid", mwnd_payload["comment"])
+
+        _, fw_url, fw_has_link = fwp.build_fb_comment(
+            {"article_url": "https://mwnwire.live/articles/sample.html"},
+            {},
+            in_warmup=False,
+            episode_slug="2026-12-19_FW_EP15",
+        )
+        self.assertTrue(fw_has_link)
+        self.assertEqual(fw_url, "https://mwnwire.live/articles/sample.html?utm_source=fb_fw&utm_medium=comment1&utm_campaign=2026-12-19_fw_ep15")
+
+        gg_url = dqc.build_fb_utm_url("https://mwnwire.live/articles/sample.html", "geogrid", "comment1", "GG001_Texas")
+        self.assertEqual(gg_url, "https://mwnwire.live/articles/sample.html?utm_source=fb_geogrid&utm_medium=comment1&utm_campaign=gg001_texas")
+
+        c2_url = fc2.build_alerts_url("mwnd", state_code="tx", episode_slug="EP15_Grid")
+        self.assertEqual(c2_url, "https://mwnwire.live/alerts.html?state=TX&utm_source=fb_mwnd&utm_medium=comment2&utm_campaign=ep15_grid")
+
+        # compute_topic_weights excludes noindex_paths and prioritizes Readiness / Personal Finance
+        tw = ctw.compute_weights(
+            {
+                "window_days": 7,
+                "has_data": True,
+                "pages": [
+                    {"page_path": "/articles/world-noindex.html", "sessions": 40, "engaged_sessions": 25, "average_session_duration": 80.0},
+                    {"page_path": "/articles/readiness-live.html", "sessions": 15, "engaged_sessions": 10, "average_session_duration": 50.0},
+                ],
+            },
+            {},
+            {},
+            slug_cat_map={"/articles/world-noindex.html": "World", "/articles/readiness-live.html": "Readiness"},
+            noindex_paths={"/articles/world-noindex.html"},
+        )
+        self.assertEqual(ctw.infer_category("/readiness/2026-12-12-6537a41a", {}), "Readiness")
+        self.assertEqual(tw["category_breakdown"][-1]["page_count"] if False else tw["category_weights"]["World"] < tw["category_weights"]["Readiness"], True)
 
     def test_composio_mcp_call_retries_transient_timeout_only_when_enabled(self):
         import types

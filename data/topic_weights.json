@@ -1,35 +1,46 @@
 {
-  "updated_at": "2026-12-19T15:20:35+07:00",
+  "updated_at": "2026-12-19T18:15:47+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 0.96,
-    "Earth": 0.98,
-    "Personal Finance": 0.9,
-    "Economy": 0.9,
+    "Readiness": 1.6,
+    "Earth": 1.23,
+    "Personal Finance": 1.12,
+    "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 0.98,
-    "US & Canada": 1.02,
-    "Innovation": 0.97,
-    "World": 1.6,
-    "Culture": 0.9,
-    "Sport": 0.9
+    "Business": 1.2,
+    "US & Canada": 1.27,
+    "Innovation": 1.1,
+    "World": 1.36,
+    "Culture": 0.75,
+    "Sport": 0.75
   },
   "category_breakdown": [
     {
-      "category": "World",
+      "category": "Readiness",
       "weight": 1.6,
       "page_count": 6,
-      "sessions": 38,
-      "engaged_sessions": 25,
-      "avg_duration_sec": 54.1,
+      "sessions": 12,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 12.5,
       "conversions": 0,
-      "norm_score": 15.56,
-      "score": 100.02
+      "norm_score": 2.71,
+      "score": 17.44
+    },
+    {
+      "category": "World",
+      "weight": 1.36,
+      "page_count": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 77.5,
+      "conversions": 0,
+      "norm_score": 4.93,
+      "score": 6.29
     },
     {
       "category": "US & Canada",
-      "weight": 1.02,
+      "weight": 1.27,
       "page_count": 19,
       "sessions": 31,
       "engaged_sessions": 12,
@@ -39,19 +50,8 @@
       "score": 49.02
     },
     {
-      "category": "Business",
-      "weight": 0.98,
-      "page_count": 8,
-      "sessions": 15,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 8.2,
-      "conversions": 0,
-      "norm_score": 1.74,
-      "score": 14.42
-    },
-    {
       "category": "Earth",
-      "weight": 0.98,
+      "weight": 1.23,
       "page_count": 4,
       "sessions": 8,
       "engaged_sessions": 2,
@@ -61,30 +61,19 @@
       "score": 7.67
     },
     {
-      "category": "Innovation",
-      "weight": 0.97,
-      "page_count": 12,
-      "sessions": 22,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 9.3,
-      "conversions": 0,
-      "norm_score": 1.59,
-      "score": 19.03
-    },
-    {
-      "category": "Readiness",
-      "weight": 0.96,
-      "page_count": 5,
-      "sessions": 9,
+      "category": "Business",
+      "weight": 1.2,
+      "page_count": 8,
+      "sessions": 15,
       "engaged_sessions": 3,
-      "avg_duration_sec": 12.7,
+      "avg_duration_sec": 8.2,
       "conversions": 0,
-      "norm_score": 1.33,
-      "score": 7.24
+      "norm_score": 1.74,
+      "score": 14.42
     },
     {
       "category": "Personal Finance",
-      "weight": 0.9,
+      "weight": 1.12,
       "page_count": 0,
       "sessions": 0,
       "engaged_sessions": 0,
@@ -94,8 +83,19 @@
       "score": 0.0
     },
     {
+      "category": "Innovation",
+      "weight": 1.1,
+      "page_count": 12,
+      "sessions": 22,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 9.3,
+      "conversions": 0,
+      "norm_score": 1.59,
+      "score": 19.03
+    },
+    {
       "category": "Economy",
-      "weight": 0.9,
+      "weight": 0.95,
       "page_count": 0,
       "sessions": 0,
       "engaged_sessions": 0,
@@ -117,7 +117,7 @@
     },
     {
       "category": "Culture",
-      "weight": 0.9,
+      "weight": 0.75,
       "page_count": 0,
       "sessions": 0,
       "engaged_sessions": 0,
@@ -128,7 +128,7 @@
     },
     {
       "category": "Sport",
-      "weight": 0.9,
+      "weight": 0.75,
       "page_count": 0,
       "sessions": 0,
       "engaged_sessions": 0,
@@ -139,9 +139,9 @@
     }
   ],
   "bluesky_priority": [
+    "Readiness",
     "World",
-    "US & Canada",
-    "Business"
+    "US & Canada"
   ],
   "channel_signals": {
     "facebook": 160,
@@ -151,17 +151,8 @@
   },
   "top_pages": [
     {
-      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "category": "World",
-      "sessions": 29,
-      "engaged_sessions": 19,
-      "avg_duration_sec": 64.4,
-      "conversions": 0,
-      "score": 69.07
-    },
-    {
       "page_path": "/readiness/2026-12-12-6537a41a",
-      "category": "World",
+      "category": "Readiness",
       "sessions": 3,
       "engaged_sessions": 2,
       "avg_duration_sec": 11.8,
@@ -205,15 +196,6 @@
       "score": 7.49
     },
     {
-      "page_path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
-      "category": "World",
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 10.0,
-      "conversions": 0,
-      "score": 6.67
-    },
-    {
       "page_path": "/articles/oil-prices-drop-to-lowest-level-in-months-e9960d.html",
       "category": "Business",
       "sessions": 2,
@@ -221,6 +203,24 @@
       "avg_duration_sec": 9.7,
       "conversions": 0,
       "score": 5.16
+    },
+    {
+      "page_path": "/articles/why-u-s-resources-to-fight-the-worst-wildfires-could-shrink-even-a2fb5b.html",
+      "category": "US & Canada",
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 9.5,
+      "conversions": 0,
+      "score": 5.16
+    },
+    {
+      "page_path": "/articles/trump-congratulates-new-israeli-pm-eisenkot-as-netanyahu-vows-to-b977a5.html",
+      "category": "World",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 77.5,
+      "conversions": 0,
+      "score": 4.79
     }
   ],
   "evergreen_rotation": [

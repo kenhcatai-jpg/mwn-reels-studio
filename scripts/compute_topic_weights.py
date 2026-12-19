@@ -161,7 +161,7 @@ def infer_category(page_path: str, slug_cat_map: dict[str, str]) -> str:
     p = (page_path or "").split("?")[0].strip()
     if p in slug_cat_map:
         return slug_cat_map[p]
-    if p.startswith("/alerts") or p.startswith("/guides"):
+    if p.startswith("/alerts") or p.startswith("/guides") or p.startswith("/readiness"):
         return "Readiness"
     for cat, rx in KEYWORD_CAT_RULES:
         if rx.search(p):
@@ -169,13 +169,50 @@ def infer_category(page_path: str, slug_cat_map: dict[str, str]) -> str:
     return "World"
 
 
+def fetch_noindex_paths() -> set[str]:
+    """Fetch /data/articles.json and /data/slugs.json to identify noindex article paths."""
+    paths: set[str] = set()
+    try:
+        req_a = urllib.request.Request(f"{SITE_BASE}/data/articles.json", headers={"User-Agent": UA})
+        req_s = urllib.request.Request(f"{SITE_BASE}/data/slugs.json", headers={"User-Agent": UA})
+        with urllib.request.urlopen(req_a, timeout=15) as r:
+            articles = json.loads(r.read().decode("utf-8"))
+        with urllib.request.urlopen(req_s, timeout=15) as r:
+            slugs = json.loads(r.read().decode("utf-8"))
+        if isinstance(articles, dict) and isinstance(slugs, dict):
+            for url, rel_slug in slugs.items():
+                rep = articles.get(url)
+                if isinstance(rep, dict) and rep.get("noindex") and rel_slug:
+                    paths.add("/" + str(rel_slug).lstrip("/"))
+    except Exception:
+        pass
+    return paths
+
+
+BUSINESS_VALUE_MULTIPLIERS: dict[str, float] = {
+    "Readiness": 1.25,
+    "Personal Finance": 1.25,
+    "Earth": 1.08,
+    "Business": 1.05,
+    "Economy": 1.05,
+    "US & Canada": 1.00,
+    "Markets": 1.00,
+    "Innovation": 0.98,
+    "World": 0.85,
+    "Culture": 0.80,
+    "Sport": 0.80,
+}
+
+
 def compute_weights(
     ga4: dict,
     web_health: dict,
     bsky_strat: dict,
     slug_cat_map: dict[str, str] | None = None,
+    noindex_paths: set[str] | None = None,
 ) -> dict:
     slug_cat_map = slug_cat_map or {}
+    noindex_set = noindex_paths or set()
     cat_stats = {
         c: {
             "page_count": 0,
@@ -197,7 +234,7 @@ def compute_weights(
     top_converting_pages = []
     for pg in pages:
         path = str(pg.get("page_path") or "").strip()
-        if not path or path == "/" or path == "/dashboard.html":
+        if not path or path == "/" or path == "/dashboard.html" or path in noindex_set:
             continue
         cat = infer_category(path, slug_cat_map)
         if cat not in cat_stats:
@@ -263,9 +300,10 @@ def compute_weights(
         avg_d = round(st["duration_weighted_sum"] / st["sessions"], 1) if st["sessions"] > 0 else 0.0
         if max_norm > 0:
             norm = st["norm_score"] / max_norm
-            mult = round(0.90 + norm * 0.70, 2)  # 0.90 -> 1.60
+            raw_mult = 0.90 + norm * 0.70  # 0.90 -> 1.60
         else:
-            mult = 1.15 if cat in ("Readiness", "Earth", "Personal Finance", "Economy", "Business") else 1.0
+            raw_mult = 1.15 if cat in ("Readiness", "Earth", "Personal Finance", "Economy", "Business") else 1.0
+        mult = round(max(0.75, min(1.60, raw_mult * BUSINESS_VALUE_MULTIPLIERS.get(cat, 1.0))), 2)
         category_weights[cat] = mult
         category_breakdown.append({
             "category": cat,
@@ -279,7 +317,7 @@ def compute_weights(
             "score": round(st["raw_score"], 2),
         })
 
-    category_breakdown.sort(key=lambda x: (x["norm_score"], x["score"], x["weight"]), reverse=True)
+    category_breakdown.sort(key=lambda x: (x["weight"], x["norm_score"], x["score"]), reverse=True)
     top_converting_pages.sort(key=lambda x: (x["conversions"], x["score"]), reverse=True)
 
     # Channel referrer summary from web_health
@@ -317,8 +355,9 @@ def main():
     web_health = load_json(Path("data/web_health.json"), {})
     bsky_strat = load_json(Path("data/bsky_strategy.json"), {})
     slug_cat_map = fetch_slug_categories()
+    noindex_paths = fetch_noindex_paths()
 
-    result = compute_weights(ga4, web_health, bsky_strat, slug_cat_map)
+    result = compute_weights(ga4, web_health, bsky_strat, slug_cat_map, noindex_paths=noindex_paths)
     out_path = Path("data/topic_weights.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
