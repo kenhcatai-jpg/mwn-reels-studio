@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-19T16:11:24+07:00",
+  "updated_at": "2026-12-19T18:11:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 53,
+    "ttfb_ms": 118,
     "seo_score": 100,
-    "published_articles": 461,
-    "sitemap_urls": 404,
+    "published_articles": 463,
+    "sitemap_urls": 406,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 53
+        "ms": 118
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 67,
-        "detail": "404 URL"
+        "ms": 274,
+        "detail": "406 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 55
+        "ms": 116
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 86,
+        "ms": 49,
         "detail": "20 mục"
       },
       {
@@ -176,10 +176,10 @@
     {
       "date": "2026-12-19",
       "status_code": 200,
-      "ttfb_ms": 53,
+      "ttfb_ms": 118,
       "seo_score": 100,
-      "published_articles": 461,
-      "sitemap_urls": 404
+      "published_articles": 463,
+      "sitemap_urls": 406
     }
   ],
   "traffic": {
@@ -963,7 +963,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-19T16:11:42+07:00",
+    "updated_at": "2026-12-19T18:11:42+07:00",
     "summary": {
       "total_views": 178,
       "total_sessions": 156,
@@ -1119,6 +1119,7 @@
         "event_count": 12,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1131,6 +1132,7 @@
         "event_count": 14,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1143,6 +1145,7 @@
         "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1155,6 +1158,7 @@
         "event_count": 6,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1167,6 +1171,7 @@
         "event_count": 43,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1179,6 +1184,7 @@
         "event_count": 24,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1191,6 +1197,7 @@
         "event_count": 10,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1203,6 +1210,7 @@
         "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1215,6 +1223,7 @@
         "event_count": 14,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1227,6 +1236,7 @@
         "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1239,6 +1249,7 @@
         "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1251,6 +1262,7 @@
         "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
@@ -1263,6 +1275,7 @@
         "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
+        "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "newsletter_signups": 0,
         "pwa_install_clicks": 0,
