@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T20:14:10.640920+00:00",
+  "updated_at": "2026-12-19T01:32:18.235582+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -471,6 +471,39 @@
       "fb_comment_has_link": true,
       "article_url": "https://mwnwire.live/articles/how-to-boil-water-during-power-outage-a7bd8a.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
       "fb_comment_id": "4188448441460112_1179257041259802",
+      "ig_synced": true
+    },
+    {
+      "video_id": "uGXKcLieU10",
+      "yt_published": true,
+      "episode": "SH014",
+      "episode_folder_id": "1Bwp3sXctTFgis-DWcDKzjgdB4wLp8n-u",
+      "format": "9:16",
+      "parent_episode": "EP005",
+      "related_video_id": "3Lyv_9aweP4",
+      "published_at": "2026-12-19T01:25:53.570063+00:00",
+      "uploaded_at": "2026-12-19T01:25:53.570063+00:00",
+      "title": "13 States Revolt Against America's Biggest Power Grid",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh014",
+      "duration_seconds": 28.43,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/uGXKcLieU10",
+      "first_comment_id": null,
+      "sha256": "f423b3478327fefed0f93f941327f3677acf027dee93514390634eb3a6532973",
+      "bytes": 50003265,
+      "yt_thumbnail_ok": true,
+      "fb_published": true,
+      "fb_post_id": "4364775270319566",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH014_20261219.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/articles/states-file-ferc-complaint-over-pjm-governance-citing-permitting-67e29b.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
+      "fb_comment_id": "4364775270319566_29511677958484053",
       "ig_synced": true
     }
   ]
