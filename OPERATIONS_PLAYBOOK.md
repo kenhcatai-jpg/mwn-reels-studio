@@ -19,7 +19,7 @@
   - **Retired Facebook Pages & Legacy Pipelines**: Cluster 1 Facebook pages (`acc1`: `mwn`, `atw`, `msp`, `sd`) and stock-template satellites (`am`, `sr`, `ed`, `ss`, `hg`, `pc`, `cc`) are **permanently retired** (auto-reopen removed). `daily-reels-4x.yml`, `daily-reels-acc2.yml`, `daily-reels-acc3.yml`, `stateside-photo-dispatch.yml`, `sync-broll-pool.yml`, `auto_pipeline.py`, `render_reel.py`, and Kokoro TTS are deleted.
   - **YouTube**: `@mwnwire` (16:9 documentary explainers + 9:16 Shorts) and `@FoldedWorldv1` (9:16 papercraft Shorts, capped at 2/day until avg >300 views then 3/day).
   - **Instagram**: `@mwnwire` (active, synced from `data/folded_world_episodes.json` & `data/ig_source_queue.json`; independent from Facebook clusters, shares `COMPOSIO_API_KEY` only for OAuth hosting and gated solely by `clusters.instagram`).
-  - **Bluesky & Telegram**: `@mwnwire.live` (`data/bsky_strategy.json`, `scripts/post_bluesky.py`, plus ultra-light outreach replies via `scripts/bsky_outreach_reply.py` logged in `data/bsky_outreach_log.json`: max `2/24h`, `6h` gap, `7d` author DID cooldown, `0` links/hashtags/emojis) and `@mwnwire`.
+  - **Bluesky & Telegram**: `@mwnwire.live` (`data/bsky_strategy.json`, `scripts/post_bluesky.py`, plus natural outreach replies via `scripts/bsky_outreach_reply.py` logged in `data/bsky_outreach_log.json`: randomized `2–5/day` across U.S. active hours `07:00–23:59 ET`, max `5/24h`, `2.5h` min spacing, `7d` author DID/handle cooldown, `0` links/hashtags/emojis) and `@mwnwire`.
 
 ---
 

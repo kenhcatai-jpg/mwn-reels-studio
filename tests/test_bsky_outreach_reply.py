@@ -19,37 +19,81 @@ class TestBskyOutreachReply(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026, 12, 17, 18, 0, 0, tzinfo=timezone.utc)
 
-    def test_rate_limit_daily_cap_two_and_six_hour_gap(self):
-        # 1 reply 5.5 hours ago -> blocked by 6h cooldown
-        log_recent = [{"posted_at": (self.now - timedelta(hours=5, minutes=30)).isoformat()}]
+    def test_rate_limit_daily_cap_five_and_two_and_half_hour_gap(self):
+        # 1 reply 2.0 hours ago -> blocked by 2.5h cooldown
+        log_recent = [{"posted_at": (self.now - timedelta(hours=2)).isoformat()}]
         ok, reason = bor.check_rate_limits(log_recent, self.now)
         self.assertFalse(ok)
         self.assertIn("cooldown_active", reason)
 
-        # 1 reply 6.5 hours ago -> allowed
-        log_ok = [{"posted_at": (self.now - timedelta(hours=6, minutes=30)).isoformat()}]
+        # 1 reply 2.6 hours ago -> allowed
+        log_ok = [{"posted_at": (self.now - timedelta(hours=2, minutes=36)).isoformat()}]
         ok2, _ = bor.check_rate_limits(log_ok, self.now)
         self.assertTrue(ok2)
 
-        # 2 replies within 24h (even with >=6h gap since last) -> blocked by 2/24h cap
-        log_capped = [
+        # 4 replies within 24h (with >=2.5h gap since last) -> still allowed (cap is 5)
+        log_four = [
             {"posted_at": (self.now - timedelta(hours=20)).isoformat()},
-            {"posted_at": (self.now - timedelta(hours=8)).isoformat()},
+            {"posted_at": (self.now - timedelta(hours=15)).isoformat()},
+            {"posted_at": (self.now - timedelta(hours=10)).isoformat()},
+            {"posted_at": (self.now - timedelta(hours=4)).isoformat()},
         ]
-        ok3, reason3 = bor.check_rate_limits(log_capped, self.now)
-        self.assertFalse(ok3)
-        self.assertIn("daily_cap_reached", reason3)
+        ok3, _ = bor.check_rate_limits(log_four, self.now)
+        self.assertTrue(ok3)
+
+        # 5 replies within 24h -> blocked by 5/24h cap
+        log_capped = log_four + [{"posted_at": (self.now - timedelta(hours=3)).isoformat()}]
+        ok4, reason4 = bor.check_rate_limits(log_capped, self.now)
+        self.assertFalse(ok4)
+        self.assertIn("daily_cap_reached", reason4)
+
+    def test_daily_target_randomized_2_to_5_and_us_slot_pacing(self):
+        targets = [
+            bor.get_daily_outreach_target((datetime(2026, 12, 1) + timedelta(days=i)).strftime("%Y-%m-%d"))
+            for i in range(30)
+        ]
+        self.assertTrue(all(2 <= t <= 5 for t in targets))
+        self.assertGreaterEqual(len(set(targets)), 3)
+
+        # Outside U.S. active hours (03:30 EST = 08:30 UTC) -> skipped unless force_run
+        night_utc = datetime(2026, 12, 20, 8, 30, 0, tzinfo=timezone.utc)
+        ok_night, reason_night = bor.should_run_outreach_slot([], night_utc, force_run=False)
+        self.assertFalse(ok_night)
+        self.assertIn("outside_us_active_hours", reason_night)
+
+        # Simulate all 6 cron slots on a U.S. Eastern day: daily total matches target (between 2 and 5)
+        day_str = "2026-12-20"
+        target = bor.get_daily_outreach_target(day_str)
+        self.assertIn(target, (2, 3, 4, 5))
+        sim_log: list[dict] = []
+        rng = random.Random(7)
+        for day_off, hh, mm in bor.US_SLOT_UTC_OFFSETS:
+            slot_utc = datetime(2026, 12, 20, hh, mm, tzinfo=timezone.utc) + timedelta(days=day_off)
+            ok_slot, _ = bor.should_run_outreach_slot(sim_log, slot_utc, force_run=False, rng=rng)
+            if ok_slot:
+                sim_log.append({"posted_at": slot_utc.isoformat()})
+        self.assertEqual(len(sim_log), target)
+
+        # Once daily_target is reached, non-forced slot skips even if < 5
+        extra_utc = datetime(2026, 12, 21, 3, 45, tzinfo=timezone.utc)
+        if len(sim_log) < bor.MAX_REPLIES_24H:
+            ok_extra, reason_extra = bor.should_run_outreach_slot(sim_log, extra_utc, force_run=False, rng=rng)
+            self.assertFalse(ok_extra)
+            self.assertIn("daily_target_reached", reason_extra)
 
     def test_author_did_7day_cooldown_duplicate_post_and_own_handle(self):
         log_entries = [
             {
                 "post_uri": "at://did:plc:abc/app.bsky.feed.post/111",
+                "root_uri": "at://did:plc:abc/app.bsky.feed.post/111",
                 "author_did": "did:plc:abc",
+                "author_handle": "alpha.bsky.social",
                 "posted_at": (self.now - timedelta(days=3)).isoformat(),
             },
             {
                 "post_uri": "at://did:plc:old/app.bsky.feed.post/222",
                 "author_did": "did:plc:old",
+                "author_handle": "oldposter.bsky.social",
                 "posted_at": (self.now - timedelta(days=8)).isoformat(),
             },
         ]
@@ -63,9 +107,26 @@ class TestBskyOutreachReply(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(r, "already_replied_post")
 
+        # Same root thread blocked
+        ok, r = bor.is_eligible_target_history(
+            "at://did:plc:other/app.bsky.feed.post/112", "did:plc:other", "someone.bsky.social",
+            "did:plc:self", own_handles, log_entries, self.now,
+            root_uri="at://did:plc:abc/app.bsky.feed.post/111",
+        )
+        self.assertFalse(ok)
+        self.assertEqual(r, "already_replied_post")
+
         # Same author DID within 7 days blocked even on different post
         ok, r = bor.is_eligible_target_history(
             "at://did:plc:abc/app.bsky.feed.post/999", "did:plc:abc", "someone.bsky.social",
+            "did:plc:self", own_handles, log_entries, self.now,
+        )
+        self.assertFalse(ok)
+        self.assertEqual(r, "author_7d_cooldown")
+
+        # Same author handle (case-insensitive) within 7 days blocked even if DID differs
+        ok, r = bor.is_eligible_target_history(
+            "at://did:plc:newdid/app.bsky.feed.post/998", "did:plc:newdid", "Alpha.Bsky.Social",
             "did:plc:self", own_handles, log_entries, self.now,
         )
         self.assertFalse(ok)
@@ -133,6 +194,9 @@ class TestBskyOutreachReply(unittest.TestCase):
     def test_validator_rejects_links_promo_hashtags_emojis_cliches_and_tells(self):
         good = "Texas added solar and battery capacity fast, yet transmission bottlenecks still trap half of it."
         self.assertEqual(bor.validate_outreach_reply(good, "local_bottleneck"), (True, "ok"))
+
+        good_us = "U.S. utility regulators pushed back two transformer auctions after local opposition grew."
+        self.assertEqual(bor.validate_outreach_reply(good_us, "concrete_stat"), (True, "ok"))
 
         good_q = "How long does the interconnection queue run in PJM right now before a plant breaks ground?"
         self.assertEqual(bor.validate_outreach_reply(good_q, "pointed_question"), (True, "ok"))

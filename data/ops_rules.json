@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-20",
   "company": {
     "name": "Meridian World News",
     "hub_domain": "mwnwire.live",
@@ -157,6 +157,22 @@
       "metrics_path": "data/youtube_metrics.json",
       "metrics_channel_key": "folded_world"
     }
+  },
+  "bluesky_outreach_policy": {
+    "handle": "@mwnwire.live",
+    "script": "scripts/bsky_outreach_reply.py",
+    "workflow": ".github/workflows/bluesky-6x-daily.yml",
+    "daily_target_min": 2,
+    "daily_target_max": 5,
+    "max_replies_24h": 5,
+    "min_cooldown_hours": 2.5,
+    "author_cooldown_days": 7,
+    "us_timezone": "America/New_York",
+    "us_active_hours": [7, 24],
+    "jitter_max_sec": 180,
+    "allow_links": false,
+    "allow_hashtags": false,
+    "allow_emojis": false
   },
   "cluster_expansion_gate": {
     "min_days_previous_cluster_live": 14,

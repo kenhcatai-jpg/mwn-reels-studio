@@ -9,7 +9,7 @@ on:
         default: false
         required: false
       force_outreach:
-        description: "Bypass randomized 0.50 outreach pacing skip (safety caps still enforced)"
+        description: "Bypass randomized 2-5/day outreach pacing skip (5/24h & 2.5h caps still enforced)"
         type: boolean
         default: false
         required: false
@@ -56,18 +56,18 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 scripts/post_telegram.py
-      - name: Ultra-light Bluesky human-like outreach reply (max 2/24h, 6h cooldown)
+      - name: Bluesky natural outreach reply (2-5/day, >=2.5h spacing, 7d author cooldown)
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEY_6 }},${{ secrets.GEMINI_API_KEY_7 }},${{ secrets.GEMINI_API_KEY_8 }},${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
           INPUT_FORCE_OUTREACH: ${{ inputs.force_outreach }}
+          INPUT_IMMEDIATE: ${{ inputs.immediate }}
         run: |
-          if [ "$INPUT_FORCE_OUTREACH" = "true" ]; then
-            python3 scripts/bsky_outreach_reply.py --force-run
-          else
-            python3 scripts/bsky_outreach_reply.py
-          fi
+          ARGS=""
+          if [ "$INPUT_FORCE_OUTREACH" = "true" ]; then ARGS="$ARGS --force-run"; fi
+          if [ "$INPUT_IMMEDIATE" = "true" ]; then ARGS="$ARGS --immediate"; fi
+          python3 scripts/bsky_outreach_reply.py $ARGS
       - name: Commit updated Bluesky post log
         if: always()
         run: |

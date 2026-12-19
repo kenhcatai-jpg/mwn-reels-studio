@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Ultra-Light Bluesky Human-Like Outreach Reply Engine for MWN.
+Bluesky Natural Outreach Reply Engine for MWN (@mwnwire.live).
 
 Safety & Anti-Spam Guardrails:
-- Strictly max 2 outreach replies per 24 hours (target 1-2/day via randomized skip).
-- Minimum 6-hour cooldown between any two outreach replies.
-- Strict 7-day cooldown per author DID; never reply to the same post twice or own handle/DID.
+- Randomized natural daily volume of 2 to 5 replies per U.S. Eastern day (seeded per day)
+  distributed probabilistically across U.S. active-hour slots (07:00-23:59 ET) with jitter.
+- Hard ceiling of 5 replies per rolling 24 hours and minimum 2.5-hour spacing between replies.
+- Strict 7-day cooldown per author DID and handle; never reply to the same post/thread twice or own handle/DID.
 - Target fresh English posts (< 3h old) via app.bsky.feed.searchPosts with real engagement
   (likeCount >= 15 or repostCount >= 5), excluding drama, insults, giveaways, and spam.
 - 6 genuinely distinct human reply angles with non-repeating rotation and last-10 DO-NOT-REPEAT
@@ -16,6 +17,7 @@ Safety & Anti-Spam Guardrails:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -25,9 +27,16 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+try:
+    from zoneinfo import ZoneInfo
+
+    US_TZ: Any = ZoneInfo("America/New_York")
+except Exception:
+    US_TZ = timezone(timedelta(hours=-5))
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_BASE = "https://mwnwire.live"
@@ -38,10 +47,23 @@ WHATS_HOT_FEED_URI = "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.genera
 OUTREACH_LOG_PATH = Path("data/bsky_outreach_log.json")
 OWN_HANDLES = {"mwnwire.live", "www.mwnwire.live"}
 
-MAX_REPLIES_24H = 2
-MIN_COOLDOWN_HOURS = 6.0
+DAILY_MIN_REPLIES = 2
+DAILY_MAX_REPLIES = 5
+MAX_REPLIES_24H = 5
+MIN_COOLDOWN_HOURS = 2.5
 AUTHOR_COOLDOWN_DAYS = 7
-OUTREACH_RUN_PROB = 0.50
+OUTREACH_JITTER_MAX_SEC = 180
+US_ACTIVE_START_HOUR = 7
+US_ACTIVE_END_HOUR = 24
+# 6 daily UTC cron slots from bluesky-6x-daily.yml grouped by America/New_York day
+US_SLOT_UTC_OFFSETS = (
+    (0, 12, 30),
+    (0, 15, 30),
+    (0, 18, 30),
+    (0, 21, 30),
+    (1, 0, 30),
+    (1, 3, 30),
+)
 MAX_POST_AGE_HOURS = 3.0
 MIN_LIKE_COUNT = 15
 MIN_REPOST_COUNT = 5
@@ -149,6 +171,11 @@ FORBIDDEN_PROMO_SUBSTRINGS = (
     "check out",
     "link in bio",
     "click here",
+)
+
+DOMAIN_OR_URL_RE = re.compile(
+    r"(?:https?://|www\.|\b[a-z0-9-]{2,}\.(?:com|org|net|io|live|gov|edu|news|tv|info|biz|substack|bsky\.social)\b)",
+    re.IGNORECASE,
 )
 
 BANNED_AI_CLICHES = (
@@ -373,8 +400,42 @@ def save_outreach_log(entries: list[dict], path: Path = OUTREACH_LOG_PATH) -> No
     path.write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def get_daily_outreach_target(et_date_str: str) -> int:
+    """Return deterministic randomized daily reply target in [2, 5] for a U.S. Eastern date."""
+    digest = hashlib.sha256(f"mwn-bsky-outreach-v2:{et_date_str}".encode("utf-8")).hexdigest()
+    rng = random.Random(int(digest[:16], 16))
+    return rng.randint(DAILY_MIN_REPLIES, DAILY_MAX_REPLIES)
+
+
+def count_replies_on_et_date(log_entries: list[dict], et_date: date) -> int:
+    """Count logged outreach replies posted on the given America/New_York calendar date."""
+    total = 0
+    for entry in log_entries:
+        if not isinstance(entry, dict):
+            continue
+        ts = parse_iso_ts(entry.get("posted_at"))
+        if ts is not None and ts.astimezone(US_TZ).date() == et_date:
+            total += 1
+    return total
+
+
+def remaining_us_slots_today(now_utc: datetime) -> int:
+    """Count remaining scheduled outreach slots (including current slot window) for today's ET date."""
+    now_et = now_utc.astimezone(US_TZ)
+    et_date = now_et.date()
+    grace_cutoff = now_et - timedelta(minutes=45)
+    remaining = 0
+    for day_off, hh, mm in US_SLOT_UTC_OFFSETS:
+        slot_utc = datetime(
+            et_date.year, et_date.month, et_date.day, hh, mm, tzinfo=timezone.utc
+        ) + timedelta(days=day_off)
+        if slot_utc.astimezone(US_TZ) >= grace_cutoff:
+            remaining += 1
+    return max(1, remaining)
+
+
 def check_rate_limits(log_entries: list[dict], now_utc: datetime) -> tuple[bool, str]:
-    """Enforce max 2 replies per 24h and minimum 6h gap between replies."""
+    """Enforce max 5 replies per 24h and minimum 2.5h spacing between replies."""
     recent_24h = 0
     latest_ts: datetime | None = None
     for entry in log_entries:
@@ -400,6 +461,42 @@ def check_rate_limits(log_entries: list[dict], now_utc: datetime) -> tuple[bool,
     return True, "ok"
 
 
+def should_run_outreach_slot(
+    log_entries: list[dict],
+    now_utc: datetime,
+    force_run: bool = False,
+    rng: random.Random | None = None,
+) -> tuple[bool, str]:
+    """Gate slot on 24h/2.5h hard caps, U.S. waking hours, and randomized 2-5/day pacing."""
+    allowed, limit_reason = check_rate_limits(log_entries, now_utc)
+    if not allowed:
+        return False, limit_reason
+
+    now_et = now_utc.astimezone(US_TZ)
+    if not force_run and not (US_ACTIVE_START_HOUR <= now_et.hour < US_ACTIVE_END_HOUR):
+        return False, f"outside_us_active_hours({now_et.strftime('%H:%M')})"
+
+    et_date = now_et.date()
+    daily_target = get_daily_outreach_target(et_date.isoformat())
+    replies_today = count_replies_on_et_date(log_entries, et_date)
+
+    if not force_run and replies_today >= daily_target:
+        return False, f"daily_target_reached({replies_today}/{daily_target})"
+    if force_run:
+        return True, f"forced(today={replies_today},target={daily_target})"
+
+    rem_slots = remaining_us_slots_today(now_utc)
+    needed = max(0, daily_target - replies_today)
+    run_prob = min(1.0, needed / rem_slots)
+    r = rng or random
+    if r.random() > run_prob:
+        return (
+            False,
+            f"randomized_pacing_skip(prob={run_prob:.2f},today={replies_today}/{daily_target},rem={rem_slots})",
+        )
+    return True, f"ok(prob={run_prob:.2f},today={replies_today}/{daily_target},rem={rem_slots})"
+
+
 def is_eligible_target_history(
     post_uri: str,
     author_did: str,
@@ -408,8 +505,9 @@ def is_eligible_target_history(
     own_handles: set[str],
     log_entries: list[dict],
     now_utc: datetime,
+    root_uri: str = "",
 ) -> tuple[bool, str]:
-    """Enforce never-reply-twice, never-reply-self, and strict 7-day per-author DID cooldown."""
+    """Enforce never-reply-twice (post/thread), never-reply-self, and strict 7-day per-author DID/handle cooldown."""
     norm_handle = (author_handle or "").strip().lower().lstrip("@")
     if own_did and author_did == own_did:
         return False, "own_did"
@@ -422,9 +520,13 @@ def is_eligible_target_history(
     for entry in log_entries:
         if not isinstance(entry, dict):
             continue
-        if entry.get("post_uri") == post_uri:
+        entry_post_uri = entry.get("post_uri")
+        entry_root_uri = entry.get("root_uri")
+        if entry_post_uri == post_uri or (root_uri and root_uri in (entry_post_uri, entry_root_uri)):
             return False, "already_replied_post"
-        if entry.get("author_did") == author_did:
+        entry_handle = str(entry.get("author_handle") or "").strip().lower().lstrip("@")
+        same_author = entry.get("author_did") == author_did or (bool(norm_handle) and entry_handle == norm_handle)
+        if same_author:
             ts = parse_iso_ts(entry.get("posted_at"))
             if ts is None or (now_utc - ts).total_seconds() < cooldown_sec:
                 return False, "author_7d_cooldown"
@@ -515,6 +617,8 @@ def validate_outreach_reply(
     for tok in FORBIDDEN_PROMO_SUBSTRINGS:
         if tok in low:
             return False, f"forbidden_promo:{tok}"
+    if DOMAIN_OR_URL_RE.search(low):
+        return False, "forbidden_url_or_domain"
 
     for cliche in BANNED_AI_CLICHES:
         if cliche in low:
@@ -775,18 +879,24 @@ def run_outreach(
     dry_run: bool = False,
     samples: int = 2,
     force_run: bool = False,
+    immediate: bool = False,
+    jitter_max_sec: int = OUTREACH_JITTER_MAX_SEC,
 ) -> list[dict]:
     now_utc = datetime.now(timezone.utc)
     log_entries = load_outreach_log(OUTREACH_LOG_PATH)
 
     if not dry_run:
-        allowed, limit_reason = check_rate_limits(log_entries, now_utc)
+        allowed, slot_reason = should_run_outreach_slot(log_entries, now_utc, force_run=force_run)
         if not allowed:
-            print(f"[BSKY OUTREACH SKIP] {limit_reason}")
+            print(f"[BSKY OUTREACH SKIP] {slot_reason}")
             return []
-        if not force_run and random.random() > OUTREACH_RUN_PROB:
-            print(f"[BSKY OUTREACH SKIP] Randomized pacing skip (prob={OUTREACH_RUN_PROB:.2f})")
-            return []
+        print(f"[BSKY OUTREACH SLOT] {slot_reason}")
+        if not immediate and jitter_max_sec > 0:
+            jitter_sec = random.randint(0, int(jitter_max_sec))
+            if jitter_sec > 0:
+                print(f"[BSKY OUTREACH JITTER] Waiting {jitter_sec}s for natural timing...")
+                time.sleep(jitter_sec)
+                now_utc = datetime.now(timezone.utc)
 
     handle = os.environ.get("BSKY_HANDLE", "").strip()
     app_pw = os.environ.get("BSKY_APP_PASSWORD", "").strip()
@@ -817,10 +927,14 @@ def run_outreach(
     eligible_posts: list[dict] = []
     for p in raw_posts:
         author = p.get("author") or {}
+        rec = p.get("record") or {}
         p_uri = str(p.get("uri") or "")
+        root_uri = str(((rec.get("reply") or {}).get("root") or {}).get("uri") or "")
         a_did = str(author.get("did") or "")
         a_handle = str(author.get("handle") or "")
-        hist_ok, _ = is_eligible_target_history(p_uri, a_did, a_handle, own_did, own_handles, log_entries, now_utc)
+        hist_ok, _ = is_eligible_target_history(
+            p_uri, a_did, a_handle, own_did, own_handles, log_entries, now_utc, root_uri=root_uri
+        )
         if not hist_ok:
             continue
         post_ok, _ = is_eligible_candidate_post(p, now_utc)
@@ -896,6 +1010,7 @@ def run_outreach(
 
         entry = {
             "post_uri": post_uri,
+            "root_uri": str(((post.get("record") or {}).get("reply") or {}).get("root", {}).get("uri") or post_uri),
             "author_did": author_did,
             "author_handle": author_handle,
             "style_id": style_id,
@@ -916,13 +1031,21 @@ def run_outreach(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Ultra-light Bluesky human-like outreach reply engine")
+    ap = argparse.ArgumentParser(description="Natural Bluesky outreach reply engine (2-5/day)")
     ap.add_argument("--dry-run", action="store_true", help="Generate sample outreach replies without posting or writing log.")
     ap.add_argument("--samples", type=int, default=2, help="Number of sample replies to generate in --dry-run mode.")
-    ap.add_argument("--force-run", action="store_true", help="Bypass randomized skip probability (safety caps still enforced).")
+    ap.add_argument("--force-run", action="store_true", help="Bypass daily target/pacing skip (24h & 2.5h safety caps still enforced).")
+    ap.add_argument("--immediate", action="store_true", help="Skip pre-search random jitter delay.")
+    ap.add_argument("--jitter-max-sec", type=int, default=OUTREACH_JITTER_MAX_SEC, help="Max random pre-search jitter in seconds (default 180).")
     args = ap.parse_args()
 
-    run_outreach(dry_run=args.dry_run, samples=args.samples, force_run=args.force_run)
+    run_outreach(
+        dry_run=args.dry_run,
+        samples=args.samples,
+        force_run=args.force_run,
+        immediate=args.immediate,
+        jitter_max_sec=max(0, args.jitter_max_sec),
+    )
     return 0
 
 
