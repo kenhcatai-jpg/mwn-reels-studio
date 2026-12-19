@@ -1534,5 +1534,20 @@
     "has_link": true,
     "posted_at": "2026-12-18T19:01:15.477923+00:00",
     "source": "signal_desk_drive_queue"
+  },
+  {
+    "channel": "sigd",
+    "page_id": "1590059920848200",
+    "post_id": "1711442873973791",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD005_jobless_checks_cyberattack.mp4",
+    "story_url": "https://mwnwire.live/articles/jobless-benefits-came-like-clockwork-until-cyberattacks-hit-bb0b8b.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "article_url": "https://mwnwire.live/articles/jobless-benefits-came-like-clockwork-until-cyberattacks-hit-bb0b8b.html?utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk",
+    "title": "$700 Weekly Jobless Checks Frozen Overnight by Cyberattacks",
+    "first_comment_text": "Read the full breakdown and state outage checklist here: https://mwnwire.live/articles/jobless-benefits-came-like-clockwork-until-cyberattacks-hit-bb0b8b.html?utm_source=fb_sigd&utm_medium=reels_comment&utm_campaign=signal_desk",
+    "comment_id": "1711442873973791_2256715038535535",
+    "has_link": true,
+    "posted_at": "2026-12-19T02:36:41.552190+00:00",
+    "source": "signal_desk_drive_queue"
   }
 ]
