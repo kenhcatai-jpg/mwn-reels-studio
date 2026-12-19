@@ -22,7 +22,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
-from drive_queue_common import build_fb_utm_url
+from utm_utils import build_fb_utm_url
 try:
     from ops_rules import get_comment_paused_account_groups
 except Exception as _ops_exc:

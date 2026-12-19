@@ -965,6 +965,31 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(res["skipped"].get("below_engagement_floor"), 1)
         self.assertEqual(res["skipped"].get("warmup_no_link"), 1)
 
+    def test_followup_comment2_imports_without_requests(self):
+        import subprocess
+        import sys
+
+        code = (
+            "import sys\n"
+            "class BlockRequests:\n"
+            "    def find_spec(self, fullname, path=None, target=None):\n"
+            "        if fullname == 'requests' or fullname.startswith('requests.'):\n"
+            "            raise ModuleNotFoundError('blocked for stdlib test')\n"
+            "sys.meta_path.insert(0, BlockRequests())\n"
+            "sys.path.insert(0, 'scripts')\n"
+            "import followup_comment2 as fc2\n"
+            "print(fc2.build_alerts_url('mwnd', 'Texas power grid outage', episode_slug='ep_01'))\n"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", code],
+            cwd=str(Path(__file__).resolve().parents[1]),
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, f"stderr: {proc.stderr}")
+        self.assertIn("utm_source=fb_mwnd&utm_medium=comment2&utm_campaign=ep_01", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
