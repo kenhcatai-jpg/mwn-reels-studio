@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-17T03:34:56.089550+00:00",
+  "updated_at": "2026-12-19T03:32:14.350678+00:00",
   "learning_status": "active",
-  "followers_count": 58,
-  "posts_count": 113,
+  "followers_count": 63,
+  "posts_count": 134,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -43,27 +43,24 @@
       "at": "2026-12-17T03:34:56.088199+00:00",
       "followers": 58,
       "posts": 113
+    },
+    {
+      "at": "2026-12-19T03:32:14.328964+00:00",
+      "followers": 63,
+      "posts": 134
     }
   ],
   "top_style": "wire_sharp",
   "top_categories": [
-    "US & Canada"
+    "US & Canada",
+    "World"
   ],
   "top_hooks": [
-    "The Justice Department is using the newly enacted BAAJA law to block judicial oversight of President Trump’s D.C. golf course redesign. The ",
     "Chief Raoni Metuktire, the Kayapó leader who turned the fight for the Amazon into a global movement, has died at 94. His passing removes a c",
-    "Gary Orfield, the scholar whose research on racial desegregation influenced landmark Supreme Court rulings and reshaped urban school maps, h"
+    "Former Vice President Kamala Harris is calling for a $25 national minimum wage and universal health care as she weighs a potential 2028 pres",
+    "Congress just dealt Donald Trump a rare defeat, overriding his veto on releasing Jeffrey Epstein investigative files hours after he blocked "
   ],
   "top3": [
-    {
-      "title": "The new BAAJA law gets its first test — in the fight over Trump's D.C. golf course",
-      "style": "wire_sharp",
-      "category": "US & Canada",
-      "score": 26,
-      "likes": 3,
-      "reposts": 3,
-      "replies": 1
-    },
     {
       "title": "Brazil's Chief Raoni, who took the fight for the Amazon global, dies at 94",
       "style": "wire_sharp",
@@ -74,9 +71,18 @@
       "replies": 0
     },
     {
-      "title": "Gary Orfield Has Died. He Was a Relentless Advocate for School Integration.",
+      "title": "Kamala Harris Calls for $25 Minimum Wage as She Weighs 2028 Run",
       "style": "wire_sharp",
       "category": "US & Canada",
+      "score": 6,
+      "likes": 1,
+      "reposts": 0,
+      "replies": 1
+    },
+    {
+      "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
+      "style": "wire_sharp",
+      "category": "World",
       "score": 6,
       "likes": 1,
       "reposts": 0,

@@ -1,52 +1,95 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T03:34:37.736362+00:00",
+  "updated_at": "2026-12-19T03:31:23.038430+00:00",
   "window_days": 14,
   "min_age_hours": 24,
   "min_samples": 8,
   "score_formula": "views + 20 * engagement",
   "channels": {
-    "fw": {
+    "geogrid": {
       "avg_top3_score": 0.0,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [],
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
+      "updated_at": "2026-12-19T03:31:23.038430+00:00",
       "sample_size": 0
     },
-    "mwnd": {
+    "sigd": {
       "avg_top3_score": 0.0,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [],
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 0
+      "updated_at": "2026-12-19T03:31:23.038430+00:00",
+      "sample_size": 2
+    },
+    "fw": {
+      "status": "active",
+      "updated_at": "2026-12-19T03:31:23.038430+00:00",
+      "sample_size": 11,
+      "avg_top3_score": 296.3,
+      "avg_bottom3_score": 12.7,
+      "winning_hooks": [
+        "Why the SpaceX–Tesla Merger Collapsed (Paper Explainer)",
+        "2026-12-15_FW_EP05_Trump_Xi_Rare_Earths",
+        "2026-12-14_FW_EP02_Nvidia_Europe_Chip_War"
+      ],
+      "losing_patterns": [
+        "Avoid weak angle: 2026-12-16_FW_EP08_Stolen_Nvidia_Chips",
+        "Avoid weak angle: Why U.S. States Are Suing AI Companies Like Nuclear Weapons",
+        "Avoid weak angle: 2026-12-16_FW_EP07_Meta_Book_Shredding"
+      ],
+      "winning_topics": [
+        "SpaceX Tesla Merger",
+        "EP05 Trump Rare",
+        "EP02 Nvidia Europe"
+      ]
     },
     "instagram": {
       "status": "active",
-      "updated_at": "2026-12-17T03:34:37.736362+00:00",
-      "sample_size": 14,
+      "updated_at": "2026-12-19T03:31:23.038430+00:00",
+      "sample_size": 19,
       "avg_top3_score": 688.3,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [
-        "[Court Order] + [Administration] + [Specific State Funding]",
-        "[Tech CEO] + [Shocking Admission] + [AI Mystery]",
-        "[Unexpected Personal Encounter] + [High Profile Politician]"
+        "[High-stakes legal ruling] + [state versus federal funding impact]",
+        "[Tech industry leader admission] + [deep black box AI mystery angle]",
+        "[Unexpected personal encounter] + [infrastructure corridor political narrative]"
       ],
       "losing_patterns": [
-        "Generic slot placeholders or system titles",
-        "Routine seasonal wrap-ups and checklist updates",
-        "Content lacking a specific hook or narrative angle"
+        "Blank automated slot identifiers with zero metadata",
+        "Out-of-season emergency preparedness checklists",
+        "Generic placeholder titles lacking compelling human interest"
       ],
       "winning_topics": [
-        "California highway funds",
-        "Anthropic AI transparency",
-        "Joe Biden public sightings",
-        "Federal court rulings"
+        "California highway funding court order",
+        "Artificial intelligence interpretability mystery",
+        "Northeast corridor political train encounter"
+      ]
+    },
+    "mwnd": {
+      "status": "active",
+      "updated_at": "2026-12-19T03:31:23.038430+00:00",
+      "sample_size": 17,
+      "avg_top3_score": 181.3,
+      "avg_bottom3_score": 4.7,
+      "winning_hooks": [
+        "[Targeted economic sector] + [surprising policy reversal demand motif]",
+        "[Massive financial value asset loss] + [high-profile geographic recovery angle]",
+        "[Critical emergency response shortage] + [escalating resource strain hook]"
+      ],
+      "losing_patterns": [
+        "Unlabeled scheduling slots missing descriptive content",
+        "Outdated weather safety checklists after seasonal relevance",
+        "Placeholder file naming conventions causing total zero engagement"
+      ],
+      "winning_topics": [
+        "Agricultural subsidy protests and federal bailout reform",
+        "California semiconductor hardware heist recovery",
+        "Wildfire emergency response crew resource shortages"
       ]
     }
   }
