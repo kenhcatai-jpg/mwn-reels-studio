@@ -112,5 +112,24 @@
     "fb_comment_id": "1857451725461674_1890680948810905",
     "published_at": "2026-12-19T14:32:14.606900+00:00",
     "fb_published_at": "2026-12-19T14:32:14.606900+00:00"
+  },
+  {
+    "episode": "SD007_city_budgets_fuel_squeeze",
+    "channel": "sigd",
+    "account_group": "acc3",
+    "page_id": "1590059920848200",
+    "engine_standard": "v7_high_tempo_viral_investigative_shorts",
+    "source": "signal_desk_drive_queue",
+    "title": "High Fuel Costs Are Draining U.S. City Budgets",
+    "article_url": "https://mwnwire.live/articles/high-fuel-costs-are-eating-into-city-budgets-which-has-083bc8.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd007_city_budgets_fuel_squeeze",
+    "sha256": "72c9861325e7484904862f6fe2b02e2894a65a9a6ff2914d3b28e634789c5a3d",
+    "bytes": 18446417,
+    "fb_published": true,
+    "fb_post_id": "29194640040219133",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD007_city_budgets_fuel_squeeze.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "29194640040219133_1193961526465491",
+    "published_at": "2026-12-19T19:28:46.640086+00:00",
+    "fb_published_at": "2026-12-19T19:28:46.640086+00:00"
   }
 ]
