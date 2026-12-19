@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T01:32:18.235582+00:00",
+  "updated_at": "2026-12-19T15:23:23.344147+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -504,6 +504,39 @@
       "fb_comment_has_link": true,
       "article_url": "https://mwnwire.live/articles/states-file-ferc-complaint-over-pjm-governance-citing-permitting-67e29b.html?utm_source=fb_mwnd&utm_medium=reels_comment&utm_campaign=mwn_dispatch",
       "fb_comment_id": "4364775270319566_29511677958484053",
+      "ig_synced": true
+    },
+    {
+      "video_id": "-NeRdhmLfBk",
+      "yt_published": true,
+      "episode": "SH015",
+      "episode_folder_id": "1GPxi48G-5cO6WQmZWPEDKZPSTtbaUxRX",
+      "format": "9:16",
+      "parent_episode": "EP005",
+      "related_video_id": "3Lyv_9aweP4",
+      "published_at": "2026-12-19T15:18:05.881937+00:00",
+      "uploaded_at": "2026-12-19T15:18:05.881937+00:00",
+      "title": "Cyberattacks Freeze Jobless Checks Across 40 States",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh015",
+      "duration_seconds": 27.367,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/-NeRdhmLfBk",
+      "first_comment_id": null,
+      "sha256": "66c89c6cd7894fd6f07c73361c6985264759405be5864fc09fbbb6c1cc9ebbcb",
+      "bytes": 44379686,
+      "yt_thumbnail_ok": true,
+      "fb_published": true,
+      "fb_post_id": "3101925573490984",
+      "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/mwn_sh_SH015_20261219.mp4",
+      "fb_thumbnail_ok": true,
+      "fb_comment_has_link": true,
+      "article_url": "https://mwnwire.live/articles/jobless-benefits-came-like-clockwork-until-cyberattacks-hit-bb0b8b.html?utm_source=fb_mwnd&utm_medium=comment1&utm_campaign=2026-12-19_sh015_40_states_jobless_checks_cyberattack",
+      "fb_comment_id": "3101925573490984_2243072739582103",
       "ig_synced": true
     }
   ]
