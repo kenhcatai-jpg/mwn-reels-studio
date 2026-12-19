@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T07:20:49+07:00",
+  "updated_at": "2026-12-19T15:20:35+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -24,8 +24,8 @@
       "engaged_sessions": 25,
       "avg_duration_sec": 54.1,
       "conversions": 0,
-      "norm_score": 15.33,
-      "score": 98.52
+      "norm_score": 15.56,
+      "score": 100.02
     },
     {
       "category": "US & Canada",
