@@ -747,6 +747,126 @@ def helper(items: list[str]) -> list[str]:
             ("GeoGrid_EP03.mp4", "bbb", 61792750),
         )
 
+    def test_ga4_outbound_click_and_conversion_aggregation(self):
+        import types
+        from types import SimpleNamespace
+        import fetch_ga4_metrics as fgm
+
+        empty = fgm.empty_ga4_payload()
+        self.assertIn("outbound_clicks", empty["summary"])
+        self.assertEqual(empty["summary"]["outbound_clicks"], 0)
+        for ch_entry in empty["utm_channels"].values():
+            self.assertIn("outbound_clicks", ch_entry)
+            self.assertEqual(ch_entry["outbound_clicks"], 0)
+
+        def _row(dims, mets):
+            return SimpleNamespace(
+                dimension_values=[SimpleNamespace(value=str(v)) for v in dims],
+                metric_values=[SimpleNamespace(value=str(v)) for v in mets],
+            )
+
+        class _FakeClient:
+            def __init__(self, credentials=None):
+                self.credentials = credentials
+
+            def run_report(self, req):
+                dim_names = [d.name for d in req.dimensions]
+                met_names = [m.name for m in req.metrics]
+                if dim_names == ["pagePath"]:
+                    return SimpleNamespace(rows=[
+                        _row(["/articles/grid.html"], [20, 12, 45.0, 15]),
+                        _row(["/alerts/texas.html"], [10, 6, 30.0, 8]),
+                        _row(["/articles/mixed.html"], [14, 9, 38.0, 11]),
+                    ])
+                if dim_names == ["pagePath", "eventName"]:
+                    return SimpleNamespace(rows=[
+                        # Both Enhanced Measurement click and custom outbound_click fire -> max(5, 5) = 5
+                        _row(["/articles/grid.html", "click"], [5]),
+                        _row(["/articles/grid.html", "outbound_click"], [5]),
+                        _row(["/articles/grid.html", "elesurvivor_click"], [2]),
+                        _row(["/articles/grid.html", "pwa_install_click"], [3]),
+                        _row(["/articles/grid.html", "pwa_app_installed"], [1]),
+                        # Enhanced Measurement click disabled (0), custom outbound_click = 4
+                        _row(["/alerts/texas.html", "outbound_click"], [4]),
+                        _row(["/alerts/texas.html", "elesurvivor_click"], [1]),
+                        _row(["/alerts/texas.html", "pwa_install_click"], [2]),
+                        # Enhanced Measurement click = 6 (4 general + 2 ele), custom outbound_click = 4 -> max(6, 4) = 6
+                        _row(["/articles/mixed.html", "click"], [6]),
+                        _row(["/articles/mixed.html", "outbound_click"], [4]),
+                        _row(["/articles/mixed.html", "elesurvivor_click"], [2]),
+                    ])
+                if dim_names == ["pagePath", "linkDomain"]:
+                    return SimpleNamespace(rows=[
+                        _row(["/articles/grid.html", "elesurvivor.com"], [2]),
+                    ])
+                if dim_names == ["sessionSource", "sessionMedium", "sessionCampaignName"]:
+                    return SimpleNamespace(rows=[
+                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch"], [10, 7, 42.0, 25, 4]),
+                    ])
+                if dim_names == ["sessionSource", "sessionMedium", "sessionCampaignName", "eventName"]:
+                    return SimpleNamespace(rows=[
+                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "click"], [3]),
+                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "outbound_click"], [3]),
+                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "elesurvivor_click"], [2]),
+                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "pwa_install_click"], [1]),
+                        _row(["fb_mwnd", "reels_comment", "mwn_dispatch", "newsletter_signup"], [1]),
+                    ])
+                if dim_names == [] and "screenPageViews" in met_names:
+                    return SimpleNamespace(rows=[_row([], [44, 34, 27, 39.5])])
+                return SimpleNamespace(rows=[])
+
+        google_mod = types.ModuleType("google")
+        analytics_mod = types.ModuleType("google.analytics")
+        data_v1beta_mod = types.ModuleType("google.analytics.data_v1beta")
+        data_v1beta_mod.BetaAnalyticsDataClient = _FakeClient
+        types_mod = types.ModuleType("google.analytics.data_v1beta.types")
+        types_mod.DateRange = lambda **kw: SimpleNamespace(**kw)
+        types_mod.Dimension = lambda **kw: SimpleNamespace(**kw)
+        types_mod.Metric = lambda **kw: SimpleNamespace(**kw)
+        types_mod.RunReportRequest = lambda **kw: SimpleNamespace(**kw)
+        oauth2_mod = types.ModuleType("google.oauth2")
+        sa_mod = types.ModuleType("google.oauth2.service_account")
+        sa_mod.Credentials = SimpleNamespace(from_service_account_info=lambda info, scopes=None: object())
+
+        fake_modules = {
+            "google": google_mod,
+            "google.analytics": analytics_mod,
+            "google.analytics.data_v1beta": data_v1beta_mod,
+            "google.analytics.data_v1beta.types": types_mod,
+            "google.oauth2": oauth2_mod,
+            "google.oauth2.service_account": sa_mod,
+        }
+        with patch.dict(sys.modules, fake_modules), patch.object(fgm, "_load_mwn_article_catalog", return_value={}):
+            payload = fgm.fetch_ga4_metrics(property_id="123456789", sa_json=json.dumps({"type": "service_account"}), days=7)
+
+        self.assertEqual(payload["status"], "ok")
+        self.assertTrue(payload["has_data"])
+        pages_by_path = {p["page_path"]: p for p in payload["pages"]}
+        self.assertEqual(pages_by_path["/articles/grid.html"]["outbound_clicks"], 5)
+        self.assertEqual(pages_by_path["/articles/grid.html"]["elesurvivor_clicks"], 2)
+        self.assertEqual(pages_by_path["/articles/grid.html"]["pwa_install_clicks"], 3)
+        self.assertEqual(pages_by_path["/articles/grid.html"]["pwa_app_installed"], 1)
+
+        self.assertEqual(pages_by_path["/alerts/texas.html"]["outbound_clicks"], 4)
+        self.assertEqual(pages_by_path["/alerts/texas.html"]["elesurvivor_clicks"], 1)
+        self.assertEqual(pages_by_path["/alerts/texas.html"]["pwa_install_clicks"], 2)
+
+        self.assertEqual(pages_by_path["/articles/mixed.html"]["outbound_clicks"], 6)
+        self.assertEqual(pages_by_path["/articles/mixed.html"]["elesurvivor_clicks"], 2)
+
+        self.assertEqual(payload["summary"]["outbound_clicks"], 15)
+        self.assertEqual(payload["summary"]["elesurvivor_clicks"], 5)
+        self.assertEqual(payload["summary"]["pwa_install_clicks"], 5)
+        self.assertEqual(payload["summary"]["pwa_app_installed"], 1)
+        self.assertEqual(payload["pwa_metrics"]["install_clicks"], 5)
+
+        mwnd = payload["utm_channels"]["fb_mwnd"]
+        self.assertEqual(mwnd["outbound_clicks"], 3)
+        self.assertEqual(mwnd["elesurvivor_clicks"], 2)
+        self.assertEqual(mwnd["pwa_install_clicks"], 1)
+        self.assertEqual(mwnd["newsletter_signups"], 1)
+        self.assertEqual(mwnd["custom_conversions"], 4)
+
 
 if __name__ == "__main__":
     unittest.main()

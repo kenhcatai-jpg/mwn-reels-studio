@@ -3,7 +3,8 @@
 GA4 Data API Collector for MWN (Dual Pipeline with GoatCounter).
 Pulls 7-day behavioral & conversion metrics by:
   1) pagePath: screenPageViews, engagedSessions, averageSessionDuration,
-     scroll, click (outbound to elesurvivor.com), generate_lead / newsletter_signup
+     scroll / deep_read_scroll, click / outbound_click (outbound links),
+     elesurvivor_click, pwa_install_click, generate_lead / newsletter_signup
   2) sessionSource + sessionMedium: engagedSessions, eventCount, conversions
      for tracked UTM channels (fb_mwn, fb_atw, fb_msp, fb_sd, fb_mwnd, fb_fw, fb_sigd, fb_geogrid, bsky, telegram, instagram, youtube, yt_fw)
 
@@ -39,6 +40,22 @@ def _now_vn_iso() -> str:
     return datetime.now(VN_TZ).isoformat(timespec="seconds")
 
 
+def _empty_utm_channel_entry() -> dict:
+    return {
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
+        "conversions": 0,
+        "custom_conversions": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "newsletter_signups": 0,
+        "pwa_install_clicks": 0,
+        "alerts_state_changes": 0,
+    }
+
+
 def empty_ga4_payload(status: str = "not_configured", error: str | None = None, days: int = 7) -> dict:
     payload = {
         "updated_at": _now_vn_iso(),
@@ -72,18 +89,7 @@ def empty_ga4_payload(status: str = "not_configured", error: str | None = None, 
             "by_desk": {},
         },
         "utm_channels": {
-            ch: {
-                "sessions": 0,
-                "engaged_sessions": 0,
-                "avg_duration_sec": 0.0,
-                "event_count": 0,
-                "conversions": 0,
-                "custom_conversions": 0,
-                "elesurvivor_clicks": 0,
-                "newsletter_signups": 0,
-                "pwa_install_clicks": 0,
-                "alerts_state_changes": 0,
-            }
+            ch: _empty_utm_channel_entry()
             for ch in TRACKED_UTM_CHANNELS
         },
         "utm_rows": [],
@@ -239,9 +245,11 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 "pwa_app_installed": 0,
             }
 
-        # 1B. Event counts per pagePath (scroll, deep_read_scroll, click, elesurvivor_click, generate_lead, newsletter_signup)
+        # 1B. Event counts per pagePath (scroll, deep_read_scroll, click, outbound_click, elesurvivor_click, generate_lead, newsletter_signup)
         default_scroll_by_path: dict[str, int] = {}
         deep_scroll_by_path: dict[str, int] = {}
+        default_click_by_path: dict[str, int] = {}
+        custom_outbound_by_path: dict[str, int] = {}
         custom_ele_by_path: dict[str, int] = {}
         domain_ele_by_path: dict[str, int] = {}
         gen_lead_by_path: dict[str, int] = {}
@@ -253,7 +261,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             dimensions=[Dimension(name="pagePath"), Dimension(name="eventName")],
             metrics=[Metric(name="eventCount")],
             date_ranges=date_range,
-            limit=500,
+            limit=1000,
         )
         resp_events = client.run_report(req_events)
         for row in resp_events.rows:
@@ -281,7 +289,9 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             elif ev_name == "deep_read_scroll":
                 deep_scroll_by_path[path] = deep_scroll_by_path.get(path, 0) + ev_count
             elif ev_name == "click":
-                entry["outbound_clicks"] += ev_count
+                default_click_by_path[path] = default_click_by_path.get(path, 0) + ev_count
+            elif ev_name == "outbound_click":
+                custom_outbound_by_path[path] = custom_outbound_by_path.get(path, 0) + ev_count
             elif ev_name == "elesurvivor_click":
                 custom_ele_by_path[path] = custom_ele_by_path.get(path, 0) + ev_count
             elif ev_name == "generate_lead":
@@ -318,6 +328,10 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             entry["scroll_events"] = max(
                 default_scroll_by_path.get(path, 0),
                 deep_scroll_by_path.get(path, 0),
+            )
+            entry["outbound_clicks"] = max(
+                default_click_by_path.get(path, 0),
+                custom_outbound_by_path.get(path, 0),
             )
             entry["elesurvivor_clicks"] = max(
                 custom_ele_by_path.get(path, 0),
@@ -379,18 +393,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             has_conversions = False
 
         utm_channels = {
-            ch: {
-                "sessions": 0,
-                "engaged_sessions": 0,
-                "avg_duration_sec": 0.0,
-                "event_count": 0,
-                "conversions": 0,
-                "custom_conversions": 0,
-                "elesurvivor_clicks": 0,
-                "newsletter_signups": 0,
-                "pwa_install_clicks": 0,
-                "alerts_state_changes": 0,
-            }
+            ch: _empty_utm_channel_entry()
             for ch in TRACKED_UTM_CHANNELS
         }
         utm_dur_acc: dict[str, list[tuple[float, int]]] = {ch: [] for ch in TRACKED_UTM_CHANNELS}
@@ -433,7 +436,7 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
             if tot_s > 0:
                 utm_channels[ch]["avg_duration_sec"] = round(sum(d * s for d, s in pairs) / tot_s, 2)
 
-        # 2B. Custom conversion events per sessionSource (elesurvivor_click, newsletter_signup, pwa_install_click, alerts_state_change)
+        # 2B. Custom conversion & outbound events per sessionSource (click, outbound_click, elesurvivor_click, newsletter_signup, pwa_install_click, alerts_state_change)
         pwa_standalone_open_from_src = 0
         try:
             req_src_ev = RunReportRequest(
@@ -441,9 +444,11 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 dimensions=[Dimension(name="sessionSource"), Dimension(name="sessionMedium"), Dimension(name="sessionCampaignName"), Dimension(name="eventName")],
                 metrics=[Metric(name="eventCount")],
                 date_ranges=date_range,
-                limit=500,
+                limit=1000,
             )
             resp_src_ev = client.run_report(req_src_ev)
+            click_by_ch: dict[str, int] = {}
+            outbound_by_ch: dict[str, int] = {}
             gen_lead_by_ch: dict[str, int] = {}
             nl_signup_by_ch: dict[str, int] = {}
             for row in resp_src_ev.rows:
@@ -458,7 +463,11 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 if not matched or cnt <= 0:
                     continue
                 c = utm_channels[matched]
-                if ev_name == "elesurvivor_click":
+                if ev_name == "click":
+                    click_by_ch[matched] = click_by_ch.get(matched, 0) + cnt
+                elif ev_name == "outbound_click":
+                    outbound_by_ch[matched] = outbound_by_ch.get(matched, 0) + cnt
+                elif ev_name == "elesurvivor_click":
                     c["elesurvivor_clicks"] += cnt
                 elif ev_name == "generate_lead":
                     gen_lead_by_ch[matched] = gen_lead_by_ch.get(matched, 0) + cnt
@@ -469,6 +478,10 @@ def fetch_ga4_metrics(property_id: str | None = None, sa_json: str | None = None
                 elif ev_name == "alerts_state_change":
                     c["alerts_state_changes"] += cnt
             for ch_key, c in utm_channels.items():
+                c["outbound_clicks"] = max(
+                    click_by_ch.get(ch_key, 0),
+                    outbound_by_ch.get(ch_key, 0),
+                )
                 c["newsletter_signups"] = max(
                     gen_lead_by_ch.get(ch_key, 0),
                     nl_signup_by_ch.get(ch_key, 0),
@@ -766,7 +779,9 @@ def main():
         f"pages={len(payload['pages'])} | utm_rows={len(payload['utm_rows'])} | "
         f"engaged={payload['summary']['total_engaged_sessions']} | "
         f"avg_dur={payload['summary']['avg_session_duration_sec']}s | "
-        f"elesurvivor={payload['summary']['elesurvivor_clicks']} | leads={payload['summary']['lead_events']}"
+        f"outbound={payload['summary']['outbound_clicks']} | "
+        f"elesurvivor={payload['summary']['elesurvivor_clicks']} | leads={payload['summary']['lead_events']} | "
+        f"pwa={payload['summary']['pwa_install_clicks']}"
     )
     if payload.get("error"):
         print(f"[GA4] fallback note: {payload['error']}")
