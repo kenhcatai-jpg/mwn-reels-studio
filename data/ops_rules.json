@@ -157,6 +157,14 @@
       ],
       "metrics_path": "data/youtube_metrics.json",
       "metrics_channel_key": "folded_world"
+    },
+    "mwnwire": {
+      "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
+      "handle": "@mwnwire",
+      "max_daily_shorts": 2,
+      "timezone": "Asia/Ho_Chi_Minh",
+      "slots_vn": ["08:00", "22:00"],
+      "longform_uncapped": true
     }
   },
   "bluesky_outreach_policy": {

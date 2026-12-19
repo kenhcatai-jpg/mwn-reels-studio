@@ -89,7 +89,15 @@ DEFAULT_OPS_RULES: dict = {
             ],
             "metrics_path": "data/youtube_metrics.json",
             "metrics_channel_key": "folded_world",
-        }
+        },
+        "mwnwire": {
+            "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
+            "handle": "@mwnwire",
+            "max_daily_shorts": 2,
+            "timezone": "Asia/Ho_Chi_Minh",
+            "slots_vn": ["08:00", "22:00"],
+            "longform_uncapped": True,
+        },
     },
     "cluster_expansion_gate": {
         "min_days_previous_cluster_live": 14,
@@ -178,6 +186,19 @@ def get_fw_youtube_shorts_pacing(rules: dict | None = None) -> dict:
     yt_policy = cfg_rules.get("youtube_shorts_policy") or {}
     fw = yt_policy.get("folded_world") if isinstance(yt_policy, dict) else {}
     return dict(fw) if isinstance(fw, dict) else {}
+
+
+def get_mwnwire_max_daily_shorts(rules: dict | None = None) -> int:
+    """Return max daily YouTube Shorts cap for @mwnwire (default 2, clamped >= 1)."""
+    cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
+    yt_policy = cfg_rules.get("youtube_shorts_policy") or {}
+    mwnwire = yt_policy.get("mwnwire") if isinstance(yt_policy, dict) else {}
+    raw = mwnwire.get("max_daily_shorts", 2) if isinstance(mwnwire, dict) else 2
+    try:
+        val = int(raw)
+    except (TypeError, ValueError):
+        val = 2
+    return max(1, val)
 
 
 def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:

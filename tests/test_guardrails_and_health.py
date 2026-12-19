@@ -1021,6 +1021,57 @@ def helper(items: list[str]) -> list[str]:
         ):
             self.assertTrue(hasattr(fwp, sym), f"folded_world_queue_publisher missing {sym}")
 
+    def test_mwnwire_youtube_shorts_daily_cap_2_preserves_longform(self):
+        import ops_rules as orules
+        import youtube_queue_publisher as yqp
+
+        self.assertEqual(orules.get_mwnwire_max_daily_shorts(), 2)
+
+        now_utc = datetime(2026, 12, 20, 14, 0, tzinfo=timezone.utc)  # 2026-12-20 21:00 VN
+        with tempfile.TemporaryDirectory() as tmp:
+            reg_path = Path(tmp) / "youtube_episodes.json"
+            self._write_json(
+                reg_path,
+                {
+                    "episodes": [
+                        {"episode": "SH_TODAY_1", "format": "9:16", "video_id": "v1", "uploaded_at": "2026-12-20T01:15:00+00:00"},
+                        {"episode": "SH_TODAY_2", "format": "9:16", "yt_published": True, "published_at": "2026-12-20T13:30:00+00:00"},
+                        {"episode": "SH_YESTERDAY", "format": "9:16", "video_id": "v0", "uploaded_at": "2026-12-19T15:00:00+00:00"},  # 2026-12-19 22:00 VN
+                        {"episode": "LF_TODAY_1", "format": "16:9", "video_id": "lf1", "uploaded_at": "2026-12-20T02:00:00+00:00"},
+                    ]
+                },
+            )
+            self.assertEqual(yqp.count_shorts_published_today_vn(reg_path, now_utc=now_utc), 2)
+
+        ready = [
+            ({"id": "f_sh", "name": "2026-12-20_SH_01"}, [{"id": "m1", "name": "meta.json"}]),
+            ({"id": "f_lf", "name": "2026-12-20_LF_01"}, [{"id": "m2", "name": "meta.json"}]),
+        ]
+        metas = {
+            "m1": json.dumps({"title": "Short 1", "format": "9:16"}).encode("utf-8"),
+            "m2": json.dumps({"title": "Longform 1", "format": "16:9"}).encode("utf-8"),
+        }
+        with patch.object(yqp, "drive_download_bytes", side_effect=lambda _s, _a, fid: metas[fid]), \
+             patch.object(yqp, "find_existing_published_episode", return_value=None):
+            selected, _ = yqp.select_ready_slots(
+                None,
+                {},
+                ready,
+                max_longform=1,
+                max_shorts=0,
+                format_filter="all",
+                platform="yt",
+                dry_run=True,
+            )
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(selected[0][0]["id"], "f_lf")
+        self.assertEqual(selected[0][2]["format"], "16:9")
+
+        repo_root = Path(__file__).resolve().parents[1]
+        daily_sched = json.loads((repo_root / "data" / "daily_schedule.json").read_text(encoding="utf-8"))
+        yt_row = next((r for r in daily_sched.get("schedules", []) if r.get("key") == "youtube_mwnwire"), {})
+        self.assertEqual(yt_row.get("slots_vn"), ["08:00", "22:00"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,13 +15,13 @@ Before editing any script, workflow, template, or data schema — or diagnosing 
 2. **Strict Brand-Group Auth Isolation (Fail-Closed)**:
    * Never fall back across brand groups (`COMPOSIO_API_KEY_ACC3` / `COMPOSIO_API_KEY_ACC2` / `COMPOSIO_API_KEY`).
    * **Active Clusters**:
-     - `acc2` (`COMPOSIO_API_KEY_ACC2`): exclusively `fw` (`folded-world-queue.yml`). (`mwnd` / `1655842717605731` permanently retired `2026-12-20`; `youtube_queue_publisher.yml` / cron `9037938` now publishes YouTube `@mwnwire` only: 16:9 + 9:16 Shorts + IG source queue sync.)
+     - `acc2` (`COMPOSIO_API_KEY_ACC2`): exclusively `fw` (`folded-world-queue.yml`). (`mwnd` / `1655842717605731` permanently retired `2026-12-20`; `youtube_queue_publisher.yml` / cron `9037938` now runs `2x/day` at `08:00, 22:00 VN` publishing YouTube `@mwnwire` only: 16:9 Longform normal + 9:16 Shorts capped at `2/day` + IG source queue sync.)
      - `acc3` (`COMPOSIO_API_KEY_ACC3`, connection `facebook_hummer-okee`): `sigd` (`signal-desk-daily.yml`) and `geogrid` (`geogrid-daily.yml`).
    * **Retired Cluster (`acc1`)**: Facebook pages `mwn`, `atw`, `msp`, `sd` and legacy stock satellites (`am`, `sr`, `ed`, `ss`, `hg`, `pc`, `cc`) are permanently retired. Legacy workflows (`daily-reels-*.yml`, `render_reel.py`, `auto_pipeline.py`) are deleted.
    * **Instagram `@mwnwire` & Google Drive Exception**: Instagram `@mwnwire` (`instagram-2x-daily.yml`, `post_instagram.py`, `auto_reply.py`) and Google Drive (`GDRIVE_COMPOSIO_API_KEY`) only share `COMPOSIO_API_KEY` for OAuth hosting and are **NOT** linked to `acc1` Facebook profiles/pages or Meta Accounts Center. Gate Instagram strictly via `clusters.instagram` in `data/ops_rules.json`.
 
 3. **Drive-Queue-Only Flagships & Pre-Publish Guards**:
-   * All 3 active FB flagships (`fw`, `sigd`, `geogrid`) publish strictly from Google Drive queues and exit cleanly when their queue is empty; never re-introduce synthetic B-roll/TTS fallbacks. (`MWN_YouTube_Queue` publishes YouTube `@mwnwire` only.)
+   * All 3 active FB flagships (`fw`, `sigd`, `geogrid`) publish strictly from Google Drive queues and exit cleanly when their queue is empty; never re-introduce synthetic B-roll/TTS fallbacks. (`MWN_YouTube_Queue` publishes YouTube `@mwnwire` only, `2x/day` at `08:00, 22:00 VN`, with 16:9 Longform normal & 9:16 Shorts capped at `2/day`.)
    * Keep `live_pid` resolution checks intact before publishing.
 
 4. **Separated State Logs & Zero Write-Back**:

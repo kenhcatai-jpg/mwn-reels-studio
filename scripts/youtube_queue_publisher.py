@@ -52,6 +52,13 @@ from drive_queue_common import (  # noqa: E402
     write_step_summary,
 )
 
+try:
+    from ops_rules import get_mwnwire_max_daily_shorts  # noqa: E402
+except Exception:  # pragma: no cover
+    def get_mwnwire_max_daily_shorts(rules: dict | None = None) -> int:
+        return 2
+
+VN_TZ = timezone(timedelta(hours=7))
 EXPECTED_YT_CHANNEL_ID = "UC4FHLKLesqWHcQuDCQ_b9fw"
 URL_RE = re.compile(r"https?://[^\s]+", re.IGNORECASE)
 
@@ -74,6 +81,7 @@ def format_success_summary(payload: dict[str, Any]) -> str:
         lines = [
             f"### YouTube Queue Publisher — Success ({len(published)} episodes)",
             f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
+            f"- **Shorts Today (VN):** `{payload.get('shorts_today_vn', '?')}/{payload.get('max_daily_shorts', '?')}`",
             f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
             "",
         ]
@@ -101,6 +109,7 @@ def format_success_summary(payload: dict[str, Any]) -> str:
         f"- **Thumbnail:** `{payload.get('thumbnail_file')}` (YT OK: `{payload.get('yt_thumbnail_ok')}`)",
         f"- **First Comment ID (YT):** `{payload.get('comment_id') or 'skipped'}`",
         f"- **Drive Folder Deleted:** `{payload.get('drive_deleted')}`",
+        f"- **Shorts Today (VN):** `{payload.get('shorts_today_vn', '?')}/{payload.get('max_daily_shorts', '?')}`",
         f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
         f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
     ]
@@ -119,6 +128,7 @@ def format_failure_summary(payload: dict[str, Any]) -> str:
         f"- **Step Failed:** `{payload.get('step_failed')}`",
         f"- **Error:** `{payload.get('error_message')}`",
         f"- **Drive Folder Deleted:** `{payload.get('drive_deleted')}`",
+        f"- **Shorts Today (VN):** `{payload.get('shorts_today_vn', '?')}/{payload.get('max_daily_shorts', '?')}`",
         f"- **Jitter (s):** `{payload.get('jitter_seconds')}`",
         f"- **Timestamp (UTC):** `{payload.get('timestamp')}`",
         "",
@@ -561,6 +571,46 @@ def resolve_youtube_schedule(meta: dict[str, Any], requested_privacy: str = "pub
     except Exception:
         pass
     return requested_privacy, None
+
+
+def count_shorts_published_today_vn(
+    registry_path: Path = Path("data/youtube_episodes.json"),
+    now_utc: datetime | None = None,
+) -> int:
+    """Count 9:16 Shorts published to YouTube today in Asia/Ho_Chi_Minh (VN_TZ)."""
+    if not registry_path.exists():
+        return 0
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    episodes = data.get("episodes") if isinstance(data, dict) else None
+    if not isinstance(episodes, list):
+        return 0
+    ref_now = now_utc or datetime.now(timezone.utc)
+    if ref_now.tzinfo is None:
+        ref_now = ref_now.replace(tzinfo=timezone.utc)
+    today_vn = ref_now.astimezone(VN_TZ).strftime("%Y-%m-%d")
+    count = 0
+    for item in episodes:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("format") or "").strip() != "9:16":
+            continue
+        if not (item.get("video_id") or item.get("yt_published")):
+            continue
+        raw_ts = str(item.get("uploaded_at") or item.get("published_at") or "").strip()
+        if not raw_ts:
+            continue
+        try:
+            dt = datetime.fromisoformat(raw_ts.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            if dt.astimezone(VN_TZ).strftime("%Y-%m-%d") == today_vn:
+                count += 1
+        except Exception:
+            continue
+    return count
 
 
 def find_existing_published_episode(
@@ -1386,6 +1436,16 @@ def main() -> int:
             emit_json_result(payload)
             write_step_summary(f"### YouTube Queue Publisher — Idle\n- Queue folder `{args.queue_folder_name}` not found on Drive.")
             return 0
+        max_daily_shorts = get_mwnwire_max_daily_shorts()
+        shorts_today_vn = count_shorts_published_today_vn()
+        remaining_shorts_today = max(0, max_daily_shorts - shorts_today_vn)
+        effective_max_shorts = min(args.max_shorts, remaining_shorts_today)
+        if remaining_shorts_today == 0:
+            print(
+                f"[SHORTS CAP] Daily YouTube Shorts cap reached ({shorts_today_vn}/{max_daily_shorts} today VN); "
+                "skipping 9:16 Shorts while keeping 16:9 Longform normal."
+            )
+
         ready_episodes, pending_without_ready = scan_ready_episodes(
             session, drive_auth, queue_id, ignored_names=IGNORED_QUEUE_NAMES
         )
@@ -1394,7 +1454,7 @@ def main() -> int:
             drive_auth,
             ready_episodes,
             max_longform=args.max_longform,
-            max_shorts=args.max_shorts,
+            max_shorts=effective_max_shorts,
             format_filter=args.format_filter,
             platform=args.platform,
             dry_run=args.dry_run,
@@ -1409,6 +1469,8 @@ def main() -> int:
                 "format_filter": args.format_filter,
                 "platform": args.platform,
                 "verified_yt_channel": (yt_account or {}).get("custom_url") or (yt_account or {}).get("channel_id"),
+                "shorts_today_vn": shorts_today_vn,
+                "max_daily_shorts": max_daily_shorts,
                 "ready_count": len(ready_episodes),
                 "cleaned_duplicates": cleaned_duplicates,
                 "selected_count": 0,
@@ -1424,6 +1486,7 @@ def main() -> int:
                     f"- **Drive Account:** `{drive_email}`",
                     f"- **Verified YT Channel:** `{(yt_account or {}).get('custom_url') or 'skipped'}` (`{(yt_account or {}).get('channel_id') or ''}`)",
                     f"- **Queue Folder:** `{args.queue_folder_name}` (filter: `{args.format_filter}`, platform: `{args.platform}`)",
+                    f"- **Shorts Today (VN):** `{shorts_today_vn}/{max_daily_shorts}`",
                     f"- **Pending Subfolders (missing `_READY.txt`):** {pending_str}",
                     f"- **Timestamp (UTC):** `{payload['timestamp']}`",
                 ])
@@ -1637,6 +1700,8 @@ def main() -> int:
         payload["published"] = slot_results
         payload["published_count"] = len(slot_results)
         payload["cleaned_duplicates"] = cleaned_duplicates
+        payload["shorts_today_vn"] = shorts_today_vn
+        payload["max_daily_shorts"] = max_daily_shorts
         payload["jitter_seconds"] = jitter_seconds
         payload["timestamp"] = utc_now_iso()
         emit_json_result(payload)
