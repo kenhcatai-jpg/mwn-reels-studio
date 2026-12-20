@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T15:23:23.344147+00:00",
+  "updated_at": "2026-12-20T11:44:03.766290+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -537,6 +537,32 @@
       "fb_comment_has_link": true,
       "article_url": "https://mwnwire.live/articles/jobless-benefits-came-like-clockwork-until-cyberattacks-hit-bb0b8b.html?utm_source=fb_mwnd&utm_medium=comment1&utm_campaign=2026-12-19_sh015_40_states_jobless_checks_cyberattack",
       "fb_comment_id": "3101925573490984_2243072739582103",
+      "ig_synced": true
+    },
+    {
+      "video_id": "xHVPlzc54wQ",
+      "yt_published": true,
+      "episode": "SH016",
+      "episode_folder_id": "1tmN1fwuKC76UtlD53WqmTdZQA5tdofpr",
+      "format": "9:16",
+      "parent_episode": "EP005",
+      "related_video_id": "3Lyv_9aweP4",
+      "published_at": "2026-12-20T11:42:53.424843+00:00",
+      "uploaded_at": "2026-12-20T11:42:53.424843+00:00",
+      "title": "Florida 10-Inch Flood: 12 Inches Floats Your Car",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh016",
+      "duration_seconds": null,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/xHVPlzc54wQ",
+      "first_comment_id": null,
+      "sha256": "10e0f3f83b591729976034ceaa9c3243cee3a8d85e599fa315ae22e98b719df6",
+      "bytes": 41963637,
+      "yt_thumbnail_ok": true,
       "ig_synced": true
     }
   ]
