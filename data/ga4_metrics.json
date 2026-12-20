@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-20T10:11:42+07:00",
+  "updated_at": "2026-12-20T12:11:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 109,
-    "total_sessions": 98,
+    "total_views": 111,
+    "total_sessions": 100,
     "total_engaged_sessions": 32,
-    "avg_session_duration_sec": 22.49,
+    "avg_session_duration_sec": 22.15,
     "scroll_events": 30,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -385,6 +385,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/how-to-lower-winter-electric-bill-during-cold-snap-551c89.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "average_session_duration": 5.54,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/hurricane-evacuation-go-bag-checklist-b789d5.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -630,10 +643,10 @@
       "alerts_state_changes": 0
     },
     "fb_sigd": {
-      "sessions": 3,
+      "sessions": 4,
       "engaged_sessions": 0,
-      "avg_duration_sec": 8.42,
-      "event_count": 15,
+      "avg_duration_sec": 7.81,
+      "event_count": 20,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -746,10 +759,10 @@
       "source": "facebook.com",
       "medium": "referral",
       "campaign": "(referral)",
-      "sessions": 18,
+      "sessions": 19,
       "engaged_sessions": 3,
-      "avg_duration_sec": 8.26,
-      "event_count": 84,
+      "avg_duration_sec": 8.09,
+      "event_count": 89,
       "conversions": 0
     },
     {
@@ -964,6 +977,16 @@
     },
     {
       "source": "fb_sigd",
+      "medium": "comment1",
+      "campaign": "sd008_winter_electric_bill_heat_pump",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 6.0,
+      "event_count": 5,
+      "conversions": 0
+    },
+    {
+      "source": "fb_sigd",
       "medium": "reels_comment",
       "campaign": "signal_desk",
       "sessions": 1,
@@ -1001,7 +1024,7 @@
     },
     {
       "state": "Nebraska",
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 4
     },
     {

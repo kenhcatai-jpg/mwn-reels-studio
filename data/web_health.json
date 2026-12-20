@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-20T10:11:24+07:00",
+  "updated_at": "2026-12-20T12:11:22+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 154,
+    "ttfb_ms": 121,
     "seo_score": 83,
-    "published_articles": 474,
-    "sitemap_urls": 421,
+    "published_articles": 476,
+    "sitemap_urls": 423,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 154
+        "ms": 121
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 82,
-        "detail": "421 URL"
+        "ms": 145,
+        "detail": "423 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 56
+        "ms": 135
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 76,
+        "ms": 66,
         "detail": "20 mục"
       },
       {
@@ -184,15 +184,20 @@
     {
       "date": "2026-12-20",
       "status_code": 200,
-      "ttfb_ms": 154,
+      "ttfb_ms": 121,
       "seo_score": 83,
-      "published_articles": 474,
-      "sitemap_urls": 421
+      "published_articles": 476,
+      "sitemap_urls": 423
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
+      {
+        "date": "2026-09-21",
+        "visits": 0,
+        "pageviews": 0
+      },
       {
         "date": "2026-09-22",
         "visits": 0,
@@ -640,8 +645,8 @@
       },
       {
         "date": "2026-12-20",
-        "visits": 7,
-        "pageviews": 7
+        "visits": 8,
+        "pageviews": 8
       },
       {
         "date": "2026-12-21",
@@ -746,7 +751,7 @@
       },
       {
         "name": "Direct",
-        "visits": 94
+        "visits": 95
       },
       {
         "name": "Referral",
@@ -755,14 +760,14 @@
     ],
     "referrers": [
       {
-        "source": "www.facebook.com",
-        "channel": "Social (Facebook/MXH)",
+        "source": "Direct",
+        "channel": "Direct",
         "visits": 95
       },
       {
-        "source": "Direct",
-        "channel": "Direct",
-        "visits": 94
+        "source": "www.facebook.com",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 95
       },
       {
         "source": "Google",
@@ -822,7 +827,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 303
+        "visits": 304
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -833,7 +838,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 200
+        "visits": 201
       },
       {
         "code": "VN",
@@ -895,7 +900,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 94,
+        "views": 95,
         "url": "https://mwnwire.live/"
       },
       {
@@ -970,12 +975,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-20T10:11:42+07:00",
+    "updated_at": "2026-12-20T12:11:40+07:00",
     "summary": {
-      "total_views": 109,
-      "total_sessions": 98,
+      "total_views": 111,
+      "total_sessions": 100,
       "total_engaged_sessions": 32,
-      "avg_session_duration_sec": 22.49,
+      "avg_session_duration_sec": 22.15,
       "scroll_events": 30,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1185,10 +1190,10 @@
         "alerts_state_changes": 0
       },
       "fb_sigd": {
-        "sessions": 3,
+        "sessions": 4,
         "engaged_sessions": 0,
-        "avg_duration_sec": 8.42,
-        "event_count": 15,
+        "avg_duration_sec": 7.81,
+        "event_count": 20,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1294,7 +1299,7 @@
       },
       {
         "state": "Nebraska",
-        "sessions": 6,
+        "sessions": 7,
         "engaged_sessions": 4
       },
       {
