@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T07:19:28+07:00",
+  "updated_at": "2026-12-20T15:19:30+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,7 +11,7 @@
       "start_date": "2026-12-13",
       "end_date": "2026-12-20",
       "clicks": 3,
-      "impressions": 396,
+      "impressions": 397,
       "ctr": 0.76,
       "position": 17.5,
       "top_queries": [
@@ -123,9 +123,9 @@
         {
           "query": "geothermal technical due diligence",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 2.7
+          "position": 2.5
         },
         {
           "query": "geothermal+liabilities",
@@ -929,9 +929,9 @@
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
-          "impressions": 7,
+          "impressions": 8,
           "ctr": 0.0,
-          "position": 4.0
+          "position": 3.8
         },
         {
           "page": "https://mwnwire.live/articles/five-takeaways-from-jensen-huangs-closed-door-congressional-test-611be4.html",
@@ -1292,7 +1292,7 @@
       "start_date": "2026-11-22",
       "end_date": "2026-12-20",
       "clicks": 39,
-      "impressions": 1648,
+      "impressions": 1649,
       "ctr": 2.37,
       "position": 11.3,
       "top_queries": [
@@ -1537,9 +1537,9 @@
         {
           "query": "geothermal technical due diligence",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 2.7
+          "position": 2.5
         },
         {
           "query": "geothermal+liabilities",
@@ -2642,9 +2642,9 @@
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
-          "impressions": 8,
+          "impressions": 9,
           "ctr": 0.0,
-          "position": 4.0
+          "position": 3.8
         },
         {
           "page": "https://mwnwire.live/articles/ex-trump-adviser-john-bolton-jailed-for-mishandling-classified-m-5cc186.html",
