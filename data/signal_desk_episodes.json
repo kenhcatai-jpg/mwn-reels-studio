@@ -150,5 +150,25 @@
     "fb_comment_id": "2242779229975371_1895030774953049",
     "published_at": "2026-12-20T02:21:36.202428+00:00",
     "fb_published_at": "2026-12-20T02:21:36.202428+00:00"
+  },
+  {
+    "episode": "SD009_trump_accounts_1000_gift",
+    "channel": "sigd",
+    "account_group": "acc3",
+    "page_id": "1590059920848200",
+    "engine_standard": "v7_high_tempo_viral_investigative_shorts",
+    "source": "signal_desk_drive_queue",
+    "title": "$1,000 Trump Accounts Gift: Why Eligible Parents Are Leaving It Unclaimed",
+    "article_url": "https://mwnwire.live/articles/what-to-know-about-trump-accounts-and-its-1-000-gift-b978cb.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd009_trump_accounts_1000_gift",
+    "sha256": "6343b784b6be296f219b3dbf6eb860feed1be6ed780e744553e0482fb5325b86",
+    "bytes": 17610202,
+    "fb_published": true,
+    "fb_post_id": "1599041008699224",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD009_trump_accounts_1000_gift.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "1599041008699224_1059140340587608",
+    "fb_comment_paused": false,
+    "published_at": "2026-12-20T14:25:44.211663+00:00",
+    "fb_published_at": "2026-12-20T14:25:44.211663+00:00"
   }
 ]
