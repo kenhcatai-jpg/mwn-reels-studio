@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-20T08:11:49+07:00",
+  "updated_at": "2026-12-20T10:11:46+07:00",
   "overall_status": "ok",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-20T08:11:24+07:00",
+      "checked_at": "2026-12-20T10:11:24+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
       "token_health_ok": true
     },
     "acc3_geogrid": {
-      "checked_at": "2026-12-20T08:11:24+07:00",
+      "checked_at": "2026-12-20T10:11:24+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1579920025201191",
@@ -42,9 +42,9 @@
       "token_health": "ok",
       "next_run_vn": "2026-12-20T22:00:00+07:00",
       "next_run_utc": "2026-12-20T15:00:00+00:00",
-      "last_run_at": "2026-12-19T20:25:33+07:00",
+      "last_run_at": "2026-12-20T08:25:37+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "11.8h trước"
+      "last_run_detail": "1.8h trước"
     },
     {
       "key": "folded_world",
@@ -102,15 +102,15 @@
       "schedule_label_vn": "21:00, 01:45, 09:15 VN (3x/ngày · jitter 0–45m)",
       "schedule_label_us": "09:00, 13:45, 21:15 ET · 06:00, 10:45, 18:15 PT",
       "posts_24h": 3,
-      "posts_7d": 7,
+      "posts_7d": 8,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-20T09:15:00+07:00",
-      "next_run_utc": "2026-12-20T02:15:00+00:00",
-      "last_run_at": "2026-12-20T02:28:46+07:00",
+      "next_run_vn": "2026-12-20T21:00:00+07:00",
+      "next_run_utc": "2026-12-20T14:00:00+00:00",
+      "last_run_at": "2026-12-20T09:21:36+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "3 tập/24h · 7 tập/7d",
-      "live_health_checked_at": "2026-12-20T08:11:24+07:00"
+      "last_run_detail": "3 tập/24h · 8 tập/7d",
+      "live_health_checked_at": "2026-12-20T10:11:24+07:00"
     },
     {
       "key": "geogrid",
@@ -143,7 +143,7 @@
       "last_run_at": "2026-12-20T07:31:41+07:00",
       "last_run_status": "ok",
       "last_run_detail": "2 tập/24h · 3 tập/7d",
-      "live_health_checked_at": "2026-12-20T08:11:24+07:00"
+      "live_health_checked_at": "2026-12-20T10:11:24+07:00"
     },
     {
       "key": "instagram",
