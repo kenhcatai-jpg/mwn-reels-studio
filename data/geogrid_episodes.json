@@ -40,5 +40,26 @@
     "fb_comment_id": "1153272837586536_2217276028878473",
     "published_at": "2026-12-19T13:31:46.820947+00:00",
     "fb_published_at": "2026-12-19T13:31:46.820947+00:00"
+  },
+  {
+    "episode": "GG004_illinois_carbon_vault",
+    "folder_name": "GG004_illinois_carbon_vault",
+    "channel": "geogrid",
+    "account_group": "acc3",
+    "page_id": "1579920025201191",
+    "engine_standard": "v3_diegetic_3d_map_shorts",
+    "source": "geogrid_drive_queue",
+    "title": "1 Mile Under Illinois: The $7,000/kW Carbon Vault Powering Google AI",
+    "article_url": "",
+    "sha256": "b3f86b772ce37321455ac27342b340b1d12e378e765e11f3a18814276c1e6224",
+    "bytes": 63868546,
+    "fb_published": true,
+    "fb_post_id": "1475109034180669",
+    "fb_reel_url": "https://www.facebook.com/reel/1475109034180669",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GeoGrid_EP04_Illinois_Carbon_Vault.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "1475109034180669_1976205253351575",
+    "published_at": "2026-12-20T00:31:41.320633+00:00",
+    "fb_published_at": "2026-12-20T00:31:41.320633+00:00"
   }
 ]

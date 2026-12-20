@@ -1595,5 +1595,21 @@
     "has_link": true,
     "posted_at": "2026-12-19T19:28:46.640086+00:00",
     "source": "signal_desk_drive_queue"
+  },
+  {
+    "channel": "geogrid",
+    "page_id": "1579920025201191",
+    "post_id": "1475109034180669",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GeoGrid_EP04_Illinois_Carbon_Vault.mp4",
+    "reel_url": "https://www.facebook.com/reel/1475109034180669",
+    "story_url": "",
+    "article_url": "",
+    "title": "1 Mile Under Illinois: The $7,000/kW Carbon Vault Powering Google AI",
+    "first_comment_text": "Full breakdown and geological report on Meridian World News: https://mwnwire.live/articles/construction-begins-on-large-gas-plant-with-carbon-capture-possi-0c683c.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_geogrid",
+    "comment_id": "1475109034180669_1976205253351575",
+    "has_link": false,
+    "posted_at": "2026-12-20T00:31:41.320633+00:00",
+    "source": "geogrid_drive_queue"
   }
 ]
