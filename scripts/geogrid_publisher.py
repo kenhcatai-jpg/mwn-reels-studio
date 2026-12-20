@@ -52,6 +52,7 @@ from drive_queue_common import (  # noqa: E402
     drive_download_bytes,
     drive_stream_to_file,
     ensure_utm,
+    extract_first_url,
     find_queue_folder_id,
     get_gdrive_client,
     post_first_comment_verified,
@@ -511,8 +512,10 @@ def _run_drive_queue_slot(
                 raise ValueError(f"Refusing to publish GeoGrid Reel '{ep_name}' with empty caption")
 
             thumb_file = select_thumbnail_file(files)
-            utm_art = build_fb_utm_url(art_url, CHANNEL_KEY, "comment1", ep_id or ep_name, overwrite=True) if art_url else ""
             raw_c1 = str(meta.get("fb_first_comment") or meta.get("first_comment") or "").strip()
+            if not art_url and raw_c1:
+                art_url = extract_first_url(raw_c1)
+            utm_art = build_fb_utm_url(art_url, CHANNEL_KEY, "comment1", ep_id or ep_name, overwrite=True) if art_url else ""
             final_c1 = build_geogrid_first_comment(raw_c1, utm_art)
 
             if args.dry_run:
