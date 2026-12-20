@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 from datetime import datetime, timezone
@@ -360,35 +361,96 @@ def drive_download_bytes(session: requests.Session, drive_auth: dict[str, str], 
     return resp.content
 
 
+def _transient_stream_exceptions() -> tuple[type[BaseException], ...]:
+    exc_mod = getattr(requests, "exceptions", None)
+    if exc_mod is None:
+        return ()
+    classes: list[type[BaseException]] = []
+    for name in ("ReadTimeout", "ConnectTimeout", "ChunkedEncodingError", "ConnectionError"):
+        cls = getattr(exc_mod, name, None)
+        if isinstance(cls, type) and issubclass(cls, BaseException):
+            classes.append(cls)
+    return tuple(classes)
+
+
 def drive_stream_to_file(
     session: requests.Session,
     drive_auth: dict[str, str],
     file_id: str,
     out_file,
     hasher: hashlib._Hash | None = None,
+    *,
+    retries: int = 3,
+    retry_backoffs: tuple[float, ...] = (5.0, 12.0),
 ) -> int:
-    total = 0
-    if drive_auth["mode"] == "composio":
-        s3url = _composio_drive_download_url(session, drive_auth["comp_key"], file_id)
-        req_ctx = session.get(s3url, stream=True, timeout=180)
-    else:
-        req_ctx = session.get(
-            f"{GDRIVE_FILES_URL}/{file_id}",
-            params={"alt": "media", "supportsAllDrives": "true"},
-            headers={"Authorization": f"Bearer {drive_auth['token']}"},
-            stream=True,
-            timeout=120,
+    max_attempts = max(1, int(retries))
+    transient_excs = _transient_stream_exceptions()
+
+    for attempt in range(1, max_attempts + 1):
+        delay = (
+            float(retry_backoffs[min(attempt - 1, len(retry_backoffs) - 1)])
+            if retry_backoffs
+            else 0.0
         )
-    with req_ctx as resp:
-        if resp.status_code != 200:
-            raise RuntimeError(f"Drive stream download failed ({resp.status_code}): {resp.text[:300]}")
-        for chunk in resp.iter_content(chunk_size=DRIVE_CHUNK_SIZE):
-            if chunk:
-                out_file.write(chunk)
-                if hasher is not None:
-                    hasher.update(chunk)
-                total += len(chunk)
-    return total
+        with tempfile.TemporaryDirectory(prefix="gdrive_stream_") as tmpdir:
+            part_path = Path(tmpdir) / f"attempt_{attempt}.part"
+            try:
+                if drive_auth["mode"] == "composio":
+                    s3url = _composio_drive_download_url(session, drive_auth["comp_key"], file_id)
+                    req_ctx = session.get(s3url, stream=True, timeout=180)
+                else:
+                    req_ctx = session.get(
+                        f"{GDRIVE_FILES_URL}/{file_id}",
+                        params={"alt": "media", "supportsAllDrives": "true"},
+                        headers={"Authorization": f"Bearer {drive_auth['token']}"},
+                        stream=True,
+                        timeout=120,
+                    )
+
+                with req_ctx as resp:
+                    if 500 <= resp.status_code < 600 and attempt < max_attempts:
+                        print(
+                            f"[DRIVE STREAM RETRY] HTTP {resp.status_code} for {file_id} "
+                            f"(attempt {attempt}/{max_attempts}); retrying in {delay:.1f}s..."
+                        )
+                        if delay > 0:
+                            time.sleep(delay)
+                        continue
+                    if resp.status_code != 200:
+                        try:
+                            err_body = resp.text[:300]
+                        except Exception:
+                            err_body = ""
+                        raise RuntimeError(f"Drive stream download failed ({resp.status_code}): {err_body}")
+
+                    with part_path.open("wb") as part_f:
+                        for chunk in resp.iter_content(chunk_size=DRIVE_CHUNK_SIZE):
+                            if chunk:
+                                part_f.write(chunk)
+            except transient_excs as exc:
+                if attempt < max_attempts:
+                    print(
+                        f"[DRIVE STREAM RETRY] Transient error for {file_id} "
+                        f"(attempt {attempt}/{max_attempts}): {exc}; retrying in {delay:.1f}s..."
+                    )
+                    if delay > 0:
+                        time.sleep(delay)
+                    continue
+                raise
+
+            total = 0
+            with part_path.open("rb") as part_f:
+                while True:
+                    chunk = part_f.read(DRIVE_CHUNK_SIZE)
+                    if not chunk:
+                        break
+                    out_file.write(chunk)
+                    if hasher is not None:
+                        hasher.update(chunk)
+                    total += len(chunk)
+            return total
+
+    raise RuntimeError(f"Drive stream download failed after {max_attempts} attempts for {file_id}")
 
 
 def drive_delete_folder(session: requests.Session, drive_auth: dict[str, str], folder_id: str) -> None:

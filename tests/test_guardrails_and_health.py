@@ -1181,6 +1181,149 @@ def helper(items: list[str]) -> list[str]:
         self.assertFalse(saved_acc3[0]["has_link"])
         self.assertEqual(saved_acc3[0]["first_comment_text"], "")
 
+    def test_drive_stream_to_file_retries_without_corrupting_out_or_sha256(self):
+        import hashlib
+        import io
+        import types
+        from unittest.mock import MagicMock, call, patch
+
+        try:
+            import requests
+        except ImportError:
+            requests = types.ModuleType("requests")
+            requests.Session = type("Session", (), {})
+            requests.Response = type("Response", (), {})
+            sys.modules["requests"] = requests
+        if not hasattr(requests, "exceptions"):
+            req_exc = types.ModuleType("requests.exceptions")
+            req_exc.RequestException = type("RequestException", (Exception,), {})
+            req_exc.Timeout = type("Timeout", (req_exc.RequestException,), {})
+            req_exc.ReadTimeout = type("ReadTimeout", (req_exc.Timeout,), {})
+            req_exc.ConnectTimeout = type("ConnectTimeout", (req_exc.Timeout,), {})
+            req_exc.ConnectionError = type("ConnectionError", (req_exc.RequestException,), {})
+            req_exc.ChunkedEncodingError = type("ChunkedEncodingError", (req_exc.RequestException,), {})
+            requests.RequestException = req_exc.RequestException
+            requests.exceptions = req_exc
+            sys.modules["requests.exceptions"] = req_exc
+        else:
+            for exc_name in ("ReadTimeout", "ConnectTimeout", "ConnectionError", "ChunkedEncodingError"):
+                if not hasattr(requests.exceptions, exc_name):
+                    setattr(requests.exceptions, exc_name, type(exc_name, (Exception,), {}))
+
+        import drive_queue_common as dqc
+
+        class _StreamResp:
+            def __init__(self, status_code, chunks=None, exc_after_first=None, text=""):
+                self.status_code = status_code
+                self._chunks = chunks or []
+                self._exc_after_first = exc_after_first
+                self.text = text
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, tb):
+                return False
+
+            def iter_content(self, chunk_size=0):
+                for idx, chunk in enumerate(self._chunks):
+                    yield chunk
+                    if idx == 0 and self._exc_after_first is not None:
+                        raise self._exc_after_first
+
+        # 1. Composio mode: mid-stream ReadTimeout -> 503 -> clean 200 (fresh s3url each attempt)
+        sess = MagicMock()
+        sess.get.side_effect = [
+            _StreamResp(200, [b"CORRUPT_PARTIAL_"], exc_after_first=requests.exceptions.ReadTimeout("mid-stream timeout")),
+            _StreamResp(503, text="upstream unavailable"),
+            _StreamResp(200, [b"HELLO_", b"WORLD_MP4"]),
+        ]
+        out_buf = io.BytesIO()
+        hasher = hashlib.sha256()
+        prefix = b"PREV_PART_"
+        out_buf.write(prefix)
+        hasher.update(prefix)
+
+        with patch.object(
+            dqc,
+            "_composio_drive_download_url",
+            side_effect=[
+                "https://s3.example.com/presigned-1",
+                "https://s3.example.com/presigned-2",
+                "https://s3.example.com/presigned-3",
+            ],
+        ) as mock_url, patch.object(dqc.time, "sleep") as mock_sleep:
+            written = dqc.drive_stream_to_file(
+                sess,
+                {"mode": "composio", "comp_key": "comp_k"},
+                "file_123",
+                out_buf,
+                hasher=hasher,
+            )
+
+        expected_part = b"HELLO_WORLD_MP4"
+        expected_all = prefix + expected_part
+        self.assertEqual(written, len(expected_part))
+        self.assertEqual(out_buf.getvalue(), expected_all)
+        self.assertEqual(hasher.hexdigest(), hashlib.sha256(expected_all).hexdigest())
+        self.assertEqual(mock_url.call_count, 3)
+        self.assertEqual(
+            [c.args[0] for c in sess.get.call_args_list],
+            [
+                "https://s3.example.com/presigned-1",
+                "https://s3.example.com/presigned-2",
+                "https://s3.example.com/presigned-3",
+            ],
+        )
+        self.assertEqual(mock_sleep.call_args_list, [call(5.0), call(12.0)])
+
+        # 2. OAuth mode: ChunkedEncodingError mid-stream -> clean recovery
+        sess_oauth = MagicMock()
+        sess_oauth.get.side_effect = [
+            _StreamResp(
+                200,
+                [b"BAD_BYTES_"],
+                exc_after_first=requests.exceptions.ChunkedEncodingError("chunk broken"),
+            ),
+            _StreamResp(200, [b"CLEAN_OAUTH_BYTES"]),
+        ]
+        out_oauth = io.BytesIO()
+        hasher_oauth = hashlib.sha256()
+        with patch.object(dqc.time, "sleep"):
+            written_oauth = dqc.drive_stream_to_file(
+                sess_oauth,
+                {"mode": "oauth", "token": "tok_abc"},
+                "file_oauth",
+                out_oauth,
+                hasher=hasher_oauth,
+            )
+        self.assertEqual(written_oauth, len(b"CLEAN_OAUTH_BYTES"))
+        self.assertEqual(out_oauth.getvalue(), b"CLEAN_OAUTH_BYTES")
+        self.assertEqual(hasher_oauth.hexdigest(), hashlib.sha256(b"CLEAN_OAUTH_BYTES").hexdigest())
+
+        # 3. Exhausted retries leave caller out_file & hasher uncorrupted
+        sess_fail = MagicMock()
+        sess_fail.get.side_effect = [
+            _StreamResp(200, [b"JUNK1"], exc_after_first=requests.exceptions.ReadTimeout("t1")),
+            _StreamResp(200, [b"JUNK2"], exc_after_first=requests.exceptions.ConnectTimeout("t2")),
+            _StreamResp(200, [b"JUNK3"], exc_after_first=requests.exceptions.ConnectionError("t3")),
+        ]
+        out_fail = io.BytesIO()
+        hasher_fail = hashlib.sha256()
+        out_fail.write(prefix)
+        hasher_fail.update(prefix)
+        with patch.object(dqc.time, "sleep"), self.assertRaises(requests.exceptions.ConnectionError):
+            dqc.drive_stream_to_file(sess_fail, {"mode": "oauth", "token": "tok"}, "file_fail", out_fail, hasher=hasher_fail)
+        self.assertEqual(out_fail.getvalue(), prefix)
+        self.assertEqual(hasher_fail.hexdigest(), hashlib.sha256(prefix).hexdigest())
+
+        # 4. Non-retryable 404 fails immediately without retry/sleep
+        sess_404 = MagicMock()
+        sess_404.get.return_value = _StreamResp(404, text="not found")
+        with patch.object(dqc.time, "sleep") as mock_sleep_404, self.assertRaises(RuntimeError):
+            dqc.drive_stream_to_file(sess_404, {"mode": "oauth", "token": "tok"}, "file_404", io.BytesIO())
+        mock_sleep_404.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
