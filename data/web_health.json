@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-20T07:18:58+07:00",
+  "updated_at": "2026-12-20T08:11:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 180,
+    "ttfb_ms": 229,
     "seo_score": 83,
     "published_articles": 471,
     "sitemap_urls": 418,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 180
+        "ms": 229
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 298,
+        "ms": 496,
         "detail": "418 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 98
+        "ms": 160
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 153,
+        "ms": 192,
         "detail": "20 mục"
       },
       {
@@ -184,7 +184,7 @@
     {
       "date": "2026-12-20",
       "status_code": 200,
-      "ttfb_ms": 180,
+      "ttfb_ms": 229,
       "seo_score": 83,
       "published_articles": 471,
       "sitemap_urls": 418
@@ -645,8 +645,8 @@
       },
       {
         "date": "2026-12-20",
-        "visits": 2,
-        "pageviews": 2
+        "visits": 5,
+        "pageviews": 5
       },
       {
         "date": "2026-12-21",
@@ -733,11 +733,11 @@
       },
       {
         "date": "2026-12-19",
-        "visits": 4
+        "visits": 5
       },
       {
         "date": "2026-12-20",
-        "visits": 0
+        "visits": 1
       }
     ],
     "channels": [
@@ -747,11 +747,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 220
+        "visits": 221
       },
       {
         "name": "Direct",
-        "visits": 93
+        "visits": 94
       },
       {
         "name": "Referral",
@@ -760,14 +760,14 @@
     ],
     "referrers": [
       {
-        "source": "www.facebook.com",
-        "channel": "Social (Facebook/MXH)",
+        "source": "Direct",
+        "channel": "Direct",
         "visits": 94
       },
       {
-        "source": "Direct",
-        "channel": "Direct",
-        "visits": 93
+        "source": "www.facebook.com",
+        "channel": "Social (Facebook/MXH)",
+        "visits": 94
       },
       {
         "source": "Google",
@@ -812,7 +812,7 @@
       {
         "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
-        "visits": 5
+        "visits": 6
       },
       {
         "source": "bsky",
@@ -823,7 +823,7 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 79
+        "visits": 82
       },
       {
         "name": "Máy tính (Desktop)",
@@ -838,12 +838,12 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 198
+        "visits": 199
       },
       {
         "code": "VN",
         "name": "Vietnam",
-        "visits": 89
+        "visits": 91
       },
       {
         "code": "SE",
@@ -900,7 +900,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 93,
+        "views": 94,
         "url": "https://mwnwire.live/"
       },
       {
@@ -975,7 +975,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-20T07:19:17+07:00",
+    "updated_at": "2026-12-20T08:11:45+07:00",
     "summary": {
       "total_views": 104,
       "total_sessions": 95,
