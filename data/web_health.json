@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-20T20:11:22+07:00",
+  "updated_at": "2026-12-20T22:11:20+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 181,
-    "seo_score": 83,
-    "published_articles": 481,
-    "sitemap_urls": 428,
+    "ttfb_ms": 134,
+    "seo_score": 100,
+    "published_articles": 482,
+    "sitemap_urls": 429,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 181
+        "ms": 134
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 260,
-        "detail": "428 URL"
+        "ms": 67,
+        "detail": "429 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 252
+        "ms": 50
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 197,
+        "ms": 159,
         "detail": "20 mục"
       },
       {
@@ -52,11 +52,11 @@
       },
       {
         "name": "Link cửa hàng EleSurvivor",
-        "url": "https://elesurvivor.com/",
-        "status": 0,
-        "ok": false,
-        "ms": 0,
-        "detail": "Thiếu link"
+        "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
+        "status": 200,
+        "ok": true,
+        "ms": 72,
+        "detail": "Hoạt động (/guides/)"
       }
     ]
   },
@@ -184,10 +184,10 @@
     {
       "date": "2026-12-20",
       "status_code": 200,
-      "ttfb_ms": 181,
-      "seo_score": 83,
-      "published_articles": 481,
-      "sitemap_urls": 428
+      "ttfb_ms": 134,
+      "seo_score": 100,
+      "published_articles": 482,
+      "sitemap_urls": 429
     }
   ],
   "traffic": {
@@ -645,8 +645,8 @@
       },
       {
         "date": "2026-12-20",
-        "visits": 8,
-        "pageviews": 8
+        "visits": 12,
+        "pageviews": 12
       },
       {
         "date": "2026-12-21",
@@ -737,7 +737,7 @@
       },
       {
         "date": "2026-12-20",
-        "visits": 3
+        "visits": 7
       }
     ],
     "channels": [
@@ -747,7 +747,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 223
+        "visits": 227
       },
       {
         "name": "Direct",
@@ -760,13 +760,13 @@
     ],
     "referrers": [
       {
-        "source": "Direct",
-        "channel": "Direct",
-        "visits": 95
-      },
-      {
         "source": "www.facebook.com",
         "channel": "Social (Facebook/MXH)",
+        "visits": 97
+      },
+      {
+        "source": "Direct",
+        "channel": "Direct",
         "visits": 95
       },
       {
@@ -827,7 +827,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 304
+        "visits": 308
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -838,7 +838,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 201
+        "visits": 203
       },
       {
         "code": "VN",
@@ -848,12 +848,12 @@
       {
         "code": "SE",
         "name": "Sweden",
-        "visits": 40
+        "visits": 41
       },
       {
         "code": "IE",
         "name": "Ireland",
-        "visits": 36
+        "visits": 37
       },
       {
         "code": "CA",
@@ -975,7 +975,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-20T20:11:48+07:00",
+    "updated_at": "2026-12-20T22:11:38+07:00",
     "summary": {
       "total_views": 112,
       "total_sessions": 101,
