@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-20T23:18:08+07:00",
+  "updated_at": "2026-12-21T00:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 211,
+    "ttfb_ms": 181,
     "seo_score": 100,
     "published_articles": 483,
     "sitemap_urls": 430,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 211
+        "ms": 181
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 210,
+        "ms": 215,
         "detail": "430 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 208
+        "ms": 246
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 200,
+        "ms": 88,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 193,
+        "ms": 198,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -185,6 +185,14 @@
       "date": "2026-12-20",
       "status_code": 200,
       "ttfb_ms": 211,
+      "seo_score": 100,
+      "published_articles": 483,
+      "sitemap_urls": 430
+    },
+    {
+      "date": "2026-12-21",
+      "status_code": 200,
+      "ttfb_ms": 181,
       "seo_score": 100,
       "published_articles": 483,
       "sitemap_urls": 430
@@ -975,30 +983,30 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-20T23:18:28+07:00",
+    "updated_at": "2026-12-21T00:11:40+07:00",
     "summary": {
-      "total_views": 114,
-      "total_sessions": 103,
-      "total_engaged_sessions": 33,
-      "avg_session_duration_sec": 21.78,
-      "scroll_events": 30,
+      "total_views": 91,
+      "total_sessions": 80,
+      "total_engaged_sessions": 26,
+      "avg_session_duration_sec": 23.62,
+      "scroll_events": 20,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 6,
+      "deep_read_pages": 5,
       "quick_bounce_pages": 0
     },
     "top_quality_pages": [
       {
         "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-        "screen_page_views": 16,
-        "sessions": 15,
-        "engaged_sessions": 10,
-        "average_session_duration": 60.47,
-        "scroll_events": 8,
+        "screen_page_views": 12,
+        "sessions": 11,
+        "engaged_sessions": 6,
+        "average_session_duration": 62.37,
+        "scroll_events": 5,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1007,11 +1015,11 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 25,
-        "sessions": 24,
+        "screen_page_views": 19,
+        "sessions": 18,
         "engaged_sessions": 3,
-        "average_session_duration": 3.41,
-        "scroll_events": 2,
+        "average_session_duration": 3.06,
+        "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1038,19 +1046,6 @@
         "engaged_sessions": 1,
         "average_session_duration": 489.13,
         "scroll_events": 1,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
-        "screen_page_views": 3,
-        "sessions": 3,
-        "engaged_sessions": 1,
-        "average_session_duration": 10.0,
-        "scroll_events": 3,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1121,14 +1116,27 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/how-indiana-businesses-got-republicans-and-democrats-to-tackle-h-68c049.html",
+        "screen_page_views": 2,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 5.94,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 8,
+        "sessions": 6,
         "engaged_sessions": 3,
-        "avg_duration_sec": 11.79,
-        "event_count": 40,
+        "avg_duration_sec": 13.31,
+        "event_count": 31,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1190,10 +1198,10 @@
         "alerts_state_changes": 0
       },
       "fb_sigd": {
-        "sessions": 4,
+        "sessions": 5,
         "engaged_sessions": 0,
-        "avg_duration_sec": 7.81,
-        "event_count": 20,
+        "avg_duration_sec": 8.1,
+        "event_count": 25,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1284,18 +1292,13 @@
     "us_states": [
       {
         "state": "Oregon",
-        "sessions": 17,
-        "engaged_sessions": 5
+        "sessions": 10,
+        "engaged_sessions": 4
       },
       {
         "state": "Iowa",
-        "sessions": 9,
-        "engaged_sessions": 1
-      },
-      {
-        "state": "Texas",
         "sessions": 8,
-        "engaged_sessions": 3
+        "engaged_sessions": 1
       },
       {
         "state": "Nebraska",
@@ -1303,8 +1306,13 @@
         "engaged_sessions": 4
       },
       {
+        "state": "Texas",
+        "sessions": 6,
+        "engaged_sessions": 2
+      },
+      {
         "state": "North Carolina",
-        "sessions": 7,
+        "sessions": 6,
         "engaged_sessions": 1
       },
       {
@@ -1313,23 +1321,18 @@
         "engaged_sessions": 1
       },
       {
-        "state": "Georgia",
-        "sessions": 3,
+        "state": "Tennessee",
+        "sessions": 4,
         "engaged_sessions": 2
       },
       {
-        "state": "Tennessee",
+        "state": "Georgia",
         "sessions": 3,
         "engaged_sessions": 2
       },
       {
         "state": "Virginia",
         "sessions": 3,
-        "engaged_sessions": 0
-      },
-      {
-        "state": "California",
-        "sessions": 2,
         "engaged_sessions": 0
       },
       {
@@ -1343,17 +1346,22 @@
         "engaged_sessions": 1
       },
       {
-        "state": "District of Columbia",
-        "sessions": 1,
-        "engaged_sessions": 1
-      },
-      {
         "state": "Missouri",
         "sessions": 1,
         "engaged_sessions": 1
       },
       {
+        "state": "California",
+        "sessions": 1,
+        "engaged_sessions": 0
+      },
+      {
         "state": "Colorado",
+        "sessions": 1,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "New Mexico",
         "sessions": 1,
         "engaged_sessions": 0
       }
