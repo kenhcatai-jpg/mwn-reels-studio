@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-20T12:11:40+07:00",
+  "updated_at": "2026-12-20T14:11:44+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 111,
-    "total_sessions": 100,
+    "total_views": 112,
+    "total_sessions": 101,
     "total_engaged_sessions": 32,
-    "avg_session_duration_sec": 22.15,
+    "avg_session_duration_sec": 21.93,
     "scroll_events": 30,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 24,
-      "sessions": 23,
+      "screen_page_views": 25,
+      "sessions": 24,
       "engaged_sessions": 3,
-      "average_session_duration": 3.56,
+      "average_session_duration": 3.41,
       "scroll_events": 2,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -739,10 +739,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 35,
+      "sessions": 36,
       "engaged_sessions": 10,
-      "avg_duration_sec": 39.79,
-      "event_count": 174,
+      "avg_duration_sec": 38.68,
+      "event_count": 177,
       "conversions": 0
     },
     {
@@ -1058,6 +1058,11 @@
       "engaged_sessions": 0
     },
     {
+      "state": "New York",
+      "sessions": 2,
+      "engaged_sessions": 0
+    },
+    {
       "state": "Arkansas",
       "sessions": 1,
       "engaged_sessions": 1
@@ -1074,11 +1079,6 @@
     },
     {
       "state": "Colorado",
-      "sessions": 1,
-      "engaged_sessions": 0
-    },
-    {
-      "state": "New Mexico",
       "sessions": 1,
       "engaged_sessions": 0
     }
