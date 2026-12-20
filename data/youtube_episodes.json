@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T11:44:03.766290+00:00",
+  "updated_at": "2026-12-20T11:51:31.376775+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -562,6 +562,32 @@
       "first_comment_id": null,
       "sha256": "10e0f3f83b591729976034ceaa9c3243cee3a8d85e599fa315ae22e98b719df6",
       "bytes": 41963637,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "gwRl5cJn8Yc",
+      "yt_published": true,
+      "episode": "SH017",
+      "episode_folder_id": "1Myny7KDCqeuV6YIOyFhiKRezJeOoMrSD",
+      "format": "9:16",
+      "parent_episode": "EP005",
+      "related_video_id": "3Lyv_9aweP4",
+      "published_at": "2026-12-20T11:50:29.376203+00:00",
+      "uploaded_at": "2026-12-20T11:50:29.376203+00:00",
+      "title": "Democrats' 100-Hour Plan Hits One Wall",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh017",
+      "duration_seconds": 27.401,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/gwRl5cJn8Yc",
+      "first_comment_id": null,
+      "sha256": "6e762e1813452af174025a4e36f5dd5a57b3bd49e4041bc5cf528043df08e2b8",
+      "bytes": 37998778,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
