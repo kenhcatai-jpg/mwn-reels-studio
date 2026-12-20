@@ -218,3 +218,34 @@ def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str 
         if not until or today <= until:
             paused.add(str(grp).strip().lower())
     return paused
+
+
+def is_channel_link_comments_paused(
+    channel_key: str,
+    ch_cfg: dict | None = None,
+    rules: dict | None = None,
+    now_utc: datetime | None = None,
+) -> bool:
+    """Return True if external-link comments (C1/C2) are paused for `channel_key` on the current UTC date."""
+    ck = str(channel_key or "").strip().lower()
+    if not ck:
+        return False
+    today_utc = (now_utc or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+
+    if isinstance(ch_cfg, dict):
+        ch_until = str(ch_cfg.get("link_comments_paused_until") or "").strip()
+        if ch_until and today_utc <= ch_until:
+            return True
+
+    cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
+    clusters = cfg_rules.get("clusters") or {}
+    if isinstance(clusters, dict):
+        for cfg in clusters.values():
+            if not isinstance(cfg, dict):
+                continue
+            paused_map = cfg.get("channel_link_comments_paused_until")
+            if isinstance(paused_map, dict):
+                until = str(paused_map.get(ck) or "").strip()
+                if until and today_utc <= until:
+                    return True
+    return False

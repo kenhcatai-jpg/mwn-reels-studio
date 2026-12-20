@@ -34,6 +34,9 @@
     "acc3": {
       "status": "active",
       "comments_paused": false,
+      "channel_link_comments_paused_until": {
+        "sigd": "2027-01-03"
+      },
       "activated_at": "2026-12-18",
       "composio_key_env": "COMPOSIO_API_KEY_ACC3",
       "connection_id": "facebook_hummer-okee",

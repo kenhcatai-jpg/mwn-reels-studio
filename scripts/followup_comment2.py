@@ -24,12 +24,20 @@ from pathlib import Path
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
 from utm_utils import build_fb_utm_url
 try:
-    from ops_rules import get_comment_paused_account_groups
+    from ops_rules import get_comment_paused_account_groups, is_channel_link_comments_paused
 except Exception as _ops_exc:
     print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
 
     def get_comment_paused_account_groups(*args, **kwargs):
         return {"acc1"}
+
+    def is_channel_link_comments_paused(channel_key: str, ch_cfg: dict | None = None, rules: dict | None = None, now_utc: datetime | None = None) -> bool:
+        if isinstance(ch_cfg, dict):
+            until = str(ch_cfg.get("link_comments_paused_until") or "").strip()
+            today_utc = (now_utc or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+            if until and today_utc <= until:
+                return True
+        return False
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -403,6 +411,8 @@ def load_all_posts(data_dir: Path, channels_cfg: dict) -> list[dict]:
 
 def is_channel_in_nolink_warmup(ck: str, post: dict, channels_cfg: dict, now_utc: datetime) -> bool:
     ch = channels_cfg.get(ck) or {}
+    if is_channel_link_comments_paused(ck, ch_cfg=ch, now_utc=now_utc):
+        return True
     ramp = ch.get("ramp_schedule")
     if isinstance(ramp, dict):
         start_raw = str(ramp.get("start_date") or "").strip()

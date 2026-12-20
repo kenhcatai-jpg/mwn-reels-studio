@@ -69,6 +69,7 @@ from drive_queue_common import (  # noqa: E402
 from ops_rules import (  # noqa: E402
     get_comment_paused_account_groups,
     get_paused_account_groups,
+    is_channel_link_comments_paused,
     load_ops_rules,
 )
 
@@ -504,6 +505,7 @@ def _run_drive_queue_slot(
     ch: dict[str, Any],
     dedup_index: dict[str, Any],
     args: argparse.Namespace,
+    ops_rules: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     """Publish one _READY.txt episode from Drive SignalDesk_Queue if configured and present."""
     folder_id = os.environ.get("GDRIVE_SIGNAL_DESK_QUEUE_FOLDER_ID", "").strip()
@@ -567,6 +569,11 @@ def _run_drive_queue_slot(
 
             caption = sanitize_ascii_text(str(meta.get("fb_caption") or meta.get("caption") or title).strip())
             thumb_file = select_thumbnail_file(files)
+            link_comments_paused = is_channel_link_comments_paused(
+                CHANNEL_KEY,
+                ch_cfg=ch,
+                rules=ops_rules,
+            )
             if args.dry_run:
                 return {
                     "status": "dry_run_ok",
@@ -576,6 +583,7 @@ def _run_drive_queue_slot(
                     "bytes": actual_bytes,
                     "sha256": actual_sha,
                     "dedup_status": reason,
+                    "link_comments_paused": link_comments_paused,
                 }
 
             video_url = upload_mp4_to_release(out_mp4)
@@ -595,13 +603,21 @@ def _run_drive_queue_slot(
                 episode_slug=str(meta.get("episode") or ep_name),
             )
             comment_id = ""
-            if normalized_c1:
+            logged_c1 = ""
+            if link_comments_paused:
+                until_note = str(ch.get("link_comments_paused_until") or "2027-01-03").strip()
+                print(
+                    f"[SIGD LINK SAFETY GATE] External-link Comment #1 paused through {until_note} UTC; "
+                    "skipping Comment #1 while keeping organic Reel active."
+                )
+            elif normalized_c1:
                 if utm_art:
                     check_url_http_200(session, utm_art)
                 req_sub = "mwnwire.live" if "mwnwire.live" in normalized_c1 else ""
                 comment_id = post_first_comment_verified(
                     session, comp_key, page_id, post_id, normalized_c1, required_substring=req_sub
                 )
+                logged_c1 = normalized_c1
 
             now_iso = utc_now_iso()
             ep_rec = {
@@ -620,6 +636,7 @@ def _run_drive_queue_slot(
                 "fb_video_url": video_url,
                 "fb_thumbnail_ok": fb_thumb_ok,
                 "fb_comment_id": comment_id or None,
+                "fb_comment_paused": bool(link_comments_paused),
                 "published_at": now_iso,
                 "fb_published_at": now_iso,
             }
@@ -635,9 +652,9 @@ def _run_drive_queue_slot(
                     "story_url": art_url,
                     "article_url": utm_art or art_url,
                     "title": title,
-                    "first_comment_text": normalized_c1,
+                    "first_comment_text": logged_c1,
                     "comment_id": comment_id,
-                    "has_link": bool(comment_id and utm_art),
+                    "has_link": bool(comment_id and utm_art and not link_comments_paused),
                     "posted_at": now_iso,
                     "source": "signal_desk_drive_queue",
                 },
@@ -723,7 +740,7 @@ def main() -> int:
             time.sleep(wait_s)
 
     session = requests.Session()
-    q_res = _run_drive_queue_slot(session, comp_key, page_id, ch, dedup_index, args)
+    q_res = _run_drive_queue_slot(session, comp_key, page_id, ch, dedup_index, args, ops_rules=ops_rules)
     if q_res is not None:
         _emit_result(q_res)
         write_step_summary(f"### Signal Desk ({q_res.get('status')})\n- Mode: Drive Queue\n- Episode: `{q_res.get('episode')}`")

@@ -1072,6 +1072,115 @@ def helper(items: list[str]) -> list[str]:
         yt_row = next((r for r in daily_sched.get("schedules", []) if r.get("key") == "youtube_mwnwire"), {})
         self.assertEqual(yt_row.get("slots_vn"), ["08:00", "22:00"])
 
+    def test_sigd_14day_link_safety_gate_pauses_c1_and_c2_keeps_reels_and_geogrid(self):
+        import argparse
+        import followup_comment2 as fc2
+        import ops_rules as orules
+        import signal_desk_publisher as sdp
+
+        repo_root = Path(__file__).resolve().parents[1]
+        channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
+        ops_rules = json.loads((repo_root / "data" / "ops_rules.json").read_text(encoding="utf-8"))
+
+        # 1. Verify ops_rules & channels config for sigd through 2027-01-03 UTC while geogrid/fw remain unpaused
+        during_gate = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
+        last_day_gate = datetime(2027, 1, 3, 23, 59, tzinfo=timezone.utc)
+        after_gate = datetime(2027, 1, 4, 0, 1, tzinfo=timezone.utc)
+
+        self.assertTrue(orules.is_channel_link_comments_paused("sigd", ch_cfg=channels["sigd"], rules=ops_rules, now_utc=during_gate))
+        self.assertTrue(orules.is_channel_link_comments_paused("sigd", ch_cfg=channels["sigd"], rules=ops_rules, now_utc=last_day_gate))
+        self.assertFalse(orules.is_channel_link_comments_paused("sigd", ch_cfg=channels["sigd"], rules=ops_rules, now_utc=after_gate))
+        self.assertFalse(orules.is_channel_link_comments_paused("geogrid", ch_cfg=channels["geogrid"], rules=ops_rules, now_utc=during_gate))
+        self.assertFalse(orules.is_channel_link_comments_paused("fw", ch_cfg=channels["fw"], rules=ops_rules, now_utc=during_gate))
+
+        # 2. Verify Comment #2 skips sigd even on Day 11 (normally ramp_d8_14 allows C2) until 2027-01-03 UTC
+        posted_dt = (during_gate - timedelta(hours=8)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            (data_dir / "posted_reels_acc3.json").write_text(
+                json.dumps([
+                    {
+                        "channel": "sigd",
+                        "page_id": "1590059920848200",
+                        "post_id": "p_sigd_day11",
+                        "title": "Texas Power Grid Outage",
+                        "posted_at": posted_dt,
+                        "metrics": {"views": 220, "likes": 1, "comments": 0, "shares": 0},
+                    },
+                    {
+                        "channel": "geogrid",
+                        "page_id": "1579920025201191",
+                        "post_id": "p_geogrid_day11",
+                        "title": "Grid Storage Surge",
+                        "posted_at": posted_dt,
+                        "metrics": {"views": 220, "likes": 1, "comments": 0, "shares": 0},
+                    },
+                ]),
+                encoding="utf-8",
+            )
+            res_c2 = fc2.run_followup_c2(
+                data_dir=data_dir,
+                channels_cfg=channels,
+                comp_key="",
+                dry_run=True,
+                now_utc=during_gate,
+            )
+        self.assertEqual(res_c2["skipped"].get("warmup_no_link"), 1)
+        self.assertEqual(res_c2["posted"], 1)
+        self.assertEqual(res_c2["actions"][0]["channel"], "geogrid")
+
+        # 3. Verify Signal Desk publishes organic Reel but skips external-link Comment #1 when paused
+        meta_bytes = json.dumps({
+            "episode": "SD_TEST_01",
+            "fb_title": "Why U.S. Grid Costs Rose",
+            "fb_caption": "A quick look at why transformer delays are pushing utility bills higher.",
+            "article_url": "https://mwnwire.live/articles/test-grid.html",
+            "fb_first_comment": "Full grid breakdown: https://mwnwire.live/articles/test-grid.html",
+        }).encode("utf-8")
+        ready_items = [
+            ({"id": "ep_folder_1", "name": "2026-12-20_SD_TEST_01"}, [
+                {"id": "f_meta", "name": "meta.json"},
+                {"id": "f_mp4", "name": "2026-12-20_SD_TEST_01.mp4"},
+            ])
+        ]
+        args = argparse.Namespace(dry_run=False)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            ep_log = tmp_path / "signal_desk_episodes.json"
+            acc3_log = tmp_path / "posted_reels_acc3.json"
+            with patch.dict(os.environ, {"GDRIVE_SIGNAL_DESK_QUEUE_FOLDER_ID": "q_sigd"}), \
+                 patch.object(sdp, "EPISODES_LOG_PATH", ep_log), \
+                 patch.object(sdp, "get_posted_log_path", return_value=acc3_log), \
+                 patch.object(sdp, "get_gdrive_client", return_value={}), \
+                 patch.object(sdp, "verify_drive_account", return_value=None), \
+                 patch.object(sdp, "scan_ready_episodes", return_value=(ready_items, [])), \
+                 patch.object(sdp, "drive_download_bytes", return_value=meta_bytes), \
+                 patch.object(sdp, "drive_stream_to_file", side_effect=lambda _s, _a, _fid, fh, hasher=None: (fh.write(b"mp4bytes"), hasher.update(b"mp4bytes") if hasher else None, 8)[2]), \
+                 patch.object(sdp, "upload_mp4_to_release", return_value="https://example.com/sd_test.mp4"), \
+                 patch.object(sdp, "publish_reel_via_composio", return_value="fb_sigd_reel_1") as mock_pub, \
+                 patch.object(sdp, "post_first_comment_verified") as mock_c1, \
+                 patch.object(sdp, "check_url_http_200") as mock_http200, \
+                 patch.object(sdp, "drive_delete_folder"), \
+                 patch.object(sdp, "cleanup_old_release_assets"):
+                pub_res = sdp._run_drive_queue_slot(
+                    MagicMock(),
+                    "comp_acc3",
+                    "1590059920848200",
+                    channels["sigd"],
+                    {"own_urls": set(), "own_titles": set(), "own_episodes": set(), "own_recent_kw": [], "flagship_all_urls": set(), "flagship_all_titles": set(), "flagship_recent_kw": []},
+                    args,
+                    ops_rules=ops_rules,
+                )
+            saved_acc3 = json.loads(acc3_log.read_text(encoding="utf-8"))
+        mock_pub.assert_called_once()
+        mock_c1.assert_not_called()
+        mock_http200.assert_not_called()
+        self.assertEqual(pub_res["status"], "published")
+        self.assertTrue(pub_res["fb_comment_paused"])
+        self.assertIsNone(pub_res["fb_comment_id"])
+        self.assertFalse(saved_acc3[0]["has_link"])
+        self.assertEqual(saved_acc3[0]["first_comment_text"], "")
+
 
 if __name__ == "__main__":
     unittest.main()
