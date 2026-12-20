@@ -480,6 +480,130 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
             self.assertEqual(ep_rec["fb_caption"], "Regional utilities are racing to add battery storage before peak demand hits.")
             self.assertEqual(ep_rec["summary"], "Utilities are adding grid-scale batteries to prevent blackouts.")
 
+    def test_main_acc2_fb_paused_publishes_yt_stages_ig_and_skips_meta_api(self):
+        import contextlib
+        import hashlib
+        from unittest import mock
+
+        ep_name = "2026-12-20_FW_EP16_Paused_FB_Test"
+        folder_id = "folder_ep16"
+        mp4_bytes = b"fake-mp4-binary-payload-for-paused-fb-test"
+        mp4_sha = hashlib.sha256(mp4_bytes).hexdigest().lower()
+        meta_obj = {
+            "facebook": {
+                "title": "Why Grid Storage Costs Are Dropping Fast",
+                "caption": "Utility battery installations hit a record high across major U.S. power markets.",
+            },
+            "youtube": {
+                "title": "Why Grid Storage Costs Are Dropping Fast",
+                "description": "Clean summary for YouTube.",
+            },
+            "summary": "Battery storage deployments are accelerating.",
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            ep_log_path = tmp_path / "folded_world_episodes.json"
+            ep_log_path.write_text("[]", encoding="utf-8")
+            metrics_path = tmp_path / "youtube_metrics.json"
+            metrics_path.write_text(
+                json.dumps({"channels": {"folded_world": {"videos": [{"format": "9:16", "views": 120}]}}}),
+                encoding="utf-8",
+            )
+            deleted_folders: list[str] = []
+
+            def _fake_drive_download(session, drive_auth, file_id):
+                if file_id == "meta_id":
+                    return json.dumps(meta_obj).encode("utf-8")
+                if file_id == "manifest_id":
+                    return json.dumps({"sha256": mp4_sha, "total_bytes": len(mp4_bytes)}).encode("utf-8")
+                return b""
+
+            def _fake_stream(session, drive_auth, file_id, fh, hasher=None):
+                fh.write(mp4_bytes)
+                if hasher is not None:
+                    hasher.update(mp4_bytes)
+                return len(mp4_bytes)
+
+            ready_files = [
+                {"id": "manifest_id", "name": "manifest.json"},
+                {"id": "meta_id", "name": "metadata.json"},
+                {"id": "mp4_id", "name": f"{ep_name}.mp4"},
+            ]
+            real_read_text = Path.read_text
+
+            def _fake_read_text(path_self: Path, *args, **kwargs):
+                if path_self.name == "channels.json":
+                    return json.dumps({"fw": {"account_group": "acc2"}})
+                return real_read_text(path_self, *args, **kwargs)
+
+            patches = [
+                mock.patch.object(fw, "EPISODES_LOG_PATH", ep_log_path),
+                mock.patch.object(fw, "YOUTUBE_METRICS_PATH", metrics_path),
+                mock.patch.object(fw, "get_gdrive_client", return_value={"mode": "oauth"}),
+                mock.patch.object(fw, "verify_drive_account"),
+                mock.patch.object(fw, "resolve_fw_facebook", side_effect=AssertionError("Must not resolve FB while acc2 paused")),
+                mock.patch.object(fw, "publish_reel_via_composio", side_effect=AssertionError("Must not publish FB while acc2 paused")),
+                mock.patch.object(
+                    fw,
+                    "get_fw_youtube_auth",
+                    return_value=({"mode": "oauth", "token": "t"}, {"channel_id": fw.EXPECTED_YT_CHANNEL_ID}),
+                ),
+                mock.patch.object(fw, "find_queue_folder_id", return_value="q_root"),
+                mock.patch.object(
+                    fw,
+                    "scan_ready_episodes",
+                    return_value=([({"id": folder_id, "name": ep_name}, ready_files)], []),
+                ),
+                mock.patch.object(fw, "drive_download_bytes", side_effect=_fake_drive_download),
+                mock.patch.object(fw, "drive_stream_to_file", side_effect=_fake_stream),
+                mock.patch.object(fw, "get_paused_account_groups", return_value={"acc2"}),
+                mock.patch.object(fw, "get_comment_paused_account_groups", return_value={"acc2"}),
+                mock.patch.object(
+                    fw,
+                    "evaluate_fw_yt_daily_cap",
+                    return_value={
+                        "allowed": True,
+                        "recent_uploads": 0,
+                        "active_cap": 1,
+                        "window_hours": 24,
+                        "stage": "week1_cooldown_1_per_day",
+                        "week_number": 1,
+                        "day_number": 3,
+                        "vn_date": "2026-12-20",
+                        "current_slot_vn": "20:00",
+                        "selected_slots_vn": ["20:00"],
+                        "slot_decision": "selected_slot",
+                        "block_reason": "",
+                        "hours_since_last_yt": None,
+                    },
+                ),
+                mock.patch.object(fw, "upload_youtube_video_resumable", return_value="yt_ep16_id"),
+                mock.patch.object(fw, "cleanup_old_release_assets"),
+                mock.patch.object(fw, "upload_mp4_to_release", return_value="https://example.com/fw_ep16.mp4"),
+                mock.patch.object(
+                    fw,
+                    "drive_delete_folder",
+                    side_effect=lambda s, a, fid: deleted_folders.append(fid),
+                ),
+                mock.patch.object(fw, "write_step_summary"),
+                mock.patch.object(Path, "read_text", autospec=True, side_effect=_fake_read_text),
+                mock.patch.object(sys, "argv", ["folded_world_queue_publisher.py", "--platform", "both", "--skip-jitter"]),
+            ]
+            with contextlib.ExitStack() as stack:
+                for p in patches:
+                    stack.enter_context(p)
+                rc = fw.main()
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(deleted_folders, [])
+            saved = json.loads(ep_log_path.read_text(encoding="utf-8"))
+            ep_rec = next(item for item in saved if item.get("episode") == ep_name)
+            self.assertFalse(ep_rec["fb_published"])
+            self.assertTrue(ep_rec["yt_published"])
+            self.assertEqual(ep_rec["yt_video_id"], "yt_ep16_id")
+            self.assertEqual(ep_rec["fb_video_url"], "https://example.com/fw_ep16.mp4")
+
 
 if __name__ == "__main__":
     unittest.main()

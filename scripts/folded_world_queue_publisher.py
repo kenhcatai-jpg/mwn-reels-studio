@@ -1778,6 +1778,15 @@ def main() -> int:
                         print("[YT COMMENT] Skipping first comment on YouTube Shorts (disabled by policy).")
 
                     save_episode_record(rec, EPISODES_LOG_PATH)
+
+                    if not rec.get("fb_video_url"):
+                        try:
+                            cleanup_old_release_assets(max_age_hours=24)
+                            rec["fb_video_url"] = upload_mp4_to_release(out_mp4)
+                            save_episode_record(rec, EPISODES_LOG_PATH)
+                            print(f"[IG STAGE] Staged release asset URL for @mwnwire IG: {rec['fb_video_url']}")
+                        except Exception as rel_exc:
+                            print(f"[IG STAGE WARN] Non-fatal release asset staging error: {rel_exc}")
                 except Exception as exc:
                     yt_error = str(exc)
                     print(f"[YT ERROR] {yt_error}", file=sys.stderr)

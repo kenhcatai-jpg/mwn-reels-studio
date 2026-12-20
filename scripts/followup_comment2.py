@@ -542,7 +542,7 @@ def run_followup_c2(
         if dt and dt.strftime("%Y-%m-%d") == today_utc:
             daily_counts[ck] = daily_counts.get(ck, 0) + 1
 
-    paused_groups = get_comment_paused_account_groups()
+    paused_groups = get_comment_paused_account_groups(now_utc=now_utc)
 
     all_posts = load_all_posts(data_dir, channels_cfg)
     posts_by_channel_24h: dict[str, list[dict]] = {}

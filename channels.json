@@ -41,8 +41,6 @@
     "ramp_timezone": "Asia/Ho_Chi_Minh",
     "allowed_slots_vn": [1, 9, 21],
     "link_comment_prob": 0.15,
-    "link_comments_paused_until": "2027-01-03",
-    "link_comments_pause_reason": "14-day Meta spam-sweep safety gate (C1/C2 links paused through 2027-01-03 UTC; organic Reels active)",
     "ramp_schedule": [
       {
         "min_day": 1,

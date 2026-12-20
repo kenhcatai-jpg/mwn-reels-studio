@@ -157,10 +157,53 @@ def load_ops_rules(path: str | Path | None = None) -> dict:
     return copy.deepcopy(DEFAULT_OPS_RULES)
 
 
-def get_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:
-    """Return lowercase account_group names currently paused or retired in ops_rules.json (VN date by default)."""
+def _parse_iso_datetime(val: str) -> datetime | None:
+    s = str(val or "").strip()
+    if not s or ("T" not in s and " " not in s and not s.endswith("Z")):
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except Exception:
+        return None
+
+
+def _is_pause_until_active(
+    until_raw: str,
+    today_iso: str | None = None,
+    now_utc: datetime | None = None,
+) -> bool:
+    until = str(until_raw or "").strip()
+    if not until:
+        return True
+    until_dt = _parse_iso_datetime(until)
+    if until_dt is not None:
+        if now_utc is not None:
+            ref_dt = now_utc if now_utc.tzinfo else now_utc.replace(tzinfo=timezone.utc)
+            return ref_dt.astimezone(timezone.utc) <= until_dt
+        if today_iso:
+            ref_dt = _parse_iso_datetime(today_iso)
+            if ref_dt is not None:
+                return ref_dt <= until_dt
+            return today_iso[:10] <= until_dt.astimezone(VN_TZ).strftime("%Y-%m-%d")
+        return datetime.now(timezone.utc) <= until_dt
+    ref_date = (
+        now_utc.astimezone(VN_TZ).strftime("%Y-%m-%d")
+        if now_utc is not None
+        else (today_iso[:10] if today_iso else datetime.now(VN_TZ).strftime("%Y-%m-%d"))
+    )
+    return ref_date <= until
+
+
+def get_paused_account_groups(
+    rules: dict | None = None,
+    today_iso: str | None = None,
+    now_utc: datetime | None = None,
+) -> set[str]:
+    """Return lowercase account_group names currently paused or retired in ops_rules.json (VN date / UTC timestamp)."""
     cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
-    today = today_iso or datetime.now(VN_TZ).strftime("%Y-%m-%d")
     clusters = cfg_rules.get("clusters") or {}
     paused: set[str] = set()
     if not isinstance(clusters, dict):
@@ -175,7 +218,7 @@ def get_paused_account_groups(rules: dict | None = None, today_iso: str | None =
         if status != "paused":
             continue
         until = str(cfg.get("paused_until") or "").strip()
-        if not until or today <= until:
+        if _is_pause_until_active(until, today_iso=today_iso, now_utc=now_utc):
             paused.add(str(grp).strip().lower())
     return paused
 
@@ -201,11 +244,14 @@ def get_mwnwire_max_daily_shorts(rules: dict | None = None) -> int:
     return max(1, val)
 
 
-def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str | None = None) -> set[str]:
+def get_comment_paused_account_groups(
+    rules: dict | None = None,
+    today_iso: str | None = None,
+    now_utc: datetime | None = None,
+) -> set[str]:
     """Return lowercase account_group names paused for comments (full pause or comments_paused)."""
     cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
-    today = today_iso or datetime.now(VN_TZ).strftime("%Y-%m-%d")
-    paused = get_paused_account_groups(rules=cfg_rules, today_iso=today)
+    paused = get_paused_account_groups(rules=cfg_rules, today_iso=today_iso, now_utc=now_utc)
     clusters = cfg_rules.get("clusters") or {}
     if not isinstance(clusters, dict):
         return paused
@@ -215,7 +261,7 @@ def get_comment_paused_account_groups(rules: dict | None = None, today_iso: str 
         if cfg.get("comments_paused") is not True:
             continue
         until = str(cfg.get("comments_paused_until") or "").strip()
-        if not until or today <= until:
+        if _is_pause_until_active(until, today_iso=today_iso, now_utc=now_utc):
             paused.add(str(grp).strip().lower())
     return paused
 

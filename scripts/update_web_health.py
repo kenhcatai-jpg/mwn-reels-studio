@@ -366,9 +366,9 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
             loaded_ops = json.loads(ops_path.read_text(encoding="utf-8"))
             if isinstance(loaded_ops, dict):
                 ops_data = loaded_ops
-                today_vn_iso = now_utc.astimezone(VN_TZ).strftime("%Y-%m-%d")
-                paused_groups = get_paused_account_groups(rules=ops_data, today_iso=today_vn_iso)
-                comment_paused_groups = get_comment_paused_account_groups(rules=ops_data, today_iso=today_vn_iso)
+                now_iso = now_utc.isoformat()
+                paused_groups = get_paused_account_groups(rules=ops_data, today_iso=now_iso)
+                comment_paused_groups = get_comment_paused_account_groups(rules=ops_data, today_iso=now_iso)
         except Exception:
             pass
 

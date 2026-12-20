@@ -335,7 +335,7 @@ def main():
         str(p.get("page_id")): p for p in hist.get("pages", []) if isinstance(p, dict) and p.get("page_id")
     }
 
-    paused_groups = get_paused_account_groups(today_iso=today_str)
+    paused_groups = get_paused_account_groups(today_iso=now_vn.isoformat())
     monitored_pages = dict(channels)
 
     pages_out = []

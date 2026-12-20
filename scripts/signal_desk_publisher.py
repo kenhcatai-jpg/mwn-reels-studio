@@ -605,7 +605,16 @@ def _run_drive_queue_slot(
             comment_id = ""
             logged_c1 = ""
             if link_comments_paused:
-                until_note = str(ch.get("link_comments_paused_until") or "2027-01-03").strip()
+                paused_map = (
+                    ((ops_rules or {}).get("clusters") or {})
+                    .get(EXPECTED_ACCOUNT_GROUP, {})
+                    .get("channel_link_comments_paused_until", {})
+                )
+                until_note = str(
+                    ch.get("link_comments_paused_until")
+                    or (paused_map.get(CHANNEL_KEY) if isinstance(paused_map, dict) else "")
+                    or "configured gate"
+                ).strip()
                 print(
                     f"[SIGD LINK SAFETY GATE] External-link Comment #1 paused through {until_note} UTC; "
                     "skipping Comment #1 while keeping organic Reel active."

@@ -232,13 +232,14 @@ def helper(items: list[str]) -> list[str]:
                 ]),
                 encoding="utf-8",
             )
-            res = fc2.run_followup_c2(
-                data_dir=data_dir,
-                channels_cfg=channels,
-                comp_key="",
-                dry_run=True,
-                now_utc=now_utc,
-            )
+            with patch.object(fc2, "get_comment_paused_account_groups", return_value={"acc1"}):
+                res = fc2.run_followup_c2(
+                    data_dir=data_dir,
+                    channels_cfg=channels,
+                    comp_key="",
+                    dry_run=True,
+                    now_utc=now_utc,
+                )
         self.assertEqual(res["posted"], 0)
         self.assertEqual(res["skipped"].get("cc:disabled"), 1)
         self.assertEqual(res["skipped"].get("ss:disabled"), 1)
@@ -472,6 +473,7 @@ def helper(items: list[str]) -> list[str]:
             return ""
 
         with patch.dict(os.environ, {"COMPOSIO_API_KEY": "k1", "COMPOSIO_API_KEY_ACC2": "k2", "COMPOSIO_API_KEY_ACC3": "k3"}, clear=False), \
+             patch.object(at3, "get_paused_account_groups", return_value={"acc1"}), \
              patch.object(at3, "get_page_token", side_effect=_fake_get_tok):
             res = at3.fetch_reply_performance("k1", replied, channels_cfg, {"1509029975620907", "1590059920848200"}, {}, dry_run=False)
         self.assertEqual(len(res), 2)
@@ -953,13 +955,14 @@ def helper(items: list[str]) -> list[str]:
                 ]),
                 encoding="utf-8",
             )
-            res = fc2.run_followup_c2(
-                data_dir=data_dir,
-                channels_cfg=channels,
-                comp_key="",
-                dry_run=True,
-                now_utc=now_utc,
-            )
+            with patch.object(fc2, "get_comment_paused_account_groups", return_value={"acc1"}):
+                res = fc2.run_followup_c2(
+                    data_dir=data_dir,
+                    channels_cfg=channels,
+                    comp_key="",
+                    dry_run=True,
+                    now_utc=now_utc,
+                )
         self.assertEqual(res["qualified"], 1)
         self.assertEqual(res["posted"], 1)
         self.assertEqual(res["actions"][0]["post_id"], "p_fw_1")
@@ -1072,7 +1075,7 @@ def helper(items: list[str]) -> list[str]:
         yt_row = next((r for r in daily_sched.get("schedules", []) if r.get("key") == "youtube_mwnwire"), {})
         self.assertEqual(yt_row.get("slots_vn"), ["08:00", "22:00"])
 
-    def test_sigd_14day_link_safety_gate_pauses_c1_and_c2_keeps_reels_and_geogrid(self):
+    def test_sigd_normal_comments_resumed_and_link_gate_helper_preserved(self):
         import argparse
         import followup_comment2 as fc2
         import ops_rules as orules
@@ -1082,54 +1085,15 @@ def helper(items: list[str]) -> list[str]:
         channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
         ops_rules = json.loads((repo_root / "data" / "ops_rules.json").read_text(encoding="utf-8"))
 
-        # 1. Verify ops_rules & channels config for sigd through 2027-01-03 UTC while geogrid/fw remain unpaused
+        # 1. Live config has sigd 14-day link-comment override removed (normal C1/C2 resumed)
         during_gate = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
-        last_day_gate = datetime(2027, 1, 3, 23, 59, tzinfo=timezone.utc)
-        after_gate = datetime(2027, 1, 4, 0, 1, tzinfo=timezone.utc)
-
-        self.assertTrue(orules.is_channel_link_comments_paused("sigd", ch_cfg=channels["sigd"], rules=ops_rules, now_utc=during_gate))
-        self.assertTrue(orules.is_channel_link_comments_paused("sigd", ch_cfg=channels["sigd"], rules=ops_rules, now_utc=last_day_gate))
-        self.assertFalse(orules.is_channel_link_comments_paused("sigd", ch_cfg=channels["sigd"], rules=ops_rules, now_utc=after_gate))
+        self.assertNotIn("link_comments_paused_until", channels["sigd"])
+        self.assertNotIn("channel_link_comments_paused_until", (ops_rules.get("clusters") or {}).get("acc3", {}))
+        self.assertFalse(orules.is_channel_link_comments_paused("sigd", ch_cfg=channels["sigd"], rules=ops_rules, now_utc=during_gate))
         self.assertFalse(orules.is_channel_link_comments_paused("geogrid", ch_cfg=channels["geogrid"], rules=ops_rules, now_utc=during_gate))
         self.assertFalse(orules.is_channel_link_comments_paused("fw", ch_cfg=channels["fw"], rules=ops_rules, now_utc=during_gate))
 
-        # 2. Verify Comment #2 skips sigd even on Day 11 (normally ramp_d8_14 allows C2) until 2027-01-03 UTC
-        posted_dt = (during_gate - timedelta(hours=8)).isoformat()
-        with tempfile.TemporaryDirectory() as tmp:
-            data_dir = Path(tmp)
-            (data_dir / "posted_reels_acc3.json").write_text(
-                json.dumps([
-                    {
-                        "channel": "sigd",
-                        "page_id": "1590059920848200",
-                        "post_id": "p_sigd_day11",
-                        "title": "Texas Power Grid Outage",
-                        "posted_at": posted_dt,
-                        "metrics": {"views": 220, "likes": 1, "comments": 0, "shares": 0},
-                    },
-                    {
-                        "channel": "geogrid",
-                        "page_id": "1579920025201191",
-                        "post_id": "p_geogrid_day11",
-                        "title": "Grid Storage Surge",
-                        "posted_at": posted_dt,
-                        "metrics": {"views": 220, "likes": 1, "comments": 0, "shares": 0},
-                    },
-                ]),
-                encoding="utf-8",
-            )
-            res_c2 = fc2.run_followup_c2(
-                data_dir=data_dir,
-                channels_cfg=channels,
-                comp_key="",
-                dry_run=True,
-                now_utc=during_gate,
-            )
-        self.assertEqual(res_c2["skipped"].get("warmup_no_link"), 1)
-        self.assertEqual(res_c2["posted"], 1)
-        self.assertEqual(res_c2["actions"][0]["channel"], "geogrid")
-
-        # 3. Verify Signal Desk publishes organic Reel but skips external-link Comment #1 when paused
+        # 2. Verify live sigd config posts Comment #1 normally
         meta_bytes = json.dumps({
             "episode": "SD_TEST_01",
             "fb_title": "Why U.S. Grid Costs Rose",
@@ -1157,6 +1121,91 @@ def helper(items: list[str]) -> list[str]:
                  patch.object(sdp, "drive_download_bytes", return_value=meta_bytes), \
                  patch.object(sdp, "drive_stream_to_file", side_effect=lambda _s, _a, _fid, fh, hasher=None: (fh.write(b"mp4bytes"), hasher.update(b"mp4bytes") if hasher else None, 8)[2]), \
                  patch.object(sdp, "upload_mp4_to_release", return_value="https://example.com/sd_test.mp4"), \
+                 patch.object(sdp, "publish_reel_via_composio", return_value="fb_sigd_reel_1") as mock_pub_live, \
+                 patch.object(sdp, "post_first_comment_verified", return_value="c1_live_1") as mock_c1_live, \
+                 patch.object(sdp, "check_url_http_200") as mock_http200_live, \
+                 patch.object(sdp, "drive_delete_folder"), \
+                 patch.object(sdp, "cleanup_old_release_assets"):
+                live_res = sdp._run_drive_queue_slot(
+                    MagicMock(),
+                    "comp_acc3",
+                    "1590059920848200",
+                    channels["sigd"],
+                    {"own_urls": set(), "own_titles": set(), "own_episodes": set(), "own_recent_kw": [], "flagship_all_urls": set(), "flagship_all_titles": set(), "flagship_recent_kw": []},
+                    args,
+                    ops_rules=ops_rules,
+                )
+            saved_live = json.loads(acc3_log.read_text(encoding="utf-8"))
+        mock_pub_live.assert_called_once()
+        mock_c1_live.assert_called_once()
+        mock_http200_live.assert_called_once()
+        self.assertEqual(live_res["status"], "published")
+        self.assertFalse(live_res["fb_comment_paused"])
+        self.assertEqual(live_res["fb_comment_id"], "c1_live_1")
+        self.assertTrue(saved_live[0]["has_link"])
+        self.assertIn("utm_source=fb_sigd", saved_live[0]["first_comment_text"])
+
+        # 3. Verify reusable helper is_channel_link_comments_paused() still works when explicitly configured
+        paused_channels = json.loads(json.dumps(channels))
+        paused_channels["sigd"]["link_comments_paused_until"] = "2027-01-03"
+        paused_rules = json.loads(json.dumps(ops_rules))
+        paused_rules["clusters"]["acc3"]["channel_link_comments_paused_until"] = {"sigd": "2027-01-03"}
+
+        last_day_gate = datetime(2027, 1, 3, 23, 59, tzinfo=timezone.utc)
+        after_gate = datetime(2027, 1, 4, 0, 1, tzinfo=timezone.utc)
+        self.assertTrue(orules.is_channel_link_comments_paused("sigd", ch_cfg=paused_channels["sigd"], rules=paused_rules, now_utc=during_gate))
+        self.assertTrue(orules.is_channel_link_comments_paused("sigd", ch_cfg=paused_channels["sigd"], rules=paused_rules, now_utc=last_day_gate))
+        self.assertFalse(orules.is_channel_link_comments_paused("sigd", ch_cfg=paused_channels["sigd"], rules=paused_rules, now_utc=after_gate))
+
+        posted_dt = (during_gate - timedelta(hours=8)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            (data_dir / "posted_reels_acc3.json").write_text(
+                json.dumps([
+                    {
+                        "channel": "sigd",
+                        "page_id": "1590059920848200",
+                        "post_id": "p_sigd_day11",
+                        "title": "Texas Power Grid Outage",
+                        "posted_at": posted_dt,
+                        "metrics": {"views": 220, "likes": 1, "comments": 0, "shares": 0},
+                    },
+                    {
+                        "channel": "geogrid",
+                        "page_id": "1579920025201191",
+                        "post_id": "p_geogrid_day11",
+                        "title": "Grid Storage Surge",
+                        "posted_at": posted_dt,
+                        "metrics": {"views": 220, "likes": 1, "comments": 0, "shares": 0},
+                    },
+                ]),
+                encoding="utf-8",
+            )
+            with patch.object(fc2, "get_comment_paused_account_groups", return_value={"acc1"}):
+                res_c2 = fc2.run_followup_c2(
+                    data_dir=data_dir,
+                    channels_cfg=paused_channels,
+                    comp_key="",
+                    dry_run=True,
+                    now_utc=during_gate,
+                )
+        self.assertEqual(res_c2["skipped"].get("warmup_no_link"), 1)
+        self.assertEqual(res_c2["posted"], 1)
+        self.assertEqual(res_c2["actions"][0]["channel"], "geogrid")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            ep_log = tmp_path / "signal_desk_episodes.json"
+            acc3_log = tmp_path / "posted_reels_acc3.json"
+            with patch.dict(os.environ, {"GDRIVE_SIGNAL_DESK_QUEUE_FOLDER_ID": "q_sigd"}), \
+                 patch.object(sdp, "EPISODES_LOG_PATH", ep_log), \
+                 patch.object(sdp, "get_posted_log_path", return_value=acc3_log), \
+                 patch.object(sdp, "get_gdrive_client", return_value={}), \
+                 patch.object(sdp, "verify_drive_account", return_value=None), \
+                 patch.object(sdp, "scan_ready_episodes", return_value=(ready_items, [])), \
+                 patch.object(sdp, "drive_download_bytes", return_value=meta_bytes), \
+                 patch.object(sdp, "drive_stream_to_file", side_effect=lambda _s, _a, _fid, fh, hasher=None: (fh.write(b"mp4bytes"), hasher.update(b"mp4bytes") if hasher else None, 8)[2]), \
+                 patch.object(sdp, "upload_mp4_to_release", return_value="https://example.com/sd_test.mp4"), \
                  patch.object(sdp, "publish_reel_via_composio", return_value="fb_sigd_reel_1") as mock_pub, \
                  patch.object(sdp, "post_first_comment_verified") as mock_c1, \
                  patch.object(sdp, "check_url_http_200") as mock_http200, \
@@ -1166,10 +1215,10 @@ def helper(items: list[str]) -> list[str]:
                     MagicMock(),
                     "comp_acc3",
                     "1590059920848200",
-                    channels["sigd"],
+                    paused_channels["sigd"],
                     {"own_urls": set(), "own_titles": set(), "own_episodes": set(), "own_recent_kw": [], "flagship_all_urls": set(), "flagship_all_titles": set(), "flagship_recent_kw": []},
                     args,
-                    ops_rules=ops_rules,
+                    ops_rules=paused_rules,
                 )
             saved_acc3 = json.loads(acc3_log.read_text(encoding="utf-8"))
         mock_pub.assert_called_once()
@@ -1180,6 +1229,66 @@ def helper(items: list[str]) -> list[str]:
         self.assertIsNone(pub_res["fb_comment_id"])
         self.assertFalse(saved_acc3[0]["has_link"])
         self.assertEqual(saved_acc3[0]["first_comment_text"], "")
+
+    def test_acc2_72h_fb_pause_keeps_ig_active_and_auto_resumes_after_deadline(self):
+        import followup_comment2 as fc2
+        import ops_rules as orules
+
+        repo_root = Path(__file__).resolve().parents[1]
+        channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
+        ops_rules = json.loads((repo_root / "data" / "ops_rules.json").read_text(encoding="utf-8"))
+
+        during_pause = datetime(2026, 12, 21, 10, 0, tzinfo=timezone.utc)
+        just_before_end = datetime(2026, 12, 23, 11, 59, tzinfo=timezone.utc)  # 18:59 VN
+        just_after_end = datetime(2026, 12, 23, 12, 0, 1, tzinfo=timezone.utc)  # 19:00:01 VN
+        evening_slot_after_end = datetime(2026, 12, 23, 13, 0, tzinfo=timezone.utc)  # 20:00 VN
+
+        for ts in (during_pause, just_before_end):
+            paused = orules.get_paused_account_groups(rules=ops_rules, now_utc=ts)
+            c_paused = orules.get_comment_paused_account_groups(rules=ops_rules, now_utc=ts)
+            self.assertIn("acc2", paused)
+            self.assertIn("acc2", c_paused)
+            self.assertNotIn("instagram", paused)
+            self.assertNotIn("instagram", c_paused)
+            self.assertNotIn("acc3", paused)
+
+        for ts in (just_after_end, evening_slot_after_end):
+            paused = orules.get_paused_account_groups(rules=ops_rules, now_utc=ts)
+            c_paused = orules.get_comment_paused_account_groups(rules=ops_rules, now_utc=ts)
+            self.assertNotIn("acc2", paused)
+            self.assertNotIn("acc2", c_paused)
+            self.assertIn("acc1", paused)
+
+        # today_iso string with timestamp (used by update_dashboard & update_web_health)
+        self.assertIn("acc2", orules.get_paused_account_groups(rules=ops_rules, today_iso=just_before_end.isoformat()))
+        self.assertNotIn("acc2", orules.get_paused_account_groups(rules=ops_rules, today_iso=evening_slot_after_end.isoformat()))
+
+        # followup_comment2 skips fw cleanly while acc2 is paused
+        posted_dt = (during_pause - timedelta(hours=8)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            (data_dir / "posted_reels_acc2.json").write_text(
+                json.dumps([
+                    {
+                        "channel": "fw",
+                        "page_id": "1509029975620907",
+                        "post_id": "p_fw_paused",
+                        "title": "Texas Power Grid Outage",
+                        "posted_at": posted_dt,
+                        "metrics": {"views": 500, "likes": 10, "comments": 2, "shares": 1},
+                    }
+                ]),
+                encoding="utf-8",
+            )
+            res_c2 = fc2.run_followup_c2(
+                data_dir=data_dir,
+                channels_cfg=channels,
+                comp_key="",
+                dry_run=True,
+                now_utc=during_pause,
+            )
+        self.assertEqual(res_c2["posted"], 0)
+        self.assertEqual(res_c2["skipped"].get("fw:cluster_paused"), 1)
 
     def test_drive_stream_to_file_retries_without_corrupting_out_or_sha256(self):
         import hashlib
