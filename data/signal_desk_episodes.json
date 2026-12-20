@@ -170,5 +170,25 @@
     "fb_comment_paused": false,
     "published_at": "2026-12-20T14:25:44.211663+00:00",
     "fb_published_at": "2026-12-20T14:25:44.211663+00:00"
+  },
+  {
+    "episode": "SD010_unitedhealth_medicare_fraud_dismissed",
+    "channel": "sigd",
+    "account_group": "acc3",
+    "page_id": "1590059920848200",
+    "engine_standard": "v7_high_tempo_viral_investigative_shorts",
+    "source": "signal_desk_drive_queue",
+    "title": "Federal Judge Tosses Decade-Long Medicare Fraud Lawsuit Against UnitedHealth",
+    "article_url": "https://mwnwire.live/articles/judge-dismisses-medicare-fraud-lawsuit-against-unitedhealth-8d2977.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd010_unitedhealth_medicare_fraud_dismissed",
+    "sha256": "29ade4b708f2048f15d8f4704ed68b69c28fe36a598a8623478cfa589dca2b32",
+    "bytes": 16649581,
+    "fb_published": true,
+    "fb_post_id": "1402605918464116",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD010_unitedhealth_medicare_fraud_dismissed.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "1402605918464116_1051725944585003",
+    "fb_comment_paused": false,
+    "published_at": "2026-12-20T18:48:24.863275+00:00",
+    "fb_published_at": "2026-12-20T18:48:24.863275+00:00"
   }
 ]

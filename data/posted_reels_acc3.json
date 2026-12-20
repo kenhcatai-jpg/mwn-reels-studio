@@ -1673,5 +1673,20 @@
     "has_link": true,
     "posted_at": "2026-12-20T14:48:45.317773+00:00",
     "source": "geogrid_drive_queue"
+  },
+  {
+    "channel": "sigd",
+    "page_id": "1590059920848200",
+    "post_id": "1402605918464116",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD010_unitedhealth_medicare_fraud_dismissed.mp4",
+    "story_url": "https://mwnwire.live/articles/judge-dismisses-medicare-fraud-lawsuit-against-unitedhealth-8d2977.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "article_url": "https://mwnwire.live/articles/judge-dismisses-medicare-fraud-lawsuit-against-unitedhealth-8d2977.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd010_unitedhealth_medicare_fraud_dismissed",
+    "title": "Federal Judge Tosses Decade-Long Medicare Fraud Lawsuit Against UnitedHealth",
+    "first_comment_text": "Full breakdown of the court dismissal and what it means for Medicare Advantage seniors and taxpayers: https://mwnwire.live/articles/judge-dismisses-medicare-fraud-lawsuit-against-unitedhealth-8d2977.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd010_unitedhealth_medicare_fraud_dismissed",
+    "comment_id": "1402605918464116_1051725944585003",
+    "has_link": true,
+    "posted_at": "2026-12-20T18:48:24.863275+00:00",
+    "source": "signal_desk_drive_queue"
   }
 ]
