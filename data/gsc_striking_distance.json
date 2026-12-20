@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T15:19:33+07:00",
+  "updated_at": "2026-12-20T23:18:41+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -13,7 +13,7 @@
       "start_date": "2026-11-22",
       "end_date": "2026-12-20",
       "total_raw_pairs": 133,
-      "total_raw_pages": 156,
+      "total_raw_pages": 157,
       "pairs": [
         {
           "query": "mwn",
@@ -2137,6 +2137,14 @@
         {
           "page": "https://mwnwire.live/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
           "path": "/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 3.0
+        },
+        {
+          "page": "https://mwnwire.live/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
+          "path": "/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
@@ -2469,7 +2477,7 @@
       "start_date": "2026-09-21",
       "end_date": "2026-12-20",
       "total_raw_pairs": 133,
-      "total_raw_pages": 156,
+      "total_raw_pages": 157,
       "pairs": [
         {
           "query": "mwn",
@@ -4593,6 +4601,14 @@
         {
           "page": "https://mwnwire.live/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
           "path": "/articles/speed-to-plan-how-utilities-can-accelerate-planning-without-losi-ac3275.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 3.0
+        },
+        {
+          "page": "https://mwnwire.live/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
+          "path": "/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,

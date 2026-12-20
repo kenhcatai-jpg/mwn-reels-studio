@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T15:19:30+07:00",
+  "updated_at": "2026-12-20T23:18:38+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,8 +11,8 @@
       "start_date": "2026-12-13",
       "end_date": "2026-12-20",
       "clicks": 3,
-      "impressions": 397,
-      "ctr": 0.76,
+      "impressions": 398,
+      "ctr": 0.75,
       "position": 17.5,
       "top_queries": [
         {
@@ -1198,6 +1198,14 @@
           "position": 6.0
         },
         {
+          "page": "https://mwnwire.live/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
+          "path": "/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 3.0
+        },
+        {
           "page": "https://mwnwire.live/articles/tiny-footprints-lead-to-new-nests-of-the-elusive-dormouse-4987c0.html",
           "path": "/articles/tiny-footprints-lead-to-new-nests-of-the-elusive-dormouse-4987c0.html",
           "clicks": 0,
@@ -1292,8 +1300,8 @@
       "start_date": "2026-11-22",
       "end_date": "2026-12-20",
       "clicks": 39,
-      "impressions": 1649,
-      "ctr": 2.37,
+      "impressions": 1650,
+      "ctr": 2.36,
       "position": 11.3,
       "top_queries": [
         {

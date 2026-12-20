@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-20T22:11:38+07:00",
+  "updated_at": "2026-12-20T23:18:28+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 112,
-    "total_sessions": 101,
-    "total_engaged_sessions": 32,
-    "avg_session_duration_sec": 21.93,
+    "total_views": 114,
+    "total_sessions": 103,
+    "total_engaged_sessions": 33,
+    "avg_session_duration_sec": 21.78,
     "scroll_events": 30,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -91,6 +91,19 @@
       "sessions": 2,
       "engaged_sessions": 1,
       "average_session_duration": 12.23,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html",
+      "screen_page_views": 2,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "average_session_duration": 13.98,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -656,10 +669,10 @@
       "alerts_state_changes": 0
     },
     "fb_geogrid": {
-      "sessions": 3,
+      "sessions": 4,
       "engaged_sessions": 2,
-      "avg_duration_sec": 10.37,
-      "event_count": 12,
+      "avg_duration_sec": 9.91,
+      "event_count": 18,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -759,10 +772,10 @@
       "source": "facebook.com",
       "medium": "referral",
       "campaign": "(referral)",
-      "sessions": 19,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 8.09,
-      "event_count": 89,
+      "sessions": 20,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 8.66,
+      "event_count": 95,
       "conversions": 0
     },
     {
@@ -966,6 +979,16 @@
       "conversions": 0
     },
     {
+      "source": "fb_geogrid",
+      "medium": "comment1",
+      "campaign": "gg005_us_holiday_airport_storm_gridlock",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 8.55,
+      "event_count": 6,
+      "conversions": 0
+    },
+    {
       "source": "fb_sigd",
       "medium": "comment1",
       "campaign": "sd007_city_budgets_fuel_squeeze",
@@ -1029,7 +1052,7 @@
     },
     {
       "state": "North Carolina",
-      "sessions": 6,
+      "sessions": 7,
       "engaged_sessions": 1
     },
     {
