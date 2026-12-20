@@ -131,5 +131,24 @@
     "fb_comment_id": "29194640040219133_1193961526465491",
     "published_at": "2026-12-19T19:28:46.640086+00:00",
     "fb_published_at": "2026-12-19T19:28:46.640086+00:00"
+  },
+  {
+    "episode": "SD008_winter_electric_bill_heat_pump",
+    "channel": "sigd",
+    "account_group": "acc3",
+    "page_id": "1590059920848200",
+    "engine_standard": "v7_high_tempo_viral_investigative_shorts",
+    "source": "signal_desk_drive_queue",
+    "title": "Why Cranking Your Thermostat 5 Degrees Can Triple Your Winter Electric Bill",
+    "article_url": "https://mwnwire.live/articles/how-to-lower-winter-electric-bill-during-cold-snap-551c89.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd008_winter_electric_bill_heat_pump",
+    "sha256": "591e3d3054e465f5da7c38b83c0490a3dc5442a7e0e72df3f32e246aad997ffd",
+    "bytes": 16388836,
+    "fb_published": true,
+    "fb_post_id": "2242779229975371",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD008_winter_electric_bill_heat_pump.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "2242779229975371_1895030774953049",
+    "published_at": "2026-12-20T02:21:36.202428+00:00",
+    "fb_published_at": "2026-12-20T02:21:36.202428+00:00"
   }
 ]

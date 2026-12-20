@@ -1611,5 +1611,20 @@
     "has_link": false,
     "posted_at": "2026-12-20T00:31:41.320633+00:00",
     "source": "geogrid_drive_queue"
+  },
+  {
+    "channel": "sigd",
+    "page_id": "1590059920848200",
+    "post_id": "2242779229975371",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/SD008_winter_electric_bill_heat_pump.mp4",
+    "story_url": "https://mwnwire.live/articles/how-to-lower-winter-electric-bill-during-cold-snap-551c89.html?utm_source=facebook&utm_medium=social&utm_campaign=fb_sigd",
+    "article_url": "https://mwnwire.live/articles/how-to-lower-winter-electric-bill-during-cold-snap-551c89.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd008_winter_electric_bill_heat_pump",
+    "title": "Why Cranking Your Thermostat 5 Degrees Can Triple Your Winter Electric Bill",
+    "first_comment_text": "Full cold-snap checklist on keeping auxiliary heat strips off, sealing window drafts, and lowering your winter electric bill without losing heat: https://mwnwire.live/articles/how-to-lower-winter-electric-bill-during-cold-snap-551c89.html?utm_source=fb_sigd&utm_medium=comment1&utm_campaign=sd008_winter_electric_bill_heat_pump",
+    "comment_id": "2242779229975371_1895030774953049",
+    "has_link": true,
+    "posted_at": "2026-12-20T02:21:36.202428+00:00",
+    "source": "signal_desk_drive_queue"
   }
 ]
