@@ -1626,5 +1626,21 @@
     "has_link": true,
     "posted_at": "2026-12-20T02:21:36.202428+00:00",
     "source": "signal_desk_drive_queue"
+  },
+  {
+    "channel": "geogrid",
+    "page_id": "1579920025201191",
+    "post_id": "3246374675564228",
+    "account_group": "acc3",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GG005_us_holiday_airport_storm_gridlock.mp4",
+    "reel_url": "https://www.facebook.com/reel/3246374675564228",
+    "story_url": "https://mwnwire.live/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html",
+    "article_url": "https://mwnwire.live/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html?utm_source=fb_geogrid&utm_medium=comment1&utm_campaign=gg005_us_holiday_airport_storm_gridlock",
+    "title": "Why 1 Winter Storm Can Freeze 49,000 U.S. Holiday Flights",
+    "first_comment_text": "Full holiday travel & U.S. severe weather breakdown on Meridian World News: https://mwnwire.live/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html?utm_source=fb_geogrid&utm_medium=comment1&utm_campaign=gg005_us_holiday_airport_storm_gridlock",
+    "comment_id": "3246374675564228_1492098323092794",
+    "has_link": true,
+    "posted_at": "2026-12-20T13:31:49.338686+00:00",
+    "source": "geogrid_drive_queue"
   }
 ]
