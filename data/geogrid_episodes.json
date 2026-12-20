@@ -82,5 +82,26 @@
     "fb_comment_id": "3246374675564228_1492098323092794",
     "published_at": "2026-12-20T13:31:49.338686+00:00",
     "fb_published_at": "2026-12-20T13:31:49.338686+00:00"
+  },
+  {
+    "episode": "GG005_us_holiday_airport_storm_gridlock",
+    "folder_name": "GG005_us_holiday_airport_storm_gridlock_v55",
+    "channel": "geogrid",
+    "account_group": "acc3",
+    "page_id": "1579920025201191",
+    "engine_standard": "V5.5-Continuous-One-Take",
+    "source": "geogrid_drive_queue",
+    "title": "Why 1 Winter Storm Can Freeze 49,000 U.S. Holiday Flights",
+    "article_url": "https://mwnwire.live/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html?utm_source=fb_geogrid&utm_medium=comment1&utm_campaign=gg005_us_holiday_airport_storm_gridlock",
+    "sha256": "8881f8ddff488e6f895a9be16e7c734dd76f8fa647e735e67467543a9aa72b24",
+    "bytes": 37495455,
+    "fb_published": true,
+    "fb_post_id": "1215457747488592",
+    "fb_reel_url": "https://www.facebook.com/reel/1215457747488592",
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/GG005_us_holiday_airport_storm_gridlock_v55.mp4",
+    "fb_thumbnail_ok": true,
+    "fb_comment_id": "1215457747488592_2077277226562755",
+    "published_at": "2026-12-20T14:48:45.317773+00:00",
+    "fb_published_at": "2026-12-20T14:48:45.317773+00:00"
   }
 ]
