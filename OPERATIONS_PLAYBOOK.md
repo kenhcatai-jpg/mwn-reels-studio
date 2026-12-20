@@ -55,7 +55,7 @@
 
 ### B. Facebook Reels & Comment Throttle (`mwn-reels-studio`)
 - **Warmup & Auto-Ramp (`ramp_schedule` in `channels.json`)**:
-  - Days 1–7 (`warmup_d1_7`): max **2 posts/day** (or channel override, e.g. `sigd` `3/day`), `link_comment_prob = 0.15` (`geogrid` override `1.0`), comment delay `300–600s`.
+  - Days 1–7 (`warmup_d1_7`): max **2 posts/day** (or channel override, e.g. `sigd` `3/day`), `link_comment_prob = 0.15` (`sigd` & `geogrid` override `1.0` — Comment #1 link on every post), comment delay `300–600s`.
   - Days 8–14 (`ramp_d8_14`): max **3 posts/day**, `link_comment_prob = 0.45`, comment delay `240–540s`.
   - Day 15+ (`full_d15_plus`): max **4 posts/day**, `link_comment_prob = 0.80` **ONLY IF** `7d_avg_reach >= 100`; otherwise hold at `fallback_link_comment_prob = 0.45`.
 - **Automatic Risk Signals — Reduce Frequency or Outbound Links**:
