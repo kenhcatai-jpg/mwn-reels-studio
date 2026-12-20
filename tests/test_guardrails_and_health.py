@@ -1536,6 +1536,30 @@ def helper(items: list[str]) -> list[str]:
             self.assertEqual(res["sha256"], part_sha)
             self.assertEqual(res["bytes"], len(part_bytes))
 
+    def test_check_site_health_checks_elesurvivor_on_guides_not_homepage(self):
+        def _fake_get(url, headers=None, timeout=20):
+            if url == f"{uwh.SITE_URL}/":
+                return 200, 10, '<html><meta name="google-site-verification" content="ok"><script src="analytics.js"></script></html>'
+            if url == f"{uwh.SITE_URL}/sitemap.xml":
+                return 200, 10, "<urlset><url><loc>https://mwnwire.live/</loc></url></urlset>"
+            if url == f"{uwh.SITE_URL}/robots.txt":
+                return 200, 10, "User-agent: *"
+            if url == f"{uwh.SITE_URL}/feed.xml":
+                return 200, 10, "<rss><channel><item></item></channel></rss>"
+            if url == f"{uwh.SITE_URL}/data/articles.json":
+                return 200, 10, '{"articles": []}'
+            if url == uwh.ELESURVIVOR_CHECK_URL:
+                return 200, 15, '<a href="https://elesurvivor.com/">Kit</a>'
+            return 404, 10, ""
+
+        with patch.object(uwh, "http_get", side_effect=_fake_get):
+            res = uwh.check_site_health()
+        ele_check = next(c for c in res["checks"] if c["name"] == "Link cửa hàng EleSurvivor")
+        self.assertTrue(ele_check["ok"])
+        self.assertEqual(ele_check["status"], 200)
+        self.assertEqual(ele_check["url"], uwh.ELESURVIVOR_CHECK_URL)
+        self.assertEqual(res["seo_score"], 100)
+
 
 if __name__ == "__main__":
     unittest.main()

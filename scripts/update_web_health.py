@@ -33,6 +33,7 @@ except Exception:
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_URL = "https://mwnwire.live"
+ELESURVIVOR_CHECK_URL = f"{SITE_URL}/guides/best-72-hour-blackout-power-outage-kit.html"
 VN_TZ = timezone(timedelta(hours=7))
 
 SEARCH_EXACT = (
@@ -96,11 +97,12 @@ def check_site_health() -> dict:
     rb_code, rb_ms, rb_txt = http_get(f"{SITE_URL}/robots.txt")
     fd_code, fd_ms, fd_xml = http_get(f"{SITE_URL}/feed.xml")
     art_code, _, art_raw = http_get(f"{SITE_URL}/data/articles.json")
+    guide_code, guide_ms, guide_html = http_get(ELESURVIVOR_CHECK_URL)
 
     sitemap_urls = len(re.findall(r"<loc>", sm_xml)) if sm_code == 200 else 0
     rss_items = len(re.findall(r"<item>", fd_xml)) if fd_code == 200 else 0
     has_gsc = "google-site-verification" in home_html if home_code == 200 else False
-    has_elesurvivor = "elesurvivor.com" in home_html.lower() if home_code == 200 else False
+    has_elesurvivor = "elesurvivor.com" in guide_html.lower() if guide_code == 200 else False
     has_analytics_js = "analytics.js" in home_html if home_code == 200 else False
 
     articles_count = 0
@@ -120,7 +122,7 @@ def check_site_health() -> dict:
         {"name": "Robots.txt", "url": f"{SITE_URL}/robots.txt", "status": rb_code, "ok": rb_code == 200, "ms": rb_ms},
         {"name": "RSS Feed (feed.xml)", "url": f"{SITE_URL}/feed.xml", "status": fd_code, "ok": fd_code == 200 and rss_items > 0, "ms": fd_ms, "detail": f"{rss_items} mục"},
         {"name": "Xác minh Google Search Console", "url": f"{SITE_URL}/", "status": 200 if has_gsc else 0, "ok": has_gsc, "ms": 0, "detail": "Đã gắn thẻ" if has_gsc else "Chưa thấy"},
-        {"name": "Link cửa hàng EleSurvivor", "url": "https://elesurvivor.com/", "status": 200 if has_elesurvivor else 0, "ok": has_elesurvivor, "ms": 0, "detail": "Hoạt động" if has_elesurvivor else "Thiếu link"},
+        {"name": "Link cửa hàng EleSurvivor", "url": ELESURVIVOR_CHECK_URL, "status": guide_code if has_elesurvivor else 0, "ok": has_elesurvivor, "ms": guide_ms, "detail": "Hoạt động (/guides/)" if has_elesurvivor else "Thiếu link (/guides/)"},
     ]
 
     score = int(round((sum(1 for c in checks if c["ok"]) / len(checks)) * 100))
