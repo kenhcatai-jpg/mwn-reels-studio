@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-20T06:11:46+07:00",
+  "updated_at": "2026-12-20T07:19:22+07:00",
   "overall_status": "ok",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-20T06:11:22+07:00",
+      "checked_at": "2026-12-20T07:18:58+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
       "token_health_ok": true
     },
     "acc3_geogrid": {
-      "checked_at": "2026-12-20T06:11:22+07:00",
+      "checked_at": "2026-12-20T07:18:58+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1579920025201191",
@@ -44,7 +44,7 @@
       "next_run_utc": "2026-12-20T01:00:00+00:00",
       "last_run_at": "2026-12-19T20:25:33+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "9.8h trước"
+      "last_run_detail": "10.9h trước"
     },
     {
       "key": "folded_world",
@@ -66,15 +66,15 @@
       "jitter_window": "0-30m",
       "schedule_label_vn": "00:30, 06:30, 20:00 VN (FB 3x/ngày · YT ramp 1→2→3/ngày random 3 khung · jitter 0–30m)",
       "schedule_label_us": "12:30, 18:30, 08:00 ET",
-      "posts_24h": 3,
+      "posts_24h": 2,
       "posts_7d": 17,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-20T06:30:00+07:00",
-      "next_run_utc": "2026-12-19T23:30:00+00:00",
+      "next_run_vn": "2026-12-20T20:00:00+07:00",
+      "next_run_utc": "2026-12-20T13:00:00+00:00",
       "last_run_at": "2026-12-20T00:41:22+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "3 tập/24h · 17 tập/7d"
+      "last_run_detail": "2 tập/24h · 17 tập/7d"
     },
     {
       "key": "signal_desk",
@@ -110,7 +110,7 @@
       "last_run_at": "2026-12-20T02:28:46+07:00",
       "last_run_status": "ok",
       "last_run_detail": "3 tập/24h · 7 tập/7d",
-      "live_health_checked_at": "2026-12-20T06:11:22+07:00"
+      "live_health_checked_at": "2026-12-20T07:18:58+07:00"
     },
     {
       "key": "geogrid",
@@ -143,7 +143,7 @@
       "last_run_at": "2026-12-19T20:31:46+07:00",
       "last_run_status": "ok",
       "last_run_detail": "1 tập/24h · 2 tập/7d",
-      "live_health_checked_at": "2026-12-20T06:11:22+07:00"
+      "live_health_checked_at": "2026-12-20T07:18:58+07:00"
     },
     {
       "key": "instagram",
@@ -164,7 +164,7 @@
       ],
       "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
       "schedule_label_us": "13:30, 19:30, 09:30 ET",
-      "posts_24h": 2,
+      "posts_24h": 1,
       "posts_7d": 17,
       "cluster_status": "active",
       "token_health": "ok",
@@ -172,7 +172,7 @@
       "next_run_utc": "2026-12-20T00:30:00+00:00",
       "last_run_at": "2026-12-20T00:52:09+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "2 reel/24h · 17 reel/7d"
+      "last_run_detail": "1 reel/24h · 17 reel/7d"
     },
     {
       "key": "bluesky",

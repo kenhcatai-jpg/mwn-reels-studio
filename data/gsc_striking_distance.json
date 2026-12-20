@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T02:41:13+07:00",
+  "updated_at": "2026-12-20T07:19:31+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,8 +10,8 @@
   "windows": {
     "28d": {
       "days": 28,
-      "start_date": "2026-11-21",
-      "end_date": "2026-12-19",
+      "start_date": "2026-11-22",
+      "end_date": "2026-12-20",
       "total_raw_pairs": 133,
       "total_raw_pages": 156,
       "pairs": [
@@ -104,6 +104,15 @@
           "impressions": 3,
           "ctr": 33.33,
           "position": 15.0
+        },
+        {
+          "query": "geothermal technical due diligence",
+          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
+          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
+          "clicks": 0,
+          "impressions": 3,
+          "ctr": 0.0,
+          "position": 2.7
         },
         {
           "query": "sap enable now maintenance end date what should customers do",
@@ -404,15 +413,6 @@
         },
         {
           "query": "geothermal financing",
-          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 4.0
-        },
-        {
-          "query": "geothermal technical due diligence",
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
@@ -1471,6 +1471,14 @@
           "position": 20.9
         },
         {
+          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
+          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
+          "clicks": 0,
+          "impressions": 8,
+          "ctr": 0.0,
+          "position": 4.0
+        },
+        {
           "page": "https://mwnwire.live/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "path": "/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "clicks": 0,
@@ -1501,14 +1509,6 @@
           "impressions": 7,
           "ctr": 0.0,
           "position": 32.3
-        },
-        {
-          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "clicks": 0,
-          "impressions": 6,
-          "ctr": 0.0,
-          "position": 4.7
         },
         {
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
@@ -2466,8 +2466,8 @@
     },
     "90d": {
       "days": 90,
-      "start_date": "2026-09-20",
-      "end_date": "2026-12-19",
+      "start_date": "2026-09-21",
+      "end_date": "2026-12-20",
       "total_raw_pairs": 133,
       "total_raw_pages": 156,
       "pairs": [
@@ -2560,6 +2560,15 @@
           "impressions": 3,
           "ctr": 33.33,
           "position": 15.0
+        },
+        {
+          "query": "geothermal technical due diligence",
+          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
+          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
+          "clicks": 0,
+          "impressions": 3,
+          "ctr": 0.0,
+          "position": 2.7
         },
         {
           "query": "sap enable now maintenance end date what should customers do",
@@ -2860,15 +2869,6 @@
         },
         {
           "query": "geothermal financing",
-          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 4.0
-        },
-        {
-          "query": "geothermal technical due diligence",
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
@@ -3927,6 +3927,14 @@
           "position": 20.9
         },
         {
+          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
+          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
+          "clicks": 0,
+          "impressions": 8,
+          "ctr": 0.0,
+          "position": 4.0
+        },
+        {
           "page": "https://mwnwire.live/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "path": "/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "clicks": 0,
@@ -3957,14 +3965,6 @@
           "impressions": 7,
           "ctr": 0.0,
           "position": 32.3
-        },
-        {
-          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "clicks": 0,
-          "impressions": 6,
-          "ctr": 0.0,
-          "position": 4.7
         },
         {
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
