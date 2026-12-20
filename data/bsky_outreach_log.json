@@ -63,5 +63,15 @@
     "reply_text": "My local warehouse receipt is finally a few bucks lower this week, which actually helps when you are trying to keep the grocery bill under control.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n533w7eois26",
     "posted_at": "2026-12-20T03:38:10.076039+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:diptjupvru2xqh6pwbrpzsz4/app.bsky.feed.post/3n54pkktiks2h",
+    "root_uri": "at://did:plc:diptjupvru2xqh6pwbrpzsz4/app.bsky.feed.post/3n54pkktiks2h",
+    "author_did": "did:plc:diptjupvru2xqh6pwbrpzsz4",
+    "author_handle": "repmcgovern.bsky.social",
+    "style_id": "pointed_question",
+    "reply_text": "How does Medicare decide which grocery chains qualify for the program, and who audits the spending?",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n54yipk4od2n",
+    "posted_at": "2026-12-20T21:42:15.508805+00:00"
   }
 ]
