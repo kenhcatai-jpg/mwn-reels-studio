@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-21T00:11:40+07:00",
+  "updated_at": "2026-12-21T02:11:41+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 91,
-    "total_sessions": 80,
+    "total_views": 93,
+    "total_sessions": 82,
     "total_engaged_sessions": 26,
-    "avg_session_duration_sec": 23.62,
+    "avg_session_duration_sec": 23.05,
     "scroll_events": 20,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -35,10 +35,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 19,
-      "sessions": 18,
+      "screen_page_views": 21,
+      "sessions": 20,
       "engaged_sessions": 3,
-      "average_session_duration": 3.06,
+      "average_session_duration": 2.76,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -661,10 +661,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 27,
+      "sessions": 29,
       "engaged_sessions": 8,
-      "avg_duration_sec": 47.59,
-      "event_count": 137,
+      "avg_duration_sec": 44.31,
+      "event_count": 143,
       "conversions": 0
     },
     {
@@ -935,6 +935,11 @@
       "engaged_sessions": 4
     },
     {
+      "state": "Illinois",
+      "sessions": 7,
+      "engaged_sessions": 1
+    },
+    {
       "state": "Texas",
       "sessions": 6,
       "engaged_sessions": 2
@@ -942,11 +947,6 @@
     {
       "state": "North Carolina",
       "sessions": 6,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "Illinois",
-      "sessions": 5,
       "engaged_sessions": 1
     },
     {
