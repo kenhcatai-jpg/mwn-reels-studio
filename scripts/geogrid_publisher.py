@@ -376,6 +376,7 @@ def resolve_manifest_totals(
     out_filename = str(
         m.get("filename")
         or m.get("target_filename")
+        or m.get("original_filename")
         or mt.get("video_filename")
         or f"{ep_name}.mp4"
     ).strip()
@@ -407,9 +408,15 @@ def _run_drive_queue_slot(
         print(f"[GEOGRID DRIVE INFO] No '{DEFAULT_QUEUE_FOLDER_NAME}' folder on Drive yet; skipping cleanly.")
         return None
 
+    target_folder = str(getattr(args, "target_folder", "") or "").strip()
+    allow_repost = bool(getattr(args, "allow_repost", False))
+
     ready_items, _pending = scan_ready_episodes(session, drive_auth, folder_id)
     for item, files in ready_items:
         ep_name = str(item.get("name") or "").strip()
+        item_id = str(item.get("id") or "").strip()
+        if target_folder and ep_name != target_folder and item_id != target_folder:
+            continue
         if ep_name.lower().startswith(("_archive", "_posted")):
             continue
         if any((f.get("name") or "").strip().lower() in {"_posted.txt", "_posted"} for f in files):
@@ -442,8 +449,12 @@ def _run_drive_queue_slot(
                 episode=ep_name,
             )
         if blocked:
-            print(f"[GEOGRID DEDUP SKIP] Drive episode '{ep_name}' skipped: {reason}")
-            continue
+            if allow_repost:
+                print(f"[GEOGRID DEDUP OVERRIDE] allow_repost=True for '{ep_name}' (bypassed: {reason})")
+                reason = f"override_allow_repost({reason})"
+            else:
+                print(f"[GEOGRID DEDUP SKIP] Drive episode '{ep_name}' skipped: {reason}")
+                continue
 
         manifest_file = by_name.get("manifest.json")
         manifest = json.loads(drive_download_bytes(session, drive_auth, manifest_file["id"]).decode("utf-8-sig")) if manifest_file else {}
@@ -547,7 +558,9 @@ def _run_drive_queue_slot(
                 "channel": CHANNEL_KEY,
                 "account_group": EXPECTED_ACCOUNT_GROUP,
                 "page_id": page_id,
-                "engine_standard": str(meta.get("format") or "v3_diegetic_3d_map_shorts"),
+                "engine_standard": str(
+                    meta.get("format") or meta.get("engine_version") or "v3_diegetic_3d_map_shorts"
+                ),
                 "source": "geogrid_drive_queue",
                 "title": title,
                 "article_url": utm_art or art_url,
@@ -590,6 +603,8 @@ def _run_drive_queue_slot(
                 "drive_archive_action": archive_action,
                 **ep_rec,
             }
+    if target_folder:
+        raise RuntimeError(f"Target Drive folder '{target_folder}' was not found ready/publishable in {DEFAULT_QUEUE_FOLDER_NAME}")
     return None
 
 
@@ -603,6 +618,9 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Verify Cluster 3 auth, dedup, and Drive Queue without publishing")
     ap.add_argument("--verify-only", action="store_true", help="Verify Cluster 3 Composio connection and GeoGrid health only")
     ap.add_argument("--skip-jitter", action="store_true", help="Skip optional jitter before publishing")
+    ap.add_argument("--target-folder", default="", help="Optional Drive subfolder name or ID to publish exclusively")
+    ap.add_argument("--allow-repost", action="store_true", help="Allow re-publishing an episode/topic already in dedup logs (remakes only)")
+    ap.add_argument("--bypass-quota", action="store_true", help="Bypass daily VN post quota check (for immediate remake publish)")
     ap.add_argument("--mode", choices=["queue", "auto"], default="queue")
     args = ap.parse_args()
 
@@ -656,10 +674,12 @@ def main() -> int:
     posted_acc3 = _load_json_safe(get_posted_log_path(EXPECTED_ACCOUNT_GROUP, Path("data")), [])
     posts_today = count_posts_today_vn(posted_acc3, CHANNEL_KEY)
     max_daily = resolve_max_daily_posts(ch, default=2)
-    if posts_today >= max_daily and not args.dry_run:
+    if posts_today >= max_daily and not args.dry_run and not args.bypass_quota:
         print(f"[GEOGRID QUOTA] Skipping today (daily_quota_reached): {posts_today}/{max_daily} (VN day)")
         _emit_result({"status": "skipped_quota", "reason": "daily_quota_reached", "channel": CHANNEL_KEY, "page_id": page_id, "timestamp": utc_now_iso()})
         return 0
+    if posts_today >= max_daily and args.bypass_quota:
+        print(f"[GEOGRID QUOTA OVERRIDE] bypass_quota=True ({posts_today}/{max_daily} VN day)")
 
     if not args.dry_run and not args.skip_jitter and JITTER_MAX_SECONDS > 0:
         wait_s = random.randint(0, JITTER_MAX_SECONDS)

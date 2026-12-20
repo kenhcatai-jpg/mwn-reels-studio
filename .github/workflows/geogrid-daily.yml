@@ -20,6 +20,21 @@ on:
         options:
           - queue
         required: false
+      target_folder:
+        description: "Optional Drive subfolder name or ID to publish exclusively"
+        type: string
+        default: ""
+        required: false
+      allow_repost:
+        description: "Allow re-publishing an episode/topic already in dedup logs (remakes only)"
+        type: boolean
+        default: false
+        required: false
+      bypass_quota:
+        description: "Bypass daily VN post quota check (for immediate remake publish)"
+        type: boolean
+        default: false
+        required: false
 
 concurrency:
   group: mwn-geogrid-daily
@@ -53,6 +68,9 @@ jobs:
           INPUT_SKIP_JITTER: ${{ inputs.skip_jitter }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_MODE: ${{ inputs.mode || 'queue' }}
+          INPUT_TARGET_FOLDER: ${{ inputs.target_folder }}
+          INPUT_ALLOW_REPOST: ${{ inputs.allow_repost }}
+          INPUT_BYPASS_QUOTA: ${{ inputs.bypass_quota }}
         run: |
           ARGS=(--mode "${INPUT_MODE:-queue}")
           if [ "$INPUT_SKIP_JITTER" = "true" ]; then
@@ -60,6 +78,15 @@ jobs:
           fi
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             ARGS+=(--dry-run)
+          fi
+          if [ -n "$INPUT_TARGET_FOLDER" ]; then
+            ARGS+=(--target-folder "$INPUT_TARGET_FOLDER")
+          fi
+          if [ "$INPUT_ALLOW_REPOST" = "true" ]; then
+            ARGS+=(--allow-repost)
+          fi
+          if [ "$INPUT_BYPASS_QUOTA" = "true" ]; then
+            ARGS+=(--bypass-quota)
           fi
           python3 scripts/geogrid_publisher.py "${ARGS[@]}"
       - name: Commit updated GeoGrid episode & Cluster 3 logs

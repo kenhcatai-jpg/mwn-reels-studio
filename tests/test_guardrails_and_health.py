@@ -1433,6 +1433,109 @@ def helper(items: list[str]) -> list[str]:
             dqc.drive_stream_to_file(sess_404, {"mode": "oauth", "token": "tok"}, "file_404", io.BytesIO())
         mock_sleep_404.assert_not_called()
 
+    def test_geogrid_target_folder_and_allow_repost_remake(self):
+        import hashlib
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+        import geogrid_publisher as gp
+
+        # manifest v2 original_filename fallback
+        self.assertEqual(
+            gp.resolve_manifest_totals(
+                {"original_filename": "GG005_v55.mp4", "sha256": "ABC", "total_size_bytes": 100},
+                {},
+                "GG005_folder",
+            ),
+            ("GG005_v55.mp4", "abc", 100),
+        )
+
+        part_bytes = b"gg005-v55-remake-bytes"
+        part_sha = hashlib.sha256(part_bytes).hexdigest()
+        gg006_folder = {"id": "fld_gg006", "name": "GG006_la_wildfire_forever_chemicals_plume"}
+        gg005_folder = {"id": "fld_gg005_v55", "name": "GG005_us_holiday_airport_storm_gridlock_v55"}
+        gg006_files = [
+            {"id": "f6_ready", "name": "_READY.txt"},
+            {"id": "f6_meta", "name": "metadata.json"},
+        ]
+        gg005_files = [
+            {"id": "f5_ready", "name": "_READY.txt"},
+            {"id": "f5_meta", "name": "metadata.json"},
+            {"id": "f5_man", "name": "manifest.json"},
+            {"id": "f5_p0", "name": "GG005_us_holiday_airport_storm_gridlock_v55.mp4.part000"},
+            {"id": "f5_th", "name": "thumbnail.jpg"},
+        ]
+        meta_v55 = json.dumps({
+            "episode_id": "GG005_us_holiday_airport_storm_gridlock",
+            "title": "Why 1 Winter Storm Can Freeze 49,000 U.S. Holiday Flights",
+            "caption": "Holiday travel map breakdown caption.",
+            "article_url": "https://mwnwire.live/articles/airports-prepare.html",
+            "first_comment": "Full breakdown: https://mwnwire.live/articles/airports-prepare.html",
+            "engine_version": "V5.5-Continuous-One-Take",
+        }).encode("utf-8")
+        man_v55 = json.dumps({
+            "original_filename": "GG005_us_holiday_airport_storm_gridlock_v55.mp4",
+            "total_size_bytes": len(part_bytes),
+            "sha256": part_sha,
+            "parts": [{"filename": "GG005_us_holiday_airport_storm_gridlock_v55.mp4.part000", "size_bytes": len(part_bytes), "sha256": part_sha}],
+        }).encode("utf-8")
+
+        def _fake_download(sess, auth, fid):
+            if fid == "f5_meta":
+                return meta_v55
+            if fid == "f5_man":
+                return man_v55
+            raise AssertionError(f"Unexpected download for non-target file {fid}")
+
+        def _fake_stream(sess, auth, fid, fh, hasher=None):
+            if fid != "f5_p0":
+                raise AssertionError(f"Unexpected stream for {fid}")
+            fh.write(part_bytes)
+            if hasher is not None:
+                hasher.update(part_bytes)
+            return len(part_bytes)
+
+        dedup = {
+            "own_urls": {"https://mwnwire.live/articles/airports-prepare.html"},
+            "own_titles": {"why 1 winter storm can freeze 49 000 u s holiday flights"},
+            "own_episodes": {"gg005_us_holiday_airport_storm_gridlock"},
+            "own_recent_kw": [],
+            "cross_recent_urls": {},
+            "cross_recent_titles": {},
+            "cross_recent_kw": [],
+        }
+
+        with (
+            patch.dict(os.environ, {"GDRIVE_GEOGRID_QUEUE_FOLDER_ID": "q_root", "GDRIVE_TOKEN_JSON": "tok"}, clear=False),
+            patch.object(gp, "get_gdrive_client", return_value={"mode": "oauth", "token": "tok"}),
+            patch.object(gp, "verify_drive_account", return_value="test@example.com"),
+            patch.object(gp, "scan_ready_episodes", return_value=([(gg006_folder, gg006_files), (gg005_folder, gg005_files)], [])),
+            patch.object(gp, "drive_download_bytes", side_effect=_fake_download),
+            patch.object(gp, "drive_stream_to_file", side_effect=_fake_stream),
+        ):
+            # Without allow_repost, target_folder hits dedup and raises fail-loud
+            args_blocked = SimpleNamespace(
+                dry_run=True,
+                mode="queue",
+                target_folder="GG005_us_holiday_airport_storm_gridlock_v55",
+                allow_repost=False,
+            )
+            with self.assertRaises(RuntimeError):
+                gp._run_drive_queue_slot(MagicMock(), "k", "1579920025201191", {}, dedup, args_blocked)
+
+            # With allow_repost=True, target_folder skips GG006 and prepares GG005 V5.5 cleanly
+            args_allowed = SimpleNamespace(
+                dry_run=True,
+                mode="queue",
+                target_folder="GG005_us_holiday_airport_storm_gridlock_v55",
+                allow_repost=True,
+            )
+            res = gp._run_drive_queue_slot(MagicMock(), "k", "1579920025201191", {}, dedup, args_allowed)
+            self.assertIsNotNone(res)
+            self.assertEqual(res["status"], "dry_run_ok")
+            self.assertEqual(res["folder_name"], "GG005_us_holiday_airport_storm_gridlock_v55")
+            self.assertEqual(res["sha256"], part_sha)
+            self.assertEqual(res["bytes"], len(part_bytes))
+
 
 if __name__ == "__main__":
     unittest.main()
