@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-21T15:17:59+07:00",
+  "updated_at": "2026-12-21T23:18:41+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.54,
-    "Earth": 1.4,
+    "Earth": 1.41,
     "Personal Finance": 1.15,
     "Economy": 0.95,
     "Markets": 0.9,
@@ -22,10 +22,10 @@
       "page_count": 10,
       "sessions": 18,
       "engaged_sessions": 8,
-      "avg_duration_sec": 37.4,
+      "avg_duration_sec": 37.9,
       "conversions": 0,
-      "norm_score": 2.97,
-      "score": 30.09
+      "norm_score": 2.98,
+      "score": 30.16
     },
     {
       "category": "Readiness",
@@ -40,14 +40,14 @@
     },
     {
       "category": "Earth",
-      "weight": 1.4,
+      "weight": 1.41,
       "page_count": 1,
       "sessions": 2,
       "engaged_sessions": 1,
-      "avg_duration_sec": 9.6,
+      "avg_duration_sec": 12.1,
       "conversions": 0,
-      "norm_score": 1.69,
-      "score": 2.16
+      "norm_score": 1.72,
+      "score": 2.2
     },
     {
       "category": "World",
@@ -146,7 +146,7 @@
   "channel_signals": {
     "facebook": 166,
     "bluesky": 4,
-    "youtube": 41,
+    "youtube": 43,
     "search": 49
   },
   "top_pages": [
