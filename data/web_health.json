@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-22T04:11:27+07:00",
+  "updated_at": "2026-12-22T06:11:23+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 191,
+    "ttfb_ms": 177,
     "seo_score": 100,
-    "published_articles": 500,
-    "sitemap_urls": 447,
+    "published_articles": 502,
+    "sitemap_urls": 449,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 191
+        "ms": 177
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 210,
-        "detail": "447 URL"
+        "ms": 164,
+        "detail": "449 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 159
+        "ms": 186
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 149,
+        "ms": 171,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 136,
+        "ms": 198,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -200,10 +200,10 @@
     {
       "date": "2026-12-22",
       "status_code": 200,
-      "ttfb_ms": 191,
+      "ttfb_ms": 177,
       "seo_score": 100,
-      "published_articles": 500,
-      "sitemap_urls": 447
+      "published_articles": 502,
+      "sitemap_urls": 449
     }
   ],
   "traffic": {
@@ -995,12 +995,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-22T04:11:49+07:00",
+    "updated_at": "2026-12-22T06:11:45+07:00",
     "summary": {
-      "total_views": 77,
-      "total_sessions": 67,
+      "total_views": 78,
+      "total_sessions": 68,
       "total_engaged_sessions": 19,
-      "avg_session_duration_sec": 17.57,
+      "avg_session_duration_sec": 17.31,
       "scroll_events": 12,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1014,10 +1014,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 22,
-        "sessions": 21,
+        "screen_page_views": 23,
+        "sessions": 22,
         "engaged_sessions": 3,
-        "average_session_duration": 2.62,
+        "average_session_duration": 2.5,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
