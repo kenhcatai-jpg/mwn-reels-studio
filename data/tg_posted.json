@@ -678,5 +678,15 @@
     "category": "US & Canada",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-21T15:35:14.681465+00:00"
+  },
+  {
+    "message_id": 72,
+    "telegram_url": "https://t.me/mwnwire/72",
+    "story_url": "https://www.theguardian.com/business/2026/dec/08/grid-operator-neso-power-supply-alert-great-britain",
+    "article_url": "https://mwnwire.live/articles/grid-operator-issues-power-supply-alert-in-great-britain-for-sec-2b6c3d.html",
+    "title": "Grid operator issues power supply alert in Great Britain for second day in a row",
+    "category": "Earth",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-21T18:46:36.163257+00:00"
   }
 ]
