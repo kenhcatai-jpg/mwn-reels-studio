@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T11:51:31.376775+00:00",
+  "updated_at": "2026-12-21T01:13:44.776673+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -588,6 +588,32 @@
       "first_comment_id": null,
       "sha256": "6e762e1813452af174025a4e36f5dd5a57b3bd49e4041bc5cf528043df08e2b8",
       "bytes": 37998778,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "EJyRZBfN5jo",
+      "yt_published": true,
+      "episode": "SH018",
+      "episode_folder_id": "1UJt7PVtPKmidUE2yqADINH8btF6d-HF8",
+      "format": "9:16",
+      "parent_episode": "EP005",
+      "related_video_id": "3Lyv_9aweP4",
+      "published_at": "2026-12-21T01:12:52.604453+00:00",
+      "uploaded_at": "2026-12-21T01:12:52.604453+00:00",
+      "title": "Why 2026 Holiday Catalogs Hid Every Price Tag",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh018",
+      "duration_seconds": 24.567,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/EJyRZBfN5jo",
+      "first_comment_id": null,
+      "sha256": "4af11c9c717d55709a4112dbf7bd0234b6168f56c67e0863c20b108692b80d1f",
+      "bytes": 24893930,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
