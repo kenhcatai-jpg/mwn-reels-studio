@@ -4,8 +4,8 @@ Automated Self-Optimizing Bluesky News Publisher & Top-3 Analyzer for MWN (V3).
 - Anti-garbage / thin-article / 48h event-dedup filters.
 - Bluesky Trending Topics boost + concrete-entity/freshness candidate scoring.
 - Authentic U.S. wire-desk journalist voice (mandatory proper noun/number in sentence 1,
-  0-1 niche hashtag, zero generic bot tags, clean fallback without "What's your take?").
-- Clean utm_source=bsky link card + optional context reply on Trending matches.
+  1-2 niche Custom Feed hashtags, zero generic bot tags, clean fallback without "What's your take?").
+- Clean utm_source=bsky link card + optional context reply with richtext facets on Trending/Readiness matches.
 - Public-API --analyze with lazy Pillow import & engagement threshold.
 """
 import argparse
@@ -39,15 +39,75 @@ BANNED_TAGS = {
 }
 
 NICHE_TAG_HINTS = {
-    "US & Canada": "#USSenate, #Congress, #SCOTUS, #WhiteHouse, #Immigration",
-    "World": "#Ukraine, #MiddleEast, #China, #NATO, #Geopolitics",
-    "Business": "#Fed, #WallStreet, #Inflation, #Markets, #Tariffs",
-    "Innovation": "#AI, #Semiconductors, #Cybersecurity, #Space, #Biotech",
-    "Earth": "#USGrid, #Weather, #Climate, #Wildfire, #Energy",
-    "Readiness": "#USGrid, #PowerOutage, #Preparedness, #Weather",
+    "US & Canada": "#USPol, #Congress, #USSenate, #SCOTUS, #WhiteHouse, #Immigration",
+    "World": "#Geopolitics, #Ukraine, #China, #MiddleEast, #NATO",
+    "Business": "#Economy, #Fed, #Tariffs, #Inflation, #Markets, #WallStreet",
+    "Personal Finance": "#PersonalFinance, #Economy, #Inflation, #Fed, #Housing",
+    "Innovation": "#AI, #Tech, #Semiconductors, #Cybersecurity, #Space, #Biotech",
+    "Earth": "#Weather, #USGrid, #Climate, #Wildfire, #Energy",
+    "Readiness": "#Preparedness, #PowerOutage, #USGrid, #Weather",
     "Culture": "#Media, #Hollywood, #Streaming",
     "Sport": "#NFL, #NBA, #MLB, #Olympics",
 }
+
+KEYWORD_TAG_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\b(?:supreme court|scotus|justices?|high court)\b", re.IGNORECASE), "#SCOTUS"),
+    (re.compile(r"\b(?:u\.s\. senate|senate|senator|sen\.)\b", re.IGNORECASE), "#USSenate"),
+    (re.compile(r"\b(?:congress|lawmakers?|house bill|capitol hill|rep\.)\b", re.IGNORECASE), "#Congress"),
+    (re.compile(r"\b(?:white house|trump|biden|executive order|oval office)\b", re.IGNORECASE), "#WhiteHouse"),
+    (re.compile(r"\b(?:immigration|border|visa|deportation|asylum)\b", re.IGNORECASE), "#Immigration"),
+    (re.compile(r"\b(?:election|democrats?|republicans?|gop|ballot|campaign|pentagon|doj|ftc|fcc|fda|epa)\b", re.IGNORECASE), "#USPol"),
+    (re.compile(r"\b(?:federal reserve|\bfed\b|powell|interest rates?|rate cut|rate hike|central bank)\b", re.IGNORECASE), "#Fed"),
+    (re.compile(r"\b(?:tariffs?|import duty|trade war|customs)\b", re.IGNORECASE), "#Tariffs"),
+    (re.compile(r"\b(?:inflation|cpi|consumer prices?|cost of living|grocery prices?)\b", re.IGNORECASE), "#Inflation"),
+    (re.compile(r"\b(?:wall street|s&p|nasdaq|dow|stocks?|equities|bond yields?|treasury)\b", re.IGNORECASE), "#WallStreet"),
+    (re.compile(r"\b(?:mortgage|rent|housing|homebuyer|electric bill|utility bill|credit card|bnpl|loan|savings|401k)\b", re.IGNORECASE), "#PersonalFinance"),
+    (re.compile(r"\b(?:economy|gdp|jobs|unemployment|recession|manufacturing|retail sales|markets?)\b", re.IGNORECASE), "#Economy"),
+    (re.compile(r"\b(?:semiconductors?|chips?|chipmaker|nvidia|tsmc|amd|intel|foundry)\b", re.IGNORECASE), "#Semiconductors"),
+    (re.compile(r"\b(?:cybersecurity|cyberattack|ransomware|hack|breach|malware|zero-day)\b", re.IGNORECASE), "#Cybersecurity"),
+    (re.compile(r"\b(?:\bai\b|artificial intelligence|openai|anthropic|claude|llm|chatgpt|data centers?|gpu)\b", re.IGNORECASE), "#AI"),
+    (re.compile(r"\b(?:nasa|spacex|rocket|orbit|satellite)\b", re.IGNORECASE), "#Space"),
+    (re.compile(r"\b(?:biotech|clinical trial|vaccine|gene therapy|pharma)\b", re.IGNORECASE), "#Biotech"),
+    (re.compile(r"\b(?:tech|software|apple|google|microsoft|meta|amazon|antitrust)\b", re.IGNORECASE), "#Tech"),
+    (re.compile(r"\b(?:power outage|blackout|grid|ercot|pjm|transformer|transmission|electricity|utilit(?:y|ies))\b", re.IGNORECASE), "#USGrid"),
+    (re.compile(r"\b(?:outage|blackout|boil water|backup power|generator)\b", re.IGNORECASE), "#PowerOutage"),
+    (re.compile(r"\b(?:preparedness|72-hour|emergency kit|evacuation|checklist|readiness)\b", re.IGNORECASE), "#Preparedness"),
+    (re.compile(r"\b(?:wildfire|fire weather|red flag)\b", re.IGNORECASE), "#Wildfire"),
+    (re.compile(r"\b(?:storm|hurricane|tornado|blizzard|cold snap|heatwave|flood|nws|weather|snow|freeze)\b", re.IGNORECASE), "#Weather"),
+    (re.compile(r"\b(?:energy|oil|gas|solar|nuclear|pipeline|lng|opec)\b", re.IGNORECASE), "#Energy"),
+    (re.compile(r"\b(?:climate|emissions|carbon)\b", re.IGNORECASE), "#Climate"),
+    (re.compile(r"\b(?:ukraine|kyiv|zelensky|russia|putin|moscow)\b", re.IGNORECASE), "#Ukraine"),
+    (re.compile(r"\b(?:china|beijing|taiwan|xi jinping)\b", re.IGNORECASE), "#China"),
+    (re.compile(r"\b(?:middle east|israel|gaza|iran|syria|lebanon|red sea)\b", re.IGNORECASE), "#MiddleEast"),
+    (re.compile(r"\b(?:nato|alliance)\b", re.IGNORECASE), "#NATO"),
+    (re.compile(r"\b(?:sanctions|diplomacy|summit|g20|g7|europe|eu|uk|britain|japan|geopolitics)\b", re.IGNORECASE), "#Geopolitics"),
+    (re.compile(r"\b(?:nfl|super bowl|quarterback)\b", re.IGNORECASE), "#NFL"),
+    (re.compile(r"\b(?:nba|basketball)\b", re.IGNORECASE), "#NBA"),
+    (re.compile(r"\b(?:mlb|baseball)\b", re.IGNORECASE), "#MLB"),
+    (re.compile(r"\bolympics\b", re.IGNORECASE), "#Olympics"),
+    (re.compile(r"\b(?:hollywood|box office|film|movie|oscar)\b", re.IGNORECASE), "#Hollywood"),
+    (re.compile(r"\b(?:streaming|netflix|disney\+|spotify)\b", re.IGNORECASE), "#Streaming"),
+    (re.compile(r"\b(?:media|journalism|podcast)\b", re.IGNORECASE), "#Media"),
+)
+
+CATEGORY_DEFAULT_TAGS: dict[str, tuple[str, ...]] = {
+    "US & Canada": ("#USPol", "#Congress"),
+    "World": ("#Geopolitics", "#Ukraine"),
+    "Business": ("#Economy", "#Fed"),
+    "Personal Finance": ("#PersonalFinance", "#Economy"),
+    "Innovation": ("#AI", "#Tech"),
+    "Earth": ("#Weather", "#USGrid"),
+    "Readiness": ("#Preparedness", "#USGrid"),
+    "Culture": ("#Media", "#Streaming"),
+    "Sport": ("#NFL", "#NBA"),
+}
+
+ABBREV_PROTECT_RE = re.compile(
+    r"(?<!\w)(?:"
+    r"(?i:U\.S\.|U\.K\.|E\.U\.|D\.C\.|U\.N\.|e\.g\.|i\.e\.|a\.m\.|p\.m\.|vs\.)"
+    r"|(?:Sen|Rep|Gov|Pres|Gen|Col|Lt|Sgt|Dr|Mr|Mrs|Ms|Prof|Rev|St|Mt|Ft|Ave|Blvd|Rd|Inc|Corp|Co|Ltd|No|Vol|Jan|Feb|Mar|Apr|Aug|Sept|Sep|Oct|Nov|Dec)\."
+    r")"
+)
 
 STYLES = {
     "wire_sharp": "Open with the sharpest concrete figure, named player, or unexpected shift—creating an information gap that makes readers want the full context without summarizing the whole article.",
@@ -184,6 +244,56 @@ def build_hashtag_facets(text: str) -> list[dict]:
             "features": [{"$type": "app.bsky.richtext.facet#tag", "tag": m.group(1)}],
         })
     return facets
+
+
+def build_reply_facets(text: str, did: str = "", handle: str = "mwnwire.live") -> list[dict]:
+    """Build mention, link, and hashtag facets with UTF-8 byte offsets for Bluesky replies."""
+    if not text:
+        return []
+    facets: list[dict] = []
+    if did:
+        mention_handles = [handle] if handle else ["mwnwire.live"]
+        if "mwnwire.live" not in [h.lower() for h in mention_handles]:
+            mention_handles.append("mwnwire.live")
+        mention_pat = "|".join(re.escape(h) for h in mention_handles if h)
+        for m in re.finditer(rf"(?<!\w)@(?:{mention_pat})(?![A-Za-z0-9_.-])", text, re.IGNORECASE):
+            facets.append({
+                "index": {
+                    "byteStart": len(text[:m.start()].encode("utf-8")),
+                    "byteEnd": len(text[:m.end()].encode("utf-8")),
+                },
+                "features": [{"$type": "app.bsky.richtext.facet#mention", "did": did}],
+            })
+
+    for m in re.finditer(r"(?<!@)(?<!\w)(?:https?://)?mwnwire\.live(?:/[A-Za-z0-9\-._~/?#=&%+]*)?", text, re.IGNORECASE):
+        raw_link = m.group(0)
+        trimmed = raw_link.rstrip(".,;:!?)'\"")
+        if not trimmed:
+            continue
+        uri = trimmed if trimmed.lower().startswith(("http://", "https://")) else f"https://{trimmed}"
+        start = m.start()
+        end = start + len(trimmed)
+        facets.append({
+            "index": {
+                "byteStart": len(text[:start].encode("utf-8")),
+                "byteEnd": len(text[:end].encode("utf-8")),
+            },
+            "features": [{"$type": "app.bsky.richtext.facet#link", "uri": uri}],
+        })
+
+    facets.extend(build_hashtag_facets(text))
+    facets.sort(key=lambda f: f["index"]["byteStart"])
+    return facets
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split prose into sentences without breaking common abbreviations or decimals."""
+    if not text or not text.strip():
+        return []
+    protected = ABBREV_PROTECT_RE.sub(lambda m: m.group(0).replace(".", "<DOT>"), text.strip())
+    protected = re.sub(r"(\d)\.(\d)", r"\1<DOT>\2", protected)
+    parts = re.split(r"(?<=[.!?])\s+", protected)
+    return [p.replace("<DOT>", ".").strip() for p in parts if p.strip()]
 
 
 def extract_content_tokens(text: str) -> set[str]:
@@ -458,14 +568,17 @@ def extract_clean_paragraphs(report: dict) -> list[str]:
     return cleaned
 
 
-def sanitize_hashtags(text: str) -> str:
+def sanitize_hashtags(text: str, max_tags: int = 2) -> str:
     kept_niche: list[str] = []
+    seen_lower: set[str] = set()
 
     def _repl(m: re.Match) -> str:
         tag = m.group(1)
-        if tag.lower() in BANNED_TAGS:
+        low = tag.lower()
+        if low in BANNED_TAGS or low in seen_lower:
             return ""
-        if not kept_niche:
+        if len(kept_niche) < max_tags:
+            seen_lower.add(low)
             kept_niche.append(f"#{tag}")
             return f"#{tag}"
         return ""
@@ -474,6 +587,41 @@ def sanitize_hashtags(text: str) -> str:
     cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
     return cleaned
+
+
+def select_bsky_niche_tags(
+    text: str,
+    category: str = "",
+    max_tags: int = 2,
+    existing_tags: list[str] | None = None,
+) -> list[str]:
+    """Deterministically pick 1-2 high-signal Custom Feed hashtags from keywords + category."""
+    if max_tags <= 0:
+        return []
+    seen_lower = {t.lstrip("#").lower() for t in (existing_tags or []) if t}
+    chosen: list[str] = []
+    src = text or ""
+
+    for pattern, tag in KEYWORD_TAG_RULES:
+        low = tag.lstrip("#").lower()
+        if low in BANNED_TAGS or low in seen_lower:
+            continue
+        if pattern.search(src):
+            seen_lower.add(low)
+            chosen.append(tag)
+            if len(chosen) >= max_tags:
+                return chosen
+
+    for tag in CATEGORY_DEFAULT_TAGS.get(category, ("#Geopolitics", "#Economy")):
+        low = tag.lstrip("#").lower()
+        if low in BANNED_TAGS or low in seen_lower:
+            continue
+        seen_lower.add(low)
+        chosen.append(tag)
+        if len(chosen) >= max_tags:
+            return chosen
+
+    return chosen
 
 
 def pick_link_card_cta(category: str = "", style_key: str = "") -> str:
@@ -490,7 +638,9 @@ def _trim_hook_to_budget(hook: str, max_g: int) -> str:
     cut = hook[:max_g]
     while cut and count_graphemes(cut) > max_g:
         cut = cut[:-1]
-    last_end = max(cut.rfind("?"), cut.rfind("!"), cut.rfind("."))
+    masked = ABBREV_PROTECT_RE.sub(lambda m: m.group(0).replace(".", "\x00"), cut)
+    masked = re.sub(r"(\d)\.(\d)", "\\1\x00\\2", masked)
+    last_end = max(masked.rfind("?"), masked.rfind("!"), masked.rfind("."))
     if last_end >= 40:
         return cut[:last_end + 1].strip()
     trimmed = cut.rsplit(" ", 1)[0].rstrip(",;:- ")
@@ -498,13 +648,13 @@ def _trim_hook_to_budget(hook: str, max_g: int) -> str:
 
 
 def format_bsky_post_text(raw_text: str, category: str = "", style_key: str = "", max_graphemes: int = 290) -> str:
-    """Sanitize Markdown, strip third-party attribution, ensure link-card CTA, and cap <= 300 graphemes."""
+    """Sanitize Markdown, strip third-party attribution, ensure CTA + 1-2 niche tags, and cap <= 300 graphemes."""
     kept_lines: list[str] = []
     for ln in str(raw_text or "").replace("\r\n", "\n").replace("\r", "\n").splitlines():
         s_ln = ln.strip()
         if not s_ln:
             continue
-        if re.match(r"^#[A-Za-z0-9_]+$", s_ln):
+        if re.match(r"^#[A-Za-z0-9_]+(?:\s+#[A-Za-z0-9_]+)*$", s_ln):
             kept_lines.append(s_ln)
             continue
         if re.match(r"^#{1,6}(?:\s+|$)", s_ln) and is_heading_only(s_ln, s_ln):
@@ -516,14 +666,14 @@ def format_bsky_post_text(raw_text: str, category: str = "", style_key: str = ""
     txt = " ".join(kept_lines).strip()
     txt = re.sub(r"https?://\S+", "", txt).strip()
     txt = strip_third_party_attribution(txt)
-    txt = sanitize_hashtags(txt)
+    txt = sanitize_hashtags(txt, max_tags=2)
     if not txt:
         return ""
 
-    tag = ""
-    tag_m = re.search(r"(?:\s+)(#[A-Za-z0-9_]+)\s*$", txt)
+    trailing_tags: list[str] = []
+    tag_m = re.search(r"(?:\s+#[A-Za-z0-9_]+)+\s*$", txt)
     if tag_m:
-        tag = tag_m.group(1)
+        trailing_tags = re.findall(r"#[A-Za-z0-9_]+", tag_m.group(0))
         body = txt[:tag_m.start()].strip()
     else:
         body = txt
@@ -531,18 +681,36 @@ def format_bsky_post_text(raw_text: str, category: str = "", style_key: str = ""
     if body and body[-1] not in ".?!…👇⬇️":
         body += "."
 
+    inline_tags = re.findall(r"(?<!\w)#[A-Za-z0-9_]+", body)
+    combined_existing = inline_tags + trailing_tags
+    needed_extra = max(0, 2 - len(combined_existing))
+    extra_tags = select_bsky_niche_tags(body, category=category, max_tags=needed_extra, existing_tags=combined_existing)
+    planned_tags = (trailing_tags + extra_tags)[:2]
+    planned_reserve = sum(count_graphemes(t) + 1 for t in planned_tags)
+
     if not CTA_HINT_RE.search(body):
         cta = pick_link_card_cta(category, style_key)
-        reserve = count_graphemes(cta) + 1 + (count_graphemes(tag) + 1 if tag else 0)
+        reserve = count_graphemes(cta) + 1 + planned_reserve
         hook_budget = max(55, max_graphemes - reserve)
         body = _trim_hook_to_budget(body, hook_budget)
         out = f"{body} {cta}"
     else:
-        reserve = count_graphemes(tag) + 1 if tag else 0
-        out = _trim_hook_to_budget(body, max(55, max_graphemes - reserve))
+        out = _trim_hook_to_budget(body, max(55, max_graphemes - planned_reserve))
 
-    if tag and count_graphemes(f"{out} {tag}") <= max_graphemes:
-        out = f"{out} {tag}"
+    surviving_tags = re.findall(r"(?<!\w)#[A-Za-z0-9_]+", out)
+    surviving_lower = {t.lower() for t in surviving_tags}
+    append_candidates = [t for t in planned_tags if t.lower() not in surviving_lower]
+    if not surviving_tags and not append_candidates:
+        append_candidates = select_bsky_niche_tags(out, category=category, max_tags=2)
+
+    max_append = max(0, 2 - len(surviving_tags))
+    for idx, t in enumerate(append_candidates[:max_append]):
+        if count_graphemes(f"{out} {t}") <= max_graphemes:
+            out = f"{out} {t}"
+        elif idx == 0 and not surviving_tags:
+            # Guarantee at least 1 niche tag even if the hook barely fit max_graphemes
+            tight_budget = max(55, max_graphemes - count_graphemes(t) - 1)
+            out = f"{_trim_hook_to_budget(out, tight_budget)} {t}"
 
     if count_graphemes(out) > 300:
         out = _trim_hook_to_budget(out, 295)
@@ -554,8 +722,8 @@ def build_clean_fallback(story: dict, report: dict, style_key: str = "wire_sharp
     clean_paras = extract_clean_paragraphs(report)
     first_sent = ""
     if clean_paras:
-        m = re.split(r"(?<=[.!?])\s+", clean_paras[0])
-        first_sent = strip_third_party_attribution(m[0].strip()) if m else ""
+        sents = split_sentences(clean_paras[0])
+        first_sent = strip_third_party_attribution(sents[0].strip()) if sents else ""
     if first_sent and first_sent.lower()[:25] != title.lower()[:25] and not is_heading_only(first_sent):
         raw_hook = f"{title}. {first_sent}"
     else:
@@ -581,7 +749,7 @@ def ai_write_bsky_post(story: dict, report: dict, style_key: str, top_hooks: lis
         "3. MANDATORY NAMED ENTITIES IN SENTENCE 1: Sentence 1 MUST explicitly name the key person, institution, company, or concrete number from the story (e.g., 'Chuck Schumer', 'Nvidia', 'Senate', '$4.2B'). NEVER use vague phrasing like 'a veteran lawmaker' or 'a major tech giant'.\n"
         "4. LINK-CARD POINTER: End with a short, natural pointer to the card below (e.g., 'Full breakdown + state impact below 👇' or 'What changes next — details in the report 👇'). NEVER include URLs.\n"
         "5. AUTHENTIC VOICE & ZERO MARKDOWN: Plain text only — zero Markdown (`#`, `##`, `**`, `*`, bullets). Zero AI clichés ('delve', 'pivotal', 'underscore', 'landscape', 'sparks debate', 'remains to be seen', 'What's your take?').\n"
-        "6. LENGTH & HASHTAGS: Strictly <= 270 characters total (well under 300 graphemes). Use 0 hashtags by default, or at most 1 niche hashtag at the very end ONLY if it fits (e.g., " + niche_hint + "). NEVER use generic bot tags (#BreakingNews, #USNews, #WorldNews, #USPolitics, #News)."
+        "6. LENGTH & HASHTAGS: Strictly <= 265 characters for the body+CTA so 1–2 niche hashtags fit comfortably under 300 graphemes. ALWAYS include 1–2 high-signal Bluesky Custom Feed hashtags at the very end matching the story (e.g., " + niche_hint + "). NEVER use generic spam tags (#BreakingNews, #USNews, #WorldNews, #USPolitics, #News, #Update)."
     )
     clean_paras = extract_clean_paragraphs(report)
     body_txt = "\n".join(clean_paras) or strip_third_party_attribution(strip_markdown(story.get("summary", "")))
@@ -757,7 +925,7 @@ def build_context_reply(story: dict, report: dict) -> str:
         cleaned = re.sub(r"https?://\S+", "", cleaned).strip()
         if not cleaned:
             continue
-        for sent in re.split(r"(?<=[.!?])\s+", cleaned):
+        for sent in split_sentences(cleaned):
             sent = strip_third_party_attribution(strip_markdown(sent)).strip()
             if not sent or is_heading_only(sent):
                 continue
@@ -931,21 +1099,25 @@ def main():
             reply_text = build_context_reply(story, report)
             if reply_text:
                 time.sleep(15)
+                reply_record: dict = {
+                    "$type": "app.bsky.feed.post",
+                    "text": reply_text,
+                    "reply": {
+                        "root": {"uri": root_uri, "cid": root_cid},
+                        "parent": {"uri": root_uri, "cid": root_cid},
+                    },
+                    "langs": ["en"],
+                    "createdAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                }
+                reply_facets = build_reply_facets(reply_text, did=did, handle=handle)
+                if reply_facets:
+                    reply_record["facets"] = reply_facets
                 http_json(
                     f"{BSKY_PDS}/com.atproto.repo.createRecord",
                     {
                         "repo": did,
                         "collection": "app.bsky.feed.post",
-                        "record": {
-                            "$type": "app.bsky.feed.post",
-                            "text": reply_text,
-                            "reply": {
-                                "root": {"uri": root_uri, "cid": root_cid},
-                                "parent": {"uri": root_uri, "cid": root_cid},
-                            },
-                            "langs": ["en"],
-                            "createdAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-                        },
+                        "record": reply_record,
                     },
                     headers={"Authorization": f"Bearer {jwt}"},
                 )
