@@ -658,5 +658,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-21T03:48:25.701756+00:00"
+  },
+  {
+    "message_id": 70,
+    "telegram_url": "https://t.me/mwnwire/70",
+    "story_url": "https://www.nytimes.com/2026/12/21/business/energy-environment/texas-data-centers-gina-hinojosa.html",
+    "article_url": "https://mwnwire.live/articles/data-center-developers-bet-texas-democrats-wont-derail-6d8262.html",
+    "title": "Data Center Developers Bet Texas Democrats Won’t Derail Them",
+    "category": "Business",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-21T12:42:02.821425+00:00"
   }
 ]
