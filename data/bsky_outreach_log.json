@@ -93,5 +93,15 @@
     "reply_text": "Good luck passing any of that when local election boards do not even have the budget or staff to implement basic voting changes.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n56ukgccv622",
     "posted_at": "2026-12-21T15:36:57.452247+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:x4kq5wkbme72y7yhjat4dkgq/app.bsky.feed.post/3n577zfwbvk2h",
+    "root_uri": "at://did:plc:x4kq5wkbme72y7yhjat4dkgq/app.bsky.feed.post/3n577zfwbvk2h",
+    "author_did": "did:plc:x4kq5wkbme72y7yhjat4dkgq",
+    "author_handle": "judiciarydems.senate.gov",
+    "style_id": "household_ripple",
+    "reply_text": "Decades of those judicial picks directly shape how local judges rule on basic small business disputes and local zoning fights right in our own towns.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n57igshgkd26",
+    "posted_at": "2026-12-21T21:32:50.812581+00:00"
   }
 ]
