@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-22T00:11:41+07:00",
+  "updated_at": "2026-12-22T02:11:41+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 76,
-    "total_sessions": 66,
+    "total_views": 77,
+    "total_sessions": 67,
     "total_engaged_sessions": 19,
-    "avg_session_duration_sec": 17.84,
+    "avg_session_duration_sec": 17.57,
     "scroll_events": 12,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 21,
-      "sessions": 20,
+      "screen_page_views": 22,
+      "sessions": 21,
       "engaged_sessions": 3,
-      "average_session_duration": 2.76,
+      "average_session_duration": 2.62,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -622,10 +622,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 18,
+      "sessions": 19,
       "engaged_sessions": 3,
-      "avg_duration_sec": 33.8,
-      "event_count": 84,
+      "avg_duration_sec": 32.02,
+      "event_count": 87,
       "conversions": 0
     },
     {
@@ -867,7 +867,7 @@
     },
     {
       "state": "Iowa",
-      "sessions": 8,
+      "sessions": 9,
       "engaged_sessions": 1
     },
     {

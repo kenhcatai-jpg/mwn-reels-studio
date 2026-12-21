@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-22T00:11:22+07:00",
+  "updated_at": "2026-12-22T02:11:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 229,
+    "ttfb_ms": 68,
     "seo_score": 100,
-    "published_articles": 496,
-    "sitemap_urls": 443,
+    "published_articles": 498,
+    "sitemap_urls": 445,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 229
+        "ms": 68
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 181,
-        "detail": "443 URL"
+        "ms": 96,
+        "detail": "445 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 318
+        "ms": 142
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 162,
+        "ms": 52,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 163,
+        "ms": 133,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -200,10 +200,10 @@
     {
       "date": "2026-12-22",
       "status_code": 200,
-      "ttfb_ms": 229,
+      "ttfb_ms": 68,
       "seo_score": 100,
-      "published_articles": 496,
-      "sitemap_urls": 443
+      "published_articles": 498,
+      "sitemap_urls": 445
     }
   ],
   "traffic": {
@@ -995,12 +995,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-22T00:11:41+07:00",
+    "updated_at": "2026-12-22T02:11:41+07:00",
     "summary": {
-      "total_views": 76,
-      "total_sessions": 66,
+      "total_views": 77,
+      "total_sessions": 67,
       "total_engaged_sessions": 19,
-      "avg_session_duration_sec": 17.84,
+      "avg_session_duration_sec": 17.57,
       "scroll_events": 12,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1014,10 +1014,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 21,
-        "sessions": 20,
+        "screen_page_views": 22,
+        "sessions": 21,
         "engaged_sessions": 3,
-        "average_session_duration": 2.76,
+        "average_session_duration": 2.62,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1309,7 +1309,7 @@
       },
       {
         "state": "Iowa",
-        "sessions": 8,
+        "sessions": 9,
         "engaged_sessions": 1
       },
       {

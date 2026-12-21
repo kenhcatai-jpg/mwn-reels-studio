@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T00:11:48+07:00",
+  "updated_at": "2026-12-22T02:11:46+07:00",
   "overall_status": "warn",
   "paused_groups": [
     "acc1",
@@ -7,15 +7,15 @@
   ],
   "social_counts": {
     "folded_world_24h": 1,
-    "folded_world_7d": 16,
-    "signal_desk_24h": 1,
+    "folded_world_7d": 15,
+    "signal_desk_24h": 0,
     "signal_desk_7d": 10,
     "geogrid_24h": 0,
     "geogrid_7d": 5,
     "bsky_24h": 6,
     "bsky_7d": 43,
     "instagram_24h": 1,
-    "instagram_7d": 16,
+    "instagram_7d": 15,
     "telegram_members": 2,
     "telegram_24h": 6,
     "telegram_7d": 42,
@@ -35,7 +35,7 @@
       "file": "web_health.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-22T00:11:22+07:00",
+      "updated_at": "2026-12-22T02:11:24+07:00",
       "age_hours": 0.0,
       "detail": "HTTP 200 · SEO 100%"
     },
@@ -45,7 +45,7 @@
       "file": "ga4_metrics.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-22T00:11:41+07:00",
+      "updated_at": "2026-12-22T02:11:41+07:00",
       "age_hours": 0.0,
       "detail": "ok"
     },
@@ -56,8 +56,8 @@
       "status": "ok",
       "critical": true,
       "updated_at": "2026-12-21T23:17:24+07:00",
-      "age_hours": 0.9,
-      "detail": "0.9h trước"
+      "age_hours": 2.9,
+      "detail": "2.9h trước"
     },
     {
       "key": "folded_world",
@@ -66,8 +66,8 @@
       "status": "ok",
       "critical": true,
       "updated_at": "2026-12-21T20:03:53+07:00",
-      "age_hours": 4.1,
-      "detail": "1 tập/24h · 16 tập/7d"
+      "age_hours": 6.1,
+      "detail": "1 tập/24h · 15 tập/7d"
     },
     {
       "key": "signal_desk",
@@ -76,8 +76,8 @@
       "status": "ok",
       "critical": true,
       "updated_at": "2026-12-21T01:48:24+07:00",
-      "age_hours": 22.4,
-      "detail": "1 tập/24h · 10 tập/7d"
+      "age_hours": 24.4,
+      "detail": "0 tập/24h · 10 tập/7d"
     },
     {
       "key": "geogrid",
@@ -86,7 +86,7 @@
       "status": "warn",
       "critical": true,
       "updated_at": "2026-12-20T21:48:45+07:00",
-      "age_hours": 26.4,
+      "age_hours": 28.4,
       "detail": "0 tập/24h · 5 tập/7d"
     },
     {
@@ -96,8 +96,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-21T20:25:23+07:00",
-      "age_hours": 3.8,
-      "detail": "3.8h trước"
+      "age_hours": 5.8,
+      "detail": "5.8h trước"
     },
     {
       "key": "strategy",
@@ -106,8 +106,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-21T10:29:57+07:00",
-      "age_hours": 13.7,
-      "detail": "13.7h trước"
+      "age_hours": 15.7,
+      "detail": "15.7h trước"
     },
     {
       "key": "bluesky",
@@ -115,8 +115,8 @@
       "file": "bsky_posted.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-21T22:35:13+07:00",
-      "age_hours": 1.6,
+      "updated_at": "2026-12-22T01:46:34+07:00",
+      "age_hours": 0.4,
       "detail": "6 bài/24h · 43 bài/7d"
     },
     {
@@ -126,8 +126,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-21T20:08:49+07:00",
-      "age_hours": 4.0,
-      "detail": "1 reel/24h · 16 reel/7d"
+      "age_hours": 6.0,
+      "detail": "1 reel/24h · 15 reel/7d"
     },
     {
       "key": "telegram",
@@ -135,8 +135,8 @@
       "file": "tg_posted.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-21T22:35:14+07:00",
-      "age_hours": 1.6,
+      "updated_at": "2026-12-22T01:46:36+07:00",
+      "age_hours": 0.4,
       "detail": "2 thành viên · 6 bài/24h · 42 bài/7d",
       "members": 2,
       "posts_24h": 6,
@@ -149,7 +149,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-19T17:48:34+07:00",
-      "age_hours": 54.4,
+      "age_hours": 56.4,
       "detail": "1 C2/7d"
     }
   ],
@@ -180,7 +180,7 @@
       "next_run_utc": "2026-12-22T01:00:00+00:00",
       "last_run_at": "2026-12-21T20:25:23+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "3.8h trước"
+      "last_run_detail": "5.8h trước"
     },
     {
       "key": "folded_world",
@@ -203,14 +203,14 @@
       "schedule_label_vn": "00:30, 06:30, 20:00 VN (FB 3x/ngày · YT ramp 1→2→3/ngày random 3 khung · jitter 0–30m)",
       "schedule_label_us": "12:30, 18:30, 08:00 ET",
       "posts_24h": 1,
-      "posts_7d": 16,
+      "posts_7d": 15,
       "cluster_status": "paused",
       "token_health": "paused",
-      "next_run_vn": "2026-12-22T00:30:00+07:00",
-      "next_run_utc": "2026-12-21T17:30:00+00:00",
+      "next_run_vn": "2026-12-22T06:30:00+07:00",
+      "next_run_utc": "2026-12-21T23:30:00+00:00",
       "last_run_at": "2026-12-21T20:03:53+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "1 tập/24h · 16 tập/7d"
+      "last_run_detail": "1 tập/24h · 15 tập/7d"
     },
     {
       "key": "signal_desk",
@@ -237,16 +237,16 @@
       ],
       "schedule_label_vn": "21:00, 01:45, 09:15 VN (3x/ngày · jitter 0–45m)",
       "schedule_label_us": "09:00, 13:45, 21:15 ET · 06:00, 10:45, 18:15 PT",
-      "posts_24h": 1,
+      "posts_24h": 0,
       "posts_7d": 10,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-22T01:45:00+07:00",
-      "next_run_utc": "2026-12-21T18:45:00+00:00",
+      "next_run_vn": "2026-12-22T09:15:00+07:00",
+      "next_run_utc": "2026-12-22T02:15:00+00:00",
       "last_run_at": "2026-12-21T01:48:24+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "1 tập/24h · 10 tập/7d",
-      "live_health_checked_at": "2026-12-22T00:11:22+07:00"
+      "last_run_detail": "0 tập/24h · 10 tập/7d",
+      "live_health_checked_at": "2026-12-22T02:11:24+07:00"
     },
     {
       "key": "geogrid",
@@ -279,7 +279,7 @@
       "last_run_at": "2026-12-20T21:48:45+07:00",
       "last_run_status": "warn",
       "last_run_detail": "0 tập/24h · 5 tập/7d",
-      "live_health_checked_at": "2026-12-22T00:11:22+07:00"
+      "live_health_checked_at": "2026-12-22T02:11:24+07:00"
     },
     {
       "key": "instagram",
@@ -301,14 +301,14 @@
       "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
       "schedule_label_us": "13:30, 19:30, 09:30 ET",
       "posts_24h": 1,
-      "posts_7d": 16,
+      "posts_7d": 15,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-22T01:30:00+07:00",
-      "next_run_utc": "2026-12-21T18:30:00+00:00",
+      "next_run_vn": "2026-12-22T07:30:00+07:00",
+      "next_run_utc": "2026-12-22T00:30:00+00:00",
       "last_run_at": "2026-12-21T20:08:49+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "1 reel/24h · 16 reel/7d"
+      "last_run_detail": "1 reel/24h · 15 reel/7d"
     },
     {
       "key": "bluesky",
@@ -336,9 +336,9 @@
       "posts_7d": 43,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-22T01:30:00+07:00",
-      "next_run_utc": "2026-12-21T18:30:00+00:00",
-      "last_run_at": "2026-12-21T22:35:13+07:00",
+      "next_run_vn": "2026-12-22T04:30:00+07:00",
+      "next_run_utc": "2026-12-21T21:30:00+00:00",
+      "last_run_at": "2026-12-22T01:46:34+07:00",
       "last_run_status": "ok",
       "last_run_detail": "6 bài/24h · 43 bài/7d"
     }
