@@ -292,5 +292,16 @@
     "reply_text": "That shift in energy demand is happening faster than anyone predicted.",
     "reply_id": "122101119069586258_1490491589938011",
     "replied_at": "2026-12-18T21:17:12.886258+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:kaojib6l3bpp7i3flv7svlei/app.bsky.feed.post/3n55hhzljks2r",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n55cicu2pf26",
+    "reply_style": "fact_nudge",
+    "reply_text": "The agreement only mandates that toggle for school and city accounts. Standard search remains on by default.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n55hsolerx2x",
+    "replied_at": "2026-12-21T02:16:16.185864+00:00"
   }
 ]
