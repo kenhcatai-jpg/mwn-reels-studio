@@ -444,5 +444,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-20_FW_EP19_FTC_DOJ_Reverse_Acquihires.mp4"
+  },
+  {
+    "episode": "2026-12-20_FW_EP20_EFF_Google_AI_Off_Switch",
+    "episode_folder_id": "146qPfjH3wdIGeYFTj_GWsGNa_69EdArX",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "3_iSJxF7z5M",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/eff-calls-on-google-to-let-everyone-turn-off-ai-in-search-launch-d45859.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "ad9079c0c6bf327bbb14bc592ab24b18f5e89dec47fd3371c5b9cf1946ab9083",
+    "bytes": 20695986,
+    "published_at": "2026-12-21T23:57:37.410272+00:00",
+    "fb_title": "Google Already Built an AI Search Off Switch",
+    "fb_caption": "Google already built an off switch for AI search summaries under a proposed FTC settlement for schools and parents — yet everyday adults still get zero native toggle. Now the Electronic Frontier Foundation just released a free open-source extension that strips AI boxes off Google and Bing. Should Google give every adult a permanent button to turn off AI search summaries? #FoldedWorld #TechNews #AISearch",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-20_FW_EP20_EFF_Google_AI_Off_Switch/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-21T23:57:37.410272+00:00",
+    "yt_watch_url": "https://youtu.be/3_iSJxF7z5M",
+    "yt_title": "Google Already Built an AI Search Off Switch",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-20_FW_EP20_EFF_Google_AI_Off_Switch.mp4"
   }
 ]
