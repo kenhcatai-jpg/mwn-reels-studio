@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-21T15:17:58+07:00",
+  "updated_at": "2026-12-21T16:11:51+07:00",
   "overall_status": "ok",
   "clusters_health": {
     "acc3": {
-      "checked_at": "2026-12-21T15:17:37+07:00",
+      "checked_at": "2026-12-21T16:11:22+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1590059920848200",
       "token_health_ok": null
     },
     "acc3_geogrid": {
-      "checked_at": "2026-12-21T15:17:37+07:00",
+      "checked_at": "2026-12-21T16:11:22+07:00",
       "connection_id": "facebook_hummer-okee",
       "connection_status": "ACTIVE",
       "page_id": "1579920025201191",
@@ -44,7 +44,7 @@
       "next_run_utc": "2026-12-21T15:00:00+00:00",
       "last_run_at": "2026-12-21T08:25:21+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "6.9h trước"
+      "last_run_detail": "7.8h trước"
     },
     {
       "key": "folded_world",
@@ -110,7 +110,7 @@
       "last_run_at": "2026-12-21T01:48:24+07:00",
       "last_run_status": "ok",
       "last_run_detail": "2 tập/24h · 10 tập/7d",
-      "live_health_checked_at": "2026-12-21T15:17:37+07:00"
+      "live_health_checked_at": "2026-12-21T16:11:22+07:00"
     },
     {
       "key": "geogrid",
@@ -143,7 +143,7 @@
       "last_run_at": "2026-12-20T21:48:45+07:00",
       "last_run_status": "ok",
       "last_run_detail": "2 tập/24h · 5 tập/7d",
-      "live_health_checked_at": "2026-12-21T15:17:37+07:00"
+      "live_health_checked_at": "2026-12-21T16:11:22+07:00"
     },
     {
       "key": "instagram",
