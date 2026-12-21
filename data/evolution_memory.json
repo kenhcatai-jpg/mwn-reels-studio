@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-19T03:31:23.038430+00:00",
+  "updated_at": "2026-12-21T03:29:57.211576+00:00",
   "window_days": 14,
   "min_age_hours": 24,
   "min_samples": 8,
@@ -13,61 +13,51 @@
       "losing_patterns": [],
       "winning_topics": [],
       "status": "collecting_data",
-      "updated_at": "2026-12-19T03:31:23.038430+00:00",
-      "sample_size": 0
-    },
-    "sigd": {
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": [],
-      "status": "collecting_data",
-      "updated_at": "2026-12-19T03:31:23.038430+00:00",
-      "sample_size": 2
-    },
-    "fw": {
-      "status": "active",
-      "updated_at": "2026-12-19T03:31:23.038430+00:00",
-      "sample_size": 11,
-      "avg_top3_score": 296.3,
-      "avg_bottom3_score": 12.7,
-      "winning_hooks": [
-        "Why the SpaceX–Tesla Merger Collapsed (Paper Explainer)",
-        "2026-12-15_FW_EP05_Trump_Xi_Rare_Earths",
-        "2026-12-14_FW_EP02_Nvidia_Europe_Chip_War"
-      ],
-      "losing_patterns": [
-        "Avoid weak angle: 2026-12-16_FW_EP08_Stolen_Nvidia_Chips",
-        "Avoid weak angle: Why U.S. States Are Suing AI Companies Like Nuclear Weapons",
-        "Avoid weak angle: 2026-12-16_FW_EP07_Meta_Book_Shredding"
-      ],
-      "winning_topics": [
-        "SpaceX Tesla Merger",
-        "EP05 Trump Rare",
-        "EP02 Nvidia Europe"
-      ]
+      "updated_at": "2026-12-21T03:29:57.211576+00:00",
+      "sample_size": 3
     },
     "instagram": {
       "status": "active",
-      "updated_at": "2026-12-19T03:31:23.038430+00:00",
-      "sample_size": 19,
+      "updated_at": "2026-12-21T03:29:57.211576+00:00",
+      "sample_size": 24,
       "avg_top3_score": 688.3,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [
-        "[High-stakes legal ruling] + [state versus federal funding impact]",
-        "[Tech industry leader admission] + [deep black box AI mystery angle]",
-        "[Unexpected personal encounter] + [infrastructure corridor political narrative]"
+        "[High-Profile Authority Body/Figure] + [Direct Impact Conflict]",
+        "[Shocking Industry Insider Admission] + [Core Knowledge Gap]",
+        "[First-Person Anecdote] + [Notable Public Figure Encounter]"
       ],
       "losing_patterns": [
-        "Blank automated slot identifiers with zero metadata",
-        "Out-of-season emergency preparedness checklists",
-        "Generic placeholder titles lacking compelling human interest"
+        "Generic metadata placeholders or unedited broadcast slot codes",
+        "Dry educational checklists without immediate high-stakes conflict",
+        "Dense infrastructure statistics lacking direct consumer impact hooks"
       ],
       "winning_topics": [
-        "California highway funding court order",
-        "Artificial intelligence interpretability mystery",
-        "Northeast corridor political train encounter"
+        "Legal Mandates and State Funding",
+        "AI Industry Insider Admissions",
+        "Presidential Personal Encounters"
+      ]
+    },
+    "sigd": {
+      "status": "active",
+      "updated_at": "2026-12-21T03:29:57.211576+00:00",
+      "sample_size": 8,
+      "avg_top3_score": 0.0,
+      "avg_bottom3_score": 0.0,
+      "winning_hooks": [
+        "[Curiosity Question] + [Extreme Delay or Bottleneck Metric]",
+        "[Specific Dollar Jump] + [Financial Math Breakdown Offer]",
+        "[Foreign Policy Event] + [Direct Personal Wallet/Portfolio Threat]"
+      ],
+      "losing_patterns": [
+        "Passive institutional policy updates with divided vote angles",
+        "Broad macroeconomic trends lacking a clear personal adversary",
+        "Overly familiar home energy tips framed as basic advice"
+      ],
+      "winning_topics": [
+        "Power Grid Transformer Bottlenecks",
+        "Minimum Wage Math Projections",
+        "Global Interest Rates and Mortgages"
       ]
     }
   }
