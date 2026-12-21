@@ -419,5 +419,30 @@
     "utm_campaign": "folded_world",
     "format": "9:16",
     "yt_thumbnail_ok": true
+  },
+  {
+    "episode": "2026-12-20_FW_EP19_FTC_DOJ_Reverse_Acquihires",
+    "episode_folder_id": "1TovwgWerXXfT2ltzaX4QQXBsEiMfyiWK",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "ReTa4XXIfIg",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/ftc-and-doj-say-that-reverse-acquihires-need-to-go-through-antit-a7c752.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "6cd7ac1573de047d1d7a280b1f3ae959bf4cf8ec646b678e095a0498f2f4e8fe",
+    "bytes": 19879115,
+    "published_at": "2026-12-21T13:03:53.618027+00:00",
+    "fb_title": "How Big Tech Bought AI Startups Without Buying Them",
+    "fb_caption": "For two years, Big Tech used a quiet loophole called a reverse acquihire—paying hundreds of millions to license a startup's AI and hire its team while leaving an empty corporate shell behind. Now the FTC and DOJ just closed that backdoor, requiring 30-day antitrust notice on deals over $133.9 million.\n\nShould Washington break up Big Tech's AI hiring spree, or will these rules just slow innovation down? Drop A (Break it up) or B (Let them build) below.\n\n#BigTech #AI #Antitrust #TechNews #Economy",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-20_FW_EP19_FTC_DOJ_Reverse_Acquihires/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-21T13:03:53.618027+00:00",
+    "yt_watch_url": "https://youtu.be/ReTa4XXIfIg",
+    "yt_title": "How Big Tech Bought AI Startups Without Buying Them",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-20_FW_EP19_FTC_DOJ_Reverse_Acquihires.mp4"
   }
 ]
