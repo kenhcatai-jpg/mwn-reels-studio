@@ -1,0 +1,99 @@
+name: Selective YouTube Comment Auto-Reply (@mwnwire + @FoldedWorldv1)
+
+on:
+  schedule:
+    - cron: "17 */5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Verify YouTube OAuth, comment filters, and generated replies without posting"
+        required: false
+        default: false
+        type: boolean
+      channel:
+        description: "Target YouTube channel (all, mwnwire, or folded_world)"
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - mwnwire
+          - folded_world
+
+concurrency:
+  group: mwn-youtube-auto-reply
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  youtube-auto-reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run selective YouTube comment auto-reply
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_REFRESH_TOKEN_FW: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FW }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEY_6 }},${{ secrets.GEMINI_API_KEY_7 }},${{ secrets.GEMINI_API_KEY_8 }},${{ secrets.GEMINI_API_KEYS }},${{ secrets.GEMINI_API_KEY_4 }},${{ secrets.GEMINI_API_KEY_5 }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_CHANNEL: ${{ inputs.channel || 'all' }}
+        run: |
+          ARGS=(--channel "${INPUT_CHANNEL:-all}")
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python3 scripts/yt_auto_reply.py "${ARGS[@]}"
+
+      - name: Commit data/yt_replied_comments.json
+        if: always() && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          FILES="data/yt_replied_comments.json"
+          MSG="chore(youtube-reply): log replied comments $(date -u +'%Y-%m-%d %H:%M UTC')"
+          BACKUP_DIR="/tmp/local_yt_reply_backup"
+          rm -rf "$BACKUP_DIR"
+          mkdir -p "$BACKUP_DIR"
+          for f in $FILES; do
+            if [ -f "$f" ]; then
+              mkdir -p "$BACKUP_DIR/$(dirname "$f")"
+              cp "$f" "$BACKUP_DIR/$f"
+              git add "$f"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "$MSG"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --hard origin/main
+              python3 scripts/merge_json_logs.py "$BACKUP_DIR" $FILES
+              for f in $FILES; do
+                if [ -f "$f" ]; then git add "$f"; fi
+              done
+              if ! git diff --cached --quiet; then
+                git commit -m "$MSG"
+              fi
+              if git push origin main; then
+                break
+              fi
+              if [ "$i" -eq 5 ]; then
+                echo "Failed to merge/push after 5 attempts" >&2
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
+          fi
+          rm -rf "$BACKUP_DIR"
