@@ -83,5 +83,15 @@
     "reply_text": "Two years ago the defense bill sailed through with easy bipartisan votes. Seeing the entire process stall out right before a new Congress shows how fast that consensus broke down.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n55n3hkgm22v",
     "posted_at": "2026-12-21T03:50:39.517454+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:cukyh664zwfwfsi2qo7otdkl/app.bsky.feed.post/3n56le2v3qs2i",
+    "root_uri": "at://did:plc:cukyh664zwfwfsi2qo7otdkl/app.bsky.feed.post/3n56le2v3qs2i",
+    "author_did": "did:plc:cukyh664zwfwfsi2qo7otdkl",
+    "author_handle": "conifergirl.bsky.social",
+    "style_id": "local_bottleneck",
+    "reply_text": "Good luck passing any of that when local election boards do not even have the budget or staff to implement basic voting changes.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n56ukgccv622",
+    "posted_at": "2026-12-21T15:36:57.452247+00:00"
   }
 ]
