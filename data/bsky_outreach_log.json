@@ -73,5 +73,15 @@
     "reply_text": "How does Medicare decide which grocery chains qualify for the program, and who audits the spending?",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n54yipk4od2n",
     "posted_at": "2026-12-20T21:42:15.508805+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:x4g4laxkmsrczwvnvbbgsm7g/app.bsky.feed.post/3n55edela3k2v",
+    "root_uri": "at://did:plc:x4g4laxkmsrczwvnvbbgsm7g/app.bsky.feed.post/3n55edela3k2v",
+    "author_did": "did:plc:x4g4laxkmsrczwvnvbbgsm7g",
+    "author_handle": "muellershewrote.com",
+    "style_id": "timeline_contrast",
+    "reply_text": "Two years ago the defense bill sailed through with easy bipartisan votes. Seeing the entire process stall out right before a new Congress shows how fast that consensus broke down.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n55n3hkgm22v",
+    "posted_at": "2026-12-21T03:50:39.517454+00:00"
   }
 ]
