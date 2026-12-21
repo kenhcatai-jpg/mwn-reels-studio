@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-22T02:11:24+07:00",
+  "updated_at": "2026-12-22T04:11:27+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 68,
+    "ttfb_ms": 191,
     "seo_score": 100,
-    "published_articles": 498,
-    "sitemap_urls": 445,
+    "published_articles": 500,
+    "sitemap_urls": 447,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 68
+        "ms": 191
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 96,
-        "detail": "445 URL"
+        "ms": 210,
+        "detail": "447 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 142
+        "ms": 159
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 52,
+        "ms": 149,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 133,
+        "ms": 136,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -200,10 +200,10 @@
     {
       "date": "2026-12-22",
       "status_code": 200,
-      "ttfb_ms": 68,
+      "ttfb_ms": 191,
       "seo_score": 100,
-      "published_articles": 498,
-      "sitemap_urls": 445
+      "published_articles": 500,
+      "sitemap_urls": 447
     }
   ],
   "traffic": {
@@ -666,8 +666,8 @@
       },
       {
         "date": "2026-12-22",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 1,
+        "pageviews": 1
       }
     ],
     "fb_daily": [
@@ -771,7 +771,7 @@
       },
       {
         "name": "Direct",
-        "visits": 98
+        "visits": 99
       },
       {
         "name": "Referral",
@@ -782,7 +782,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 98
+        "visits": 99
       },
       {
         "source": "www.facebook.com",
@@ -851,7 +851,7 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 33
+        "visits": 34
       }
     ],
     "countries": [
@@ -920,7 +920,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 98,
+        "views": 99,
         "url": "https://mwnwire.live/"
       },
       {
@@ -995,7 +995,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-22T02:11:41+07:00",
+    "updated_at": "2026-12-22T04:11:49+07:00",
     "summary": {
       "total_views": 77,
       "total_sessions": 67,
