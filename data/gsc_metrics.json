@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T07:18:03+07:00",
+  "updated_at": "2026-12-21T15:18:02+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,9 +11,9 @@
       "start_date": "2026-12-14",
       "end_date": "2026-12-21",
       "clicks": 2,
-      "impressions": 237,
+      "impressions": 238,
       "ctr": 0.84,
-      "position": 17.3,
+      "position": 17.6,
       "top_queries": [
         {
           "query": "we don't need cowardly public figures",
@@ -28,6 +28,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 10.0
+        },
+        {
+          "query": "aussie surfer shark attack",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 75.0
         },
         {
           "query": "blackout time today",
@@ -908,6 +915,14 @@
           "position": 63.0
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 75.0
+        },
+        {
           "page": "https://mwnwire.live/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
           "path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
           "clicks": 0,
@@ -1002,7 +1017,7 @@
       "start_date": "2026-11-23",
       "end_date": "2026-12-21",
       "clicks": 39,
-      "impressions": 1650,
+      "impressions": 1651,
       "ctr": 2.36,
       "position": 11.3,
       "top_queries": [
@@ -1075,6 +1090,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 10.0
+        },
+        {
+          "query": "aussie surfer shark attack",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 75.0
         },
         {
           "query": "australian surfer shark attack",
@@ -1698,13 +1720,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 2.0
-        },
-        {
-          "query": "sap ecc support end date",
-          "clicks": 0,
-          "impressions": 7,
-          "ctr": 0.0,
-          "position": 68.9
         }
       ],
       "top_pages": [
