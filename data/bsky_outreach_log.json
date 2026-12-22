@@ -133,5 +133,15 @@
     "reply_text": "People forget the administration rolled out that thousand dollar gift back in the treasury proposals to push the whole agenda forward.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5bpjqvxso2g",
     "posted_at": "2026-12-22T18:45:05.510212+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:7tyhlziszrunowfvarla52va/app.bsky.feed.post/3n5bqobsutc2u",
+    "root_uri": "at://did:plc:7tyhlziszrunowfvarla52va/app.bsky.feed.post/3n5bqobsutc2u",
+    "author_did": "did:plc:7tyhlziszrunowfvarla52va",
+    "author_handle": "thedailyshow.com",
+    "style_id": "household_ripple",
+    "reply_text": "My credit card bill for random junk keeps climbing while grocery runs drain whatever is left in the checking account.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5bz6dcmoa2j",
+    "posted_at": "2026-12-22T21:37:39.590435+00:00"
   }
 ]
