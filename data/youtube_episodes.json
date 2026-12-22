@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T15:28:49.768294+00:00",
+  "updated_at": "2026-12-22T01:10:13.821149+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -667,6 +667,32 @@
       "sha256": "d668dd7960b02dd0705db52605afabb671f8ad0d2b3ba1afdbf6b13f29f5e124",
       "bytes": 44273412,
       "yt_thumbnail_ok": true
+    },
+    {
+      "video_id": "jPd-cZkJHHg",
+      "yt_published": true,
+      "episode": "2026-12-21_SH020_First_Farm_Bill_8_Years_Tariffs_Grocery_Prices",
+      "episode_folder_id": "1rnFBLCHfHZKuOVMQ0qbka4oFbSx2acoo",
+      "format": "9:16",
+      "parent_episode": "EP005",
+      "related_video_id": "3Lyv_9aweP4",
+      "published_at": "2026-12-22T01:09:09.919324+00:00",
+      "uploaded_at": "2026-12-22T01:09:09.919324+00:00",
+      "title": "First Farm Bill in 8 Years: Why Grocery Prices Stay High",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "2026-12-21_sh020_first_farm_bill_8_years_tariffs_grocery_prices",
+      "duration_seconds": 25.595,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/jPd-cZkJHHg",
+      "first_comment_id": null,
+      "sha256": "953c3dca7e32ed3b498f581287ff0d4179301f39d7bf70053cf0d63e71b1c24d",
+      "bytes": 32074555,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
     }
   ]
 }
