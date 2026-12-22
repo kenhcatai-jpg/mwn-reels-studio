@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T01:10:13.821149+00:00",
+  "updated_at": "2026-12-22T15:20:27.557935+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -691,6 +691,32 @@
       "first_comment_id": null,
       "sha256": "953c3dca7e32ed3b498f581287ff0d4179301f39d7bf70053cf0d63e71b1c24d",
       "bytes": 32074555,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "V2S_g6mQvEc",
+      "yt_published": true,
+      "episode": "SH021",
+      "episode_folder_id": "1J32N1CQb07GG2nIAmweoReLD6F5lw3sV",
+      "format": "9:16",
+      "parent_episode": "EP005",
+      "related_video_id": "3Lyv_9aweP4",
+      "published_at": "2026-12-22T15:19:23.370974+00:00",
+      "uploaded_at": "2026-12-22T15:19:23.370974+00:00",
+      "title": "$7.25 to $25? The Minimum Wage Bill Hits a Wall",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh021",
+      "duration_seconds": 26.25,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/V2S_g6mQvEc",
+      "first_comment_id": null,
+      "sha256": "f2ecf47748c99b4bcd78c346457bed5a451d166b99d301cac8917f6956ff9d7e",
+      "bytes": 36640706,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
