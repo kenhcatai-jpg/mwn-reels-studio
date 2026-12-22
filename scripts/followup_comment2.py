@@ -24,12 +24,15 @@ from pathlib import Path
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
 from utm_utils import build_fb_utm_url
 try:
-    from ops_rules import get_comment_paused_account_groups, is_channel_link_comments_paused
+    from ops_rules import get_comment_paused_account_groups, is_channel_link_comments_paused, is_fb_disabled
 except Exception as _ops_exc:
     print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
 
     def get_comment_paused_account_groups(*args, **kwargs):
         return {"acc1"}
+
+    def is_fb_disabled(*args, **kwargs):
+        return True
 
     def is_channel_link_comments_paused(channel_key: str, ch_cfg: dict | None = None, rules: dict | None = None, now_utc: datetime | None = None) -> bool:
         if isinstance(ch_cfg, dict):
@@ -692,6 +695,10 @@ def main():
     ap.add_argument("--channels", default="all", help="Comma-separated channel keys or 'all'")
     ap.add_argument("--now-iso", default="", help="Override current UTC ISO timestamp for testing")
     args = ap.parse_args()
+
+    if is_fb_disabled():
+        print("[FOLLOWUP-C2] Facebook commenting is disabled (fb_disabled=true in ops_rules.json) — exiting cleanly.")
+        return
 
     channels_cfg = json.loads(Path("channels.json").read_text(encoding="utf-8")) if Path("channels.json").exists() else {}
     selected = None if args.channels.strip().lower() == "all" else {c.strip().lower() for c in args.channels.split(",") if c.strip()}

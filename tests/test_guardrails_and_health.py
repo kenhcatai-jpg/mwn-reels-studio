@@ -192,11 +192,14 @@ def helper(items: list[str]) -> list[str]:
             if ck not in {"mwn", "atw", "msp", "sd"}:
                 self.assertNotIn(f"fb_{ck}", fgm.TRACKED_UTM_CHANNELS)
 
+        self.assertTrue(ops_rules.get("fb_disabled"))
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc1", {}).get("status"), "retired")
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc1", {}).get("channels"), [])
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc2", {}).get("channels"), ["fw"])
+        self.assertEqual((ops_rules.get("clusters") or {}).get("acc2", {}).get("status"), "disabled")
         self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("channels"), ["sigd", "geogrid"])
-        self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("status"), "active")
+        self.assertEqual((ops_rules.get("clusters") or {}).get("acc3", {}).get("status"), "disabled")
+        self.assertEqual((ops_rules.get("clusters") or {}).get("instagram", {}).get("status"), "active")
 
         for page in metrics_hist.get("pages", []):
             self.assertIn(page.get("channel"), {"fw", "sigd", "geogrid"})
@@ -917,6 +920,9 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(fc2.MIN_C2_REAL_ENGAGEMENT, 0)
         repo_root = Path(__file__).resolve().parents[1]
         channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
+        for ck in ("fw", "sigd", "geogrid"):
+            if ck in channels:
+                channels[ck]["enabled"] = True
         now_utc = datetime(2026, 12, 19, 10, 0, tzinfo=timezone.utc)
         posted_dt = (now_utc - timedelta(hours=8)).isoformat()
         with tempfile.TemporaryDirectory() as tmp:
@@ -1083,6 +1089,9 @@ def helper(items: list[str]) -> list[str]:
 
         repo_root = Path(__file__).resolve().parents[1]
         channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
+        for ck in ("fw", "sigd", "geogrid"):
+            if ck in channels:
+                channels[ck]["enabled"] = True
         ops_rules = json.loads((repo_root / "data" / "ops_rules.json").read_text(encoding="utf-8"))
 
         # 1. Live config has sigd 14-day link-comment override removed (normal C1/C2 resumed)
@@ -1231,40 +1240,39 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(saved_acc3[0]["first_comment_text"], "")
 
     def test_acc2_72h_fb_pause_keeps_ig_active_and_auto_resumes_after_deadline(self):
+        import auto_reply as ar
         import followup_comment2 as fc2
+        import geogrid_publisher as gp
         import ops_rules as orules
+        import signal_desk_publisher as sdp
+        import update_dashboard as ud
 
         repo_root = Path(__file__).resolve().parents[1]
         channels = json.loads((repo_root / "channels.json").read_text(encoding="utf-8"))
         ops_rules = json.loads((repo_root / "data" / "ops_rules.json").read_text(encoding="utf-8"))
 
-        during_pause = datetime(2026, 12, 21, 10, 0, tzinfo=timezone.utc)
-        just_before_end = datetime(2026, 12, 23, 11, 59, tzinfo=timezone.utc)  # 18:59 VN
-        just_after_end = datetime(2026, 12, 23, 12, 0, 1, tzinfo=timezone.utc)  # 19:00:01 VN
-        evening_slot_after_end = datetime(2026, 12, 23, 13, 0, tzinfo=timezone.utc)  # 20:00 VN
+        self.assertTrue(orules.is_fb_disabled(ops_rules))
+        self.assertTrue(channels["fw"].get("fb_disabled"))
+        self.assertTrue(channels["sigd"].get("fb_disabled"))
+        self.assertTrue(channels["geogrid"].get("fb_disabled"))
+        self.assertFalse(channels["sigd"].get("enabled", True))
+        self.assertFalse(channels["geogrid"].get("enabled", True))
 
-        for ts in (during_pause, just_before_end):
+        # Permanent FB disablement keeps acc1/acc2/acc3 disabled at any timestamp while Instagram remains active
+        for ts in (
+            datetime(2026, 12, 22, 10, 0, tzinfo=timezone.utc),
+            datetime(2027, 1, 15, 12, 0, tzinfo=timezone.utc),
+        ):
             paused = orules.get_paused_account_groups(rules=ops_rules, now_utc=ts)
             c_paused = orules.get_comment_paused_account_groups(rules=ops_rules, now_utc=ts)
-            self.assertIn("acc2", paused)
-            self.assertIn("acc2", c_paused)
+            self.assertEqual(paused, {"acc1", "acc2", "acc3"})
+            self.assertEqual(c_paused, {"acc1", "acc2", "acc3"})
             self.assertNotIn("instagram", paused)
             self.assertNotIn("instagram", c_paused)
-            self.assertNotIn("acc3", paused)
 
-        for ts in (just_after_end, evening_slot_after_end):
-            paused = orules.get_paused_account_groups(rules=ops_rules, now_utc=ts)
-            c_paused = orules.get_comment_paused_account_groups(rules=ops_rules, now_utc=ts)
-            self.assertNotIn("acc2", paused)
-            self.assertNotIn("acc2", c_paused)
-            self.assertIn("acc1", paused)
-
-        # today_iso string with timestamp (used by update_dashboard & update_web_health)
-        self.assertIn("acc2", orules.get_paused_account_groups(rules=ops_rules, today_iso=just_before_end.isoformat()))
-        self.assertNotIn("acc2", orules.get_paused_account_groups(rules=ops_rules, today_iso=evening_slot_after_end.isoformat()))
-
-        # followup_comment2 skips fw cleanly while acc2 is paused
-        posted_dt = (during_pause - timedelta(hours=8)).isoformat()
+        # followup_comment2 skips fw/sigd/geogrid cleanly
+        now_utc = datetime(2026, 12, 22, 10, 0, tzinfo=timezone.utc)
+        posted_dt = (now_utc - timedelta(hours=8)).isoformat()
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp)
             (data_dir / "posted_reels_acc2.json").write_text(
@@ -1285,10 +1293,40 @@ def helper(items: list[str]) -> list[str]:
                 channels_cfg=channels,
                 comp_key="",
                 dry_run=True,
-                now_utc=during_pause,
+                now_utc=now_utc,
             )
         self.assertEqual(res_c2["posted"], 0)
         self.assertEqual(res_c2["skipped"].get("fw:cluster_paused"), 1)
+
+        # auto_reply skips Facebook when fb_disabled=True while keeping Bluesky & Instagram active
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_cwd = Path.cwd()
+            tmp_p = Path(tmp)
+            (tmp_p / "data").mkdir()
+            (tmp_p / "data" / "replied_comments.json").write_text("[]", encoding="utf-8")
+            try:
+                os.chdir(tmp_p)
+                with patch.dict(os.environ, {"COMPOSIO_API_KEY": "k1", "BSKY_HANDLE": "h", "BSKY_APP_PASSWORD": "p"}, clear=False), \
+                     patch.object(ar, "is_fb_disabled", return_value=True), \
+                     patch.object(ar, "process_facebook", side_effect=AssertionError("Must not call process_facebook")), \
+                     patch.object(ar, "process_bluesky", return_value=1) as mock_bsky, \
+                     patch.object(ar, "process_instagram", return_value=1) as mock_ig, \
+                     patch.object(sys, "argv", ["auto_reply.py", "--dry-run"]):
+                    ar.main()
+            finally:
+                os.chdir(orig_cwd)
+        mock_bsky.assert_called_once()
+        mock_ig.assert_called_once()
+
+        # signal_desk_publisher, geogrid_publisher, and update_dashboard exit 0 without calling FB/Composio
+        with patch.object(sdp, "resolve_signal_desk_channel", side_effect=AssertionError("Must not resolve FB")), \
+             patch.object(sys, "argv", ["signal_desk_publisher.py"]):
+            self.assertEqual(sdp.main(), 0)
+        with patch.object(gp, "resolve_geogrid_channel", side_effect=AssertionError("Must not resolve FB")), \
+             patch.object(sys, "argv", ["geogrid_publisher.py"]):
+            self.assertEqual(gp.main(), 0)
+        with patch.object(ud, "mcp_exec", side_effect=AssertionError("Must not call FB MCP")):
+            ud.main()
 
     def test_drive_stream_to_file_retries_without_corrupting_out_or_sha256(self):
         import hashlib

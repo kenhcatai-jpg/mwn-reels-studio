@@ -1,4 +1,4 @@
-name: Folded World Dual-Platform Queue Publisher
+name: Folded World Queue Publisher (YT @FoldedWorldv1 + IG @mwnwire; FB Disabled)
 
 on:
   workflow_dispatch:
@@ -91,7 +91,7 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: pip install --quiet requests
-      - name: Publish ready Folded World episode (FB Reels + YT Shorts)
+      - name: Publish ready Folded World episode (YT Shorts @FoldedWorldv1 + IG staging; FB disabled)
         env:
           COMPOSIO_API_KEY_ACC2: ${{ secrets.COMPOSIO_API_KEY_ACC2 }}
           GDRIVE_COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
@@ -207,7 +207,7 @@ jobs:
         # NOTE: @mwnwire is NOT linked to Cluster 1 (acc1) Facebook/Meta Accounts Center
         # (only hosted in the same Composio workspace), and post_instagram.py FFmpeg-cleans
         # the video hash before publishing. Keep immediate=false for natural 1-12m jitter.
-        if: success() && steps.commit_logs.outputs.episode_committed == 'true' && inputs.dry_run != true && inputs.test_thumbnail != true && inputs.thumb_file_id == '' && inputs.fix_fb_comment_post_id == '' && inputs.fix_yt_video_id == '' && inputs.platform != 'yt'
+        if: success() && steps.commit_logs.outputs.episode_committed == 'true' && inputs.dry_run != true && inputs.test_thumbnail != true && inputs.thumb_file_id == '' && inputs.fix_fb_comment_post_id == '' && inputs.fix_yt_video_id == '' && inputs.platform != 'fb'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -29,6 +29,7 @@ DEFAULT_OPS_RULES: dict = {
         "internal_links_per_article": 2,
     },
     "facebook_reels_policy": {
+        "fb_disabled": False,
         "cross_cluster_dedup_hours": 72,
         "same_cluster_topic_dedup_hours": 24,
         "warmup_stages": {
@@ -212,7 +213,7 @@ def get_paused_account_groups(
         if not isinstance(cfg, dict):
             continue
         status = str(cfg.get("status") or "").strip().lower()
-        if status == "retired":
+        if status in ("retired", "disabled"):
             paused.add(str(grp).strip().lower())
             continue
         if status != "paused":
@@ -221,6 +222,22 @@ def get_paused_account_groups(
         if _is_pause_until_active(until, today_iso=today_iso, now_utc=now_utc):
             paused.add(str(grp).strip().lower())
     return paused
+
+
+def is_fb_disabled(
+    rules: dict | None = None,
+    ch_cfg: dict | None = None,
+) -> bool:
+    """Return True when Facebook publishing/commenting is disabled via ops_rules or channel config."""
+    if isinstance(ch_cfg, dict) and ch_cfg.get("fb_disabled") is True:
+        return True
+    cfg_rules = rules if isinstance(rules, dict) else load_ops_rules()
+    if cfg_rules.get("fb_disabled") is True:
+        return True
+    fb_policy = cfg_rules.get("facebook_reels_policy")
+    if isinstance(fb_policy, dict) and fb_policy.get("fb_disabled") is True:
+        return True
+    return False
 
 
 def get_fw_youtube_shorts_pacing(rules: dict | None = None) -> dict:

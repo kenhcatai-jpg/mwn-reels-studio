@@ -70,6 +70,7 @@ from drive_queue_common import (  # noqa: E402
 )
 from ops_rules import (  # noqa: E402
     get_paused_account_groups,
+    is_fb_disabled,
     load_ops_rules,
 )
 from signal_desk_publisher import (  # noqa: E402
@@ -628,14 +629,16 @@ def main() -> int:
     args = ap.parse_args()
 
     ops_rules = load_ops_rules()
-    paused_groups = get_paused_account_groups(ops_rules)
-    if EXPECTED_ACCOUNT_GROUP in paused_groups and not args.dry_run and not args.verify_only:
-        print("[OPS_RULES] Cluster 3 (acc3) is paused in ops_rules.json — exiting cleanly.")
-        _emit_result({"status": "paused", "channel": CHANNEL_KEY, "account_group": EXPECTED_ACCOUNT_GROUP, "timestamp": utc_now_iso()})
-        return 0
-
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     ch = channels.get(CHANNEL_KEY) or {}
+    paused_groups = get_paused_account_groups(ops_rules)
+    fb_disabled = is_fb_disabled(ops_rules, ch_cfg=ch)
+    if (fb_disabled or EXPECTED_ACCOUNT_GROUP in paused_groups) and not args.dry_run and not args.verify_only:
+        reason = "disabled" if fb_disabled else "paused"
+        print(f"[OPS_RULES] Cluster 3 (acc3 / {CHANNEL_KEY}) Facebook is {reason} — exiting cleanly.")
+        _emit_result({"status": reason, "channel": CHANNEL_KEY, "account_group": EXPECTED_ACCOUNT_GROUP, "timestamp": utc_now_iso()})
+        return 0
+
     comp_key = resolve_composio_key(ch)
 
     if args.verify_only or (args.dry_run and not comp_key):

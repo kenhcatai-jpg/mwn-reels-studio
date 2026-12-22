@@ -30,6 +30,8 @@ permissions:
 
 jobs:
   publish-signal-desk:
+    # DISABLED (2026-12-22): All automated Facebook page publishing is disabled.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:

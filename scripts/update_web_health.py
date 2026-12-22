@@ -20,16 +20,19 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:
-    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups
+    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups, is_fb_disabled
 except Exception:
     try:
-        from scripts.ops_rules import get_comment_paused_account_groups, get_paused_account_groups
+        from scripts.ops_rules import get_comment_paused_account_groups, get_paused_account_groups, is_fb_disabled
     except Exception:
         def get_paused_account_groups(rules=None, today_iso=None):
             return set()
 
         def get_comment_paused_account_groups(rules=None, today_iso=None):
             return set()
+
+        def is_fb_disabled(rules=None, ch_cfg=None):
+            return False
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 SITE_URL = "https://mwnwire.live"
@@ -392,12 +395,18 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         except Exception:
             pass
 
-    fb_metrics_label = f"FB {fb_page_count} Flagships (3x/d)" if fb_page_count <= 3 else f"FB {fb_page_count} Pages (3x/d)"
+    fb_disabled = is_fb_disabled(ops_data) if ops_data else False
+    fb_metrics_label = (
+        "FB Metrics (Disabled)"
+        if fb_disabled
+        else (f"FB {fb_page_count} Flagships (3x/d)" if fb_page_count <= 3 else f"FB {fb_page_count} Pages (3x/d)")
+    )
+    fw_label = "Folded World (YT+IG)" if fb_disabled else "Folded World (FB+YT)"
     specs = [
         ("web_health", "Web & SEO (2h)", "web_health.json", "dict", ("updated_at",), 4.0, 8.0, True),
         ("ga4_metrics", "GA4 Quality", "ga4_metrics.json", "dict", ("updated_at", "last_checked_at"), 12.0, 24.0, True),
         ("fb_metrics", fb_metrics_label, "metrics_history.json", "dict", ("updated_at",), 12.0, 24.0, True),
-        ("folded_world", "Folded World (FB+YT)", "folded_world_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
+        ("folded_world", fw_label, "folded_world_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
         ("signal_desk", "Signal Desk (FB Acc3)", "signal_desk_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
         ("geogrid", "GeoGrid (FB Acc3)", "geogrid_episodes.json", "list", ("published_at", "fb_published_at"), 26.0, 48.0, True),
         ("youtube", "YouTube (@mwnwire + @FoldedWorldv1)", "youtube_metrics.json", "dict", ("updated_at",), 18.0, 36.0, False),
@@ -532,17 +541,19 @@ def build_ops_summary(data_dir: Path = Path("data"), now_utc: datetime | None = 
         age_h = round(max(0.0, (now_utc - latest_dt).total_seconds() / 3600.0), 1)
         if key == "instagram" and "instagram" in paused_groups and age_h > ok_h:
             st = "paused"
-        elif key == "folded_world" and "acc2" in paused_groups and age_h > ok_h:
+        elif key == "fb_metrics" and fb_disabled and age_h > ok_h:
             st = "paused"
-        elif key == "signal_desk" and "acc3" in paused_groups and age_h > ok_h:
+        elif key == "folded_world" and (not fb_disabled) and "acc2" in paused_groups and age_h > ok_h:
+            st = "paused"
+        elif key == "signal_desk" and (fb_disabled or "acc3" in paused_groups) and age_h > ok_h:
             st = "paused"
         elif key == "signal_desk" and social_counts["signal_desk_7d"] == 0 and age_h <= ok_h:
             st = "ok"
-        elif key == "geogrid" and "acc3" in paused_groups and age_h > ok_h:
+        elif key == "geogrid" and (fb_disabled or "acc3" in paused_groups) and age_h > ok_h:
             st = "paused"
         elif key == "geogrid" and social_counts["geogrid_7d"] == 0 and age_h <= ok_h:
             st = "ok"
-        elif key == "followup_c2" and {"acc1", "acc2", "acc3"}.issubset(comment_paused_groups) and age_h > ok_h:
+        elif key == "followup_c2" and (fb_disabled or {"acc1", "acc2", "acc3"}.issubset(comment_paused_groups)) and age_h > ok_h:
             st = "paused"
         elif age_h <= ok_h:
             st = "ok"
@@ -937,9 +948,10 @@ def main():
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[WEB] Saved {out_path}: HTTP {health['status_code']} ({health['ttfb_ms']}ms), SEO={health['seo_score']}%, Articles={health['published_articles']}, Connected={payload['analytics_connected']}")
 
+    fb_disabled = is_fb_disabled()
     live_cluster_health: dict = {}
     acc3_key = os.environ.get("COMPOSIO_API_KEY_ACC3", "").strip()
-    if acc3_key:
+    if acc3_key and not fb_disabled and "acc3" not in get_paused_account_groups():
         try:
             from composio_auth import inspect_composio_cluster
             insp = inspect_composio_cluster(acc3_key, target_name="Signal Desk")

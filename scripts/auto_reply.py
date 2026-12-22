@@ -24,7 +24,7 @@ from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
 try:
-    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups, load_ops_rules
+    from ops_rules import get_comment_paused_account_groups, get_paused_account_groups, is_fb_disabled, load_ops_rules
 except Exception as _ops_exc:
     print(f"[OPS_RULES ERROR] Failed to import ops_rules ({_ops_exc}); failing closed on acc1.")
 
@@ -33,6 +33,9 @@ except Exception as _ops_exc:
 
     def get_paused_account_groups(*args, **kwargs):
         return {"acc1"}
+
+    def is_fb_disabled(*args, **kwargs):
+        return True
 
     def load_ops_rules(*args, **kwargs):
         return {}
@@ -427,6 +430,9 @@ def adaptive_reply_prob(candidate_count: int) -> float:
 
 
 def process_facebook(comp_key: str, seen: set[str], mark_seen, dry_run: bool, strategy: dict | None = None, seen_list: list | None = None) -> int:
+    if is_fb_disabled():
+        print("[AUTO-REPLY] Facebook disabled in ops_rules.json — skipping process_facebook.")
+        return 0
     strategy = strategy or {}
     channels_path = Path("channels.json")
     if not channels_path.exists():
@@ -1296,7 +1302,10 @@ def main():
         os.environ.get(k, "").strip()
         for k in ("COMPOSIO_API_KEY", "COMPOSIO_API_KEY_ACC2", "COMPOSIO_API_KEY_ACC3")
     )
-    if has_any_fb_key and args.only in ("all", "fb"):
+    if is_fb_disabled():
+        if args.only in ("all", "fb"):
+            print("[FB DISABLED] Skipping Facebook auto-reply (fb_disabled=true in ops_rules.json); Bluesky & Instagram remain active.")
+    elif has_any_fb_key and args.only in ("all", "fb"):
         try:
             total += process_facebook(comp_key, seen, mark_seen, args.dry_run, strategy, seen_list=seen_list)
         except Exception as e:

@@ -12,13 +12,16 @@ from pathlib import Path
 
 from composio_auth import load_all_posted_reels, resolve_composio_key, resolve_live_page_id
 try:
-    from ops_rules import get_paused_account_groups
+    from ops_rules import get_paused_account_groups, is_fb_disabled
 except Exception:
     try:
-        from scripts.ops_rules import get_paused_account_groups
+        from scripts.ops_rules import get_paused_account_groups, is_fb_disabled
     except Exception:
         def get_paused_account_groups(rules=None, today_iso=None):
             return set()
+
+        def is_fb_disabled(rules=None, ch_cfg=None):
+            return False
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 COMP_URL = "https://connect.composio.dev/mcp"
@@ -276,6 +279,10 @@ def _mcp_has_error(resp: dict) -> bool:
 
 
 def main():
+    if is_fb_disabled():
+        print("[OPS_RULES] Facebook publishing is disabled (fb_disabled=true); skipping Fanpage metrics fetch and preserving data/metrics_history.json.")
+        return
+
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     hist_path = Path("data/metrics_history.json")
     hist = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else {"updated_at": "", "pages": [], "daily": []}

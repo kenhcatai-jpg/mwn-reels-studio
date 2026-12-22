@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-22",
+  "fb_disabled": true,
   "company": {
     "name": "Meridian World News",
     "hub_domain": "mwnwire.live",
@@ -22,22 +23,23 @@
       "auth_note": "Facebook pages mwn/atw/msp/sd permanently retired 2026-12-18 (auto-reopen removed). Keep COMPOSIO_API_KEY secret active for Google Drive (GDRIVE_COMPOSIO_API_KEY) and Instagram (@mwnwire)."
     },
     "acc2": {
-      "status": "paused",
-      "paused_until": "2026-12-23T12:00:00Z",
-      "pause_reason": "Meta temporarily restricted acc2 Facebook publishing on 2026-12-19T23:30Z; 72h Facebook pause until 2026-12-23T12:00:00Z (2026-12-23 19:00 VN) while @FoldedWorldv1 YouTube and @mwnwire Instagram remain active.",
+      "status": "disabled",
+      "fb_disabled": true,
+      "pause_reason": "All automated Facebook page publishing and comments permanently disabled 2026-12-22; @FoldedWorldv1 YouTube and @mwnwire Instagram remain 100% active.",
       "comments_paused": true,
-      "comments_paused_until": "2026-12-23T12:00:00Z",
       "composio_key_env": "COMPOSIO_API_KEY_ACC2",
       "dedup_group": "cluster2",
       "posted_log_path": "data/posted_reels_acc2.json",
       "channels": ["fw"],
       "retired_channels": ["mwnd"],
       "retired_satellites": ["am", "sr", "ed"],
-      "focus_note": "MWN Dispatch (mwnd, 1655842717605731) was permanently retired 2026-12-20 (FB Page suspended); acc2 serves Folded World (fw) exclusively. Temporary 72h FB pause until 2026-12-23T12:00:00Z (2026-12-23 19:00 VN); @FoldedWorldv1 YT and @mwnwire IG remain 100% active."
+      "focus_note": "MWN Dispatch (mwnd, 1655842717605731) retired 2026-12-20; Facebook publishing & comments for Folded World (fw) permanently disabled 2026-12-22. @FoldedWorldv1 YT and @mwnwire IG remain 100% active."
     },
     "acc3": {
-      "status": "active",
-      "comments_paused": false,
+      "status": "disabled",
+      "fb_disabled": true,
+      "pause_reason": "All automated Facebook page publishing and comments permanently disabled 2026-12-22.",
+      "comments_paused": true,
       "activated_at": "2026-12-18",
       "composio_key_env": "COMPOSIO_API_KEY_ACC3",
       "connection_id": "facebook_hummer-okee",
@@ -54,7 +56,7 @@
       "geogrid_slots_vn": ["20:30", "07:30"],
       "geogrid_slots_us_est": ["08:30", "19:30"],
       "geogrid_gemini_build_slots_vn": ["17:30", "04:30"],
-      "focus_note": "Active Cluster 3 flagships Signal Desk (sigd, page_id=1590059920848200, 3x/day 21:00/01:45/09:15 VN + 0-45m jitter via SignalDesk_Queue) and GeoGrid (geogrid, page_id=1579920025201191, 2x/day 20:30/07:30 VN via GeoGrid_Queue, 72h cross-channel dedup vs yt(@mwnwire)/fw/sigd); legacy stock-template satellites ss/hg/pc/cc remain retired."
+      "focus_note": "Cluster 3 Facebook flagships Signal Desk (sigd, page_id=1590059920848200) and GeoGrid (geogrid, page_id=1579920025201191) permanently disabled 2026-12-22."
     },
     "instagram": {
       "status": "active",
@@ -87,6 +89,7 @@
     }
   },
   "facebook_reels_policy": {
+    "fb_disabled": true,
     "cross_cluster_dedup_hours": 72,
     "same_cluster_topic_dedup_hours": 24,
     "warmup_stages": {

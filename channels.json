@@ -1,6 +1,7 @@
 {
   "fw": {
     "enabled": true,
+    "fb_disabled": true,
     "account_group": "acc2",
     "composio_key_env": "COMPOSIO_API_KEY_ACC2",
     "dedup_group": "cluster2",
@@ -20,7 +21,8 @@
     }
   },
   "sigd": {
-    "enabled": true,
+    "enabled": false,
+    "fb_disabled": true,
     "account_group": "acc3",
     "composio_key_env": "COMPOSIO_API_KEY_ACC3",
     "composio_connection_id": "facebook_hummer-okee",
@@ -80,7 +82,8 @@
     ]
   },
   "geogrid": {
-    "enabled": true,
+    "enabled": false,
+    "fb_disabled": true,
     "account_group": "acc3",
     "composio_key_env": "COMPOSIO_API_KEY_ACC3",
     "composio_connection_id": "facebook_hummer-okee",

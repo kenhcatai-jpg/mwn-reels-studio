@@ -74,6 +74,8 @@ from ops_rules import (  # noqa: E402
     get_comment_paused_account_groups,
     get_fw_youtube_shorts_pacing,
     get_paused_account_groups,
+    is_fb_disabled,
+    load_ops_rules,
 )
 from youtube_queue_publisher import (  # noqa: E402
     MAX_THUMBNAIL_BYTES,
@@ -713,10 +715,17 @@ def mark_yt_skipped_cap(
     return rec
 
 
-def is_episode_drive_cleanup_ready(rec: dict[str, Any] | None) -> bool:
-    """Return True when FB succeeded and YT either succeeded or was permanently skipped by daily cap."""
+def is_episode_drive_cleanup_ready(
+    rec: dict[str, Any] | None,
+    *,
+    fb_disabled: bool = False,
+) -> bool:
+    """Return True when required platforms succeeded (YT+IG when FB disabled; otherwise FB + YT/yt_skipped_cap)."""
     if not isinstance(rec, dict):
         return False
+    if fb_disabled:
+        ig_staged = bool(str(rec.get("fb_video_url") or "").strip())
+        return bool(rec.get("yt_published")) and ig_staged
     return bool(rec.get("fb_published")) and (
         bool(rec.get("yt_published")) or bool(rec.get("yt_skipped_cap"))
     )
@@ -820,13 +829,17 @@ def run_test_thumbnail_latest(session: requests.Session) -> int:
             yt_result = {"ok": False, "video_id": yt_video_id, "error": str(exc)[:800]}
 
         fb_result: dict[str, Any] = {"ok": False}
-        try:
-            fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
-            schema_info = inspect_fb_reel_schema_thumb_params(session, fb_comp_key)
-            up_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, fb_post_id, thumb_path, "image/jpeg")
-            fb_result = {**up_res, "page_id": fb_page_id, "post_id": fb_post_id, "reel_schema": schema_info}
-        except Exception as exc:
-            fb_result = {"ok": False, "post_id": fb_post_id, "error": str(exc)[:800]}
+        if is_fb_disabled(ch_cfg=channels.get("fw")):
+            fb_result = {"ok": True, "skipped": True, "reason": "fb_disabled"}
+            print("[FB THUMBNAIL] Skipped (fb_disabled=true)")
+        else:
+            try:
+                fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
+                schema_info = inspect_fb_reel_schema_thumb_params(session, fb_comp_key)
+                up_res = upload_fb_reel_thumbnail(session, fb_comp_key, fb_page_id, fb_post_id, thumb_path, "image/jpeg")
+                fb_result = {**up_res, "page_id": fb_page_id, "post_id": fb_post_id, "reel_schema": schema_info}
+            except Exception as exc:
+                fb_result = {"ok": False, "post_id": fb_post_id, "error": str(exc)[:800]}
 
         out = {
             "episode": latest.get("episode"),
@@ -910,9 +923,9 @@ def run_apply_drive_thumbnail(
             print(f"[YT THUMBNAIL ERROR] {yt_result['error']}")
 
         fb_result: dict[str, Any] = {"ok": False, "post_id": fb_post_id}
-        if fb_post_id.strip().lower() == "skip":
-            fb_result = {"ok": True, "skipped": True, "post_id": "skip"}
-            print("[FB THUMBNAIL] Skipped (fb_post_id=skip)")
+        if is_fb_disabled(ch_cfg=channels.get("fw")) or fb_post_id.strip().lower() == "skip":
+            fb_result = {"ok": True, "skipped": True, "post_id": fb_post_id or "skip", "reason": "fb_disabled"}
+            print("[FB THUMBNAIL] Skipped (fb_disabled=true or fb_post_id=skip)")
         else:
             try:
                 fb_page_id, fb_comp_key, _ = resolve_fw_facebook(channels)
@@ -974,6 +987,10 @@ def run_apply_drive_thumbnail(
 def run_fix_fb_comment(session: requests.Session, target_post_id: str) -> int:
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
     fw_cfg = channels.get("fw") or {}
+    if is_fb_disabled(ch_cfg=fw_cfg):
+        print("[OPS_RULES] Facebook commenting is disabled (fb_disabled=true) — skipping fix-fb-comment.")
+        emit_json_result({"status": "disabled", "platform": "fb", "timestamp": utc_now_iso()})
+        return 0
     comp_key = resolve_composio_key(fw_cfg)
     page_id = resolve_live_page_id(comp_key, fw_cfg) if comp_key else ""
     if not comp_key or not page_id:
@@ -1254,17 +1271,22 @@ def main() -> int:
             delete_on_both_ok=not args.keep_drive_thumb,
             queue_folder_id=args.queue_folder_id,
         )
+    ops_rules = load_ops_rules()
     channels = json.loads(Path("channels.json").read_text(encoding="utf-8"))
-    fw_group = str((channels.get("fw") or {}).get("account_group") or "acc2").strip().lower()
-    fb_ops_paused = fw_group in get_paused_account_groups()
-    fb_comment_paused = fw_group in get_comment_paused_account_groups()
+    fw_cfg = channels.get("fw") or {}
+    fw_group = str(fw_cfg.get("account_group") or "acc2").strip().lower()
+    fb_disabled = is_fb_disabled(ops_rules, ch_cfg=fw_cfg)
+    fb_ops_paused = fb_disabled or (fw_group in get_paused_account_groups(ops_rules))
+    fb_comment_paused = fb_disabled or (fw_group in get_comment_paused_account_groups(ops_rules))
     if args.platform == "fb" and fb_ops_paused:
-        print(f"[OPS_RULES] Account group '{fw_group}' (fw) is paused in ops_rules.json — skipping Folded World FB publish.")
-        emit_json_result({"status": "paused", "platform": "fb", "account_group": fw_group, "timestamp": utc_now_iso()})
-        write_step_summary(f"### Folded World Queue — Paused\n- `{fw_group}` is paused in `ops_rules.json`.")
+        reason_lbl = "disabled" if fb_disabled else "paused"
+        print(f"[OPS_RULES] Account group '{fw_group}' (fw) Facebook is {reason_lbl} — skipping Folded World FB publish.")
+        emit_json_result({"status": reason_lbl, "platform": "fb", "account_group": fw_group, "timestamp": utc_now_iso()})
+        write_step_summary(f"### Folded World Queue — Facebook {reason_lbl.title()}\n- `{fw_group}` Facebook is {reason_lbl} in `ops_rules.json`.")
         return 0
     if args.platform == "both" and fb_ops_paused:
-        print(f"[OPS_RULES] Account group '{fw_group}' (fw) is paused in ops_rules.json — pausing Facebook step; YouTube step remains enabled.")
+        reason_lbl = "disabled" if fb_disabled else "paused"
+        print(f"[OPS_RULES] Account group '{fw_group}' (fw) Facebook is {reason_lbl} — skipping Facebook; YouTube @FoldedWorldv1 & Instagram @mwnwire staging remain enabled.")
 
     # Pre-flight auth checks (OAuth GDrive first; fall back to dedicated GDRIVE_COMPOSIO_API_KEY, Drive-only)
     comp_drive = os.environ.get("GDRIVE_COMPOSIO_API_KEY", "").strip()
@@ -1322,7 +1344,7 @@ def main() -> int:
         if yt_cap_reached:
             action_note = (
                 "Extra YT Shorts uploads will be skipped after FB publish (yt_skipped_cap=True)."
-                if args.platform == "both"
+                if (args.platform == "both" and not fb_ops_paused)
                 else "Extra YT Shorts uploads will be deferred."
             )
             print(
@@ -1372,7 +1394,7 @@ def main() -> int:
         need_yt = need_yt_raw and (not yt_cap_reached)
         if not need_fb and not need_yt:
             if need_yt_raw and yt_cap_reached:
-                if args.platform == "both" and existing and existing.get("fb_published"):
+                if args.platform == "both" and (not fb_ops_paused) and existing and existing.get("fb_published"):
                     mark_yt_skipped_cap(existing, yt_pacing)
                     if not args.dry_run:
                         save_episode_record(existing, EPISODES_LOG_PATH)
@@ -1387,12 +1409,12 @@ def main() -> int:
                     cleaned_duplicates.append(cand_name)
                     continue
                 print(
-                    f"[YT PACING] Deferring '{cand_name}' ({cand_id}): FB already published and "
+                    f"[YT PACING] Deferring '{cand_name}' ({cand_id}): "
                     f"YT daily cap reached ({yt_pacing['recent_uploads']}/{yt_pacing['active_cap']})."
                 )
                 deferred_yt_episodes.append(cand_name)
                 continue
-            if not args.dry_run and is_episode_drive_cleanup_ready(existing):
+            if not args.dry_run and is_episode_drive_cleanup_ready(existing, fb_disabled=fb_disabled):
                 try:
                     drive_delete_folder(session, drive_auth, cand_id)
                     print(f"[DRIVE] Auto-cleaned duplicate already-published folder '{cand_name}' ({cand_id})")
@@ -1472,13 +1494,20 @@ def main() -> int:
     yt_raw_meta = meta.get("youtube") if isinstance(meta.get("youtube"), dict) else meta
 
     in_warmup = is_channel_in_nolink_warmup("fw", {}, channels, datetime.now(timezone.utc))
-    fb_payload = build_fb_meta(fb_meta, yt_raw_meta, meta, ep_name)
-    fb_caption = fb_payload["caption"]
-    fb_title = fb_payload["title"]
+    yt_article_url = str(yt_raw_meta.get("article_url") or meta.get("article_url") or fb_meta.get("article_url") or "").strip()
+    yt_meta = build_yt_meta(yt_raw_meta, meta, ep_name, yt_article_url)
+    try:
+        fb_payload = build_fb_meta(fb_meta, yt_raw_meta, meta, ep_name)
+        fb_caption = fb_payload["caption"]
+        fb_title = fb_payload["title"]
+    except ValueError:
+        if not fb_ops_paused:
+            raise
+        fb_title = yt_meta["title"]
+        fb_caption = sanitize_caption(str(fb_meta.get("caption") or meta.get("caption") or meta.get("summary") or ""))
     ep_summary = str(meta.get("summary") or fb_meta.get("summary") or yt_raw_meta.get("summary") or "").strip()
     fb_comment, fb_article_url, fb_has_link = build_fb_comment(fb_meta, meta, in_warmup, episode_slug=ep_name)
     yt_article_url = str(yt_raw_meta.get("article_url") or meta.get("article_url") or fb_article_url).strip()
-    yt_meta = build_yt_meta(yt_raw_meta, meta, ep_name, yt_article_url)
 
     rec = find_existing_episode(episodes, ep_name, folder_id, sha256=expected_sha256) or {
         "episode": ep_name,
@@ -1502,7 +1531,7 @@ def main() -> int:
     sha_need_yt = (args.platform in ("both", "yt")) and (not bool(rec.get("yt_published") or rec.get("yt_skipped_cap")))
     if not sha_need_fb and not sha_need_yt:
         print(f"[QUEUE] Skipping SHA-256 duplicate '{ep_name}' ({expected_sha256[:12]}): already published.")
-        if not args.dry_run and is_episode_drive_cleanup_ready(rec):
+        if not args.dry_run and is_episode_drive_cleanup_ready(rec, fb_disabled=fb_disabled):
             try:
                 drive_delete_folder(session, drive_auth, folder_id)
                 print(f"[DRIVE] Auto-cleaned SHA-256 duplicate folder '{ep_name}' ({folder_id})")
@@ -1722,7 +1751,7 @@ def main() -> int:
         yt_skipped_cap = False
         if args.platform in ("both", "yt") and not rec.get("yt_published"):
             if yt_cap_reached:
-                if apply_yt_cap_skip_after_fb(rec, args.platform, yt_cap_reached, yt_pacing):
+                if (not fb_ops_paused) and apply_yt_cap_skip_after_fb(rec, args.platform, yt_cap_reached, yt_pacing):
                     yt_skipped_cap = True
                     save_episode_record(rec, EPISODES_LOG_PATH)
                     print(
@@ -1795,7 +1824,7 @@ def main() -> int:
             print(f"[YT SKIP] Already published in prior run (video_id={rec.get('yt_video_id')})")
 
         drive_deleted = False
-        if is_episode_drive_cleanup_ready(rec):
+        if is_episode_drive_cleanup_ready(rec, fb_disabled=fb_disabled):
             drive_delete_folder(session, drive_auth, folder_id)
             drive_deleted = True
             print(f"[DRIVE] Permanently deleted episode folder '{ep_name}' ({folder_id})")

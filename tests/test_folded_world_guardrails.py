@@ -442,6 +442,7 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
                 ),
                 mock.patch.object(fw, "drive_download_bytes", side_effect=_fake_drive_download),
                 mock.patch.object(fw, "drive_stream_to_file", side_effect=_fake_stream),
+                mock.patch.object(fw, "is_fb_disabled", return_value=False),
                 mock.patch.object(fw, "get_paused_account_groups", return_value=set()),
                 mock.patch.object(fw, "get_comment_paused_account_groups", return_value=set()),
                 mock.patch.object(fw, "is_channel_in_nolink_warmup", return_value=True),
@@ -557,6 +558,7 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
                 ),
                 mock.patch.object(fw, "drive_download_bytes", side_effect=_fake_drive_download),
                 mock.patch.object(fw, "drive_stream_to_file", side_effect=_fake_stream),
+                mock.patch.object(fw, "is_fb_disabled", return_value=False),
                 mock.patch.object(fw, "get_paused_account_groups", return_value={"acc2"}),
                 mock.patch.object(fw, "get_comment_paused_account_groups", return_value={"acc2"}),
                 mock.patch.object(
@@ -603,6 +605,122 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
             self.assertTrue(ep_rec["yt_published"])
             self.assertEqual(ep_rec["yt_video_id"], "yt_ep16_id")
             self.assertEqual(ep_rec["fb_video_url"], "https://example.com/fw_ep16.mp4")
+
+    def test_main_fb_disabled_publishes_yt_stages_ig_and_cleans_drive_without_fb(self):
+        import contextlib
+        import hashlib
+        from unittest import mock
+
+        ep_name = "2026-12-22_FW_EP18_FB_Disabled_Test"
+        folder_id = "folder_ep18"
+        mp4_bytes = b"fake-mp4-binary-payload-for-fb-disabled-test"
+        mp4_sha = hashlib.sha256(mp4_bytes).hexdigest().lower()
+        meta_obj = {
+            "youtube": {
+                "title": "Why U.S. Grid Transformers Face 3-Year Waits",
+                "description": "Clean summary for YouTube.",
+            },
+            "summary": "Transformer lead times are stretching past three years.",
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            ep_log_path = tmp_path / "folded_world_episodes.json"
+            ep_log_path.write_text("[]", encoding="utf-8")
+            metrics_path = tmp_path / "youtube_metrics.json"
+            metrics_path.write_text(
+                json.dumps({"channels": {"folded_world": {"videos": [{"format": "9:16", "views": 120}]}}}),
+                encoding="utf-8",
+            )
+            deleted_folders: list[str] = []
+
+            def _fake_drive_download(session, drive_auth, file_id):
+                if file_id == "meta_id":
+                    return json.dumps(meta_obj).encode("utf-8")
+                if file_id == "manifest_id":
+                    return json.dumps({"sha256": mp4_sha, "total_bytes": len(mp4_bytes)}).encode("utf-8")
+                return b""
+
+            def _fake_stream(session, drive_auth, file_id, fh, hasher=None):
+                fh.write(mp4_bytes)
+                if hasher is not None:
+                    hasher.update(mp4_bytes)
+                return len(mp4_bytes)
+
+            ready_files = [
+                {"id": "manifest_id", "name": "manifest.json"},
+                {"id": "meta_id", "name": "metadata.json"},
+                {"id": "mp4_id", "name": f"{ep_name}.mp4"},
+            ]
+
+            patches = [
+                mock.patch.object(fw, "EPISODES_LOG_PATH", ep_log_path),
+                mock.patch.object(fw, "YOUTUBE_METRICS_PATH", metrics_path),
+                mock.patch.object(fw, "get_gdrive_client", return_value={"mode": "oauth"}),
+                mock.patch.object(fw, "verify_drive_account"),
+                mock.patch.object(fw, "resolve_fw_facebook", side_effect=AssertionError("Must not resolve FB when fb_disabled")),
+                mock.patch.object(fw, "publish_reel_via_composio", side_effect=AssertionError("Must not publish FB when fb_disabled")),
+                mock.patch.object(
+                    fw,
+                    "get_fw_youtube_auth",
+                    return_value=({"mode": "oauth", "token": "t"}, {"channel_id": fw.EXPECTED_YT_CHANNEL_ID}),
+                ),
+                mock.patch.object(fw, "find_queue_folder_id", return_value="q_root"),
+                mock.patch.object(
+                    fw,
+                    "scan_ready_episodes",
+                    return_value=([({"id": folder_id, "name": ep_name}, ready_files)], []),
+                ),
+                mock.patch.object(fw, "drive_download_bytes", side_effect=_fake_drive_download),
+                mock.patch.object(fw, "drive_stream_to_file", side_effect=_fake_stream),
+                mock.patch.object(
+                    fw,
+                    "evaluate_fw_yt_daily_cap",
+                    return_value={
+                        "allowed": True,
+                        "recent_uploads": 0,
+                        "active_cap": 1,
+                        "window_hours": 24,
+                        "stage": "week1_cooldown_1_per_day",
+                        "week_number": 1,
+                        "day_number": 5,
+                        "vn_date": "2026-12-22",
+                        "current_slot_vn": "20:00",
+                        "selected_slots_vn": ["20:00"],
+                        "slot_decision": "selected_slot",
+                        "block_reason": "",
+                        "hours_since_last_yt": None,
+                    },
+                ),
+                mock.patch.object(fw, "upload_youtube_video_resumable", return_value="yt_ep18_id"),
+                mock.patch.object(fw, "cleanup_old_release_assets"),
+                mock.patch.object(fw, "upload_mp4_to_release", return_value="https://example.com/fw_ep18.mp4"),
+                mock.patch.object(
+                    fw,
+                    "drive_delete_folder",
+                    side_effect=lambda s, a, fid: deleted_folders.append(fid),
+                ),
+                mock.patch.object(fw, "write_step_summary"),
+                mock.patch.object(sys, "argv", ["folded_world_queue_publisher.py", "--platform", "both", "--skip-jitter"]),
+            ]
+            with contextlib.ExitStack() as stack:
+                for p in patches:
+                    stack.enter_context(p)
+                rc = fw.main()
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(deleted_folders, [folder_id])
+            saved = json.loads(ep_log_path.read_text(encoding="utf-8"))
+            ep_rec = next(item for item in saved if item.get("episode") == ep_name)
+            self.assertFalse(ep_rec["fb_published"])
+            self.assertTrue(ep_rec["yt_published"])
+            self.assertEqual(ep_rec["yt_video_id"], "yt_ep18_id")
+            self.assertEqual(ep_rec["fb_video_url"], "https://example.com/fw_ep18.mp4")
+
+        # When YT cap is reached and FB is disabled, defer instead of marking yt_skipped_cap or deleting Drive
+        self.assertFalse(fw.is_episode_drive_cleanup_ready({"yt_published": False, "fb_video_url": "https://example.com/a.mp4"}, fb_disabled=True))
+        self.assertFalse(fw.is_episode_drive_cleanup_ready({"yt_published": True, "fb_video_url": ""}, fb_disabled=True))
+        self.assertTrue(fw.is_episode_drive_cleanup_ready({"yt_published": True, "fb_video_url": "https://example.com/a.mp4"}, fb_disabled=True))
 
 
 if __name__ == "__main__":
