@@ -1,31 +1,31 @@
 {
-  "updated_at": "2026-12-22T23:17:46+07:00",
+  "updated_at": "2026-12-23T00:11:42+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 82,
-    "total_sessions": 71,
-    "total_engaged_sessions": 20,
-    "avg_session_duration_sec": 18.04,
-    "scroll_events": 12,
+    "total_views": 70,
+    "total_sessions": 59,
+    "total_engaged_sessions": 18,
+    "avg_session_duration_sec": 19.66,
+    "scroll_events": 9,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 4,
+    "deep_read_pages": 3,
     "quick_bounce_pages": 0
   },
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 27,
-      "sessions": 25,
+      "screen_page_views": 23,
+      "sessions": 21,
       "engaged_sessions": 4,
-      "average_session_duration": 6.35,
+      "average_session_duration": 6.79,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -203,19 +203,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/apple-delays-watch-features-that-overheard-more-than-wearers-bar-63a4b7.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 26.39,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/is-anthropic-restricting-ai-research-for-safety-or-to-80b55b.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -268,37 +255,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/we-don-t-need-cowardly-public-figures-china-celebrities-urged-to-cad368.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 33.61,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/who-is-time-person-of-the-year-dario-amodei-a960f1.html",
       "screen_page_views": 1,
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 17.79,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/anthropic-boss-says-we-don-t-know-how-ai-models-work-b3e895.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 6.88,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -372,32 +333,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 7.17,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 8.22,
-      "scroll_events": 2,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/what-to-know-about-trump-accounts-and-its-1-000-gift-b978cb.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -461,10 +396,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 5,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 14.25,
-      "event_count": 26,
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 12.16,
+      "event_count": 15,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -513,10 +448,10 @@
       "alerts_state_changes": 0
     },
     "fb_fw": {
-      "sessions": 5,
+      "sessions": 4,
       "engaged_sessions": 1,
-      "avg_duration_sec": 8.77,
-      "event_count": 24,
+      "avg_duration_sec": 9.71,
+      "event_count": 20,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -622,20 +557,20 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 23,
+      "sessions": 20,
       "engaged_sessions": 4,
-      "avg_duration_sec": 30.95,
-      "event_count": 101,
+      "avg_duration_sec": 34.8,
+      "event_count": 87,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
       "campaign": "(referral)",
-      "sessions": 15,
+      "sessions": 12,
       "engaged_sessions": 2,
-      "avg_duration_sec": 8.93,
-      "event_count": 73,
+      "avg_duration_sec": 9.26,
+      "event_count": 58,
       "conversions": 0
     },
     {
@@ -652,20 +587,10 @@
       "source": "fb_fw",
       "medium": "social",
       "campaign": "fb_fw",
-      "sessions": 4,
+      "sessions": 3,
       "engaged_sessions": 1,
-      "avg_duration_sec": 8.8,
-      "event_count": 19,
-      "conversions": 0
-    },
-    {
-      "source": "google",
-      "medium": "organic",
-      "campaign": "(organic)",
-      "sessions": 4,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 9.38,
-      "event_count": 16,
+      "avg_duration_sec": 10.06,
+      "event_count": 15,
       "conversions": 0
     },
     {
@@ -729,16 +654,6 @@
       "conversions": 0
     },
     {
-      "source": "fb_mwnd",
-      "medium": "reel_comment",
-      "campaign": "gn_2026_12_15_slot2",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 26.39,
-      "event_count": 6,
-      "conversions": 0
-    },
-    {
       "source": "go.bsky.app",
       "medium": "referral",
       "campaign": "(referral)",
@@ -769,6 +684,16 @@
       "conversions": 0
     },
     {
+      "source": "google",
+      "medium": "organic",
+      "campaign": "(organic)",
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 1.96,
+      "event_count": 8,
+      "conversions": 0
+    },
+    {
       "source": "facebook",
       "medium": "reels",
       "campaign": "folded_world_ep14",
@@ -789,16 +714,6 @@
       "conversions": 0
     },
     {
-      "source": "fb_am",
-      "medium": "reel_comment",
-      "campaign": "am",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 8.22,
-      "event_count": 6,
-      "conversions": 0
-    },
-    {
       "source": "fb_geogrid",
       "medium": "comment1",
       "campaign": "gg005_us_holiday_airport_storm_gridlock",
@@ -806,16 +721,6 @@
       "engaged_sessions": 0,
       "avg_duration_sec": 8.55,
       "event_count": 6,
-      "conversions": 0
-    },
-    {
-      "source": "fb_mwnd",
-      "medium": "reel_comment",
-      "campaign": "mwnd",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 8.39,
-      "event_count": 5,
       "conversions": 0
     },
     {
@@ -861,16 +766,6 @@
   ],
   "us_states": [
     {
-      "state": "Oregon",
-      "sessions": 9,
-      "engaged_sessions": 4
-    },
-    {
-      "state": "Iowa",
-      "sessions": 9,
-      "engaged_sessions": 1
-    },
-    {
       "state": "Illinois",
       "sessions": 8,
       "engaged_sessions": 0
@@ -879,6 +774,16 @@
       "state": "Nebraska",
       "sessions": 7,
       "engaged_sessions": 4
+    },
+    {
+      "state": "Iowa",
+      "sessions": 7,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "Oregon",
+      "sessions": 6,
+      "engaged_sessions": 3
     },
     {
       "state": "North Carolina",
@@ -891,19 +796,9 @@
       "engaged_sessions": 1
     },
     {
-      "state": "Virginia",
-      "sessions": 2,
-      "engaged_sessions": 0
-    },
-    {
       "state": "Missouri",
       "sessions": 1,
       "engaged_sessions": 1
-    },
-    {
-      "state": "California",
-      "sessions": 1,
-      "engaged_sessions": 0
     },
     {
       "state": "Colorado",
@@ -922,6 +817,11 @@
     },
     {
       "state": "Tennessee",
+      "sessions": 1,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "Virginia",
       "sessions": 1,
       "engaged_sessions": 0
     }
