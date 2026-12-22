@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T23:18:45+07:00",
+  "updated_at": "2026-12-22T07:18:58+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,20 +8,13 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-14",
-      "end_date": "2026-12-21",
-      "clicks": 2,
-      "impressions": 238,
-      "ctr": 0.84,
-      "position": 17.6,
+      "start_date": "2026-12-15",
+      "end_date": "2026-12-22",
+      "clicks": 1,
+      "impressions": 129,
+      "ctr": 0.78,
+      "position": 19.2,
       "top_queries": [
-        {
-          "query": "we don't need cowardly public figures",
-          "clicks": 1,
-          "impressions": 1,
-          "ctr": 100.0,
-          "position": 3.0
-        },
         {
           "query": "all trains northeast corridor joe biden",
           "clicks": 0,
@@ -37,25 +30,11 @@
           "position": 75.0
         },
         {
-          "query": "blackout time today",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 10.0
-        },
-        {
           "query": "bom cost",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
           "position": 93.0
-        },
-        {
-          "query": "dubai prison",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 66.0
         },
         {
           "query": "eastern washington emergency alerts today northern idaho active emergency updates spokane va facility operational status",
@@ -70,13 +49,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 62.0
-        },
-        {
-          "query": "g.o.p. fight reveals partys trump conundrum",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 7.0
         },
         {
           "query": "g.o.p. fight reveals trump conundrum",
@@ -95,9 +67,9 @@
         {
           "query": "geothermal+liabilities",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 1,
           "ctr": 0.0,
-          "position": 4.5
+          "position": 7.0
         },
         {
           "query": "geothermal+mortgage",
@@ -109,23 +81,9 @@
         {
           "query": "he invited neighbors over to pray. now it’s a supreme court case. →",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 8.0
-        },
-        {
-          "query": "how much does sap extended maintenance cost per year",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 11.0
-        },
-        {
-          "query": "is there supposed to be a blackout tomorrow",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 11.0
+          "position": 8.7
         },
         {
           "query": "laurene powell",
@@ -137,9 +95,9 @@
         {
           "query": "laurene powell jobs",
           "clicks": 0,
-          "impressions": 6,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 61.0
+          "position": 55.0
         },
         {
           "query": "lisnard bbc",
@@ -149,39 +107,11 @@
           "position": 76.0
         },
         {
-          "query": "massachusetts emergency alert",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 32.0
-        },
-        {
-          "query": "mississippi weather alerts",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 56.0
-        },
-        {
           "query": "mwn",
           "clicks": 0,
           "impressions": 3,
           "ctr": 0.0,
           "position": 40.7
-        },
-        {
-          "query": "mwn network",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 47.0
-        },
-        {
-          "query": "mwn news",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 10.0
         },
         {
           "query": "mwsn",
@@ -191,23 +121,9 @@
           "position": 9.0
         },
         {
-          "query": "nws denver nc active alerts",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 4.0
-        },
-        {
-          "query": "refineries in oregon",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 80.0
-        },
-        {
           "query": "sap ecc 6.0 end of life",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 1,
           "ctr": 0.0,
           "position": 5.0
         },
@@ -224,13 +140,6 @@
           "impressions": 4,
           "ctr": 0.0,
           "position": 84.2
-        },
-        {
-          "query": "sap ecc end of maintenance 2027: what should uk manufacturers do?",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 11.0
         },
         {
           "query": "sap ecc end of support",
@@ -254,18 +163,11 @@
           "position": 2.0
         },
         {
-          "query": "sap ecc support",
+          "query": "sap ecc support end date",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 2.0
-        },
-        {
-          "query": "sap ecc support end date",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 74.5
+          "position": 74.0
         },
         {
           "query": "sap ecc6 end of support",
@@ -277,30 +179,9 @@
         {
           "query": "sap enable now maintenance end date what should customers do",
           "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 5.0
-        },
-        {
-          "query": "sap is-u end of maintenance",
-          "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 5.0
-        },
-        {
-          "query": "sonos widget iphone",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 63.0
-        },
-        {
-          "query": "supreme court agrees to hear jewish home prayer lawsuit",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 41.0
+          "position": 4.0
         },
         {
           "query": "too much spending",
@@ -308,13 +189,6 @@
           "impressions": 2,
           "ctr": 0.0,
           "position": 73.5
-        },
-        {
-          "query": "weather towers down",
-          "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 10.0
         },
         {
           "query": "what alerts can i get before a planned power outage?",
@@ -326,9 +200,9 @@
         {
           "query": "what is the real risk of running sap ecc 6.0 after support ends",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 2,
           "ctr": 0.0,
-          "position": 6.0
+          "position": 4.0
         },
         {
           "query": "when will sap stop supporting ecc",
@@ -350,57 +224,25 @@
           "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
           "clicks": 1,
-          "impressions": 12,
-          "ctr": 8.33,
-          "position": 6.2
-        },
-        {
-          "page": "https://mwnwire.live/articles/we-don-t-need-cowardly-public-figures-china-celebrities-urged-to-cad368.html",
-          "path": "/articles/we-don-t-need-cowardly-public-figures-china-celebrities-urged-to-cad368.html",
-          "clicks": 1,
-          "impressions": 1,
-          "ctr": 100.0,
-          "position": 3.0
+          "impressions": 6,
+          "ctr": 16.67,
+          "position": 6.3
         },
         {
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 2,
           "ctr": 0.0,
-          "position": 20.6
+          "position": 45.5
         },
         {
           "page": "https://mwnwire.live/about.html",
           "path": "/about.html",
           "clicks": 0,
-          "impressions": 6,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 16.5
-        },
-        {
-          "page": "https://mwnwire.live/alerts.html",
-          "path": "/alerts.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 2.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/alabama.html",
-          "path": "/alerts/alabama.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 10.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/arkansas.html",
-          "path": "/alerts/arkansas.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 11.0
+          "position": 15.3
         },
         {
           "page": "https://mwnwire.live/alerts/delaware.html",
@@ -427,60 +269,12 @@
           "position": 4.3
         },
         {
-          "page": "https://mwnwire.live/alerts/illinois.html",
-          "path": "/alerts/illinois.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 8.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/maine.html",
-          "path": "/alerts/maine.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 9.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/massachusetts.html",
-          "path": "/alerts/massachusetts.html",
-          "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 22.7
-        },
-        {
-          "page": "https://mwnwire.live/alerts/mississippi.html",
-          "path": "/alerts/mississippi.html",
-          "clicks": 0,
-          "impressions": 4,
-          "ctr": 0.0,
-          "position": 60.0
-        },
-        {
           "page": "https://mwnwire.live/alerts/montana.html",
           "path": "/alerts/montana.html",
           "clicks": 0,
           "impressions": 2,
           "ctr": 0.0,
           "position": 9.5
-        },
-        {
-          "page": "https://mwnwire.live/alerts/nebraska.html",
-          "path": "/alerts/nebraska.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 6.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/north-carolina.html",
-          "path": "/alerts/north-carolina.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 5.5
         },
         {
           "page": "https://mwnwire.live/alerts/north-dakota.html",
@@ -507,26 +301,10 @@
           "position": 7.0
         },
         {
-          "page": "https://mwnwire.live/alerts/pennsylvania.html",
-          "path": "/alerts/pennsylvania.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 7.5
-        },
-        {
-          "page": "https://mwnwire.live/alerts/rhode-island.html",
-          "path": "/alerts/rhode-island.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 10.0
-        },
-        {
           "page": "https://mwnwire.live/alerts/south-carolina.html",
           "path": "/alerts/south-carolina.html",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 1,
           "ctr": 0.0,
           "position": 11.0
         },
@@ -539,84 +317,36 @@
           "position": 5.0
         },
         {
-          "page": "https://mwnwire.live/alerts/texas.html",
-          "path": "/alerts/texas.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 7.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/utah.html",
-          "path": "/alerts/utah.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 8.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/vermont.html",
-          "path": "/alerts/vermont.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 9.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/west-virginia.html",
-          "path": "/alerts/west-virginia.html",
-          "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 10.0
-        },
-        {
-          "page": "https://mwnwire.live/alerts/wyoming.html",
-          "path": "/alerts/wyoming.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 10.5
-        },
-        {
           "page": "https://mwnwire.live/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "path": "/articles/a-2-000-trip-to-an-nfl-game-can-blitz-a-familys-budget-23324a.html",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 3.6
+          "position": 3.2
         },
         {
           "page": "https://mwnwire.live/articles/a-grown-up-gift-for-yourself-this-season-kids-meals-with-a-side-3105fd.html",
           "path": "/articles/a-grown-up-gift-for-yourself-this-season-kids-meals-with-a-side-3105fd.html",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 1,
           "ctr": 0.0,
-          "position": 8.3
+          "position": 9.0
         },
         {
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "clicks": 0,
-          "impressions": 28,
+          "impressions": 14,
           "ctr": 0.0,
-          "position": 4.1
-        },
-        {
-          "page": "https://mwnwire.live/articles/after-four-messy-years-kohls-finally-picks-up-the-clutter-e1adcd.html",
-          "path": "/articles/after-four-messy-years-kohls-finally-picks-up-the-clutter-e1adcd.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 8.0
+          "position": 4.5
         },
         {
           "page": "https://mwnwire.live/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
           "path": "/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
           "clicks": 0,
-          "impressions": 13,
+          "impressions": 8,
           "ctr": 0.0,
-          "position": 37.5
+          "position": 35.1
         },
         {
           "page": "https://mwnwire.live/articles/are-you-already-spending-too-much-here-s-how-to-stop-43bf54.html",
@@ -630,7 +360,7 @@
           "page": "https://mwnwire.live/articles/as-democrats-look-to-2028-the-center-left-seems-to-dominate-thei-b5a3e5.html",
           "path": "/articles/as-democrats-look-to-2028-the-center-left-seems-to-dominate-thei-b5a3e5.html",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 1,
           "ctr": 0.0,
           "position": 6.0
         },
@@ -659,28 +389,12 @@
           "position": 9.0
         },
         {
-          "page": "https://mwnwire.live/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html",
-          "path": "/articles/canvas-new-ai-agent-can-design-across-its-entire-platform-d3020a.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 75.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/controversial-robots-delivering-food-across-los-angeles-7c73fc.html",
-          "path": "/articles/controversial-robots-delivering-food-across-los-angeles-7c73fc.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 83.0
-        },
-        {
           "page": "https://mwnwire.live/articles/david-attenborough-working-on-first-childrens-book-about-the-rea-bf7e90.html",
           "path": "/articles/david-attenborough-working-on-first-childrens-book-about-the-rea-bf7e90.html",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 1,
           "ctr": 0.0,
-          "position": 17.0
+          "position": 6.0
         },
         {
           "page": "https://mwnwire.live/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
@@ -702,33 +416,25 @@
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 33,
+          "impressions": 20,
           "ctr": 0.0,
-          "position": 28.3
+          "position": 38.2
         },
         {
           "page": "https://mwnwire.live/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
           "path": "/articles/el-nino-is-here-and-its-brutal-7c0e1c.html",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 1,
           "ctr": 0.0,
-          "position": 9.0
+          "position": 10.0
         },
         {
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
-          "impressions": 7,
+          "impressions": 6,
           "ctr": 0.0,
-          "position": 3.6
-        },
-        {
-          "page": "https://mwnwire.live/articles/five-takeaways-from-jensen-huangs-closed-door-congressional-test-611be4.html",
-          "path": "/articles/five-takeaways-from-jensen-huangs-closed-door-congressional-test-611be4.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 5.0
+          "position": 3.8
         },
         {
           "page": "https://mwnwire.live/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
@@ -758,9 +464,9 @@
           "page": "https://mwnwire.live/articles/g-o-p-leadership-fight-reveals-the-partys-trump-conundrum-9da5ea.html",
           "path": "/articles/g-o-p-leadership-fight-reveals-the-partys-trump-conundrum-9da5ea.html",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 2,
           "ctr": 0.0,
-          "position": 7.5
+          "position": 8.5
         },
         {
           "page": "https://mwnwire.live/articles/google-may-have-paused-its-work-with-data-labeling-startup-merco-a0075e.html",
@@ -782,9 +488,9 @@
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "clicks": 0,
-          "impressions": 15,
+          "impressions": 9,
           "ctr": 0.0,
-          "position": 13.3
+          "position": 10.2
         },
         {
           "page": "https://mwnwire.live/articles/herd-of-bison-freed-from-swampy-prison-after-heroic-rescue-missi-b650b3.html",
@@ -803,20 +509,12 @@
           "position": 6.0
         },
         {
-          "page": "https://mwnwire.live/articles/how-guy-fieri-the-wolf-could-revolutionize-our-understanding-of-400e37.html",
-          "path": "/articles/how-guy-fieri-the-wolf-could-revolutionize-our-understanding-of-400e37.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 6.5
-        },
-        {
           "page": "https://mwnwire.live/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
           "path": "/articles/how-russias-oil-outpost-in-india-is-sending-fuel-back-home-6fef7d.html",
           "clicks": 0,
-          "impressions": 6,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 5.2
+          "position": 3.7
         },
         {
           "page": "https://mwnwire.live/articles/i-can-t-go-home-nepal-flood-survivor-recalls-e3c4a0.html",
@@ -830,25 +528,9 @@
           "page": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
           "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
           "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 19.7
-        },
-        {
-          "page": "https://mwnwire.live/articles/michael-caines-swaggering-style-made-him-as-memorable-off-screen-f8457c.html",
-          "path": "/articles/michael-caines-swaggering-style-made-him-as-memorable-off-screen-f8457c.html",
-          "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 9.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/new-permitting-law-will-lead-to-more-power-lines-and-pipelines-716cde.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
-          "path": "/articles/new-permitting-law-will-lead-to-more-power-lines-and-pipelines-716cde.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_innovation&utm_content=wire_sharp",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 9.5
+          "position": 47.0
         },
         {
           "page": "https://mwnwire.live/articles/nice-feet-republicans-release-texts-meant-to-tarnish-fauci-1a3008.html",
@@ -862,9 +544,9 @@
           "page": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
           "clicks": 0,
-          "impressions": 6,
+          "impressions": 2,
           "ctr": 0.0,
-          "position": 7.5
+          "position": 6.5
         },
         {
           "page": "https://mwnwire.live/articles/otters-make-remarkable-return-to-rivers-after-50-years-fd8189.html",
@@ -878,9 +560,9 @@
           "page": "https://mwnwire.live/articles/pacific-northwest-refineries-supply-transportation-fuel-across-t-a799af.html",
           "path": "/articles/pacific-northwest-refineries-supply-transportation-fuel-across-t-a799af.html",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 2,
           "ctr": 0.0,
-          "position": 29.3
+          "position": 4.0
         },
         {
           "page": "https://mwnwire.live/articles/russia-hates-the-uk-zelensky-warns-during-uk-visit-3d97a7.html",
@@ -907,14 +589,6 @@
           "position": 8.0
         },
         {
-          "page": "https://mwnwire.live/articles/sonos-adds-iphone-home-screen-widgets-to-its-ios-app-992cec.html",
-          "path": "/articles/sonos-adds-iphone-home-screen-widgets-to-its-ios-app-992cec.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 63.0
-        },
-        {
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
@@ -926,15 +600,7 @@
           "page": "https://mwnwire.live/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
           "path": "/articles/tesla-spacex-call-off-merger-discussions-regulatory-filing-says-41b40c.html",
           "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 7.3
-        },
-        {
-          "page": "https://mwnwire.live/articles/the-baaja-law-is-a-preview-of-democratic-betrayals-judith-levine-69a214.html",
-          "path": "/articles/the-baaja-law-is-a-preview-of-democratic-betrayals-judith-levine-69a214.html",
-          "clicks": 0,
-          "impressions": 1,
+          "impressions": 2,
           "ctr": 0.0,
           "position": 6.0
         },
@@ -947,36 +613,12 @@
           "position": 3.0
         },
         {
-          "page": "https://mwnwire.live/articles/trump-suspends-funding-for-california-coastal-commission-0a644b.html",
-          "path": "/articles/trump-suspends-funding-for-california-coastal-commission-0a644b.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 9.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
-          "path": "/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 66.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/txu-energy-taps-enphase-for-battery-based-retail-choice-plan-db1db7.html",
-          "path": "/articles/txu-energy-taps-enphase-for-battery-based-retail-choice-plan-db1db7.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 8.0
-        },
-        {
           "page": "https://mwnwire.live/articles/visits-to-bom-website-halve-since-contentious-redesign-that-cost-241e98.html",
           "path": "/articles/visits-to-bom-website-halve-since-contentious-redesign-that-cost-241e98.html",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 36.2
+          "position": 45.3
         },
         {
           "page": "https://mwnwire.live/articles/with-increased-food-costs-and-snap-cuts-food-banks-see-rise-in-d-04f87d.html",
@@ -990,32 +632,16 @@
           "page": "https://mwnwire.live/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
           "path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 6.2
-        },
-        {
-          "page": "https://mwnwire.live/dmca.html",
-          "path": "/dmca.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 4.0
-        },
-        {
-          "page": "https://mwnwire.live/privacy.html",
-          "path": "/privacy.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 5.0
+          "position": 5.3
         }
       ]
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-23",
-      "end_date": "2026-12-21",
+      "start_date": "2026-11-24",
+      "end_date": "2026-12-22",
       "clicks": 39,
       "impressions": 1651,
       "ctr": 2.36,
