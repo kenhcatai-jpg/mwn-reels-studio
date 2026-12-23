@@ -14,6 +14,7 @@ import html
 import json
 import os
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -87,26 +88,53 @@ def count_today_posts(posted: list[dict]) -> int:
     return count
 
 
-def resolve_article_url(story: dict, slugs: dict, sitemap_articles: set[str]) -> str:
+def http_url_ok(url: str, timeout: int = 12) -> bool:
+    for method in ("HEAD", "GET"):
+        req = urllib.request.Request(url, method=method, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return 200 <= int(getattr(r, "status", 200) or 200) < 400
+        except urllib.error.HTTPError as e:
+            if method == "HEAD" and e.code == 405:
+                continue
+            return False
+        except Exception:
+            return False
+    return False
+
+
+def resolve_article_url(
+    story: dict,
+    slugs: dict,
+    sitemap_articles: set[str],
+    live_articles: set[str] | None = None,
+    *,
+    verify_live=None,
+) -> str:
     raw_url = (story.get("url") or "").strip()
     slug = (slugs.get(raw_url) or "").strip().lstrip("/")
     candidate = f"{SITE_BASE}/{slug}" if slug else ""
 
-    if candidate not in sitemap_articles:
+    valid_pool = set(sitemap_articles) | set(live_articles or ())
+    if candidate not in valid_pool:
         title_slug = re.sub(r"[^a-z0-9]+", "-", (story.get("title") or "").lower()).strip("-")
         if len(title_slug) >= 16:
             prefix = f"{SITE_BASE}/articles/{title_slug[:36]}"
-            matches = sorted(u for u in sitemap_articles if u.startswith(prefix))
+            matches = sorted(u for u in valid_pool if u.startswith(prefix))
             if matches:
                 candidate = matches[0]
 
     if (
-        candidate in sitemap_articles
+        candidate in valid_pool
         and candidate.startswith(f"{SITE_BASE}/articles/")
         and candidate.endswith(".html")
         and "/readiness/" not in candidate
     ):
-        return candidate
+        if candidate in sitemap_articles:
+            return candidate
+        checker = verify_live or http_url_ok
+        if checker(candidate):
+            return candidate
     return ""
 
 
@@ -198,6 +226,19 @@ def run(dry_run: bool = False) -> None:
     except Exception:
         reports = {}
 
+    live_articles: set[str] = set()
+    if isinstance(slugs, dict):
+        for raw_u, rel in slugs.items():
+            if not isinstance(rel, str):
+                continue
+            norm_rel = rel.strip().lstrip("/")
+            if not (norm_rel.startswith("articles/") and norm_rel.endswith(".html")):
+                continue
+            rep_obj = reports.get(raw_u) if isinstance(reports, dict) else None
+            if isinstance(rep_obj, dict) and rep_obj.get("noindex"):
+                continue
+            live_articles.add(f"{SITE_BASE}/{norm_rel}")
+
     seen_story_urls = {(p.get("story_url") or "").strip() for p in posted}
     seen_article_urls = {(p.get("article_url") or "").strip() for p in posted}
     seen_titles = {(p.get("title") or "").strip().lower() for p in posted[-50:]}
@@ -211,7 +252,7 @@ def run(dry_run: bool = False) -> None:
         if raw_url in seen_story_urls or title_norm in seen_titles:
             continue
 
-        article_url = resolve_article_url(story, slugs, sitemap_articles)
+        article_url = resolve_article_url(story, slugs, sitemap_articles, live_articles=live_articles)
         if not article_url or article_url in seen_article_urls:
             continue
 

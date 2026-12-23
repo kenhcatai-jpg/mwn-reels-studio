@@ -1643,6 +1643,38 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(parsed_top["category"], "Readiness")
         self.assertEqual(parsed_top["article_url"], "https://mwnwire.live/articles/doe-grid-equipment-rules.html")
 
+    def test_post_telegram_resolves_live_noindex_wire_articles_outside_sitemap(self):
+        import post_telegram as pt
+
+        story = {
+            "url": "https://example.com/wire-story",
+            "title": "Federal Reserve Signals Caution on Rate Cuts",
+            "category": "Business",
+        }
+        slugs = {"https://example.com/wire-story": "articles/fed-caution-123456.html"}
+        sitemap_articles = {"https://mwnwire.live/articles/pillar-only-abcdef.html"}
+        live_articles = {"https://mwnwire.live/articles/fed-caution-123456.html"}
+
+        resolved = pt.resolve_article_url(
+            story,
+            slugs,
+            sitemap_articles,
+            live_articles=live_articles,
+            verify_live=lambda u: u.endswith("fed-caution-123456.html"),
+        )
+        self.assertEqual(resolved, "https://mwnwire.live/articles/fed-caution-123456.html")
+        # Legacy /readiness/ or 404 URLs remain blocked
+        self.assertEqual(
+            pt.resolve_article_url(
+                story,
+                slugs,
+                sitemap_articles,
+                live_articles=live_articles,
+                verify_live=lambda _u: False,
+            ),
+            "",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
