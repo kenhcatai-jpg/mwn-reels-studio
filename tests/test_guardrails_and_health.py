@@ -1598,6 +1598,51 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(ele_check["url"], uwh.ELESURVIVOR_CHECK_URL)
         self.assertEqual(res["seo_score"], 100)
 
+    def test_youtube_queue_parse_meta_json_supports_nested_youtube_and_byte_aliases(self):
+        import youtube_queue_publisher as yqp
+
+        nested_payload = json.dumps({
+            "episode_id": "SH024",
+            "format": "9:16",
+            "mp4_bytes": 17134298,
+            "mp4_sha256": "2708bd18a0baa9156e3128a4804705ff1df50541e2948580322ede382fcc4a47",
+            "article_url": "https://mwnwire.live/articles/sample.html",
+            "youtube": {
+                "title": "Why Your Power Bill Jumps Even With Lights Off",
+                "description": "Study summary",
+                "tags": ["power grid", "electric bill"],
+                "category_id": "25",
+                "privacy_status": "public",
+                "related_video_id": "MQkLNRVvWhA",
+                "pinned_comment": "Drop your state below.",
+            },
+        }).encode("utf-8")
+        parsed = yqp.parse_meta_json(nested_payload)
+        self.assertEqual(parsed["title"], "Why Your Power Bill Jumps Even With Lights Off")
+        self.assertEqual(parsed["description"], "Study summary")
+        self.assertEqual(parsed["tags"], ["power grid", "electric bill"])
+        self.assertEqual(parsed["expected_bytes"], 17134298)
+        self.assertEqual(parsed["related_video_id"], "MQkLNRVvWhA")
+        self.assertEqual(parsed["first_comment"], "Drop your state below.")
+        self.assertEqual(parsed["article_url"], "https://mwnwire.live/articles/sample.html")
+
+        top_payload = json.dumps({
+            "episode_id": "SH025",
+            "format": "youtube_short",
+            "file_size_bytes": 41784485,
+            "sha256": "9618959883ee301a9e14c56874ce926cb4e1f37cc7534f460e5471b9444257a0",
+            "title": "Why Faster Power Permits Won't Stop Blackouts",
+            "source_article": {
+                "url": "https://mwnwire.live/articles/doe-grid-equipment-rules.html",
+                "category": "Readiness",
+            },
+        }).encode("utf-8")
+        parsed_top = yqp.parse_meta_json(top_payload)
+        self.assertEqual(parsed_top["format"], "9:16")
+        self.assertEqual(parsed_top["expected_bytes"], 41784485)
+        self.assertEqual(parsed_top["category"], "Readiness")
+        self.assertEqual(parsed_top["article_url"], "https://mwnwire.live/articles/doe-grid-equipment-rules.html")
+
 
 if __name__ == "__main__":
     unittest.main()

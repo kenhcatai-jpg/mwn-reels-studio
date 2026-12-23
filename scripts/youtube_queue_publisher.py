@@ -181,19 +181,27 @@ def _infer_format(meta: dict[str, Any], episode: str, resolution: str) -> str:
 def parse_meta_json(raw_bytes: bytes, manifest: dict[str, Any] | None = None) -> dict[str, Any]:
     meta = json.loads(raw_bytes.decode("utf-8-sig"))
     manifest = manifest or {}
-    title = str(meta.get("title") or "").strip()
+    yt_obj = meta.get("youtube") if isinstance(meta.get("youtube"), dict) else {}
+    source_article_obj = meta.get("source_article") if isinstance(meta.get("source_article"), dict) else {}
+    title = str(meta.get("title") or yt_obj.get("title") or "").strip()
     if not title:
         raise RuntimeError("meta.json is missing required non-empty 'title'")
-    description = str(meta.get("description") or "").strip()
-    raw_tags = meta.get("tags") or []
+    description = str(meta.get("description") or yt_obj.get("description") or "").strip()
+    raw_tags = meta.get("tags") or yt_obj.get("tags") or []
     if isinstance(raw_tags, str):
         tags = [t.strip() for t in raw_tags.split(",") if t.strip()]
     elif isinstance(raw_tags, list):
         tags = [str(t).strip() for t in raw_tags if str(t).strip()]
     else:
         tags = []
-    category = str(meta.get("category") or "").strip()
-    category_id = str(meta.get("category_id") or meta.get("categoryId") or "25").strip() or "25"
+    category = str(meta.get("category") or source_article_obj.get("category") or "").strip()
+    category_id = str(
+        meta.get("category_id")
+        or meta.get("categoryId")
+        or yt_obj.get("category_id")
+        or yt_obj.get("categoryId")
+        or "25"
+    ).strip() or "25"
     default_language = str(meta.get("default_language") or meta.get("defaultLanguage") or "en-US").strip() or "en-US"
     default_audio_language = (
         str(meta.get("default_audio_language") or meta.get("defaultAudioLanguage") or "en-US").strip() or "en-US"
@@ -207,7 +215,13 @@ def parse_meta_json(raw_bytes: bytes, manifest: dict[str, Any] | None = None) ->
         contains_synthetic_media = raw_synth.strip().lower() in ("true", "1", "yes")
     else:
         contains_synthetic_media = False
-    related_video_id = str(meta.get("related_video_id") or meta.get("relatedVideoId") or "").strip() or None
+    related_video_id = str(
+        meta.get("related_video_id")
+        or meta.get("relatedVideoId")
+        or yt_obj.get("related_video_id")
+        or yt_obj.get("relatedVideoId")
+        or ""
+    ).strip() or None
     expected_sha256 = str(
         manifest.get("sha256")
         or meta.get("sha256")
@@ -216,13 +230,24 @@ def parse_meta_json(raw_bytes: bytes, manifest: dict[str, Any] | None = None) ->
         or meta.get("file_sha256")
         or ""
     ).strip().lower()
-    raw_expected_bytes = manifest.get("total_bytes") if manifest.get("total_bytes") is not None else meta.get("total_bytes")
+    raw_expected_bytes = next(
+        (
+            v for v in (
+                manifest.get("total_bytes"),
+                meta.get("total_bytes"),
+                meta.get("mp4_bytes"),
+                meta.get("file_size_bytes"),
+            )
+            if v is not None
+        ),
+        None,
+    )
     expected_bytes = int(raw_expected_bytes) if raw_expected_bytes is not None else None
 
     episode = str(meta.get("episode") or meta.get("episode_id") or "").strip()
     date_str = str(meta.get("date") or "").strip()
     scheduled_publish_at = str(meta.get("scheduled_publish_at") or meta.get("publish_at") or "").strip()
-    privacy_status = str(meta.get("privacy_status") or "public").strip()
+    privacy_status = str(meta.get("privacy_status") or yt_obj.get("privacy_status") or "public").strip()
     resolution = str(meta.get("resolution") or "").strip()
     raw_dur = meta.get("duration_seconds")
     duration_seconds = float(raw_dur) if isinstance(raw_dur, (int, float)) else None
@@ -247,7 +272,13 @@ def parse_meta_json(raw_bytes: bytes, manifest: dict[str, Any] | None = None) ->
         if m_utm:
             utm_campaign = m_utm.group(1)
 
-    first_comment = str(meta.get("first_comment") or meta.get("pinned_comment") or "").strip()
+    first_comment = str(
+        meta.get("first_comment")
+        or meta.get("pinned_comment")
+        or yt_obj.get("first_comment")
+        or yt_obj.get("pinned_comment")
+        or ""
+    ).strip()
     include_elesurvivor = meta.get("include_elesurvivor")
 
     fb_obj = meta.get("facebook") if isinstance(meta.get("facebook"), dict) else {}
@@ -264,6 +295,7 @@ def parse_meta_json(raw_bytes: bytes, manifest: dict[str, Any] | None = None) ->
         fb_obj.get("article_url")
         or meta.get("article_url")
         or meta.get("story_url")
+        or source_article_obj.get("url")
         or ""
     ).strip()
     if not raw_article_url:
