@@ -1,31 +1,31 @@
 {
-  "updated_at": "2026-12-23T23:17:46+07:00",
+  "updated_at": "2026-12-24T00:11:52+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 72,
-    "total_sessions": 61,
-    "total_engaged_sessions": 19,
-    "avg_session_duration_sec": 19.23,
-    "scroll_events": 10,
+    "total_views": 51,
+    "total_sessions": 47,
+    "total_engaged_sessions": 14,
+    "avg_session_duration_sec": 10.59,
+    "scroll_events": 6,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 3,
+    "deep_read_pages": 0,
     "quick_bounce_pages": 0
   },
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 24,
-      "sessions": 22,
-      "engaged_sessions": 4,
-      "average_session_duration": 6.49,
+      "screen_page_views": 20,
+      "sessions": 18,
+      "engaged_sessions": 3,
+      "average_session_duration": 6.91,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -40,19 +40,6 @@
       "engaged_sessions": 2,
       "average_session_duration": 21.28,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/jensen-huang-nvidias-c-e-o-wont-be-among-the-billionaires-at-the-42dbf6.html",
-      "screen_page_views": 3,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 489.13,
-      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -99,19 +86,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 16.15,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/google-to-pay-1-billion-over-kids-privacy-offer-ai-free-search-4c3a59.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -125,50 +99,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/how-indiana-businesses-got-republicans-and-democrats-to-tackle-h-68c049.html",
-      "screen_page_views": 2,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 5.94,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",
-      "screen_page_views": 2,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 34.62,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 1,
       "average_session_duration": 14.6,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/stolen-nvidia-chips-worth-200-million-are-recovered-in-californi-056fdd.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 9.35,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -209,32 +144,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 5.1,
       "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 36.17,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/sneaking-a-warrantless-wiretapping-extension-into-congress-faile-7b80be.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 22.99,
-      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -320,19 +229,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/meta-is-ripping-books-apart-to-scan-them-in-a-desperate-bid-to-c-a2a4f7.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 6.7,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/metas-massive-ai-data-center-is-putting-congress-new-permitting-9a38f7.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -352,32 +248,6 @@
       "engaged_sessions": 0,
       "average_session_duration": 8.87,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 3.91,
-      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -461,10 +331,10 @@
       "alerts_state_changes": 0
     },
     "fb_fw": {
-      "sessions": 4,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 9.71,
-      "event_count": 20,
+      "sessions": 2,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 8.59,
+      "event_count": 10,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -500,10 +370,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 5,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 21.74,
-      "event_count": 27,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 20.12,
+      "event_count": 13,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -570,30 +440,20 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 21,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 33.14,
-      "event_count": 90,
+      "sessions": 16,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 7.8,
+      "event_count": 52,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
       "campaign": "(referral)",
-      "sessions": 12,
+      "sessions": 10,
       "engaged_sessions": 2,
-      "avg_duration_sec": 9.26,
-      "event_count": 58,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "social",
-      "campaign": "bsky_us_canada",
-      "sessions": 3,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 15.11,
-      "event_count": 13,
+      "avg_duration_sec": 10.06,
+      "event_count": 50,
       "conversions": 0
     },
     {
@@ -603,16 +463,6 @@
       "sessions": 3,
       "engaged_sessions": 2,
       "avg_duration_sec": 12.16,
-      "event_count": 15,
-      "conversions": 0
-    },
-    {
-      "source": "fb_fw",
-      "medium": "social",
-      "campaign": "fb_fw",
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 10.06,
       "event_count": 15,
       "conversions": 0
     },
@@ -649,11 +499,11 @@
     {
       "source": "bsky",
       "medium": "social",
-      "campaign": "bsky_innovation",
+      "campaign": "bsky_us_canada",
       "sessions": 1,
       "engaged_sessions": 1,
-      "avg_duration_sec": 36.17,
-      "event_count": 6,
+      "avg_duration_sec": 13.02,
+      "event_count": 5,
       "conversions": 0
     },
     {
@@ -697,16 +547,6 @@
       "conversions": 0
     },
     {
-      "source": "google",
-      "medium": "organic",
-      "campaign": "(organic)",
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 1.96,
-      "event_count": 8,
-      "conversions": 0
-    },
-    {
       "source": "facebook",
       "medium": "reels",
       "campaign": "folded_world_ep14",
@@ -723,6 +563,16 @@
       "sessions": 1,
       "engaged_sessions": 0,
       "avg_duration_sec": 8.79,
+      "event_count": 5,
+      "conversions": 0
+    },
+    {
+      "source": "fb_fw",
+      "medium": "social",
+      "campaign": "fb_fw",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 8.53,
       "event_count": 5,
       "conversions": 0
     },
@@ -779,19 +629,9 @@
   ],
   "us_states": [
     {
-      "state": "Illinois",
-      "sessions": 8,
-      "engaged_sessions": 0
-    },
-    {
       "state": "Nebraska",
-      "sessions": 7,
-      "engaged_sessions": 4
-    },
-    {
-      "state": "Iowa",
-      "sessions": 7,
-      "engaged_sessions": 1
+      "sessions": 6,
+      "engaged_sessions": 3
     },
     {
       "state": "Oregon",
@@ -799,29 +639,29 @@
       "engaged_sessions": 3
     },
     {
-      "state": "North Carolina",
+      "state": "Illinois",
       "sessions": 6,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "North Carolina",
+      "sessions": 5,
       "engaged_sessions": 1
     },
     {
+      "state": "Iowa",
+      "sessions": 4,
+      "engaged_sessions": 0
+    },
+    {
       "state": "Texas",
-      "sessions": 5,
-      "engaged_sessions": 2
+      "sessions": 3,
+      "engaged_sessions": 1
     },
     {
       "state": "Missouri",
       "sessions": 1,
       "engaged_sessions": 1
-    },
-    {
-      "state": "Colorado",
-      "sessions": 1,
-      "engaged_sessions": 0
-    },
-    {
-      "state": "New Mexico",
-      "sessions": 1,
-      "engaged_sessions": 0
     },
     {
       "state": "New York",
