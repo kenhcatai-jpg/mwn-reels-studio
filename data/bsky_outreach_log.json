@@ -153,5 +153,15 @@
     "reply_text": "Back during the last confirmation hearings everyone swore those judges would respect basic limits. Now the court just hands the executive branch a blank check with zero guardrails.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5cd34gdxz2h",
     "posted_at": "2026-12-23T00:34:49.132459+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:4a7exiveitypv3omv772e2yb/app.bsky.feed.post/3n5dlt53aj22d",
+    "root_uri": "at://did:plc:4a7exiveitypv3omv772e2yb/app.bsky.feed.post/3n5dlt53aj22d",
+    "author_did": "did:plc:4a7exiveitypv3omv772e2yb",
+    "author_handle": "juliacurlee.bsky.social",
+    "style_id": "pointed_question",
+    "reply_text": "Does the new House bill actually give export agents the staff they need to block those shipments?",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5dvz777l32g",
+    "posted_at": "2026-12-23T15:46:25.769590+00:00"
   }
 ]
