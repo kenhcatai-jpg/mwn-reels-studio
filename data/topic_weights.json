@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-23T07:17:58+07:00",
+  "updated_at": "2026-12-23T15:17:48+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.6,
-    "Earth": 1.41,
+    "Earth": 1.4,
     "Personal Finance": 1.15,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.37,
+    "Business": 1.36,
     "US & Canada": 1.6,
-    "Innovation": 1.38,
-    "World": 1.36,
+    "Innovation": 1.37,
+    "World": 1.34,
     "Culture": 0.75,
     "Sport": 0.75
   },
@@ -19,13 +19,13 @@
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "page_count": 10,
-      "sessions": 18,
-      "engaged_sessions": 8,
-      "avg_duration_sec": 37.9,
+      "page_count": 11,
+      "sessions": 19,
+      "engaged_sessions": 9,
+      "avg_duration_sec": 36.6,
       "conversions": 0,
-      "norm_score": 2.98,
-      "score": 30.16
+      "norm_score": 3.07,
+      "score": 33.88
     },
     {
       "category": "Readiness",
@@ -40,7 +40,7 @@
     },
     {
       "category": "Earth",
-      "weight": 1.41,
+      "weight": 1.4,
       "page_count": 1,
       "sessions": 2,
       "engaged_sessions": 1,
@@ -51,7 +51,7 @@
     },
     {
       "category": "Innovation",
-      "weight": 1.38,
+      "weight": 1.37,
       "page_count": 6,
       "sessions": 8,
       "engaged_sessions": 4,
@@ -62,7 +62,7 @@
     },
     {
       "category": "Business",
-      "weight": 1.37,
+      "weight": 1.36,
       "page_count": 3,
       "sessions": 5,
       "engaged_sessions": 2,
@@ -73,7 +73,7 @@
     },
     {
       "category": "World",
-      "weight": 1.36,
+      "weight": 1.34,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -145,7 +145,7 @@
   ],
   "channel_signals": {
     "facebook": 166,
-    "bluesky": 4,
+    "bluesky": 5,
     "youtube": 43,
     "search": 49
   },
@@ -205,6 +205,15 @@
       "score": 3.77
     },
     {
+      "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
+      "category": "US & Canada",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 13.0,
+      "conversions": 0,
+      "score": 3.72
+    },
+    {
       "page_path": "/articles/is-anthropic-restricting-ai-research-for-safety-or-to-80b55b.html",
       "category": "Innovation",
       "sessions": 1,
@@ -212,15 +221,6 @@
       "avg_duration_sec": 5.1,
       "conversions": 0,
       "score": 3.58
-    },
-    {
-      "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",
-      "category": "Readiness",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 34.6,
-      "conversions": 0,
-      "score": 2.58
     }
   ],
   "evergreen_rotation": [
