@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-23T16:11:25+07:00",
+  "updated_at": "2026-12-23T18:11:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 209,
+    "ttfb_ms": 276,
     "seo_score": 100,
     "published_articles": 529,
     "sitemap_urls": 475,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 209
+        "ms": 276
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 147,
+        "ms": 282,
         "detail": "475 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 156
+        "ms": 114
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 209,
+        "ms": 243,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 125,
+        "ms": 206,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -208,7 +208,7 @@
     {
       "date": "2026-12-23",
       "status_code": 200,
-      "ttfb_ms": 209,
+      "ttfb_ms": 276,
       "seo_score": 100,
       "published_articles": 529,
       "sitemap_urls": 475
@@ -1011,12 +1011,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-23T16:11:47+07:00",
+    "updated_at": "2026-12-23T18:11:44+07:00",
     "summary": {
-      "total_views": 71,
-      "total_sessions": 60,
+      "total_views": 72,
+      "total_sessions": 61,
       "total_engaged_sessions": 19,
-      "avg_session_duration_sec": 19.55,
+      "avg_session_duration_sec": 19.23,
       "scroll_events": 10,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1030,10 +1030,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 23,
-        "sessions": 21,
+        "screen_page_views": 24,
+        "sessions": 22,
         "engaged_sessions": 4,
-        "average_session_duration": 6.79,
+        "average_session_duration": 6.49,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
