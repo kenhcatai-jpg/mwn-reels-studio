@@ -758,5 +758,15 @@
     "category": "Earth",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-22T21:34:29.105966+00:00"
+  },
+  {
+    "message_id": 80,
+    "telegram_url": "https://t.me/mwnwire/80",
+    "story_url": "https://www.utilitydive.com/news/one-step-forward-two-steps-back-faster-permitting-with-no-hardware-doesn/886011/",
+    "article_url": "https://mwnwire.live/articles/new-doe-equipment-rules-could-stymie-grid-buildout-bfeae0.html",
+    "title": "New DOE equipment rules could stymie grid buildout",
+    "category": "Earth",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-23T00:33:17.749160+00:00"
   }
 ]

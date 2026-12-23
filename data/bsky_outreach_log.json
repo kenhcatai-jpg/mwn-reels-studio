@@ -143,5 +143,15 @@
     "reply_text": "My credit card bill for random junk keeps climbing while grocery runs drain whatever is left in the checking account.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5bz6dcmoa2j",
     "posted_at": "2026-12-22T21:37:39.590435+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:q7wmkrvcto52ydwb4uwqzbju/app.bsky.feed.post/3n5c3o2vno226",
+    "root_uri": "at://did:plc:q7wmkrvcto52ydwb4uwqzbju/app.bsky.feed.post/3n5c3o2vno226",
+    "author_did": "did:plc:q7wmkrvcto52ydwb4uwqzbju",
+    "author_handle": "beyerstein.bsky.social",
+    "style_id": "timeline_contrast",
+    "reply_text": "Back during the last confirmation hearings everyone swore those judges would respect basic limits. Now the court just hands the executive branch a blank check with zero guardrails.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5cd34gdxz2h",
+    "posted_at": "2026-12-23T00:34:49.132459+00:00"
   }
 ]
