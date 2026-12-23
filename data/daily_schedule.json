@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T08:11:49+07:00",
+  "updated_at": "2026-12-23T10:11:45+07:00",
   "overall_status": "warn",
   "clusters_health": {},
   "schedules": [
@@ -27,9 +27,9 @@
       "token_health": "ok",
       "next_run_vn": "2026-12-23T22:00:00+07:00",
       "next_run_utc": "2026-12-23T15:00:00+00:00",
-      "last_run_at": "2026-12-22T20:25:33+07:00",
+      "last_run_at": "2026-12-23T08:25:21+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "11.8h trước"
+      "last_run_detail": "1.8h trước"
     },
     {
       "key": "folded_world",
@@ -58,7 +58,7 @@
       "next_run_vn": "2026-12-23T20:00:00+07:00",
       "next_run_utc": "2026-12-23T13:00:00+00:00",
       "last_run_at": "2026-12-22T06:57:37+07:00",
-      "last_run_status": "ok",
+      "last_run_status": "warn",
       "last_run_detail": "0 tập/24h · 13 tập/7d"
     },
     {
@@ -90,8 +90,8 @@
       "posts_7d": 10,
       "cluster_status": "paused",
       "token_health": "paused",
-      "next_run_vn": "2026-12-23T09:15:00+07:00",
-      "next_run_utc": "2026-12-23T02:15:00+00:00",
+      "next_run_vn": "2026-12-23T21:00:00+07:00",
+      "next_run_utc": "2026-12-23T14:00:00+00:00",
       "last_run_at": "2026-12-21T01:48:24+07:00",
       "last_run_status": "paused",
       "last_run_detail": "0 tập/24h · 10 tập/7d"

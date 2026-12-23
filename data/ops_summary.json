@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T08:11:49+07:00",
+  "updated_at": "2026-12-23T10:11:45+07:00",
   "overall_status": "warn",
   "paused_groups": [
     "acc1",
@@ -36,7 +36,7 @@
       "file": "web_health.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-23T08:11:27+07:00",
+      "updated_at": "2026-12-23T10:11:24+07:00",
       "age_hours": 0.0,
       "detail": "HTTP 200 · SEO 100%"
     },
@@ -46,7 +46,7 @@
       "file": "ga4_metrics.json",
       "status": "ok",
       "critical": true,
-      "updated_at": "2026-12-23T08:11:49+07:00",
+      "updated_at": "2026-12-23T10:11:45+07:00",
       "age_hours": 0.0,
       "detail": "ok"
     },
@@ -57,17 +57,17 @@
       "status": "paused",
       "critical": true,
       "updated_at": "2026-12-22T07:17:29+07:00",
-      "age_hours": 24.9,
-      "detail": "24.9h trước"
+      "age_hours": 26.9,
+      "detail": "26.9h trước"
     },
     {
       "key": "folded_world",
       "label": "Folded World (YT+IG)",
       "file": "folded_world_episodes.json",
-      "status": "ok",
+      "status": "warn",
       "critical": true,
       "updated_at": "2026-12-22T06:57:37+07:00",
-      "age_hours": 25.2,
+      "age_hours": 27.2,
       "detail": "0 tập/24h · 13 tập/7d"
     },
     {
@@ -77,7 +77,7 @@
       "status": "paused",
       "critical": true,
       "updated_at": "2026-12-21T01:48:24+07:00",
-      "age_hours": 54.4,
+      "age_hours": 56.4,
       "detail": "0 tập/24h · 10 tập/7d"
     },
     {
@@ -87,7 +87,7 @@
       "status": "paused",
       "critical": true,
       "updated_at": "2026-12-20T21:48:45+07:00",
-      "age_hours": 58.4,
+      "age_hours": 60.4,
       "detail": "0 tập/24h · 5 tập/7d"
     },
     {
@@ -96,9 +96,9 @@
       "file": "youtube_metrics.json",
       "status": "ok",
       "critical": false,
-      "updated_at": "2026-12-22T20:25:33+07:00",
-      "age_hours": 11.8,
-      "detail": "11.8h trước"
+      "updated_at": "2026-12-23T08:25:21+07:00",
+      "age_hours": 1.8,
+      "detail": "1.8h trước"
     },
     {
       "key": "strategy",
@@ -107,8 +107,8 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-21T10:29:57+07:00",
-      "age_hours": 45.7,
-      "detail": "45.7h trước"
+      "age_hours": 47.7,
+      "detail": "47.7h trước"
     },
     {
       "key": "bluesky",
@@ -117,7 +117,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-23T07:33:15+07:00",
-      "age_hours": 0.6,
+      "age_hours": 2.6,
       "detail": "6 bài/24h · 43 bài/7d"
     },
     {
@@ -127,7 +127,7 @@
       "status": "warn",
       "critical": false,
       "updated_at": "2026-12-22T07:02:47+07:00",
-      "age_hours": 25.2,
+      "age_hours": 27.1,
       "detail": "0 reel/24h · 13 reel/7d"
     },
     {
@@ -137,7 +137,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-23T07:33:17+07:00",
-      "age_hours": 0.6,
+      "age_hours": 2.6,
       "detail": "2 thành viên · 6 bài/24h · 42 bài/7d",
       "members": 2,
       "posts_24h": 6,
@@ -150,7 +150,7 @@
       "status": "ok",
       "critical": false,
       "updated_at": "2026-12-19T17:48:34+07:00",
-      "age_hours": 86.4,
+      "age_hours": 88.4,
       "detail": "1 C2/7d"
     }
   ],
@@ -179,9 +179,9 @@
       "token_health": "ok",
       "next_run_vn": "2026-12-23T22:00:00+07:00",
       "next_run_utc": "2026-12-23T15:00:00+00:00",
-      "last_run_at": "2026-12-22T20:25:33+07:00",
+      "last_run_at": "2026-12-23T08:25:21+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "11.8h trước"
+      "last_run_detail": "1.8h trước"
     },
     {
       "key": "folded_world",
@@ -210,7 +210,7 @@
       "next_run_vn": "2026-12-23T20:00:00+07:00",
       "next_run_utc": "2026-12-23T13:00:00+00:00",
       "last_run_at": "2026-12-22T06:57:37+07:00",
-      "last_run_status": "ok",
+      "last_run_status": "warn",
       "last_run_detail": "0 tập/24h · 13 tập/7d"
     },
     {
@@ -242,8 +242,8 @@
       "posts_7d": 10,
       "cluster_status": "paused",
       "token_health": "paused",
-      "next_run_vn": "2026-12-23T09:15:00+07:00",
-      "next_run_utc": "2026-12-23T02:15:00+00:00",
+      "next_run_vn": "2026-12-23T21:00:00+07:00",
+      "next_run_utc": "2026-12-23T14:00:00+00:00",
       "last_run_at": "2026-12-21T01:48:24+07:00",
       "last_run_status": "paused",
       "last_run_detail": "0 tập/24h · 10 tập/7d"
