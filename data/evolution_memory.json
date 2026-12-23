@@ -1,63 +1,32 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-21T03:29:57.211576+00:00",
+  "updated_at": "2026-12-23T03:31:52.045985+00:00",
   "window_days": 14,
   "min_age_hours": 24,
   "min_samples": 8,
   "score_formula": "views + 20 * engagement",
   "channels": {
-    "geogrid": {
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [],
-      "losing_patterns": [],
-      "winning_topics": [],
-      "status": "collecting_data",
-      "updated_at": "2026-12-21T03:29:57.211576+00:00",
-      "sample_size": 3
-    },
     "instagram": {
       "status": "active",
-      "updated_at": "2026-12-21T03:29:57.211576+00:00",
-      "sample_size": 24,
+      "updated_at": "2026-12-23T03:31:52.045985+00:00",
+      "sample_size": 27,
       "avg_top3_score": 688.3,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [
-        "[High-Profile Authority Body/Figure] + [Direct Impact Conflict]",
-        "[Shocking Industry Insider Admission] + [Core Knowledge Gap]",
-        "[First-Person Anecdote] + [Notable Public Figure Encounter]"
+        "[High-Profile Entity/Leader] + [Direct Directing Action or Mandate]",
+        "[Industry Executive Quote/Admission] + [Paradoxical AI Threat]",
+        "[Personal Anecdote/First-Person Encounter] + [Famous Political Figure]"
       ],
       "losing_patterns": [
-        "Generic metadata placeholders or unedited broadcast slot codes",
-        "Dry educational checklists without immediate high-stakes conflict",
-        "Dense infrastructure statistics lacking direct consumer impact hooks"
+        "Generic system/slot code titles with zero narrative hooks",
+        "Dry educational checklists or utility-driven safety prep guides",
+        "Abstract tech infrastructure news without human impact or controversy"
       ],
       "winning_topics": [
-        "Legal Mandates and State Funding",
-        "AI Industry Insider Admissions",
-        "Presidential Personal Encounters"
-      ]
-    },
-    "sigd": {
-      "status": "active",
-      "updated_at": "2026-12-21T03:29:57.211576+00:00",
-      "sample_size": 8,
-      "avg_top3_score": 0.0,
-      "avg_bottom3_score": 0.0,
-      "winning_hooks": [
-        "[Curiosity Question] + [Extreme Delay or Bottleneck Metric]",
-        "[Specific Dollar Jump] + [Financial Math Breakdown Offer]",
-        "[Foreign Policy Event] + [Direct Personal Wallet/Portfolio Threat]"
-      ],
-      "losing_patterns": [
-        "Passive institutional policy updates with divided vote angles",
-        "Broad macroeconomic trends lacking a clear personal adversary",
-        "Overly familiar home energy tips framed as basic advice"
-      ],
-      "winning_topics": [
-        "Power Grid Transformer Bottlenecks",
-        "Minimum Wage Math Projections",
-        "Global Interest Rates and Mortgages"
+        "Trump Highway Funds Mandate",
+        "Anthropic CEO AI Admission",
+        "Joe Biden Train Encounter",
+        "Federal Court Rulings"
       ]
     }
   }

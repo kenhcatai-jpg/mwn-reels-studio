@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-21T03:31:21.203575+00:00",
+  "updated_at": "2026-12-23T03:32:30.955474+00:00",
   "learning_status": "active",
-  "followers_count": 68,
-  "posts_count": 155,
+  "followers_count": 74,
+  "posts_count": 184,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -53,41 +53,46 @@
       "at": "2026-12-21T03:31:21.166691+00:00",
       "followers": 68,
       "posts": 155
+    },
+    {
+      "at": "2026-12-23T03:32:30.953474+00:00",
+      "followers": 74,
+      "posts": 184
     }
   ],
   "top_style": "wire_sharp",
   "top_categories": [
-    "US & Canada",
-    "Innovation"
+    "Innovation",
+    "US & Canada"
   ],
   "top_hooks": [
     "Electronic Frontier Foundation is demanding Google give all search users a dedicated toggle to turn off AI Overviews, following a federal se",
-    "Chief Raoni Metuktire, the Kayapó leader who turned the fight for the Amazon into a global movement, has died at 94. His passing removes a c",
-    "Former Vice President Kamala Harris is calling for a $25 national minimum wage and universal health care as she weighs a potential 2028 pres"
+    "Former Vice President Kamala Harris is calling for a $25 national minimum wage and universal health care as she weighs a potential 2028 pres",
+    "Congress just dealt Donald Trump a rare defeat, overriding his veto on releasing Jeffrey Epstein investigative files hours after he blocked "
   ],
   "top3": [
     {
       "title": "If Google can turn off AI Overviews for school kids, what about the rest of us?",
       "style": "wire_sharp",
       "category": "Innovation",
-      "score": 10,
-      "likes": 1,
-      "reposts": 1,
+      "score": 15,
+      "likes": 2,
+      "reposts": 2,
       "replies": 1
-    },
-    {
-      "title": "Brazil's Chief Raoni, who took the fight for the Amazon global, dies at 94",
-      "style": "wire_sharp",
-      "category": "US & Canada",
-      "score": 9,
-      "likes": 5,
-      "reposts": 1,
-      "replies": 0
     },
     {
       "title": "Kamala Harris Calls for $25 Minimum Wage as She Weighs 2028 Run",
       "style": "wire_sharp",
       "category": "US & Canada",
+      "score": 6,
+      "likes": 1,
+      "reposts": 0,
+      "replies": 1
+    },
+    {
+      "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
+      "style": "wire_sharp",
+      "category": "World",
       "score": 6,
       "likes": 1,
       "reposts": 0,
