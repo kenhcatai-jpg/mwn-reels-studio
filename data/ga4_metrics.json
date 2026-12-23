@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-23T12:11:44+07:00",
+  "updated_at": "2026-12-23T14:11:47+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 70,
-    "total_sessions": 59,
-    "total_engaged_sessions": 18,
-    "avg_session_duration_sec": 19.66,
-    "scroll_events": 9,
+    "total_views": 71,
+    "total_sessions": 60,
+    "total_engaged_sessions": 19,
+    "avg_session_duration_sec": 19.55,
+    "scroll_events": 10,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
@@ -235,6 +235,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 22.99,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 13.02,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -487,10 +500,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 4,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 23.92,
-      "event_count": 22,
+      "sessions": 5,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 21.74,
+      "event_count": 27,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -574,6 +587,16 @@
       "conversions": 0
     },
     {
+      "source": "bsky",
+      "medium": "social",
+      "campaign": "bsky_us_canada",
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 15.11,
+      "event_count": 13,
+      "conversions": 0
+    },
+    {
       "source": "fb_mwnd",
       "medium": "reels_comment",
       "campaign": "mwn_dispatch",
@@ -591,16 +614,6 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 10.06,
       "event_count": 15,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "social",
-      "campaign": "bsky_us_canada",
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 16.15,
-      "event_count": 8,
       "conversions": 0
     },
     {
@@ -792,8 +805,8 @@
     },
     {
       "state": "Texas",
-      "sessions": 4,
-      "engaged_sessions": 1
+      "sessions": 5,
+      "engaged_sessions": 2
     },
     {
       "state": "Missouri",
