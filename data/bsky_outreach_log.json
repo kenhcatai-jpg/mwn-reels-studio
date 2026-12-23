@@ -163,5 +163,15 @@
     "reply_text": "Does the new House bill actually give export agents the staff they need to block those shipments?",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5dvz777l32g",
     "posted_at": "2026-12-23T15:46:25.769590+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:euynv325eix7glyek377orak/app.bsky.feed.post/3n5e5e5eznc2i",
+    "root_uri": "at://did:plc:euynv325eix7glyek377orak/app.bsky.feed.post/3n5e5e5eznc2i",
+    "author_did": "did:plc:euynv325eix7glyek377orak",
+    "author_handle": "kyledcheney.bsky.social",
+    "style_id": "local_bottleneck",
+    "reply_text": "Lawyers can file all the briefs they want, but local federal courts already face massive backlog delays that drag these fights out for years.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5ea3u3sxy2l",
+    "posted_at": "2026-12-23T18:46:52.181016+00:00"
   }
 ]

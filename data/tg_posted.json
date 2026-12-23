@@ -798,5 +798,15 @@
     "category": "Earth",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-23T15:41:33.572036+00:00"
+  },
+  {
+    "message_id": 84,
+    "telegram_url": "https://t.me/mwnwire/84",
+    "story_url": "https://www.nytimes.com/2026/12/23/us/texas-tornado-buna.html",
+    "article_url": "https://mwnwire.live/articles/tornado-rips-through-east-texas-killing-one-and-causing-edd5d7.html",
+    "title": "Tornado Rips Through East Texas, Killing One and Causing Injuries",
+    "category": "US & Canada",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-23T18:45:13.942625+00:00"
   }
 ]
