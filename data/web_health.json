@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-23T06:11:23+07:00",
+  "updated_at": "2026-12-23T07:17:39+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 229,
+    "ttfb_ms": 145,
     "seo_score": 100,
-    "published_articles": 518,
-    "sitemap_urls": 465,
+    "published_articles": 520,
+    "sitemap_urls": 467,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 229
+        "ms": 145
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 358,
-        "detail": "465 URL"
+        "ms": 52,
+        "detail": "467 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 198
+        "ms": 62
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 291,
+        "ms": 115,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 130,
+        "ms": 115,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -208,20 +208,15 @@
     {
       "date": "2026-12-23",
       "status_code": 200,
-      "ttfb_ms": 229,
+      "ttfb_ms": 145,
       "seo_score": 100,
-      "published_articles": 518,
-      "sitemap_urls": 465
+      "published_articles": 520,
+      "sitemap_urls": 467
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-09-23",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-09-24",
         "visits": 0,
@@ -676,6 +671,11 @@
         "date": "2026-12-23",
         "visits": 0,
         "pageviews": 0
+      },
+      {
+        "date": "2026-12-24",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -769,6 +769,10 @@
       },
       {
         "date": "2026-12-22",
+        "visits": 0
+      },
+      {
+        "date": "2026-12-23",
         "visits": 0
       }
     ],
@@ -1007,7 +1011,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-23T06:11:47+07:00",
+    "updated_at": "2026-12-23T07:17:58+07:00",
     "summary": {
       "total_views": 70,
       "total_sessions": 59,
