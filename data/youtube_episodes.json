@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T15:20:27.557935+00:00",
+  "updated_at": "2026-12-23T15:04:15.282328+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -717,6 +717,32 @@
       "first_comment_id": null,
       "sha256": "f2ecf47748c99b4bcd78c346457bed5a451d166b99d301cac8917f6956ff9d7e",
       "bytes": 36640706,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "FawpXSj5qgc",
+      "yt_published": true,
+      "episode": "SH023",
+      "episode_folder_id": "1VFzIgrckf6-afx_zXhlrH2s4swXRjM9g",
+      "format": "9:16",
+      "parent_episode": "EP006",
+      "related_video_id": "MQkLNRVvWhA",
+      "published_at": "2026-12-23T15:03:13.024974+00:00",
+      "uploaded_at": "2026-12-23T15:03:13.024974+00:00",
+      "title": "Social Security's June 2032 Shock: -$521/Month Cut?",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh023",
+      "duration_seconds": 25.645,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/FawpXSj5qgc",
+      "first_comment_id": null,
+      "sha256": "e3f037d8a080aef813cd2e3675cd3244a9f17b769dcfd92bded2bc0761b84bda",
+      "bytes": 14414365,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
