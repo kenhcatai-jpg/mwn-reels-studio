@@ -303,5 +303,16 @@
     "reply_text": "The agreement only mandates that toggle for school and city accounts. Standard search remains on by default.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n55hsolerx2x",
     "replied_at": "2026-12-21T02:16:16.185864+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:zivvhpxxigngwv76y5kkizss/app.bsky.feed.post/3n5ed45e4ts2g",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:euynv325eix7glyek377orak/app.bsky.feed.post/3n5e5e5eznc2i",
+    "reply_style": "two_sides",
+    "reply_text": "Implementation timelines usually hinge on funding and regulatory hurdles, regardless of public demand. Shifts in political priorities can stall even high-profile projects.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5ef4gbpyt2g",
+    "replied_at": "2026-12-23T20:16:39.961616+00:00"
   }
 ]
