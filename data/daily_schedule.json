@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T07:17:58+07:00",
+  "updated_at": "2026-12-23T08:11:49+07:00",
   "overall_status": "warn",
   "clusters_health": {},
   "schedules": [
@@ -25,11 +25,11 @@
       "schedule_label_us": "20:00, 10:00 ET",
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-23T08:00:00+07:00",
-      "next_run_utc": "2026-12-23T01:00:00+00:00",
+      "next_run_vn": "2026-12-23T22:00:00+07:00",
+      "next_run_utc": "2026-12-23T15:00:00+00:00",
       "last_run_at": "2026-12-22T20:25:33+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "10.9h trước"
+      "last_run_detail": "11.8h trước"
     },
     {
       "key": "folded_world",
@@ -122,8 +122,8 @@
       "posts_7d": 5,
       "cluster_status": "paused",
       "token_health": "paused",
-      "next_run_vn": "2026-12-23T07:30:00+07:00",
-      "next_run_utc": "2026-12-23T00:30:00+00:00",
+      "next_run_vn": "2026-12-23T20:30:00+07:00",
+      "next_run_utc": "2026-12-23T13:30:00+00:00",
       "last_run_at": "2026-12-20T21:48:45+07:00",
       "last_run_status": "paused",
       "last_run_detail": "0 tập/24h · 5 tập/7d"
@@ -148,14 +148,14 @@
       "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
       "schedule_label_us": "13:30, 19:30, 09:30 ET",
       "posts_24h": 0,
-      "posts_7d": 14,
+      "posts_7d": 13,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-23T07:30:00+07:00",
-      "next_run_utc": "2026-12-23T00:30:00+00:00",
+      "next_run_vn": "2026-12-23T21:30:00+07:00",
+      "next_run_utc": "2026-12-23T14:30:00+00:00",
       "last_run_at": "2026-12-22T07:02:47+07:00",
       "last_run_status": "warn",
-      "last_run_detail": "0 reel/24h · 14 reel/7d"
+      "last_run_detail": "0 reel/24h · 13 reel/7d"
     },
     {
       "key": "bluesky",
@@ -183,9 +183,9 @@
       "posts_7d": 43,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-23T07:30:00+07:00",
-      "next_run_utc": "2026-12-23T00:30:00+00:00",
-      "last_run_at": "2026-12-23T04:34:27+07:00",
+      "next_run_vn": "2026-12-23T10:30:00+07:00",
+      "next_run_utc": "2026-12-23T03:30:00+00:00",
+      "last_run_at": "2026-12-23T07:33:15+07:00",
       "last_run_status": "ok",
       "last_run_detail": "6 bài/24h · 43 bài/7d"
     }
