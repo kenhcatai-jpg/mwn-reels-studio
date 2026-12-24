@@ -183,5 +183,15 @@
     "reply_text": "The National Counterterrorism Center tracking local zoning protesters is a wild misuse of federal surveillance powers.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5etr6dvfa2k",
     "posted_at": "2026-12-24T00:38:48.684302+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:nl4nxtzjnxhsx2cg4vexbyws/app.bsky.feed.post/3n5gmjlcdfc27",
+    "root_uri": "at://did:plc:nl4nxtzjnxhsx2cg4vexbyws/app.bsky.feed.post/3n5gmjlcdfc27",
+    "author_did": "did:plc:nl4nxtzjnxhsx2cg4vexbyws",
+    "author_handle": "fairweatherphd.bsky.social",
+    "style_id": "timeline_contrast",
+    "reply_text": "Two years ago inflation was pushing nine percent and everyone swore a nasty recession was inevitable. We are a lot closer to that wish list now than back then.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5gqksolii2h",
+    "posted_at": "2026-12-24T18:46:53.378183+00:00"
   }
 ]
