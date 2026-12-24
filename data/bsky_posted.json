@@ -1274,5 +1274,16 @@
     "style": "tension_point",
     "text": "Severe storms are battering Christmas travel corridors nationwide, unleashing Midwest blizzards, a deadly Texas tornado, and heavy East Coast downpours at peak travel hubs. Flight delays and highway conditions across major routes below 👇 #Aviation #Midwest",
     "posted_at": "2026-12-23T21:31:29.829052+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5etlidngh2u",
+    "cid": "bafyreifiqn4gbn4khwmfnck2bepyt6uou34bu6x3tircwc6tbaj22nefxe",
+    "story_url": "https://www.utilitydive.com/news/ppl-camus-energy-partner-on-flexible-interconnection-for-data-centers/886730/",
+    "article_url": "https://mwnwire.live/articles/ppl-camus-energy-partner-on-flexible-interconnection-9ee890.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_earth&utm_content=wire_sharp",
+    "title": "PPL, Camus Energy partner on flexible interconnection for data centers",
+    "category": "Earth",
+    "style": "wire_sharp",
+    "text": "PPL Electric and Camus Energy are deploying flexible grid interconnections to bypass years-long transmission delays for new data centers. How the technology dynamically throttles power to avoid costly hardware overhauls 👇 #USGrid #Energy",
+    "posted_at": "2026-12-24T00:35:53.993293+00:00"
   }
 ]

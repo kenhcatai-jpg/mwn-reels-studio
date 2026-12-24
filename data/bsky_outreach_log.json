@@ -173,5 +173,15 @@
     "reply_text": "Lawyers can file all the briefs they want, but local federal courts already face massive backlog delays that drag these fights out for years.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5ea3u3sxy2l",
     "posted_at": "2026-12-23T18:46:52.181016+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:4u3hwe3p7oy3hoy3amlw7rp2/app.bsky.feed.post/3n5ermnec2y2d",
+    "root_uri": "at://did:plc:4u3hwe3p7oy3hoy3amlw7rp2/app.bsky.feed.post/3n5ermnec2y2d",
+    "author_did": "did:plc:4u3hwe3p7oy3hoy3amlw7rp2",
+    "author_handle": "rbreich.bsky.social",
+    "style_id": "concrete_stat",
+    "reply_text": "The National Counterterrorism Center tracking local zoning protesters is a wild misuse of federal surveillance powers.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5etr6dvfa2k",
+    "posted_at": "2026-12-24T00:38:48.684302+00:00"
   }
 ]
