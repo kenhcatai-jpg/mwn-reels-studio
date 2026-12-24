@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-24T23:17:24+07:00",
+  "updated_at": "2026-12-25T00:11:26+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 218,
+    "ttfb_ms": 277,
     "seo_score": 100,
     "published_articles": 547,
     "sitemap_urls": 130,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 218
+        "ms": 277
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 146,
+        "ms": 265,
         "detail": "130 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 87
+        "ms": 182
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 67,
+        "ms": 209,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 141,
+        "ms": 253,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -217,6 +217,14 @@
       "date": "2026-12-24",
       "status_code": 200,
       "ttfb_ms": 218,
+      "seo_score": 100,
+      "published_articles": 547,
+      "sitemap_urls": 130
+    },
+    {
+      "date": "2026-12-25",
+      "status_code": 200,
+      "ttfb_ms": 277,
       "seo_score": 100,
       "published_articles": 547,
       "sitemap_urls": 130
@@ -1023,12 +1031,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-24T23:17:42+07:00",
+    "updated_at": "2026-12-25T00:11:49+07:00",
     "summary": {
-      "total_views": 55,
-      "total_sessions": 51,
-      "total_engaged_sessions": 14,
-      "avg_session_duration_sec": 9.76,
+      "total_views": 47,
+      "total_sessions": 43,
+      "total_engaged_sessions": 12,
+      "avg_session_duration_sec": 10.45,
       "scroll_events": 6,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1042,10 +1050,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 24,
-        "sessions": 22,
+        "screen_page_views": 20,
+        "sessions": 18,
         "engaged_sessions": 3,
-        "average_session_duration": 5.65,
+        "average_session_duration": 6.91,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1119,19 +1127,6 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 1,
-        "average_session_duration": 14.6,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
         "page_path": "/articles/why-u-s-resources-to-fight-the-worst-wildfires-could-shrink-even-a2fb5b.html",
         "screen_page_views": 2,
         "sessions": 2,
@@ -1169,14 +1164,27 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 13.02,
+        "scroll_events": 1,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
       "fb_mwn": {
-        "sessions": 3,
-        "engaged_sessions": 2,
-        "avg_duration_sec": 12.16,
-        "event_count": 15,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 13.28,
+        "event_count": 6,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1331,18 +1339,18 @@
     },
     "us_states": [
       {
-        "state": "Illinois",
-        "sessions": 8,
-        "engaged_sessions": 0
-      },
-      {
         "state": "Nebraska",
         "sessions": 6,
         "engaged_sessions": 3
       },
       {
-        "state": "Oregon",
+        "state": "Illinois",
         "sessions": 6,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "Oregon",
+        "sessions": 5,
         "engaged_sessions": 3
       },
       {
@@ -1352,12 +1360,12 @@
       },
       {
         "state": "Iowa",
-        "sessions": 5,
+        "sessions": 4,
         "engaged_sessions": 0
       },
       {
         "state": "Texas",
-        "sessions": 3,
+        "sessions": 2,
         "engaged_sessions": 1
       },
       {
