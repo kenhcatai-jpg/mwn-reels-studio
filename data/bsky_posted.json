@@ -1285,5 +1285,16 @@
     "style": "wire_sharp",
     "text": "PPL Electric and Camus Energy are deploying flexible grid interconnections to bypass years-long transmission delays for new data centers. How the technology dynamically throttles power to avoid costly hardware overhauls 👇 #USGrid #Energy",
     "posted_at": "2026-12-24T00:35:53.993293+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5f5ptnwc22d",
+    "cid": "bafyreiafqqgx5ncrkzqfslhliyehngsf3llqsqqphxgbefied3ct53xxdy",
+    "story_url": "https://www.nytimes.com/2026/12/23/business/spacex-starlink-ukraine-drones.html",
+    "article_url": "https://mwnwire.live/articles/spacex-says-it-throttled-starlink-in-ukraine-over-drone-4804df.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_business&utm_content=wire_sharp",
+    "title": "SpaceX Says It Throttled Starlink in Ukraine Over Drone Use",
+    "category": "Business",
+    "style": "wire_sharp",
+    "text": "SpaceX quietly throttled Starlink access across Ukraine after detecting military forces using the satellite network to pilot weaponized drones in combat zones. Full breakdown + context below 👇 #SpaceX #Ukraine",
+    "posted_at": "2026-12-24T03:37:17.190126+00:00"
   }
 ]
