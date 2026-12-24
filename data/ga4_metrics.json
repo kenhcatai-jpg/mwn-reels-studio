@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-25T02:11:43+07:00",
+  "updated_at": "2026-12-25T04:11:41+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 47,
-    "total_sessions": 43,
-    "total_engaged_sessions": 12,
-    "avg_session_duration_sec": 10.45,
-    "scroll_events": 6,
+    "total_views": 48,
+    "total_sessions": 44,
+    "total_engaged_sessions": 13,
+    "avg_session_duration_sec": 11.29,
+    "scroll_events": 7,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 0,
+    "deep_read_pages": 1,
     "quick_bounce_pages": 0
   },
   "pages": [
@@ -117,6 +117,19 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 18.95,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 47.52,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -331,10 +344,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 20.12,
-      "event_count": 13,
+      "sessions": 3,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 29.25,
+      "event_count": 17,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -440,6 +453,16 @@
     {
       "source": "bsky",
       "medium": "social",
+      "campaign": "bsky_readiness",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 47.52,
+      "event_count": 4,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "social",
       "campaign": "bsky_us_canada",
       "sessions": 1,
       "engaged_sessions": 1,
@@ -495,6 +518,16 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 15.23,
       "event_count": 5,
+      "conversions": 0
+    },
+    {
+      "source": "(not set)",
+      "medium": "(not set)",
+      "campaign": "(not set)",
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 4,
       "conversions": 0
     },
     {
@@ -605,6 +638,11 @@
       "engaged_sessions": 0
     },
     {
+      "state": "New York",
+      "sessions": 2,
+      "engaged_sessions": 1
+    },
+    {
       "state": "Texas",
       "sessions": 2,
       "engaged_sessions": 1
@@ -613,11 +651,6 @@
       "state": "Missouri",
       "sessions": 1,
       "engaged_sessions": 1
-    },
-    {
-      "state": "New York",
-      "sessions": 1,
-      "engaged_sessions": 0
     },
     {
       "state": "Tennessee",

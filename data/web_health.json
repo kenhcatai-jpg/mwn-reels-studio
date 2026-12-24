@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-25T02:11:22+07:00",
+  "updated_at": "2026-12-25T04:11:23+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 317,
+    "ttfb_ms": 146,
     "seo_score": 100,
     "published_articles": 548,
     "sitemap_urls": 130,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 317
+        "ms": 146
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 767,
+        "ms": 136,
         "detail": "130 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 184
+        "ms": 63
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 137,
+        "ms": 138,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 261,
+        "ms": 77,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -224,7 +224,7 @@
     {
       "date": "2026-12-25",
       "status_code": 200,
-      "ttfb_ms": 317,
+      "ttfb_ms": 146,
       "seo_score": 100,
       "published_articles": 548,
       "sitemap_urls": 130
@@ -1031,20 +1031,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-25T02:11:43+07:00",
+    "updated_at": "2026-12-25T04:11:41+07:00",
     "summary": {
-      "total_views": 47,
-      "total_sessions": 43,
-      "total_engaged_sessions": 12,
-      "avg_session_duration_sec": 10.45,
-      "scroll_events": 6,
+      "total_views": 48,
+      "total_sessions": 44,
+      "total_engaged_sessions": 13,
+      "avg_session_duration_sec": 11.29,
+      "scroll_events": 7,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 0,
+      "deep_read_pages": 1,
       "quick_bounce_pages": 0
     },
     "top_quality_pages": [
@@ -1153,11 +1153,11 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/is-anthropic-restricting-ai-research-for-safety-or-to-80b55b.html",
+        "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 5.1,
+        "average_session_duration": 47.52,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1166,11 +1166,11 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
+        "page_path": "/articles/is-anthropic-restricting-ai-research-for-safety-or-to-80b55b.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 13.02,
+        "average_session_duration": 5.1,
         "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1272,10 +1272,10 @@
         "alerts_state_changes": 0
       },
       "bsky": {
-        "sessions": 2,
-        "engaged_sessions": 2,
-        "avg_duration_sec": 20.12,
-        "event_count": 13,
+        "sessions": 3,
+        "engaged_sessions": 3,
+        "avg_duration_sec": 29.25,
+        "event_count": 17,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1364,6 +1364,11 @@
         "engaged_sessions": 0
       },
       {
+        "state": "New York",
+        "sessions": 2,
+        "engaged_sessions": 1
+      },
+      {
         "state": "Texas",
         "sessions": 2,
         "engaged_sessions": 1
@@ -1372,11 +1377,6 @@
         "state": "Missouri",
         "sessions": 1,
         "engaged_sessions": 1
-      },
-      {
-        "state": "New York",
-        "sessions": 1,
-        "engaged_sessions": 0
       },
       {
         "state": "Tennessee",
