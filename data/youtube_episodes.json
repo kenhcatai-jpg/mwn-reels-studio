@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T01:18:47.291974+00:00",
+  "updated_at": "2026-12-24T15:37:24.089849+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -769,6 +769,32 @@
       "first_comment_id": null,
       "sha256": "2708bd18a0baa9156e3128a4804705ff1df50541e2948580322ede382fcc4a47",
       "bytes": 17134298,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "iSMMvSmLwUE",
+      "yt_published": true,
+      "episode": "SH025",
+      "episode_folder_id": "1_hkrOWmN4JKbhlZ4xtZaseSRFNd78mpq",
+      "format": "9:16",
+      "parent_episode": "EP006",
+      "related_video_id": "MQkLNRVvWhA",
+      "published_at": "2026-12-24T15:36:17.144903+00:00",
+      "uploaded_at": "2026-12-24T15:36:17.144903+00:00",
+      "title": "Why Faster Power Permits Won't Stop Blackouts",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh025",
+      "duration_seconds": 28.025,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/iSMMvSmLwUE",
+      "first_comment_id": null,
+      "sha256": "9618959883ee301a9e14c56874ce926cb4e1f37cc7534f460e5471b9444257a0",
+      "bytes": 41784485,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
