@@ -838,5 +838,15 @@
     "category": "US & Canada",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-24T03:37:54.001383+00:00"
+  },
+  {
+    "message_id": 88,
+    "telegram_url": "https://t.me/mwnwire/88",
+    "story_url": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
+    "article_url": "https://mwnwire.live/articles/cloudflare-reports-3-000-jump-in-cyberattack-response-e3406e.html",
+    "title": "Cloudflare reports 3,000% jump in cyberattack response calls in December as AI hacking takes off",
+    "category": "Innovation",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-24T12:45:58.198243+00:00"
   }
 ]
