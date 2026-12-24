@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-25T00:11:26+07:00",
+  "updated_at": "2026-12-25T02:11:22+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 277,
+    "ttfb_ms": 317,
     "seo_score": 100,
-    "published_articles": 547,
+    "published_articles": 548,
     "sitemap_urls": 130,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 277
+        "ms": 317
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 265,
+        "ms": 767,
         "detail": "130 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 182
+        "ms": 184
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 209,
+        "ms": 137,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 253,
+        "ms": 261,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -224,9 +224,9 @@
     {
       "date": "2026-12-25",
       "status_code": 200,
-      "ttfb_ms": 277,
+      "ttfb_ms": 317,
       "seo_score": 100,
-      "published_articles": 547,
+      "published_articles": 548,
       "sitemap_urls": 130
     }
   ],
@@ -690,8 +690,8 @@
       },
       {
         "date": "2026-12-25",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 1,
+        "pageviews": 1
       }
     ],
     "fb_daily": [
@@ -803,7 +803,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 231
+        "visits": 232
       },
       {
         "name": "Direct",
@@ -866,12 +866,12 @@
         "visits": 8
       },
       {
-        "source": "Facebook",
+        "source": "bsky",
         "channel": "Social (Facebook/MXH)",
-        "visits": 6
+        "visits": 7
       },
       {
-        "source": "bsky",
+        "source": "Facebook",
         "channel": "Social (Facebook/MXH)",
         "visits": 6
       }
@@ -887,14 +887,14 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 39
+        "visits": 40
       }
     ],
     "countries": [
       {
         "code": "US",
         "name": "United States",
-        "visits": 218
+        "visits": 219
       },
       {
         "code": "VN",
@@ -1031,7 +1031,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-25T00:11:49+07:00",
+    "updated_at": "2026-12-25T02:11:43+07:00",
     "summary": {
       "total_views": 47,
       "total_sessions": 43,
