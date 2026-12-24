@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T23:17:55+07:00",
+  "updated_at": "2026-12-24T07:18:18+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,9 +10,9 @@
   "windows": {
     "28d": {
       "days": 28,
-      "start_date": "2026-11-25",
-      "end_date": "2026-12-23",
-      "total_raw_pairs": 134,
+      "start_date": "2026-11-26",
+      "end_date": "2026-12-24",
+      "total_raw_pairs": 135,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -38,9 +38,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 10,
+          "impressions": 11,
           "ctr": 0.0,
-          "position": 46.7
+          "position": 49.7
         },
         {
           "query": "laurene powell jobs",
@@ -1141,6 +1141,15 @@
           "position": 80.0
         },
         {
+          "query": "surfer australia shark attack",
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 84.0
+        },
+        {
           "query": "sap apo end of life",
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
@@ -1315,9 +1324,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 26,
+          "impressions": 27,
           "ctr": 0.0,
-          "position": 21.6
+          "position": 23.7
         },
         {
           "page": "https://mwnwire.live/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
@@ -1576,6 +1585,14 @@
           "position": 32.8
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 6,
+          "ctr": 0.0,
+          "position": 38.7
+        },
+        {
           "page": "https://mwnwire.live/articles/the-baaja-law-is-a-preview-of-democratic-betrayals-judith-levine-69a214.html",
           "path": "/articles/the-baaja-law-is-a-preview-of-democratic-betrayals-judith-levine-69a214.html",
           "clicks": 0,
@@ -1658,14 +1675,6 @@
         {
           "page": "https://mwnwire.live/alerts/massachusetts.html",
           "path": "/alerts/massachusetts.html",
-          "clicks": 0,
-          "impressions": 5,
-          "ctr": 0.0,
-          "position": 29.6
-        },
-        {
-          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
           "impressions": 5,
           "ctr": 0.0,
@@ -2483,9 +2492,9 @@
     },
     "90d": {
       "days": 90,
-      "start_date": "2026-09-24",
-      "end_date": "2026-12-23",
-      "total_raw_pairs": 134,
+      "start_date": "2026-09-25",
+      "end_date": "2026-12-24",
+      "total_raw_pairs": 135,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -2511,9 +2520,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 10,
+          "impressions": 11,
           "ctr": 0.0,
-          "position": 46.7
+          "position": 49.7
         },
         {
           "query": "laurene powell jobs",
@@ -3614,6 +3623,15 @@
           "position": 80.0
         },
         {
+          "query": "surfer australia shark attack",
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 84.0
+        },
+        {
           "query": "sap apo end of life",
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
@@ -3788,9 +3806,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 26,
+          "impressions": 27,
           "ctr": 0.0,
-          "position": 21.6
+          "position": 23.7
         },
         {
           "page": "https://mwnwire.live/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
@@ -4049,6 +4067,14 @@
           "position": 32.8
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 6,
+          "ctr": 0.0,
+          "position": 38.7
+        },
+        {
           "page": "https://mwnwire.live/articles/the-baaja-law-is-a-preview-of-democratic-betrayals-judith-levine-69a214.html",
           "path": "/articles/the-baaja-law-is-a-preview-of-democratic-betrayals-judith-levine-69a214.html",
           "clicks": 0,
@@ -4131,14 +4157,6 @@
         {
           "page": "https://mwnwire.live/alerts/massachusetts.html",
           "path": "/alerts/massachusetts.html",
-          "clicks": 0,
-          "impressions": 5,
-          "ctr": 0.0,
-          "position": 29.6
-        },
-        {
-          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
           "impressions": 5,
           "ctr": 0.0,

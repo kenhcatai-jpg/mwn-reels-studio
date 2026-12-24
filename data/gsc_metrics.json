@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T23:17:52+07:00",
+  "updated_at": "2026-12-24T07:18:13+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,12 +8,12 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-16",
-      "end_date": "2026-12-23",
+      "start_date": "2026-12-17",
+      "end_date": "2026-12-24",
       "clicks": 0,
-      "impressions": 27,
+      "impressions": 13,
       "ctr": 0.0,
-      "position": 15.3,
+      "position": 28.1,
       "top_queries": [
         {
           "query": "aussie surfer shark attack",
@@ -30,32 +30,18 @@
           "position": 93.0
         },
         {
-          "query": "eastern washington emergency alerts today northern idaho active emergency updates spokane va facility operational status",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 3.0
-        },
-        {
           "query": "geothermal technical due diligence",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 2.5
+          "position": 2.0
         },
         {
-          "query": "geothermal+liabilities",
+          "query": "mwn",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 7.0
-        },
-        {
-          "query": "sap ecc end of life",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 94.0
+          "position": 80.0
         },
         {
           "query": "sap ecc mainstream support ends in 2027. is dynamics 365 finance and supply chain management a realistic alternative to s/4hana for a mid-sized uk company?",
@@ -65,68 +51,37 @@
           "position": 2.0
         },
         {
-          "query": "what alerts can i get before a planned power outage?",
+          "query": "surfer australia shark attack",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 5.0
-        },
-        {
-          "query": "where can i get alerts for severe weather that could affect power?",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 5.0
+          "position": 84.0
         }
       ],
       "top_pages": [
         {
-          "page": "https://mwnwire.live/alerts/idaho.html",
-          "path": "/alerts/idaho.html",
-          "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 4.3
-        },
-        {
-          "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-          "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 7.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/david-attenborough-working-on-first-childrens-book-about-the-rea-bf7e90.html",
-          "path": "/articles/david-attenborough-working-on-first-childrens-book-about-the-rea-bf7e90.html",
+          "page": "https://mwnwire.live/",
+          "path": "/",
           "clicks": 0,
           "impressions": 1,
           "ctr": 0.0,
-          "position": 6.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
-          "path": "/articles/despite-trumps-best-efforts-the-fed-pushes-ahead-with-higher-rat-10a58b.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 6.0
+          "position": 80.0
         },
         {
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 20.4
+          "position": 2.0
         },
         {
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 3.4
+          "position": 2.0
         },
         {
           "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
@@ -137,36 +92,12 @@
           "position": 9.0
         },
         {
-          "page": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
-          "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 47.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/nice-feet-republicans-release-texts-meant-to-tarnish-fauci-1a3008.html",
-          "path": "/articles/nice-feet-republicans-release-texts-meant-to-tarnish-fauci-1a3008.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 9.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
-          "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 3.0
-        },
-        {
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
-          "impressions": 1,
+          "impressions": 2,
           "ctr": 0.0,
-          "position": 75.0
+          "position": 79.5
         },
         {
           "page": "https://mwnwire.live/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
@@ -183,25 +114,17 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 93.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
-          "path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 4.0
         }
       ]
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-25",
-      "end_date": "2026-12-23",
+      "start_date": "2026-11-26",
+      "end_date": "2026-12-24",
       "clicks": 39,
-      "impressions": 1651,
+      "impressions": 1653,
       "ctr": 2.36,
-      "position": 11.3,
+      "position": 11.4,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -703,9 +626,9 @@
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 34,
+          "impressions": 35,
           "ctr": 0.0,
-          "position": 20.0
+          "position": 21.7
         },
         {
           "query": "mwn network",
@@ -997,9 +920,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 26,
+          "impressions": 27,
           "ctr": 0.0,
-          "position": 21.6
+          "position": 23.7
         },
         {
           "page": "https://mwnwire.live/about.html",

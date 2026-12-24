@@ -1,46 +1,46 @@
 {
-  "updated_at": "2026-12-23T23:17:48+07:00",
+  "updated_at": "2026-12-24T07:18:10+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.6,
-    "Earth": 1.4,
+    "Earth": 1.41,
     "Personal Finance": 1.15,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.36,
-    "US & Canada": 1.6,
-    "Innovation": 1.37,
-    "World": 1.34,
+    "Business": 1.4,
+    "US & Canada": 1.45,
+    "Innovation": 1.38,
+    "World": 1.36,
     "Culture": 0.75,
     "Sport": 0.75
   },
   "category_breakdown": [
     {
-      "category": "US & Canada",
-      "weight": 1.6,
-      "page_count": 11,
-      "sessions": 19,
-      "engaged_sessions": 9,
-      "avg_duration_sec": 36.6,
-      "conversions": 0,
-      "norm_score": 3.07,
-      "score": 33.88
-    },
-    {
       "category": "Readiness",
       "weight": 1.6,
-      "page_count": 2,
-      "sessions": 3,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 21.3,
+      "page_count": 1,
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 14.6,
       "conversions": 0,
-      "norm_score": 2.0,
-      "score": 4.82
+      "norm_score": 1.76,
+      "score": 2.24
+    },
+    {
+      "category": "US & Canada",
+      "weight": 1.45,
+      "page_count": 7,
+      "sessions": 13,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 11.5,
+      "conversions": 0,
+      "norm_score": 2.35,
+      "score": 17.35
     },
     {
       "category": "Earth",
-      "weight": 1.4,
+      "weight": 1.41,
       "page_count": 1,
       "sessions": 2,
       "engaged_sessions": 1,
@@ -50,30 +50,30 @@
       "score": 2.2
     },
     {
-      "category": "Innovation",
-      "weight": 1.37,
-      "page_count": 6,
-      "sessions": 8,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 13.6,
+      "category": "Business",
+      "weight": 1.4,
+      "page_count": 2,
+      "sessions": 4,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 17.2,
       "conversions": 0,
-      "norm_score": 2.19,
-      "score": 14.06
+      "norm_score": 1.85,
+      "score": 4.44
     },
     {
-      "category": "Business",
-      "weight": 1.36,
+      "category": "Innovation",
+      "weight": 1.38,
       "page_count": 3,
-      "sessions": 5,
+      "sessions": 4,
       "engaged_sessions": 2,
-      "avg_duration_sec": 14.6,
+      "avg_duration_sec": 9.1,
       "conversions": 0,
-      "norm_score": 1.73,
-      "score": 6.0
+      "norm_score": 2.16,
+      "score": 7.46
     },
     {
       "category": "World",
-      "weight": 1.34,
+      "weight": 1.36,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -139,26 +139,17 @@
     }
   ],
   "bluesky_priority": [
-    "US & Canada",
     "Readiness",
+    "US & Canada",
     "Earth"
   ],
   "channel_signals": {
     "facebook": 166,
     "bluesky": 6,
     "youtube": 43,
-    "search": 50
+    "search": 54
   },
   "top_pages": [
-    {
-      "page_path": "/articles/jensen-huang-nvidias-c-e-o-wont-be-among-the-billionaires-at-the-42dbf6.html",
-      "category": "US & Canada",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 489.1,
-      "conversions": 0,
-      "score": 8.5
-    },
     {
       "page_path": "/articles/why-u-s-resources-to-fight-the-worst-wildfires-could-shrink-even-a2fb5b.html",
       "category": "US & Canada",
@@ -178,15 +169,6 @@
       "score": 4.35
     },
     {
-      "page_path": "/articles/red-hats-latest-vm-migration-kit-targets-microsoft-s-hyper-v-8b0f38.html",
-      "category": "Innovation",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 36.2,
-      "conversions": 0,
-      "score": 4.1
-    },
-    {
       "page_path": "/about.html",
       "category": "World",
       "sessions": 1,
@@ -194,15 +176,6 @@
       "avg_duration_sec": 18.9,
       "conversions": 0,
       "score": 3.82
-    },
-    {
-      "page_path": "/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
-      "category": "US & Canada",
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 16.1,
-      "conversions": 0,
-      "score": 3.77
     },
     {
       "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
@@ -221,6 +194,33 @@
       "avg_duration_sec": 5.1,
       "conversions": 0,
       "score": 3.58
+    },
+    {
+      "page_path": "/articles/google-to-pay-1-billion-over-kids-privacy-offer-ai-free-search-4c3a59.html",
+      "category": "US & Canada",
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 16.4,
+      "conversions": 0,
+      "score": 2.27
+    },
+    {
+      "page_path": "/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html",
+      "category": "Readiness",
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 14.6,
+      "conversions": 0,
+      "score": 2.24
+    },
+    {
+      "page_path": "/articles/states-sue-a-i-companies-over-ultrahazardous-activity-4c3813.html",
+      "category": "Innovation",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 14.2,
+      "conversions": 0,
+      "score": 2.24
     }
   ],
   "evergreen_rotation": [
