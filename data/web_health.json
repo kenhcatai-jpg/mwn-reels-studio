@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-24T08:11:25+07:00",
+  "updated_at": "2026-12-24T10:11:26+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 295,
+    "ttfb_ms": 165,
     "seo_score": 100,
-    "published_articles": 536,
+    "published_articles": 538,
     "sitemap_urls": 130,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 295
+        "ms": 165
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 275,
+        "ms": 124,
         "detail": "130 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 194
+        "ms": 443
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 298,
+        "ms": 236,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 280,
+        "ms": 142,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -216,9 +216,9 @@
     {
       "date": "2026-12-24",
       "status_code": 200,
-      "ttfb_ms": 295,
+      "ttfb_ms": 165,
       "seo_score": 100,
-      "published_articles": 536,
+      "published_articles": 538,
       "sitemap_urls": 130
     }
   ],
@@ -677,8 +677,8 @@
       },
       {
         "date": "2026-12-24",
-        "visits": 1,
-        "pageviews": 1
+        "visits": 3,
+        "pageviews": 3
       },
       {
         "date": "2026-12-25",
@@ -791,7 +791,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 55
+        "visits": 57
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -820,7 +820,7 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 54
+        "visits": 56
       },
       {
         "source": "YouTube",
@@ -875,7 +875,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 317
+        "visits": 319
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -886,7 +886,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 214
+        "visits": 216
       },
       {
         "code": "VN",
@@ -1000,6 +1000,12 @@
         "url": "https://mwnwire.live/about.html"
       },
       {
+        "path": "/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html",
+        "title": "Trump Wrote Directly to Fed Officials to Push for Lower Rates — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html"
+      },
+      {
         "path": "/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html",
         "title": "The Vast Shadow Stock Market That Most People Can’t Partake In — MWN",
         "views": 3,
@@ -1010,12 +1016,6 @@
         "title": "Women, weirdos and ‘human flesh’ dust jackets: the publisher reissuing the 19th century’s most twisted books — MWN",
         "views": 3,
         "url": "https://mwnwire.live/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html"
-      },
-      {
-        "path": "/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html",
-        "title": "Of All the Trains on the Northeast Corridor, Joe Biden Walked Onto Mine — MWN",
-        "views": 3,
-        "url": "https://mwnwire.live/articles/of-all-the-trains-on-the-northeast-corridor-joe-biden-walked-ont-b94c1b.html"
       }
     ]
   },
@@ -1023,7 +1023,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-24T08:11:47+07:00",
+    "updated_at": "2026-12-24T10:11:55+07:00",
     "summary": {
       "total_views": 52,
       "total_sessions": 48,
