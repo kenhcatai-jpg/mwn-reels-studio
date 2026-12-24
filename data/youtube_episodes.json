@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T15:04:15.282328+00:00",
+  "updated_at": "2026-12-24T01:18:47.291974+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -743,6 +743,32 @@
       "first_comment_id": null,
       "sha256": "e3f037d8a080aef813cd2e3675cd3244a9f17b769dcfd92bded2bc0761b84bda",
       "bytes": 14414365,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "odrJ9c0s7YU",
+      "yt_published": true,
+      "episode": "SH024",
+      "episode_folder_id": "18X92UshZtfkMY2foY41HpMkfshY_Sd85",
+      "format": "9:16",
+      "parent_episode": "EP006",
+      "related_video_id": "MQkLNRVvWhA",
+      "published_at": "2026-12-24T01:17:54.761490+00:00",
+      "uploaded_at": "2026-12-24T01:17:54.761490+00:00",
+      "title": "Why Your Power Bill Jumps Even With Lights Off",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh024",
+      "duration_seconds": 28.335,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/odrJ9c0s7YU",
+      "first_comment_id": null,
+      "sha256": "2708bd18a0baa9156e3128a4804705ff1df50541e2948580322ede382fcc4a47",
+      "bytes": 17134298,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
