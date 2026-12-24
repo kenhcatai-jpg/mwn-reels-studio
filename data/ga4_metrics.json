@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-24T18:11:56+07:00",
+  "updated_at": "2026-12-24T20:11:41+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 53,
-    "total_sessions": 49,
+    "total_views": 55,
+    "total_sessions": 51,
     "total_engaged_sessions": 14,
-    "avg_session_duration_sec": 10.16,
+    "avg_session_duration_sec": 9.76,
     "scroll_events": 6,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 22,
-      "sessions": 20,
+      "screen_page_views": 24,
+      "sessions": 22,
       "engaged_sessions": 3,
-      "average_session_duration": 6.22,
+      "average_session_duration": 5.65,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -440,10 +440,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 18,
+      "sessions": 20,
       "engaged_sessions": 2,
-      "avg_duration_sec": 6.94,
-      "event_count": 58,
+      "avg_duration_sec": 6.24,
+      "event_count": 64,
       "conversions": 0
     },
     {
@@ -629,6 +629,11 @@
   ],
   "us_states": [
     {
+      "state": "Illinois",
+      "sessions": 8,
+      "engaged_sessions": 0
+    },
+    {
       "state": "Nebraska",
       "sessions": 6,
       "engaged_sessions": 3
@@ -637,11 +642,6 @@
       "state": "Oregon",
       "sessions": 6,
       "engaged_sessions": 3
-    },
-    {
-      "state": "Illinois",
-      "sessions": 6,
-      "engaged_sessions": 0
     },
     {
       "state": "North Carolina",
