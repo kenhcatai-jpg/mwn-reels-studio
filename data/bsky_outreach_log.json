@@ -193,5 +193,15 @@
     "reply_text": "Two years ago inflation was pushing nine percent and everyone swore a nasty recession was inevitable. We are a lot closer to that wish list now than back then.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5gqksolii2h",
     "posted_at": "2026-12-24T18:46:53.378183+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:5gy3v7opwo3bfoa7dojkfhvp/app.bsky.feed.post/3n5gsvi6gy22t",
+    "root_uri": "at://did:plc:5gy3v7opwo3bfoa7dojkfhvp/app.bsky.feed.post/3n5gsvi6gy22t",
+    "author_did": "did:plc:5gy3v7opwo3bfoa7dojkfhvp",
+    "author_handle": "helenkennedy.com",
+    "style_id": "dry_observation",
+    "reply_text": "Everyone involved gets a massive cable news payday while the rest of us just hope the lights stay on.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5h2has74h2m",
+    "posted_at": "2026-12-24T21:43:51.386803+00:00"
   }
 ]
