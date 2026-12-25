@@ -213,5 +213,15 @@
     "reply_text": "Good luck getting the local power grid upgraded in time to reboot that facility before Christmas morning.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5hoam25bv2g",
     "posted_at": "2026-12-25T03:38:03.115938+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:meh53x7jvl7uomdbtqjy5ohu/app.bsky.feed.post/3n5jg2kpxss2x",
+    "root_uri": "at://did:plc:meh53x7jvl7uomdbtqjy5ohu/app.bsky.feed.post/3n5jg2kpxss2x",
+    "author_did": "did:plc:meh53x7jvl7uomdbtqjy5ohu",
+    "author_handle": "bleudigitalized.bsky.social",
+    "style_id": "household_ripple",
+    "reply_text": "Taking on shady side gigs just to cover the rising power bill usually backfires fast.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5jkjf6dxb2s",
+    "posted_at": "2026-12-25T21:36:42.420912+00:00"
   }
 ]
