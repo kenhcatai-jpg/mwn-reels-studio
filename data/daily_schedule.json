@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T16:11:45+07:00",
+  "updated_at": "2026-12-25T18:11:44+07:00",
   "overall_status": "stale",
   "clusters_health": {},
   "schedules": [
@@ -29,7 +29,7 @@
       "next_run_utc": "2026-12-25T15:00:00+00:00",
       "last_run_at": "2026-12-25T08:25:22+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "7.8h trước"
+      "last_run_detail": "9.8h trước"
     },
     {
       "key": "folded_world",
