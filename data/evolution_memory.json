@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-23T03:31:52.045985+00:00",
+  "updated_at": "2026-12-25T03:30:56.954427+00:00",
   "window_days": 14,
   "min_age_hours": 24,
   "min_samples": 8,
@@ -8,25 +8,25 @@
   "channels": {
     "instagram": {
       "status": "active",
-      "updated_at": "2026-12-23T03:31:52.045985+00:00",
-      "sample_size": 27,
+      "updated_at": "2026-12-25T03:30:56.954427+00:00",
+      "sample_size": 24,
       "avg_top3_score": 688.3,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [
-        "[High-Profile Entity/Leader] + [Direct Directing Action or Mandate]",
-        "[Industry Executive Quote/Admission] + [Paradoxical AI Threat]",
-        "[Personal Anecdote/First-Person Encounter] + [Famous Political Figure]"
+        "[High-profile figure/institution] + [unforeseen legal or financial clash]",
+        "[Industry authority admission] + [surprising revelation about core technology]",
+        "[Personal first-person encounter] + [prominent political figure]"
       ],
       "losing_patterns": [
-        "Generic system/slot code titles with zero narrative hooks",
-        "Dry educational checklists or utility-driven safety prep guides",
-        "Abstract tech infrastructure news without human impact or controversy"
+        "Generic automated file naming conventions lacking clear narrative context",
+        "Dry instructional checklists or routine weather preparedness updates",
+        "Technical infrastructure statistics presented without human impact framing"
       ],
       "winning_topics": [
-        "Trump Highway Funds Mandate",
-        "Anthropic CEO AI Admission",
-        "Joe Biden Train Encounter",
-        "Federal Court Rulings"
+        "California highway fund ruling",
+        "Anthropic CEO AI confession",
+        "Joe Biden train encounter",
+        "High-stakes legal decisions"
       ]
     }
   }

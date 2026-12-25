@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-23T03:32:30.955474+00:00",
+  "updated_at": "2026-12-25T03:31:55.664362+00:00",
   "learning_status": "active",
-  "followers_count": 74,
-  "posts_count": 184,
+  "followers_count": 75,
+  "posts_count": 211,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -58,17 +58,22 @@
       "at": "2026-12-23T03:32:30.953474+00:00",
       "followers": 74,
       "posts": 184
+    },
+    {
+      "at": "2026-12-25T03:31:55.660032+00:00",
+      "followers": 75,
+      "posts": 211
     }
   ],
   "top_style": "wire_sharp",
   "top_categories": [
     "Innovation",
-    "US & Canada"
+    "Business"
   ],
   "top_hooks": [
     "Electronic Frontier Foundation is demanding Google give all search users a dedicated toggle to turn off AI Overviews, following a federal se",
-    "Former Vice President Kamala Harris is calling for a $25 national minimum wage and universal health care as she weighs a potential 2028 pres",
-    "Congress just dealt Donald Trump a rare defeat, overriding his veto on releasing Jeffrey Epstein investigative files hours after he blocked "
+    "SpaceX quietly throttled Starlink access across Ukraine after detecting military forces using the satellite network to pilot weaponized dron",
+    "AI agent Instinct can now search Amazon's massive catalog and build your cart—but Amazon is blocking the bot from touching your credit card."
   ],
   "top3": [
     {
@@ -81,18 +86,18 @@
       "replies": 1
     },
     {
-      "title": "Kamala Harris Calls for $25 Minimum Wage as She Weighs 2028 Run",
+      "title": "SpaceX Says It Throttled Starlink in Ukraine Over Drone Use",
       "style": "wire_sharp",
-      "category": "US & Canada",
-      "score": 6,
-      "likes": 1,
+      "category": "Business",
+      "score": 7,
+      "likes": 2,
       "reposts": 0,
       "replies": 1
     },
     {
-      "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
+      "title": "AI agent Instinct now lets you browse Amazon, but you’ll need to use Alexa to check out",
       "style": "wire_sharp",
-      "category": "World",
+      "category": "Innovation",
       "score": 6,
       "likes": 1,
       "reposts": 0,

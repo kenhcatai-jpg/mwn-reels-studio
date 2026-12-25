@@ -1,6 +1,6 @@
-# Top 3 Reels Optimization Report (2026-12-23 03:31 UTC)
+# Top 3 Reels Optimization Report (2026-12-25 03:30 UTC)
 
-- **Evaluation Window:** `18h-7d` | **Reels Analyzed:** `49`
+- **Evaluation Window:** `18h-7d` | **Reels Analyzed:** `22`
 - **Global Winning Caption Style:** `question_hook`
 - **Global Winning First-Comment Style:** `binary_debate`
 - **Global Winning Auto-Reply Style:** `flip_question` (replies=0, reply-backs=0, reactions=0)
@@ -11,8 +11,8 @@
 | # | Channel | Title | Views | 3s Ret | Avg Watch | Watch% | Likes | Comments | Score |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `SIGD` | Why Cranking Your Thermostat 5 Degrees Can Triple Your Winte | 1200 | - | 14.3s | 35.4% | 0 | 2 | **82.43** |
-| 2 | `FW` | Google's $1 Billion Deal for AI-Free School Search | 226 | - | 28.7s | 62.8% | 0 | 1 | **50.2** |
-| 3 | `FW` | Why Microsoft & Amazon Just Joined Trump's AI Pact | 254 | - | 27.6s | 54.9% | 0 | 0 | **39.5** |
+| 2 | `SIGD` | 7 New Power Plants for One Meta AI Site — Who Pays the Bill? | 365 | - | 11.4s | 28.9% | 0 | 1 | **39.0** |
+| 3 | `GEOGRID` | 1 Mile Under Illinois: The $7,000/kW Carbon Vault Powering G | 663 | - | 11.6s | 14.0% | 0 | 0 | **35.26** |
 
 ## Instagram (@mwnwire) Top 3 Reels
 
@@ -24,18 +24,11 @@
 
 ## Per-Channel Strategy Breakdown
 
-- **`AM`** (n=2): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`stat_flash`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`CC`** (n=2): caption=`question_hook`, comment=`curiosity_gap`, reply=`flip_question` (rb=0/rx=0), variant=`stat_flash`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`ED`** (n=2): caption=`stat_shock`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`fast_flash`, outro=`debate_cliffhanger`
-- **`FW`** (n=10): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
+- **`FW`** (n=5): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
 - **`GEOGRID`** (n=5): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`HG`** (n=2): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`MWND`** (n=10): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`PC`** (n=2): caption=`debate_split`, comment=`stat_provoke`, reply=`flip_question` (rb=0/rx=0), variant=`versus_conflict`, pacing=`standard_news`, outro=`first_comment_pointer`
-- **`SIGD`** (n=10): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`SR`** (n=2): caption=`question_hook`, comment=`stat_provoke`, reply=`flip_question` (rb=0/rx=0), variant=`timeline_chronicle`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`SS`** (n=2): caption=`question_hook`, comment=`curiosity_gap`, reply=`flip_question` (rb=0/rx=0), variant=`timeline_chronicle`, pacing=`deep_teaser`, outro=`debate_cliffhanger`
-- **`INSTAGRAM`** (n=13): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
+- **`MWND`** (n=4): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
+- **`SIGD`** (n=8): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
+- **`INSTAGRAM`** (n=8): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
 
 ## Ops Rules Compliance & Benchmarks (ops_rules.json)
 
@@ -44,15 +37,8 @@
 
 | Channel | Sample (n) | Avg Views | Reach Status | Brand Hygiene |
 |---|---:|---:|---|---|
-| `AM` | 2 | 0.0 | PROTECT (<50) | FLAG (mwnwire) |
-| `CC` | 2 | 0.0 | PROTECT (<50) | PASS |
-| `ED` | 2 | 0.0 | PROTECT (<50) | PASS |
-| `FW` | 10 | 93.1 | RAMP (50-99) | FLAG (mwnwire) |
-| `GEOGRID` | 5 | 294.0 | HEALTHY (>=100) | FLAG (Meridian World News, mwnwire) |
-| `HG` | 2 | 0.0 | PROTECT (<50) | PASS |
-| `INSTAGRAM` | 13 | 50.5 | RAMP (50-99) | PASS |
-| `MWND` | 10 | 0.0 | PROTECT (<50) | FLAG (Meridian World News, mwnwire) |
-| `PC` | 2 | 0.0 | PROTECT (<50) | PASS |
-| `SIGD` | 10 | 311.0 | HEALTHY (>=100) | FLAG (mwnwire) |
-| `SR` | 2 | 0.0 | PROTECT (<50) | FLAG (mwnwire) |
-| `SS` | 2 | 0.0 | PROTECT (<50) | PASS |
+| `FW` | 5 | 78.2 | RAMP (50-99) | FLAG (mwnwire) |
+| `GEOGRID` | 5 | 295.6 | HEALTHY (>=100) | FLAG (Meridian World News, mwnwire) |
+| `INSTAGRAM` | 8 | 71.6 | RAMP (50-99) | PASS |
+| `MWND` | 4 | 0.0 | PROTECT (<50) | FLAG (mwnwire) |
+| `SIGD` | 8 | 328.0 | HEALTHY (>=100) | FLAG (mwnwire) |
