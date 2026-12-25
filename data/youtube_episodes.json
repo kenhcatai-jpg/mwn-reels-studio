@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T15:37:24.089849+00:00",
+  "updated_at": "2026-12-25T01:16:24.005415+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -795,6 +795,32 @@
       "first_comment_id": null,
       "sha256": "9618959883ee301a9e14c56874ce926cb4e1f37cc7534f460e5471b9444257a0",
       "bytes": 41784485,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "oRy0tgcIKhc",
+      "yt_published": true,
+      "episode": "SH026",
+      "episode_folder_id": "1h4-P17dwMLN9p6qkglPArD8DqNrWKVu2",
+      "format": "9:16",
+      "parent_episode": "EP006",
+      "related_video_id": "MQkLNRVvWhA",
+      "published_at": "2026-12-25T01:15:33.853166+00:00",
+      "uploaded_at": "2026-12-25T01:15:33.853166+00:00",
+      "title": "Why Bills Still Rise After Gas Drops: 3.8% PCE Shock",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh026",
+      "duration_seconds": 26.65,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/oRy0tgcIKhc",
+      "first_comment_id": null,
+      "sha256": "b28263545e274a844d05fc242d8c797973f559e094657e6b9ffcae96b7d91fe9",
+      "bytes": 37929826,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
