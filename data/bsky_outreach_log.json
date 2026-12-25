@@ -203,5 +203,15 @@
     "reply_text": "Everyone involved gets a massive cable news payday while the rest of us just hope the lights stay on.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5h2has74h2m",
     "posted_at": "2026-12-24T21:43:51.386803+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:eklz72wsn72tts77cmbxxaeo/app.bsky.feed.post/3n5hl65e4cc2r",
+    "root_uri": "at://did:plc:eklz72wsn72tts77cmbxxaeo/app.bsky.feed.post/3n5hl65e4cc2r",
+    "author_did": "did:plc:eklz72wsn72tts77cmbxxaeo",
+    "author_handle": "feistywaters.com",
+    "style_id": "local_bottleneck",
+    "reply_text": "Good luck getting the local power grid upgraded in time to reboot that facility before Christmas morning.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5hoam25bv2g",
+    "posted_at": "2026-12-25T03:38:03.115938+00:00"
   }
 ]
