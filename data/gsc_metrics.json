@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T23:17:47+07:00",
+  "updated_at": "2026-12-25T07:17:47+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,12 +8,12 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-17",
-      "end_date": "2026-12-24",
+      "start_date": "2026-12-18",
+      "end_date": "2026-12-25",
       "clicks": 0,
-      "impressions": 13,
+      "impressions": 12,
       "ctr": 0.0,
-      "position": 28.1,
+      "position": 22.7,
       "top_queries": [
         {
           "query": "aussie surfer shark attack",
@@ -21,13 +21,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 75.0
-        },
-        {
-          "query": "bom cost",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 93.0
         },
         {
           "query": "geothermal technical due diligence",
@@ -106,21 +99,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 3.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/visits-to-bom-website-halve-since-contentious-redesign-that-cost-241e98.html",
-          "path": "/articles/visits-to-bom-website-halve-since-contentious-redesign-that-cost-241e98.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 93.0
         }
       ]
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-26",
-      "end_date": "2026-12-24",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-25",
       "clicks": 39,
       "impressions": 1653,
       "ctr": 2.36,

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T23:17:50+07:00",
+  "updated_at": "2026-12-25T07:17:50+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,8 +10,8 @@
   "windows": {
     "28d": {
       "days": 28,
-      "start_date": "2026-11-26",
-      "end_date": "2026-12-24",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-25",
       "total_raw_pairs": 135,
       "total_raw_pages": 157,
       "pairs": [
@@ -2492,8 +2492,8 @@
     },
     "90d": {
       "days": 90,
-      "start_date": "2026-09-25",
-      "end_date": "2026-12-24",
+      "start_date": "2026-09-26",
+      "end_date": "2026-12-25",
       "total_raw_pairs": 135,
       "total_raw_pages": 157,
       "pairs": [

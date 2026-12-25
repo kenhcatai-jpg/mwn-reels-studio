@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-25T06:11:52+07:00",
+  "updated_at": "2026-12-25T07:17:42+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 48,
-    "total_sessions": 44,
+    "total_views": 49,
+    "total_sessions": 45,
     "total_engaged_sessions": 13,
-    "avg_session_duration_sec": 11.29,
+    "avg_session_duration_sec": 11.18,
     "scroll_events": 7,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 20,
-      "sessions": 18,
+      "screen_page_views": 21,
+      "sessions": 19,
       "engaged_sessions": 3,
-      "average_session_duration": 6.91,
+      "average_session_duration": 6.87,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -414,10 +414,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 17,
+      "sessions": 18,
       "engaged_sessions": 2,
-      "avg_duration_sec": 7.35,
-      "event_count": 55,
+      "avg_duration_sec": 7.28,
+      "event_count": 59,
       "conversions": 0
     },
     {
@@ -648,17 +648,17 @@
       "engaged_sessions": 1
     },
     {
+      "state": "Virginia",
+      "sessions": 2,
+      "engaged_sessions": 0
+    },
+    {
       "state": "Missouri",
       "sessions": 1,
       "engaged_sessions": 1
     },
     {
       "state": "Tennessee",
-      "sessions": 1,
-      "engaged_sessions": 0
-    },
-    {
-      "state": "Virginia",
       "sessions": 1,
       "engaged_sessions": 0
     }

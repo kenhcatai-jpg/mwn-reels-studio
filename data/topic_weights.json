@@ -1,35 +1,46 @@
 {
-  "updated_at": "2026-12-24T23:17:43+07:00",
+  "updated_at": "2026-12-25T07:17:43+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.6,
-    "Earth": 1.41,
+    "Earth": 1.35,
     "Personal Finance": 1.15,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.4,
-    "US & Canada": 1.45,
-    "Innovation": 1.38,
-    "World": 1.36,
+    "Business": 1.6,
+    "US & Canada": 1.38,
+    "Innovation": 1.32,
+    "World": 1.29,
     "Culture": 0.75,
     "Sport": 0.75
   },
   "category_breakdown": [
     {
+      "category": "Business",
+      "weight": 1.6,
+      "page_count": 1,
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 21.3,
+      "conversions": 0,
+      "norm_score": 3.41,
+      "score": 4.35
+    },
+    {
       "category": "Readiness",
       "weight": 1.6,
       "page_count": 1,
-      "sessions": 2,
+      "sessions": 1,
       "engaged_sessions": 1,
-      "avg_duration_sec": 14.6,
+      "avg_duration_sec": 47.5,
       "conversions": 0,
-      "norm_score": 1.76,
-      "score": 2.24
+      "norm_score": 3.36,
+      "score": 4.29
     },
     {
       "category": "US & Canada",
-      "weight": 1.45,
+      "weight": 1.38,
       "page_count": 7,
       "sessions": 13,
       "engaged_sessions": 5,
@@ -40,7 +51,7 @@
     },
     {
       "category": "Earth",
-      "weight": 1.41,
+      "weight": 1.35,
       "page_count": 1,
       "sessions": 2,
       "engaged_sessions": 1,
@@ -50,30 +61,19 @@
       "score": 2.2
     },
     {
-      "category": "Business",
-      "weight": 1.4,
-      "page_count": 2,
-      "sessions": 4,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 17.2,
-      "conversions": 0,
-      "norm_score": 1.85,
-      "score": 4.44
-    },
-    {
       "category": "Innovation",
-      "weight": 1.38,
-      "page_count": 3,
-      "sessions": 4,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 9.1,
+      "weight": 1.32,
+      "page_count": 2,
+      "sessions": 3,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 7.4,
       "conversions": 0,
-      "norm_score": 2.16,
-      "score": 7.46
+      "norm_score": 2.17,
+      "score": 5.23
     },
     {
       "category": "World",
-      "weight": 1.36,
+      "weight": 1.29,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -139,13 +139,13 @@
     }
   ],
   "bluesky_priority": [
+    "Business",
     "Readiness",
-    "US & Canada",
-    "Earth"
+    "US & Canada"
   ],
   "channel_signals": {
     "facebook": 166,
-    "bluesky": 6,
+    "bluesky": 7,
     "youtube": 43,
     "search": 57
   },
@@ -167,6 +167,15 @@
       "avg_duration_sec": 21.3,
       "conversions": 0,
       "score": 4.35
+    },
+    {
+      "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
+      "category": "Readiness",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 47.5,
+      "conversions": 0,
+      "score": 4.29
     },
     {
       "page_path": "/about.html",
@@ -205,22 +214,13 @@
       "score": 2.27
     },
     {
-      "page_path": "/articles/new-york-grid-cyberattack-blackout-readiness-62aa20.html",
-      "category": "Readiness",
+      "page_path": "/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html",
+      "category": "US & Canada",
       "sessions": 2,
       "engaged_sessions": 1,
-      "avg_duration_sec": 14.6,
+      "avg_duration_sec": 14.0,
       "conversions": 0,
-      "score": 2.24
-    },
-    {
-      "page_path": "/articles/states-sue-a-i-companies-over-ultrahazardous-activity-4c3813.html",
-      "category": "Innovation",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 14.2,
-      "conversions": 0,
-      "score": 2.24
+      "score": 2.23
     }
   ],
   "evergreen_rotation": [
