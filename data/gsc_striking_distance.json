@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T07:17:50+07:00",
+  "updated_at": "2026-12-25T15:17:51+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -12,7 +12,7 @@
       "days": 28,
       "start_date": "2026-11-27",
       "end_date": "2026-12-25",
-      "total_raw_pairs": 135,
+      "total_raw_pairs": 136,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -1015,6 +1015,15 @@
           "position": 63.0
         },
         {
+          "query": "mwnews",
+          "page": "https://mwnwire.live/",
+          "path": "/",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 65.0
+        },
+        {
           "query": "dubai prison",
           "page": "https://mwnwire.live/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "path": "/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
@@ -1324,9 +1333,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 27,
+          "impressions": 28,
           "ctr": 0.0,
-          "position": 23.7
+          "position": 25.2
         },
         {
           "page": "https://mwnwire.live/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
@@ -2494,7 +2503,7 @@
       "days": 90,
       "start_date": "2026-09-26",
       "end_date": "2026-12-25",
-      "total_raw_pairs": 135,
+      "total_raw_pairs": 136,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -3497,6 +3506,15 @@
           "position": 63.0
         },
         {
+          "query": "mwnews",
+          "page": "https://mwnwire.live/",
+          "path": "/",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 65.0
+        },
+        {
           "query": "dubai prison",
           "page": "https://mwnwire.live/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "path": "/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
@@ -3806,9 +3824,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 27,
+          "impressions": 28,
           "ctr": 0.0,
-          "position": 23.7
+          "position": 25.2
         },
         {
           "page": "https://mwnwire.live/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
