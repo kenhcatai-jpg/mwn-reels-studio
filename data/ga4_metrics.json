@@ -1,45 +1,32 @@
 {
-  "updated_at": "2026-12-25T23:17:58+07:00",
+  "updated_at": "2026-12-26T00:11:45+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 51,
-    "total_sessions": 47,
-    "total_engaged_sessions": 15,
-    "avg_session_duration_sec": 11.96,
-    "scroll_events": 7,
+    "total_views": 42,
+    "total_sessions": 38,
+    "total_engaged_sessions": 11,
+    "avg_session_duration_sec": 11.47,
+    "scroll_events": 5,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 2,
+    "deep_read_pages": 1,
     "quick_bounce_pages": 0
   },
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 21,
-      "sessions": 19,
+      "screen_page_views": 20,
+      "sessions": 18,
       "engaged_sessions": 3,
-      "average_session_duration": 6.87,
+      "average_session_duration": 7.25,
       "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/japan-lifts-interest-rate-again-ending-the-year-with-most-hikes-9f2a8c.html",
-      "screen_page_views": 3,
-      "sessions": 3,
-      "engaged_sessions": 2,
-      "average_session_duration": 21.28,
-      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -86,25 +73,12 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/google-to-pay-1-billion-over-kids-privacy-offer-ai-free-search-4c3a59.html",
+      "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
       "screen_page_views": 2,
       "sessions": 2,
       "engaged_sessions": 1,
-      "average_session_duration": 16.45,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/why-u-s-resources-to-fight-the-worst-wildfires-could-shrink-even-a2fb5b.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 9.49,
-      "scroll_events": 2,
+      "average_session_duration": 25.8,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -117,19 +91,6 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 18.95,
-      "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 47.52,
       "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -229,19 +190,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/kamala-harris-calls-for-25-minimum-wage-as-she-weighs-2028-run-5a037d.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 7.3,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/metas-massive-ai-data-center-is-putting-congress-new-permitting-9a38f7.html",
       "screen_page_views": 2,
       "sessions": 2,
@@ -279,10 +227,10 @@
   },
   "utm_channels": {
     "fb_mwn": {
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 13.28,
-      "event_count": 6,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -331,10 +279,10 @@
       "alerts_state_changes": 0
     },
     "fb_fw": {
-      "sessions": 2,
+      "sessions": 1,
       "engaged_sessions": 0,
-      "avg_duration_sec": 8.59,
-      "event_count": 10,
+      "avg_duration_sec": 8.64,
+      "event_count": 5,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -344,10 +292,10 @@
       "alerts_state_changes": 0
     },
     "fb_sigd": {
-      "sessions": 5,
+      "sessions": 3,
       "engaged_sessions": 0,
-      "avg_duration_sec": 8.1,
-      "event_count": 25,
+      "avg_duration_sec": 7.95,
+      "event_count": 15,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -370,10 +318,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 4,
+      "sessions": 5,
       "engaged_sessions": 4,
-      "avg_duration_sec": 32.06,
-      "event_count": 22,
+      "avg_duration_sec": 26.47,
+      "event_count": 26,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -440,20 +388,30 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 19,
+      "sessions": 18,
       "engaged_sessions": 3,
-      "avg_duration_sec": 7.88,
-      "event_count": 63,
+      "avg_duration_sec": 8.32,
+      "event_count": 60,
       "conversions": 0
     },
     {
       "source": "facebook.com",
       "medium": "referral",
       "campaign": "(referral)",
-      "sessions": 9,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 10.52,
-      "event_count": 45,
+      "sessions": 6,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 9.79,
+      "event_count": 31,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "social",
+      "campaign": "bsky_readiness",
+      "sessions": 2,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 25.8,
+      "event_count": 8,
       "conversions": 0
     },
     {
@@ -489,16 +447,6 @@
     {
       "source": "bsky",
       "medium": "social",
-      "campaign": "bsky_readiness",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 47.52,
-      "event_count": 4,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "social",
       "campaign": "bsky_us_canada",
       "sessions": 1,
       "engaged_sessions": 1,
@@ -517,16 +465,6 @@
       "conversions": 0
     },
     {
-      "source": "fb_mwnd",
-      "medium": "reels_comment",
-      "campaign": "mwn_dispatch",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 13.28,
-      "event_count": 6,
-      "conversions": 0
-    },
-    {
       "source": "go.bsky.app",
       "medium": "referral",
       "campaign": "(referral)",
@@ -534,26 +472,6 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 27.22,
       "event_count": 8,
-      "conversions": 0
-    },
-    {
-      "source": "l.facebook.com",
-      "medium": "referral",
-      "campaign": "(referral)",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 40.76,
-      "event_count": 4,
-      "conversions": 0
-    },
-    {
-      "source": "lm.facebook.com",
-      "medium": "referral",
-      "campaign": "(referral)",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 15.23,
-      "event_count": 5,
       "conversions": 0
     },
     {
@@ -573,26 +491,6 @@
       "sessions": 1,
       "engaged_sessions": 0,
       "avg_duration_sec": 8.64,
-      "event_count": 5,
-      "conversions": 0
-    },
-    {
-      "source": "facebook",
-      "medium": "social",
-      "campaign": "fb_sigd",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 8.79,
-      "event_count": 5,
-      "conversions": 0
-    },
-    {
-      "source": "fb_fw",
-      "medium": "social",
-      "campaign": "fb_fw",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 8.53,
       "event_count": 5,
       "conversions": 0
     },
@@ -635,37 +533,17 @@
       "avg_duration_sec": 9.24,
       "event_count": 5,
       "conversions": 0
-    },
-    {
-      "source": "fb_sigd",
-      "medium": "reels_comment",
-      "campaign": "signal_desk",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 7.84,
-      "event_count": 5,
-      "conversions": 0
     }
   ],
   "us_states": [
-    {
-      "state": "Nebraska",
-      "sessions": 6,
-      "engaged_sessions": 3
-    },
     {
       "state": "Illinois",
       "sessions": 6,
       "engaged_sessions": 0
     },
     {
-      "state": "Oregon",
-      "sessions": 5,
-      "engaged_sessions": 3
-    },
-    {
       "state": "North Carolina",
-      "sessions": 5,
+      "sessions": 4,
       "engaged_sessions": 1
     },
     {
@@ -674,12 +552,17 @@
       "engaged_sessions": 0
     },
     {
-      "state": "New York",
-      "sessions": 2,
+      "state": "Nebraska",
+      "sessions": 3,
       "engaged_sessions": 1
     },
     {
-      "state": "Texas",
+      "state": "New York",
+      "sessions": 3,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "Oregon",
       "sessions": 2,
       "engaged_sessions": 1
     },
@@ -695,6 +578,11 @@
     },
     {
       "state": "Missouri",
+      "sessions": 1,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "Texas",
       "sessions": 1,
       "engaged_sessions": 1
     },
