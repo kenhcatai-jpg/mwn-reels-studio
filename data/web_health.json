@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-25T20:11:24+07:00",
+  "updated_at": "2026-12-25T22:11:23+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 314,
+    "ttfb_ms": 159,
     "seo_score": 100,
-    "published_articles": 561,
+    "published_articles": 563,
     "sitemap_urls": 132,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 314
+        "ms": 159
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 168,
+        "ms": 212,
         "detail": "132 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 169
+        "ms": 123
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 193,
+        "ms": 115,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 242,
+        "ms": 139,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -224,9 +224,9 @@
     {
       "date": "2026-12-25",
       "status_code": 200,
-      "ttfb_ms": 314,
+      "ttfb_ms": 159,
       "seo_score": 100,
-      "published_articles": 561,
+      "published_articles": 563,
       "sitemap_urls": 132
     }
   ],
@@ -685,8 +685,8 @@
       },
       {
         "date": "2026-12-25",
-        "visits": 5,
-        "pageviews": 5
+        "visits": 6,
+        "pageviews": 6
       },
       {
         "date": "2026-12-26",
@@ -807,7 +807,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 233
+        "visits": 234
       },
       {
         "name": "Direct",
@@ -860,14 +860,14 @@
         "visits": 10
       },
       {
-        "source": "fb_usfd",
+        "source": "bsky",
         "channel": "Social (Facebook/MXH)",
         "visits": 9
       },
       {
-        "source": "bsky",
+        "source": "fb_usfd",
         "channel": "Social (Facebook/MXH)",
-        "visits": 8
+        "visits": 9
       },
       {
         "source": "fb_fw",
@@ -891,14 +891,14 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 41
+        "visits": 42
       }
     ],
     "countries": [
       {
         "code": "US",
         "name": "United States",
-        "visits": 222
+        "visits": 223
       },
       {
         "code": "VN",
@@ -1035,12 +1035,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-25T20:11:46+07:00",
+    "updated_at": "2026-12-25T22:11:45+07:00",
     "summary": {
-      "total_views": 50,
-      "total_sessions": 46,
-      "total_engaged_sessions": 14,
-      "avg_session_duration_sec": 11.81,
+      "total_views": 51,
+      "total_sessions": 47,
+      "total_engaged_sessions": 15,
+      "avg_session_duration_sec": 11.96,
       "scroll_events": 7,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1170,12 +1170,12 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/is-anthropic-restricting-ai-research-for-safety-or-to-80b55b.html",
+        "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 5.1,
-        "scroll_events": 1,
+        "average_session_duration": 18.79,
+        "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
