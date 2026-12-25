@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-25T10:11:22+07:00",
+  "updated_at": "2026-12-25T12:11:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 78,
+    "ttfb_ms": 285,
     "seo_score": 100,
-    "published_articles": 554,
+    "published_articles": 556,
     "sitemap_urls": 130,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 78
+        "ms": 285
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 203,
+        "ms": 167,
         "detail": "130 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 142
+        "ms": 173
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 125,
+        "ms": 140,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 58,
+        "ms": 172,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -224,9 +224,9 @@
     {
       "date": "2026-12-25",
       "status_code": 200,
-      "ttfb_ms": 78,
+      "ttfb_ms": 285,
       "seo_score": 100,
-      "published_articles": 554,
+      "published_articles": 556,
       "sitemap_urls": 130
     }
   ],
@@ -685,8 +685,8 @@
       },
       {
         "date": "2026-12-25",
-        "visits": 2,
-        "pageviews": 2
+        "visits": 3,
+        "pageviews": 3
       },
       {
         "date": "2026-12-26",
@@ -803,7 +803,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 58
+        "visits": 59
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -832,7 +832,7 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 57
+        "visits": 58
       },
       {
         "source": "YouTube",
@@ -887,7 +887,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 320
+        "visits": 321
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -898,7 +898,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 220
+        "visits": 221
       },
       {
         "code": "VN",
@@ -988,6 +988,12 @@
         "url": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html"
       },
       {
+        "path": "/about.html",
+        "title": "About Us — Meridian World News (MWN)",
+        "views": 5,
+        "url": "https://mwnwire.live/about.html"
+      },
+      {
         "path": "/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
         "title": "An Ad Campaign Urges Democrats Not to Be the Anti-Data-Center Party — MWN",
         "views": 4,
@@ -1004,12 +1010,6 @@
         "title": "Trump administration releases hundreds of unredacted USAID documents — MWN",
         "views": 4,
         "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
-      },
-      {
-        "path": "/about.html",
-        "title": "About Us — Meridian World News (MWN)",
-        "views": 4,
-        "url": "https://mwnwire.live/about.html"
       },
       {
         "path": "/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html",
@@ -1035,7 +1035,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-25T10:11:40+07:00",
+    "updated_at": "2026-12-25T12:11:42+07:00",
     "summary": {
       "total_views": 50,
       "total_sessions": 46,
