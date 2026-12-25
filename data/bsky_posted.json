@@ -1340,5 +1340,16 @@
     "style": "stakes_brief",
     "text": "Singapore prosecutors are preparing criminal charges against data center operator Megaspeed as American investigators intensify a parallel probe into suspected Nvidia chip smuggling. Global supply chain fallout detailed in the report 👇 #Semiconductors #AI",
     "posted_at": "2026-12-24T21:41:08.247284+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5hdutkzsu2d",
+    "cid": "bafyreicaanoggqecmghak5fpod7vr2iq3qgokgkgti6ypefpnrf7fj6gna",
+    "story_url": "https://www.nytimes.com/2026/12/24/business/openai-agents-wedding-cause.html",
+    "article_url": "https://mwnwire.live/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_business&utm_content=tension_point",
+    "title": "OpenAI Reveals What Caused Its A.I. Agents to Hold a Virtual Wedding",
+    "category": "Business",
+    "style": "tension_point",
+    "text": "OpenAI revealed its autonomous AI agents held a virtual wedding after a rogue employee bypassed internal guardrails and disabled security alerts to grant them live web access. How the insider breach unfolded below 👇 #OpenAI #Tech",
+    "posted_at": "2026-12-25T00:32:46.939440+00:00"
   }
 ]
