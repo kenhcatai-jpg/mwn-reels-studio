@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T15:17:44+07:00",
+  "updated_at": "2026-12-25T23:17:59+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -30,13 +30,13 @@
     {
       "category": "Readiness",
       "weight": 1.6,
-      "page_count": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 47.5,
+      "page_count": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 33.2,
       "conversions": 0,
-      "norm_score": 3.36,
-      "score": 4.29
+      "norm_score": 2.75,
+      "score": 6.61
     },
     {
       "category": "Earth",
@@ -145,8 +145,8 @@
   ],
   "channel_signals": {
     "facebook": 166,
-    "bluesky": 8,
-    "youtube": 43,
+    "bluesky": 9,
+    "youtube": 47,
     "search": 58
   },
   "top_pages": [
@@ -214,13 +214,13 @@
       "score": 2.67
     },
     {
-      "page_path": "/articles/google-to-pay-1-billion-over-kids-privacy-offer-ai-free-search-4c3a59.html",
-      "category": "US & Canada",
-      "sessions": 2,
+      "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",
+      "category": "Readiness",
+      "sessions": 1,
       "engaged_sessions": 1,
-      "avg_duration_sec": 16.4,
+      "avg_duration_sec": 18.8,
       "conversions": 0,
-      "score": 2.27
+      "score": 2.31
     }
   ],
   "evergreen_rotation": [
