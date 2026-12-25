@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-25T08:11:39+07:00",
+  "updated_at": "2026-12-25T10:11:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 49,
-    "total_sessions": 45,
-    "total_engaged_sessions": 13,
-    "avg_session_duration_sec": 11.18,
+    "total_views": 50,
+    "total_sessions": 46,
+    "total_engaged_sessions": 14,
+    "avg_session_duration_sec": 11.81,
     "scroll_events": 7,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -16,7 +16,7 @@
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 1,
+    "deep_read_pages": 2,
     "quick_bounce_pages": 0
   },
   "pages": [
@@ -144,6 +144,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 5.1,
       "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 40.5,
+      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -344,10 +357,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 3,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 29.25,
-      "event_count": 17,
+      "sessions": 4,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 32.06,
+      "event_count": 22,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -448,6 +461,16 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 14.07,
       "event_count": 7,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "social",
+      "campaign": "bsky_business",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 40.5,
+      "event_count": 5,
       "conversions": 0
     },
     {
@@ -651,6 +674,11 @@
       "state": "Virginia",
       "sessions": 2,
       "engaged_sessions": 0
+    },
+    {
+      "state": "California",
+      "sessions": 1,
+      "engaged_sessions": 1
     },
     {
       "state": "Missouri",

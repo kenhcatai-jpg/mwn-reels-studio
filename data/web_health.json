@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-25T08:11:20+07:00",
+  "updated_at": "2026-12-25T10:11:22+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 268,
+    "ttfb_ms": 78,
     "seo_score": 100,
-    "published_articles": 552,
+    "published_articles": 554,
     "sitemap_urls": 130,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 268
+        "ms": 78
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 224,
+        "ms": 203,
         "detail": "130 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 169
+        "ms": 142
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 117,
+        "ms": 125,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 132,
+        "ms": 58,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -224,9 +224,9 @@
     {
       "date": "2026-12-25",
       "status_code": 200,
-      "ttfb_ms": 268,
+      "ttfb_ms": 78,
       "seo_score": 100,
-      "published_articles": 552,
+      "published_articles": 554,
       "sitemap_urls": 130
     }
   ],
@@ -685,8 +685,8 @@
       },
       {
         "date": "2026-12-25",
-        "visits": 1,
-        "pageviews": 1
+        "visits": 2,
+        "pageviews": 2
       },
       {
         "date": "2026-12-26",
@@ -807,7 +807,7 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 232
+        "visits": 233
       },
       {
         "name": "Direct",
@@ -865,14 +865,14 @@
         "visits": 9
       },
       {
-        "source": "fb_fw",
+        "source": "bsky",
         "channel": "Social (Facebook/MXH)",
         "visits": 8
       },
       {
-        "source": "bsky",
+        "source": "fb_fw",
         "channel": "Social (Facebook/MXH)",
-        "visits": 7
+        "visits": 8
       },
       {
         "source": "Facebook",
@@ -883,7 +883,7 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 83
+        "visits": 84
       },
       {
         "name": "Máy tính (Desktop)",
@@ -898,7 +898,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 219
+        "visits": 220
       },
       {
         "code": "VN",
@@ -1035,12 +1035,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-25T08:11:39+07:00",
+    "updated_at": "2026-12-25T10:11:40+07:00",
     "summary": {
-      "total_views": 49,
-      "total_sessions": 45,
-      "total_engaged_sessions": 13,
-      "avg_session_duration_sec": 11.18,
+      "total_views": 50,
+      "total_sessions": 46,
+      "total_engaged_sessions": 14,
+      "avg_session_duration_sec": 11.81,
       "scroll_events": 7,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1048,7 +1048,7 @@
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 1,
+      "deep_read_pages": 2,
       "quick_bounce_pages": 0
     },
     "top_quality_pages": [
@@ -1276,10 +1276,10 @@
         "alerts_state_changes": 0
       },
       "bsky": {
-        "sessions": 3,
-        "engaged_sessions": 3,
-        "avg_duration_sec": 29.25,
-        "event_count": 17,
+        "sessions": 4,
+        "engaged_sessions": 4,
+        "avg_duration_sec": 32.06,
+        "event_count": 22,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1381,6 +1381,11 @@
         "state": "Virginia",
         "sessions": 2,
         "engaged_sessions": 0
+      },
+      {
+        "state": "California",
+        "sessions": 1,
+        "engaged_sessions": 1
       },
       {
         "state": "Missouri",
