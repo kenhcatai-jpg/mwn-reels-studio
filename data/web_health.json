@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-26T04:11:27+07:00",
+  "updated_at": "2026-12-26T06:11:35+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 329,
+    "ttfb_ms": 46,
     "seo_score": 100,
     "published_articles": 566,
     "sitemap_urls": 132,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 329
+        "ms": 46
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 265,
+        "ms": 115,
         "detail": "132 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 250
+        "ms": 119
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 285,
+        "ms": 129,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 307,
+        "ms": 119,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -232,7 +232,7 @@
     {
       "date": "2026-12-26",
       "status_code": 200,
-      "ttfb_ms": 329,
+      "ttfb_ms": 46,
       "seo_score": 100,
       "published_articles": 566,
       "sitemap_urls": 132
@@ -1043,12 +1043,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-26T04:11:48+07:00",
+    "updated_at": "2026-12-26T06:12:03+07:00",
     "summary": {
-      "total_views": 43,
-      "total_sessions": 39,
-      "total_engaged_sessions": 11,
-      "avg_session_duration_sec": 11.18,
+      "total_views": 44,
+      "total_sessions": 40,
+      "total_engaged_sessions": 12,
+      "avg_session_duration_sec": 11.31,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1178,12 +1178,12 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
+        "page_path": "/articles/pjm-rolling-blackout-warning-household-readiness-6ed793.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 13.02,
-        "scroll_events": 1,
+        "average_session_duration": 16.41,
+        "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
