@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T15:16:15.614365+00:00",
+  "updated_at": "2026-12-26T01:28:43.933030+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -874,6 +874,32 @@
       "sha256": "4a4f6d2d73bad3c11a21356c12be3c747e06906553d7daded76f9e85857dcae8",
       "bytes": 68717934,
       "yt_thumbnail_ok": true
+    },
+    {
+      "video_id": "h8wexM-66fw",
+      "yt_published": true,
+      "episode": "SH028",
+      "episode_folder_id": "1vInR4EOVuvrXwng1LWUSlXfsEue1GnsB",
+      "format": "9:16",
+      "parent_episode": "EP006",
+      "related_video_id": "MQkLNRVvWhA",
+      "published_at": "2026-12-26T01:27:18.443067+00:00",
+      "uploaded_at": "2026-12-26T01:27:18.443067+00:00",
+      "title": "America's Biggest Grid Just Broke 3 Limits",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh028",
+      "duration_seconds": 27.54,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/h8wexM-66fw",
+      "first_comment_id": null,
+      "sha256": "8627435dbee47f0cda708928594b51122ea8a0f73e7409ef793c38a3f6bfc3e0",
+      "bytes": 38993962,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
     }
   ]
 }
