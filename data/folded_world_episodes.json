@@ -469,5 +469,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-20_FW_EP20_EFF_Google_AI_Off_Switch.mp4"
+  },
+  {
+    "episode": "2026-12-26_FW_EP21_SpaceX_1M_Orbital_AI_Data_Centers",
+    "episode_folder_id": "1F8n5MGncmK0xWRccawU4RoqBi8HfIPrx",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "o1DTHns-Y9Y",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/the-night-sky-will-change-dramatically-if-spacex-b40d13.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "a9ade56aa0d948a7cfd7e68574b211fb30bacc8709918fd4a58fc8131cd25479",
+    "bytes": 22963600,
+    "published_at": "2026-12-26T17:36:58.352709+00:00",
+    "fb_title": "Could 1 Million SpaceX AI Satellites Erase the Night Sky?",
+    "fb_caption": "SpaceX wants to launch one million AI data centers into orbit to ease power grid strain on Earth — but astronomers warn it could multiply reflective orbital hardware nearly 60x and blind telescopes tracking asteroids and space weather. Should companies be allowed to fill the night sky to power AI? #FoldedWorld #SpaceX #AI #Astronomy",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-26_FW_EP21_SpaceX_1M_Orbital_AI_Data_Centers/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-26T17:36:58.352709+00:00",
+    "yt_watch_url": "https://youtu.be/o1DTHns-Y9Y",
+    "yt_title": "Could 1 Million SpaceX AI Satellites Erase the Night Sky?",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-26_FW_EP21_SpaceX_1M_Orbital_AI_Data_Centers.mp4"
   }
 ]
