@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T18:12:02+07:00",
+  "updated_at": "2026-12-26T20:12:00+07:00",
   "overall_status": "stale",
   "clusters_health": {},
   "schedules": [
@@ -29,7 +29,7 @@
       "next_run_utc": "2026-12-26T15:00:00+00:00",
       "last_run_at": "2026-12-26T08:25:18+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "9.8h trước"
+      "last_run_detail": "11.8h trước"
     },
     {
       "key": "folded_world",
@@ -52,14 +52,14 @@
       "schedule_label_vn": "00:30, 06:30, 20:00 VN (FB 3x/ngày · YT ramp 1→2→3/ngày random 3 khung · jitter 0–30m)",
       "schedule_label_us": "12:30, 18:30, 08:00 ET",
       "posts_24h": 0,
-      "posts_7d": 5,
+      "posts_7d": 4,
       "cluster_status": "paused",
       "token_health": "paused",
-      "next_run_vn": "2026-12-26T20:00:00+07:00",
-      "next_run_utc": "2026-12-26T13:00:00+00:00",
+      "next_run_vn": "2026-12-27T00:30:00+07:00",
+      "next_run_utc": "2026-12-26T17:30:00+00:00",
       "last_run_at": "2026-12-22T06:57:37+07:00",
       "last_run_status": "stale",
-      "last_run_detail": "0 tập/24h · 5 tập/7d"
+      "last_run_detail": "0 tập/24h · 4 tập/7d"
     },
     {
       "key": "signal_desk",
@@ -183,9 +183,9 @@
       "posts_7d": 42,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-26T19:30:00+07:00",
-      "next_run_utc": "2026-12-26T12:30:00+00:00",
-      "last_run_at": "2026-12-26T10:45:15+07:00",
+      "next_run_vn": "2026-12-26T22:30:00+07:00",
+      "next_run_utc": "2026-12-26T15:30:00+00:00",
+      "last_run_at": "2026-12-26T19:41:55+07:00",
       "last_run_status": "ok",
       "last_run_detail": "6 bài/24h · 42 bài/7d"
     }
