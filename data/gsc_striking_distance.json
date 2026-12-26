@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T23:18:03+07:00",
+  "updated_at": "2026-12-26T07:18:03+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,8 +10,8 @@
   "windows": {
     "28d": {
       "days": 28,
-      "start_date": "2026-11-27",
-      "end_date": "2026-12-25",
+      "start_date": "2026-11-28",
+      "end_date": "2026-12-26",
       "total_raw_pairs": 136,
       "total_raw_pages": 157,
       "pairs": [
@@ -38,9 +38,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 11,
+          "impressions": 13,
           "ctr": 0.0,
-          "position": 49.7
+          "position": 53.4
         },
         {
           "query": "laurene powell jobs",
@@ -1322,20 +1322,20 @@
           "position": 12.4
         },
         {
+          "page": "https://mwnwire.live/",
+          "path": "/",
+          "clicks": 0,
+          "impressions": 30,
+          "ctr": 0.0,
+          "position": 28.4
+        },
+        {
           "page": "https://mwnwire.live/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
           "path": "/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
           "clicks": 0,
           "impressions": 29,
           "ctr": 0.0,
           "position": 11.9
-        },
-        {
-          "page": "https://mwnwire.live/",
-          "path": "/",
-          "clicks": 0,
-          "impressions": 28,
-          "ctr": 0.0,
-          "position": 25.2
         },
         {
           "page": "https://mwnwire.live/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",
@@ -2501,8 +2501,8 @@
     },
     "90d": {
       "days": 90,
-      "start_date": "2026-09-26",
-      "end_date": "2026-12-25",
+      "start_date": "2026-09-27",
+      "end_date": "2026-12-26",
       "total_raw_pairs": 136,
       "total_raw_pages": 157,
       "pairs": [
@@ -2529,9 +2529,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 11,
+          "impressions": 13,
           "ctr": 0.0,
-          "position": 49.7
+          "position": 53.4
         },
         {
           "query": "laurene powell jobs",
@@ -3813,20 +3813,20 @@
           "position": 12.4
         },
         {
+          "page": "https://mwnwire.live/",
+          "path": "/",
+          "clicks": 0,
+          "impressions": 30,
+          "ctr": 0.0,
+          "position": 28.4
+        },
+        {
           "page": "https://mwnwire.live/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
           "path": "/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
           "clicks": 0,
           "impressions": 29,
           "ctr": 0.0,
           "position": 11.9
-        },
-        {
-          "page": "https://mwnwire.live/",
-          "path": "/",
-          "clicks": 0,
-          "impressions": 28,
-          "ctr": 0.0,
-          "position": 25.2
         },
         {
           "page": "https://mwnwire.live/articles/apple-heir-laurene-powell-jobs-to-spend-billions-to-fight-global-73666b.html",

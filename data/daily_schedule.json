@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T06:12:03+07:00",
+  "updated_at": "2026-12-26T07:17:57+07:00",
   "overall_status": "stale",
   "clusters_health": {},
   "schedules": [
@@ -29,7 +29,7 @@
       "next_run_utc": "2026-12-26T01:00:00+00:00",
       "last_run_at": "2026-12-25T20:25:25+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "9.8h trước"
+      "last_run_detail": "10.9h trước"
     },
     {
       "key": "folded_world",
@@ -52,14 +52,14 @@
       "schedule_label_vn": "00:30, 06:30, 20:00 VN (FB 3x/ngày · YT ramp 1→2→3/ngày random 3 khung · jitter 0–30m)",
       "schedule_label_us": "12:30, 18:30, 08:00 ET",
       "posts_24h": 0,
-      "posts_7d": 6,
+      "posts_7d": 5,
       "cluster_status": "paused",
       "token_health": "paused",
-      "next_run_vn": "2026-12-26T06:30:00+07:00",
-      "next_run_utc": "2026-12-25T23:30:00+00:00",
+      "next_run_vn": "2026-12-26T20:00:00+07:00",
+      "next_run_utc": "2026-12-26T13:00:00+00:00",
       "last_run_at": "2026-12-22T06:57:37+07:00",
       "last_run_status": "stale",
-      "last_run_detail": "0 tập/24h · 6 tập/7d"
+      "last_run_detail": "0 tập/24h · 5 tập/7d"
     },
     {
       "key": "signal_desk",
@@ -148,14 +148,14 @@
       "schedule_label_vn": "01:30, 07:30, 21:30 VN (3x/ngày)",
       "schedule_label_us": "13:30, 19:30, 09:30 ET",
       "posts_24h": 0,
-      "posts_7d": 5,
+      "posts_7d": 4,
       "cluster_status": "active",
       "token_health": "ok",
       "next_run_vn": "2026-12-26T07:30:00+07:00",
       "next_run_utc": "2026-12-26T00:30:00+00:00",
       "last_run_at": "2026-12-22T07:02:47+07:00",
       "last_run_status": "stale",
-      "last_run_detail": "0 reel/24h · 5 reel/7d"
+      "last_run_detail": "0 reel/24h · 4 reel/7d"
     },
     {
       "key": "bluesky",

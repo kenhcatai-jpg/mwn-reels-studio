@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T23:18:02+07:00",
+  "updated_at": "2026-12-26T07:18:01+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,12 +8,12 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-18",
-      "end_date": "2026-12-25",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-26",
       "clicks": 0,
-      "impressions": 13,
+      "impressions": 12,
       "ctr": 0.0,
-      "position": 25.9,
+      "position": 38.7,
       "top_queries": [
         {
           "query": "aussie surfer shark attack",
@@ -32,9 +32,9 @@
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 1,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 80.0
+          "position": 75.7
         },
         {
           "query": "mwnews",
@@ -42,13 +42,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 65.0
-        },
-        {
-          "query": "sap ecc mainstream support ends in 2027. is dynamics 365 finance and supply chain management a realistic alternative to s/4hana for a mid-sized uk company?",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 2.0
         },
         {
           "query": "surfer australia shark attack",
@@ -63,15 +56,15 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 72.5
+          "position": 73.0
         },
         {
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 2,
           "ctr": 0.0,
           "position": 2.0
         },
@@ -82,14 +75,6 @@
           "impressions": 3,
           "ctr": 0.0,
           "position": 2.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
-          "path": "/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 9.0
         },
         {
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
@@ -111,12 +96,12 @@
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-27",
-      "end_date": "2026-12-25",
+      "start_date": "2026-11-28",
+      "end_date": "2026-12-26",
       "clicks": 39,
-      "impressions": 1654,
+      "impressions": 1656,
       "ctr": 2.36,
-      "position": 11.4,
+      "position": 11.5,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -618,9 +603,9 @@
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 35,
+          "impressions": 37,
           "ctr": 0.0,
-          "position": 21.7
+          "position": 24.5
         },
         {
           "query": "mwn network",
@@ -912,9 +897,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 28,
+          "impressions": 30,
           "ctr": 0.0,
-          "position": 25.2
+          "position": 28.4
         },
         {
           "page": "https://mwnwire.live/about.html",
