@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-26T10:11:24+07:00",
+  "updated_at": "2026-12-26T12:11:25+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 386,
+    "ttfb_ms": 214,
     "seo_score": 100,
     "published_articles": 568,
     "sitemap_urls": 133,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 386
+        "ms": 214
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 307,
+        "ms": 328,
         "detail": "133 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 127
+        "ms": 90
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 144,
+        "ms": 210,
         "detail": "20 mục"
       },
       {
@@ -232,7 +232,7 @@
     {
       "date": "2026-12-26",
       "status_code": 200,
-      "ttfb_ms": 386,
+      "ttfb_ms": 214,
       "seo_score": 100,
       "published_articles": 568,
       "sitemap_urls": 133
@@ -693,8 +693,8 @@
       },
       {
         "date": "2026-12-26",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 35,
+        "pageviews": 35
       },
       {
         "date": "2026-12-27",
@@ -823,7 +823,7 @@
       },
       {
         "name": "Direct",
-        "visits": 113
+        "visits": 148
       },
       {
         "name": "Referral",
@@ -834,7 +834,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 113
+        "visits": 148
       },
       {
         "source": "www.facebook.com",
@@ -903,14 +903,14 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 42
+        "visits": 77
       }
     ],
     "countries": [
       {
         "code": "US",
         "name": "United States",
-        "visits": 234
+        "visits": 269
       },
       {
         "code": "VN",
@@ -984,7 +984,7 @@
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 25,
+        "views": 26,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -994,16 +994,16 @@
         "url": "https://mwnwire.live/articles/nvidia-saga-is-a-game-changer-for-europes-ties-to-the-u-s-and-ch-0bdc7b.html"
       },
       {
+        "path": "/about.html",
+        "title": "About Us — Meridian World News (MWN)",
+        "views": 6,
+        "url": "https://mwnwire.live/about.html"
+      },
+      {
         "path": "/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html",
         "title": "Lawsuit Challenges Extra Testing Time for Disabled Students in Law School — MWN",
         "views": 5,
         "url": "https://mwnwire.live/articles/lawsuit-challenges-extra-testing-time-for-disabled-students-in-l-077f7f.html"
-      },
-      {
-        "path": "/about.html",
-        "title": "About Us — Meridian World News (MWN)",
-        "views": 5,
-        "url": "https://mwnwire.live/about.html"
       },
       {
         "path": "/articles/data-center-wars-coming-to-the-early-states-of-2028-democratic-p-d903bb.html",
@@ -1024,6 +1024,12 @@
         "url": "https://mwnwire.live/articles/trump-administration-releases-hundreds-of-unredacted-usaid-docum-f0cea7.html"
       },
       {
+        "path": "/editorial-policy.html",
+        "title": "Editorial Policy & Standards — Meridian World News (MWN)",
+        "views": 4,
+        "url": "https://mwnwire.live/editorial-policy.html"
+      },
+      {
         "path": "/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html",
         "title": "Trump Wrote Directly to Fed Officials to Push for Lower Rates — MWN",
         "views": 3,
@@ -1034,12 +1040,6 @@
         "title": "The Vast Shadow Stock Market That Most People Can’t Partake In — MWN",
         "views": 3,
         "url": "https://mwnwire.live/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html"
-      },
-      {
-        "path": "/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html",
-        "title": "Women, weirdos and ‘human flesh’ dust jackets: the publisher reissuing the 19th century’s most twisted books — MWN",
-        "views": 3,
-        "url": "https://mwnwire.live/articles/women-weirdos-and-human-flesh-dust-jackets-the-publisher-reissui-9506cd.html"
       }
     ]
   },
@@ -1047,7 +1047,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-26T10:11:45+07:00",
+    "updated_at": "2026-12-26T12:11:45+07:00",
     "summary": {
       "total_views": 44,
       "total_sessions": 40,
@@ -1291,7 +1291,7 @@
         "sessions": 5,
         "engaged_sessions": 4,
         "avg_duration_sec": 26.47,
-        "event_count": 26,
+        "event_count": 30,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,

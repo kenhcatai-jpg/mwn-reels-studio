@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T10:11:45+07:00",
+  "updated_at": "2026-12-26T12:11:45+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
@@ -334,7 +334,7 @@
       "sessions": 5,
       "engaged_sessions": 4,
       "avg_duration_sec": 26.47,
-      "event_count": 26,
+      "event_count": 30,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -424,7 +424,7 @@
       "sessions": 2,
       "engaged_sessions": 1,
       "avg_duration_sec": 25.8,
-      "event_count": 8,
+      "event_count": 12,
       "conversions": 0
     },
     {
@@ -485,16 +485,6 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 27.22,
       "event_count": 8,
-      "conversions": 0
-    },
-    {
-      "source": "(not set)",
-      "medium": "(not set)",
-      "campaign": "(not set)",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 0.0,
-      "event_count": 4,
       "conversions": 0
     },
     {
