@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-26T15:17:49+07:00",
+  "updated_at": "2026-12-26T23:17:42+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.6,
-    "Earth": 1.51,
-    "Personal Finance": 1.34,
+    "Earth": 1.57,
+    "Personal Finance": 1.36,
     "Economy": 0.95,
     "Markets": 0.9,
     "Business": 1.6,
-    "US & Canada": 1.41,
-    "Innovation": 1.42,
-    "World": 1.14,
+    "US & Canada": 1.55,
+    "Innovation": 1.57,
+    "World": 1.18,
     "Culture": 0.75,
     "Sport": 0.75
   },
@@ -19,13 +19,13 @@
     {
       "category": "Business",
       "weight": 1.6,
-      "page_count": 4,
-      "sessions": 5,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 8.6,
+      "page_count": 3,
+      "sessions": 3,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 0.4,
       "conversions": 0,
-      "norm_score": 2.65,
-      "score": 11.87
+      "norm_score": 2.17,
+      "score": 7.52
     },
     {
       "category": "Readiness",
@@ -39,8 +39,19 @@
       "score": 20.09
     },
     {
+      "category": "Innovation",
+      "weight": 1.57,
+      "page_count": 7,
+      "sessions": 9,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 7.9,
+      "conversions": 0,
+      "norm_score": 2.4,
+      "score": 17.69
+    },
+    {
       "category": "Earth",
-      "weight": 1.51,
+      "weight": 1.57,
       "page_count": 5,
       "sessions": 6,
       "engaged_sessions": 5,
@@ -50,30 +61,19 @@
       "score": 10.3
     },
     {
-      "category": "Innovation",
-      "weight": 1.42,
-      "page_count": 6,
-      "sessions": 7,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 4.2,
-      "conversions": 0,
-      "norm_score": 2.08,
-      "score": 13.34
-    },
-    {
       "category": "US & Canada",
-      "weight": 1.41,
+      "weight": 1.55,
       "page_count": 7,
-      "sessions": 10,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 8.4,
+      "sessions": 11,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 9.1,
       "conversions": 0,
-      "norm_score": 1.94,
-      "score": 14.32
+      "norm_score": 2.22,
+      "score": 16.35
     },
     {
       "category": "Personal Finance",
-      "weight": 1.34,
+      "weight": 1.36,
       "page_count": 3,
       "sessions": 5,
       "engaged_sessions": 1,
@@ -84,7 +84,7 @@
     },
     {
       "category": "World",
-      "weight": 1.14,
+      "weight": 1.18,
       "page_count": 8,
       "sessions": 9,
       "engaged_sessions": 6,
@@ -141,7 +141,7 @@
   "bluesky_priority": [
     "Business",
     "Readiness",
-    "Earth"
+    "Innovation"
   ],
   "channel_signals": {
     "facebook": 166,
@@ -161,12 +161,21 @@
     },
     {
       "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
-      "category": "Business",
+      "category": "Innovation",
       "sessions": 2,
       "engaged_sessions": 2,
       "avg_duration_sec": 20.9,
       "conversions": 0,
       "score": 4.35
+    },
+    {
+      "page_path": "/articles/after-17-years-at-7-25-the-federal-minimum-wage-faces-a-25-push-4d25ad.html",
+      "category": "US & Canada",
+      "sessions": 3,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 13.5,
+      "conversions": 0,
+      "score": 4.22
     },
     {
       "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
@@ -212,15 +221,6 @@
       "avg_duration_sec": 16.4,
       "conversions": 0,
       "score": 2.27
-    },
-    {
-      "page_path": "/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html",
-      "category": "US & Canada",
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 14.0,
-      "conversions": 0,
-      "score": 2.23
     }
   ],
   "evergreen_rotation": [
