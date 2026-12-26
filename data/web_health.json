@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-26T23:17:22+07:00",
+  "updated_at": "2026-12-27T00:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 199,
+    "ttfb_ms": 88,
     "seo_score": 100,
     "published_articles": 570,
     "sitemap_urls": 133,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 199
+        "ms": 88
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 182,
+        "ms": 145,
         "detail": "133 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 65
+        "ms": 142
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 191,
+        "ms": 134,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 88,
+        "ms": 180,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -233,6 +233,14 @@
       "date": "2026-12-26",
       "status_code": 200,
       "ttfb_ms": 199,
+      "seo_score": 100,
+      "published_articles": 570,
+      "sitemap_urls": 133
+    },
+    {
+      "date": "2026-12-27",
+      "status_code": 200,
+      "ttfb_ms": 88,
       "seo_score": 100,
       "published_articles": 570,
       "sitemap_urls": 133
@@ -1047,13 +1055,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-26T23:17:41+07:00",
+    "updated_at": "2026-12-27T00:11:42+07:00",
     "summary": {
-      "total_views": 82,
-      "total_sessions": 60,
-      "total_engaged_sessions": 22,
-      "avg_session_duration_sec": 8.31,
-      "scroll_events": 6,
+      "total_views": 75,
+      "total_sessions": 54,
+      "total_engaged_sessions": 20,
+      "avg_session_duration_sec": 7.96,
+      "scroll_events": 4,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1066,37 +1074,11 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 24,
-        "sessions": 22,
-        "engaged_sessions": 4,
-        "average_session_duration": 5.93,
-        "scroll_events": 1,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/after-17-years-at-7-25-the-federal-minimum-wage-faces-a-25-push-4d25ad.html",
-        "screen_page_views": 3,
-        "sessions": 3,
-        "engaged_sessions": 2,
-        "average_session_duration": 13.5,
+        "screen_page_views": 22,
+        "sessions": 20,
+        "engaged_sessions": 3,
+        "average_session_duration": 6.11,
         "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/about.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 2,
-        "average_session_duration": 11.82,
-        "scroll_events": 1,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1156,11 +1138,37 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/about.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 4.69,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/alerts.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
         "average_session_duration": 0.0,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/after-17-years-at-7-25-the-federal-minimum-wage-faces-a-25-push-4d25ad.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 16.05,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1249,10 +1257,10 @@
         "alerts_state_changes": 0
       },
       "fb_fw": {
-        "sessions": 1,
+        "sessions": 0,
         "engaged_sessions": 0,
-        "avg_duration_sec": 8.64,
-        "event_count": 5,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1275,10 +1283,10 @@
         "alerts_state_changes": 0
       },
       "fb_geogrid": {
-        "sessions": 4,
-        "engaged_sessions": 2,
-        "avg_duration_sec": 12.14,
-        "event_count": 21,
+        "sessions": 3,
+        "engaged_sessions": 1,
+        "avg_duration_sec": 10.89,
+        "event_count": 16,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1288,10 +1296,10 @@
         "alerts_state_changes": 0
       },
       "bsky": {
-        "sessions": 5,
-        "engaged_sessions": 4,
-        "avg_duration_sec": 26.47,
-        "event_count": 30,
+        "sessions": 4,
+        "engaged_sessions": 3,
+        "avg_duration_sec": 26.28,
+        "event_count": 22,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1365,19 +1373,9 @@
         "engaged_sessions": 1
       },
       {
-        "state": "Iowa",
-        "sessions": 5,
-        "engaged_sessions": 0
-      },
-      {
         "state": "Texas",
         "sessions": 4,
         "engaged_sessions": 3
-      },
-      {
-        "state": "North Carolina",
-        "sessions": 4,
-        "engaged_sessions": 1
       },
       {
         "state": "California",
@@ -1400,9 +1398,14 @@
         "engaged_sessions": 1
       },
       {
-        "state": "Oregon",
-        "sessions": 2,
-        "engaged_sessions": 1
+        "state": "Iowa",
+        "sessions": 3,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "North Carolina",
+        "sessions": 3,
+        "engaged_sessions": 0
       },
       {
         "state": "Virginia",
@@ -1415,7 +1418,7 @@
         "engaged_sessions": 1
       },
       {
-        "state": "Missouri",
+        "state": "Oregon",
         "sessions": 1,
         "engaged_sessions": 1
       },
@@ -1426,6 +1429,11 @@
       },
       {
         "state": "Ohio",
+        "sessions": 1,
+        "engaged_sessions": 0
+      },
+      {
+        "state": "Tennessee",
         "sessions": 1,
         "engaged_sessions": 0
       }
