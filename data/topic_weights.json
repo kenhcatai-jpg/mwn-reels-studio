@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-26T07:17:58+07:00",
+  "updated_at": "2026-12-26T15:17:49+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.6,
-    "Earth": 1.37,
-    "Personal Finance": 1.15,
+    "Earth": 1.51,
+    "Personal Finance": 1.34,
     "Economy": 0.95,
     "Markets": 0.9,
     "Business": 1.6,
-    "US & Canada": 1.3,
-    "Innovation": 1.34,
-    "World": 1.31,
+    "US & Canada": 1.41,
+    "Innovation": 1.42,
+    "World": 1.14,
     "Culture": 0.75,
     "Sport": 0.75
   },
@@ -19,79 +19,79 @@
     {
       "category": "Business",
       "weight": 1.6,
-      "page_count": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 40.5,
+      "page_count": 4,
+      "sessions": 5,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 8.6,
       "conversions": 0,
-      "norm_score": 3.27,
-      "score": 4.17
+      "norm_score": 2.65,
+      "score": 11.87
     },
     {
       "category": "Readiness",
       "weight": 1.6,
-      "page_count": 3,
-      "sessions": 4,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 21.7,
+      "page_count": 13,
+      "sessions": 14,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 6.5,
       "conversions": 0,
-      "norm_score": 2.46,
-      "score": 8.52
+      "norm_score": 1.55,
+      "score": 20.09
     },
     {
       "category": "Earth",
-      "weight": 1.37,
-      "page_count": 1,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 12.1,
+      "weight": 1.51,
+      "page_count": 5,
+      "sessions": 6,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 5.0,
       "conversions": 0,
-      "norm_score": 1.72,
-      "score": 2.2
+      "norm_score": 1.89,
+      "score": 10.3
     },
     {
       "category": "Innovation",
-      "weight": 1.34,
-      "page_count": 2,
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 7.4,
+      "weight": 1.42,
+      "page_count": 6,
+      "sessions": 7,
+      "engaged_sessions": 5,
+      "avg_duration_sec": 4.2,
       "conversions": 0,
-      "norm_score": 2.17,
-      "score": 5.23
-    },
-    {
-      "category": "World",
-      "weight": 1.31,
-      "page_count": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 18.9,
-      "conversions": 0,
-      "norm_score": 2.99,
-      "score": 3.82
+      "norm_score": 2.08,
+      "score": 13.34
     },
     {
       "category": "US & Canada",
-      "weight": 1.3,
-      "page_count": 4,
-      "sessions": 7,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 11.8,
+      "weight": 1.41,
+      "page_count": 7,
+      "sessions": 10,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 8.4,
       "conversions": 0,
-      "norm_score": 1.85,
-      "score": 8.3
+      "norm_score": 1.94,
+      "score": 14.32
     },
     {
       "category": "Personal Finance",
-      "weight": 1.15,
-      "page_count": 2,
-      "sessions": 4,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 7.2,
+      "weight": 1.34,
+      "page_count": 3,
+      "sessions": 5,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 5.8,
       "conversions": 0,
-      "norm_score": 0.1,
-      "score": 0.24
+      "norm_score": 0.65,
+      "score": 2.24
+    },
+    {
+      "category": "World",
+      "weight": 1.14,
+      "page_count": 8,
+      "sessions": 9,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 3.1,
+      "conversions": 0,
+      "norm_score": 1.66,
+      "score": 13.77
     },
     {
       "category": "Economy",
@@ -151,6 +151,24 @@
   },
   "top_pages": [
     {
+      "page_path": "/about.html",
+      "category": "World",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 11.8,
+      "conversions": 0,
+      "score": 5.7
+    },
+    {
+      "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
+      "category": "Business",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 20.9,
+      "conversions": 0,
+      "score": 4.35
+    },
+    {
       "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
       "category": "Readiness",
       "sessions": 2,
@@ -158,15 +176,6 @@
       "avg_duration_sec": 25.8,
       "conversions": 0,
       "score": 3.93
-    },
-    {
-      "page_path": "/about.html",
-      "category": "World",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 18.9,
-      "conversions": 0,
-      "score": 3.82
     },
     {
       "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
@@ -185,15 +194,6 @@
       "avg_duration_sec": 5.1,
       "conversions": 0,
       "score": 3.58
-    },
-    {
-      "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
-      "category": "Business",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 40.5,
-      "conversions": 0,
-      "score": 2.67
     },
     {
       "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T07:18:03+07:00",
+  "updated_at": "2026-12-26T15:17:55+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -12,7 +12,7 @@
       "days": 28,
       "start_date": "2026-11-28",
       "end_date": "2026-12-26",
-      "total_raw_pairs": 136,
+      "total_raw_pairs": 137,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -1168,6 +1168,15 @@
           "position": 88.0
         },
         {
+          "query": "surfer dies shark attack",
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 90.0
+        },
+        {
           "query": "ohio alerts",
           "page": "https://mwnwire.live/alerts/ohio.html",
           "path": "/alerts/ohio.html",
@@ -1538,6 +1547,14 @@
           "position": 32.3
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 7,
+          "ctr": 0.0,
+          "position": 46.0
+        },
+        {
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
           "path": "/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
           "clicks": 0,
@@ -1592,14 +1609,6 @@
           "impressions": 6,
           "ctr": 0.0,
           "position": 32.8
-        },
-        {
-          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "clicks": 0,
-          "impressions": 6,
-          "ctr": 0.0,
-          "position": 38.7
         },
         {
           "page": "https://mwnwire.live/articles/the-baaja-law-is-a-preview-of-democratic-betrayals-judith-levine-69a214.html",
@@ -2503,7 +2512,7 @@
       "days": 90,
       "start_date": "2026-09-27",
       "end_date": "2026-12-26",
-      "total_raw_pairs": 136,
+      "total_raw_pairs": 137,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -3659,6 +3668,15 @@
           "position": 88.0
         },
         {
+          "query": "surfer dies shark attack",
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 90.0
+        },
+        {
           "query": "ohio alerts",
           "page": "https://mwnwire.live/alerts/ohio.html",
           "path": "/alerts/ohio.html",
@@ -4029,6 +4047,14 @@
           "position": 32.3
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 7,
+          "ctr": 0.0,
+          "position": 46.0
+        },
+        {
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
           "path": "/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
           "clicks": 0,
@@ -4083,14 +4109,6 @@
           "impressions": 6,
           "ctr": 0.0,
           "position": 32.8
-        },
-        {
-          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "clicks": 0,
-          "impressions": 6,
-          "ctr": 0.0,
-          "position": 38.7
         },
         {
           "page": "https://mwnwire.live/articles/the-baaja-law-is-a-preview-of-democratic-betrayals-judith-levine-69a214.html",

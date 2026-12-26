@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T07:18:01+07:00",
+  "updated_at": "2026-12-26T15:17:53+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,9 +11,9 @@
       "start_date": "2026-12-19",
       "end_date": "2026-12-26",
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 13,
       "ctr": 0.0,
-      "position": 38.7,
+      "position": 42.6,
       "top_queries": [
         {
           "query": "aussie surfer shark attack",
@@ -49,6 +49,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 84.0
+        },
+        {
+          "query": "surfer dies shark attack",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 90.0
         }
       ],
       "top_pages": [
@@ -80,9 +87,9 @@
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
-          "impressions": 2,
+          "impressions": 3,
           "ctr": 0.0,
-          "position": 79.5
+          "position": 83.0
         },
         {
           "page": "https://mwnwire.live/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
@@ -99,9 +106,9 @@
       "start_date": "2026-11-28",
       "end_date": "2026-12-26",
       "clicks": 39,
-      "impressions": 1656,
-      "ctr": 2.36,
-      "position": 11.5,
+      "impressions": 1657,
+      "ctr": 2.35,
+      "position": 11.6,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
