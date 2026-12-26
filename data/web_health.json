@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-26T12:11:25+07:00",
+  "updated_at": "2026-12-26T14:11:37+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 214,
+    "ttfb_ms": 175,
     "seo_score": 100,
     "published_articles": 568,
     "sitemap_urls": 133,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 214
+        "ms": 175
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 328,
+        "ms": 202,
         "detail": "133 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 90
+        "ms": 175
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 210,
+        "ms": 176,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 206,
+        "ms": 215,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -232,7 +232,7 @@
     {
       "date": "2026-12-26",
       "status_code": 200,
-      "ttfb_ms": 214,
+      "ttfb_ms": 175,
       "seo_score": 100,
       "published_articles": 568,
       "sitemap_urls": 133
@@ -1047,30 +1047,56 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-26T12:11:45+07:00",
+    "updated_at": "2026-12-26T14:11:58+07:00",
     "summary": {
-      "total_views": 44,
-      "total_sessions": 40,
-      "total_engaged_sessions": 12,
-      "avg_session_duration_sec": 11.31,
-      "scroll_events": 5,
+      "total_views": 79,
+      "total_sessions": 57,
+      "total_engaged_sessions": 21,
+      "avg_session_duration_sec": 8.47,
+      "scroll_events": 6,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 1,
+      "deep_read_pages": 0,
       "quick_bounce_pages": 0
     },
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 21,
-        "sessions": 19,
-        "engaged_sessions": 3,
-        "average_session_duration": 6.87,
+        "screen_page_views": 22,
+        "sessions": 20,
+        "engaged_sessions": 4,
+        "average_session_duration": 6.52,
         "scroll_events": 1,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/about.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 2,
+        "average_session_duration": 11.82,
+        "scroll_events": 1,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
+        "screen_page_views": 2,
+        "sessions": 2,
+        "engaged_sessions": 2,
+        "average_session_duration": 20.85,
+        "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1130,24 +1156,11 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/about.html",
+        "page_path": "/alerts.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 18.95,
-        "scroll_events": 1,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 1,
-        "average_session_duration": 18.79,
+        "average_session_duration": 0.0,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1156,24 +1169,11 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/is-anthropic-restricting-ai-research-for-safety-or-to-80b55b.html",
+        "page_path": "/articles/artificial-movie-cast-guide-who-plays-sam-altman-and-2e1951.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 5.1,
-        "scroll_events": 1,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 1,
-        "average_session_duration": 40.5,
+        "average_session_duration": 0.0,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1182,11 +1182,11 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/pjm-rolling-blackout-warning-household-readiness-6ed793.html",
+        "page_path": "/articles/colombian-president-says-20-farc-dissidents-killed-in-airstrike-5c2b26.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 16.41,
+        "average_session_duration": 1.49,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1356,8 +1356,13 @@
     "us_states": [
       {
         "state": "Illinois",
-        "sessions": 6,
-        "engaged_sessions": 0
+        "sessions": 7,
+        "engaged_sessions": 1
+      },
+      {
+        "state": "Florida",
+        "sessions": 5,
+        "engaged_sessions": 1
       },
       {
         "state": "Iowa",
@@ -1365,9 +1370,24 @@
         "engaged_sessions": 0
       },
       {
+        "state": "Texas",
+        "sessions": 4,
+        "engaged_sessions": 3
+      },
+      {
         "state": "North Carolina",
         "sessions": 4,
         "engaged_sessions": 1
+      },
+      {
+        "state": "California",
+        "sessions": 3,
+        "engaged_sessions": 2
+      },
+      {
+        "state": "Washington",
+        "sessions": 3,
+        "engaged_sessions": 2
       },
       {
         "state": "Nebraska",
@@ -1390,7 +1410,7 @@
         "engaged_sessions": 0
       },
       {
-        "state": "California",
+        "state": "Massachusetts",
         "sessions": 1,
         "engaged_sessions": 1
       },
@@ -1400,12 +1420,12 @@
         "engaged_sessions": 1
       },
       {
-        "state": "Texas",
+        "state": "Pennsylvania",
         "sessions": 1,
         "engaged_sessions": 1
       },
       {
-        "state": "Tennessee",
+        "state": "Ohio",
         "sessions": 1,
         "engaged_sessions": 0
       }
