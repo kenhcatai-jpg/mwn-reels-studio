@@ -968,5 +968,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-26T12:42:50.192914+00:00"
+  },
+  {
+    "message_id": 101,
+    "telegram_url": "https://t.me/mwnwire/101",
+    "story_url": "https://www.theguardian.com/us-news/2026/dec/06/tornado-arkansas-storms-south",
+    "article_url": "https://mwnwire.live/articles/nearly-5-million-under-tornado-watch-in-us-amid-severe-weather-i-72429d.html",
+    "title": "Nearly 5 million under tornado watch in US amid severe weather in south",
+    "category": "Earth",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-26T15:34:02.230274+00:00"
   }
 ]

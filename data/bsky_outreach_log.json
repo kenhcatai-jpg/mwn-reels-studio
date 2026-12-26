@@ -243,5 +243,15 @@
     "reply_text": "Politicians always sound deeply concerned right up until it requires actually spending money on local fire crews.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5k7c56dd42s",
     "posted_at": "2026-12-26T03:48:27.713752+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:bwd25sfs6d4locwcipghbi66/app.bsky.feed.post/3n5laace27226",
+    "root_uri": "at://did:plc:bwd25sfs6d4locwcipghbi66/app.bsky.feed.post/3n5laace27226",
+    "author_did": "did:plc:bwd25sfs6d4locwcipghbi66",
+    "author_handle": "jennifershin.bsky.social",
+    "style_id": "concrete_stat",
+    "reply_text": "Fifteen years of civil court filings show just how deep these fraternity lawsuits go.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5lgt6hg6d2s",
+    "posted_at": "2026-12-26T15:35:55.419520+00:00"
   }
 ]
