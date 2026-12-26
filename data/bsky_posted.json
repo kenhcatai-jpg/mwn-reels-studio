@@ -1417,5 +1417,16 @@
     "style": "stakes_brief",
     "text": "A massive winter storm has knocked out power and flooded major transit corridors, disrupting holiday travel for millions of Americans just as peak holiday gridlock sets in. Travel impact + regional forecast below 👇 #Travel #SevereWeather",
     "posted_at": "2026-12-26T00:35:05.545849+00:00"
+  },
+  {
+    "uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5k73wdley2h",
+    "cid": "bafyreif6y4bcc5n6dvioyvpnw22tmklgd7fbsdqflw4jchvomjnozdf7ni",
+    "story_url": "https://mwnwire.live/articles/ppl-camus-flexible-interconnection-grid-readiness-6e62da.html",
+    "article_url": "https://mwnwire.live/articles/ppl-camus-flexible-interconnection-grid-readiness-6e62da.html?utm_source=bsky&utm_medium=social&utm_campaign=bsky_readiness&utm_content=household_impact",
+    "title": "PPL and Camus Energy Launch Flexible Data Center Grid Deal: Household Outage Readiness",
+    "category": "Readiness",
+    "style": "household_impact",
+    "text": "PPL and Camus Energy are deploying new grid software to fast-track data center connections without overloading local lines or forcing multi-year hardware delays. How dynamic limits will protect household power reliability 👇 #GridTech #Energy",
+    "posted_at": "2026-12-26T03:45:15.178121+00:00"
   }
 ]

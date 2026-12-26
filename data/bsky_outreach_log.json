@@ -233,5 +233,15 @@
     "reply_text": "A couple years ago everyone thought Newsom would clear out death row without a fight. Now the whole thing is trapped in court delays right down to the wire.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5juqhrgrl2g",
     "posted_at": "2026-12-26T00:39:37.439152+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:vxeqwzrfhg73x4r7xsu5jzja/app.bsky.feed.post/3n5jwz72ow42l",
+    "root_uri": "at://did:plc:vxeqwzrfhg73x4r7xsu5jzja/app.bsky.feed.post/3n5jwz72ow42l",
+    "author_did": "did:plc:vxeqwzrfhg73x4r7xsu5jzja",
+    "author_handle": "trabaq.bsky.social",
+    "style_id": "dry_observation",
+    "reply_text": "Politicians always sound deeply concerned right up until it requires actually spending money on local fire crews.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5k7c56dd42s",
+    "posted_at": "2026-12-26T03:48:27.713752+00:00"
   }
 ]
