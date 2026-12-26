@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-26T20:11:38+07:00",
+  "updated_at": "2026-12-26T22:11:25+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 218,
+    "ttfb_ms": 258,
     "seo_score": 100,
-    "published_articles": 569,
+    "published_articles": 570,
     "sitemap_urls": 133,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 218
+        "ms": 258
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 149,
+        "ms": 161,
         "detail": "133 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 161
+        "ms": 160
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 183,
+        "ms": 124,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 186,
+        "ms": 118,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -232,9 +232,9 @@
     {
       "date": "2026-12-26",
       "status_code": 200,
-      "ttfb_ms": 218,
+      "ttfb_ms": 258,
       "seo_score": 100,
-      "published_articles": 569,
+      "published_articles": 570,
       "sitemap_urls": 133
     }
   ],
@@ -1047,12 +1047,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-26T20:11:59+07:00",
+    "updated_at": "2026-12-26T22:11:46+07:00",
     "summary": {
-      "total_views": 81,
-      "total_sessions": 59,
-      "total_engaged_sessions": 21,
-      "avg_session_duration_sec": 8.18,
+      "total_views": 82,
+      "total_sessions": 60,
+      "total_engaged_sessions": 22,
+      "avg_session_duration_sec": 8.31,
       "scroll_events": 6,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1078,6 +1078,19 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/articles/after-17-years-at-7-25-the-federal-minimum-wage-faces-a-25-push-4d25ad.html",
+        "screen_page_views": 3,
+        "sessions": 3,
+        "engaged_sessions": 2,
+        "average_session_duration": 13.5,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/about.html",
         "screen_page_views": 2,
         "sessions": 2,
@@ -1096,19 +1109,6 @@
         "sessions": 2,
         "engaged_sessions": 2,
         "average_session_duration": 20.85,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/after-17-years-at-7-25-the-federal-minimum-wage-faces-a-25-push-4d25ad.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 1,
-        "average_session_duration": 12.23,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
