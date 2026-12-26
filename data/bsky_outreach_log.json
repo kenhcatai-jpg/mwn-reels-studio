@@ -223,5 +223,15 @@
     "reply_text": "Taking on shady side gigs just to cover the rising power bill usually backfires fast.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5jkjf6dxb2s",
     "posted_at": "2026-12-25T21:36:42.420912+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:7vj2towokzui3hgna5u5u46f/app.bsky.feed.post/3n5jlv3solk2s",
+    "root_uri": "at://did:plc:7vj2towokzui3hgna5u5u46f/app.bsky.feed.post/3n5jlv3solk2s",
+    "author_did": "did:plc:7vj2towokzui3hgna5u5u46f",
+    "author_handle": "taniel.bsky.social",
+    "style_id": "timeline_contrast",
+    "reply_text": "A couple years ago everyone thought Newsom would clear out death row without a fight. Now the whole thing is trapped in court delays right down to the wire.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5juqhrgrl2g",
+    "posted_at": "2026-12-26T00:39:37.439152+00:00"
   }
 ]
