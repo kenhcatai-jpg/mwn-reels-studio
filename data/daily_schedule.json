@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T08:11:49+07:00",
+  "updated_at": "2026-12-26T10:11:45+07:00",
   "overall_status": "stale",
   "clusters_health": {},
   "schedules": [
@@ -27,9 +27,9 @@
       "token_health": "ok",
       "next_run_vn": "2026-12-26T22:00:00+07:00",
       "next_run_utc": "2026-12-26T15:00:00+00:00",
-      "last_run_at": "2026-12-25T20:25:25+07:00",
+      "last_run_at": "2026-12-26T08:25:18+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "11.8h trước"
+      "last_run_detail": "1.8h trước"
     },
     {
       "key": "folded_world",
@@ -87,14 +87,14 @@
       "schedule_label_vn": "21:00, 01:45, 09:15 VN (3x/ngày · jitter 0–45m)",
       "schedule_label_us": "09:00, 13:45, 21:15 ET · 06:00, 10:45, 18:15 PT",
       "posts_24h": 0,
-      "posts_7d": 6,
+      "posts_7d": 5,
       "cluster_status": "paused",
       "token_health": "paused",
-      "next_run_vn": "2026-12-26T09:15:00+07:00",
-      "next_run_utc": "2026-12-26T02:15:00+00:00",
+      "next_run_vn": "2026-12-26T21:00:00+07:00",
+      "next_run_utc": "2026-12-26T14:00:00+00:00",
       "last_run_at": "2026-12-21T01:48:24+07:00",
       "last_run_status": "paused",
-      "last_run_detail": "0 tập/24h · 6 tập/7d"
+      "last_run_detail": "0 tập/24h · 5 tập/7d"
     },
     {
       "key": "geogrid",
