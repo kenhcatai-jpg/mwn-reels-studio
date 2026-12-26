@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-26T15:17:25+07:00",
+  "updated_at": "2026-12-26T16:11:23+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 218,
+    "ttfb_ms": 121,
     "seo_score": 100,
     "published_articles": 568,
     "sitemap_urls": 133,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 218
+        "ms": 121
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 202,
+        "ms": 117,
         "detail": "133 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 217
+        "ms": 170
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 286,
+        "ms": 80,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 193,
+        "ms": 185,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -232,7 +232,7 @@
     {
       "date": "2026-12-26",
       "status_code": 200,
-      "ttfb_ms": 218,
+      "ttfb_ms": 121,
       "seo_score": 100,
       "published_articles": 568,
       "sitemap_urls": 133
@@ -1047,7 +1047,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-26T15:17:47+07:00",
+    "updated_at": "2026-12-26T16:11:40+07:00",
     "summary": {
       "total_views": 79,
       "total_sessions": 57,
