@@ -958,5 +958,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-26T03:45:57.456046+00:00"
+  },
+  {
+    "message_id": 100,
+    "telegram_url": "https://t.me/mwnwire/100",
+    "story_url": "https://mwnwire.live/readiness/2026-12-07-4b1e1d12",
+    "article_url": "https://mwnwire.live/articles/el-nino-climate-shift-strains-natural-carbon-sinks-and-utility-g-f293a4.html",
+    "title": "El Niño Climate Shift Strains Natural Carbon Sinks and Utility Grids",
+    "category": "Readiness",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-26T12:42:50.192914+00:00"
   }
 ]
