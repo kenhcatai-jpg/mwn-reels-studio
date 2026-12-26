@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-27T00:11:42+07:00",
+  "updated_at": "2026-12-27T02:11:46+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 75,
-    "total_sessions": 54,
+    "total_views": 76,
+    "total_sessions": 55,
     "total_engaged_sessions": 20,
-    "avg_session_duration_sec": 7.96,
+    "avg_session_duration_sec": 7.81,
     "scroll_events": 4,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 22,
-      "sessions": 20,
+      "screen_page_views": 23,
+      "sessions": 21,
       "engaged_sessions": 3,
-      "average_session_duration": 6.11,
+      "average_session_duration": 5.82,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -804,10 +804,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 39,
+      "sessions": 40,
       "engaged_sessions": 14,
-      "avg_duration_sec": 5.44,
-      "event_count": 146,
+      "avg_duration_sec": 5.31,
+      "event_count": 149,
       "conversions": 0
     },
     {
@@ -928,6 +928,11 @@
       "engaged_sessions": 3
     },
     {
+      "state": "Iowa",
+      "sessions": 4,
+      "engaged_sessions": 0
+    },
+    {
       "state": "California",
       "sessions": 3,
       "engaged_sessions": 2
@@ -946,11 +951,6 @@
       "state": "New York",
       "sessions": 3,
       "engaged_sessions": 1
-    },
-    {
-      "state": "Iowa",
-      "sessions": 3,
-      "engaged_sessions": 0
     },
     {
       "state": "North Carolina",
