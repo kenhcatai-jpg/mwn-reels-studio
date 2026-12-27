@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T23:17:45+07:00",
+  "updated_at": "2026-12-27T07:17:53+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,12 +8,12 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-19",
-      "end_date": "2026-12-26",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-27",
       "clicks": 0,
-      "impressions": 13,
+      "impressions": 7,
       "ctr": 0.0,
-      "position": 42.6,
+      "position": 77.3,
       "top_queries": [
         {
           "query": "aussie surfer shark attack",
@@ -21,13 +21,6 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 75.0
-        },
-        {
-          "query": "geothermal technical due diligence",
-          "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 2.0
         },
         {
           "query": "mwn",
@@ -68,43 +61,19 @@
           "position": 73.0
         },
         {
-          "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
-          "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 2.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
-          "clicks": 0,
-          "impressions": 3,
-          "ctr": 0.0,
-          "position": 2.0
-        },
-        {
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
           "impressions": 3,
           "ctr": 0.0,
           "position": 83.0
-        },
-        {
-          "page": "https://mwnwire.live/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
-          "path": "/articles/the-powerful-figures-and-detail-behind-man-city-deception-over-9-73d993.html",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 3.0
         }
       ]
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-11-28",
-      "end_date": "2026-12-26",
+      "start_date": "2026-11-29",
+      "end_date": "2026-12-27",
       "clicks": 39,
       "impressions": 1657,
       "ctr": 2.35,
