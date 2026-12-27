@@ -182,6 +182,8 @@ def parse_meta_json(raw_bytes: bytes, manifest: dict[str, Any] | None = None) ->
     meta = json.loads(raw_bytes.decode("utf-8-sig"))
     manifest = manifest or {}
     yt_obj = meta.get("youtube") if isinstance(meta.get("youtube"), dict) else {}
+    video_file_obj = meta.get("video_file") if isinstance(meta.get("video_file"), dict) else {}
+    video_obj = meta.get("video") if isinstance(meta.get("video"), dict) else {}
     source_article_obj = meta.get("source_article") if isinstance(meta.get("source_article"), dict) else {}
     title = str(meta.get("title") or yt_obj.get("title") or "").strip()
     if not title:
@@ -224,19 +226,38 @@ def parse_meta_json(raw_bytes: bytes, manifest: dict[str, Any] | None = None) ->
     ).strip() or None
     expected_sha256 = str(
         manifest.get("sha256")
+        or manifest.get("total_sha256")
         or meta.get("sha256")
+        or meta.get("total_sha256")
         or meta.get("video_sha256")
         or meta.get("mp4_sha256")
         or meta.get("file_sha256")
+        or video_file_obj.get("sha256")
+        or video_file_obj.get("total_sha256")
+        or video_obj.get("sha256")
+        or video_obj.get("total_sha256")
         or ""
     ).strip().lower()
     raw_expected_bytes = next(
         (
             v for v in (
                 manifest.get("total_bytes"),
+                manifest.get("total_size_bytes"),
+                manifest.get("size_bytes"),
+                manifest.get("size"),
                 meta.get("total_bytes"),
+                meta.get("total_size_bytes"),
                 meta.get("mp4_bytes"),
                 meta.get("file_size_bytes"),
+                meta.get("size_bytes"),
+                video_file_obj.get("size_bytes"),
+                video_file_obj.get("total_bytes"),
+                video_file_obj.get("total_size_bytes"),
+                video_file_obj.get("size"),
+                video_obj.get("size_bytes"),
+                video_obj.get("total_bytes"),
+                video_obj.get("total_size_bytes"),
+                video_obj.get("size"),
             )
             if v is not None
         ),

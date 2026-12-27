@@ -1643,6 +1643,39 @@ def helper(items: list[str]) -> list[str]:
         self.assertEqual(parsed_top["category"], "Readiness")
         self.assertEqual(parsed_top["article_url"], "https://mwnwire.live/articles/doe-grid-equipment-rules.html")
 
+        nested_video_file_payload = json.dumps({
+            "episode_id": "SH029",
+            "format": "9:16",
+            "title": "Why Ending State Grocery Taxes Still Taxes Your Food",
+            "video_file": {
+                "filename": "SH029_southern_grocery_tax.mp4",
+                "size_bytes": 33598230,
+                "sha256": "91766922519959cdd82fbb87fdba6e7fab7dca65f28ccccc3585ce4ad8aa950d",
+                "chunk_count": 7,
+            },
+        }).encode("utf-8")
+        parsed_vf = yqp.parse_meta_json(nested_video_file_payload)
+        self.assertEqual(
+            parsed_vf["expected_sha256"],
+            "91766922519959cdd82fbb87fdba6e7fab7dca65f28ccccc3585ce4ad8aa950d",
+        )
+        self.assertEqual(parsed_vf["expected_bytes"], 33598230)
+
+        manifest_v2_payload = json.dumps({
+            "episode_id": "SH030",
+            "format": "9:16",
+            "title": "Grid Storage Reserve Update",
+        }).encode("utf-8")
+        parsed_m2 = yqp.parse_meta_json(
+            manifest_v2_payload,
+            manifest={
+                "total_sha256": "ABCDEF0123456789",
+                "total_size_bytes": 12345678,
+            },
+        )
+        self.assertEqual(parsed_m2["expected_sha256"], "abcdef0123456789")
+        self.assertEqual(parsed_m2["expected_bytes"], 12345678)
+
     def test_post_telegram_resolves_live_noindex_wire_articles_outside_sitemap(self):
         import post_telegram as pt
 
