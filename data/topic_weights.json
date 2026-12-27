@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-27T07:17:50+07:00",
+  "updated_at": "2026-12-27T15:17:47+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
     "Readiness": 1.6,
-    "Earth": 1.5,
-    "Personal Finance": 1.33,
+    "Earth": 1.51,
+    "Personal Finance": 1.34,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.53,
-    "US & Canada": 1.4,
+    "Business": 1.58,
+    "US & Canada": 1.42,
     "Innovation": 1.57,
-    "World": 1.03,
+    "World": 1.04,
     "Culture": 0.75,
     "Sport": 0.75
   },
@@ -28,30 +28,30 @@
       "score": 20.09
     },
     {
-      "category": "Innovation",
-      "weight": 1.57,
-      "page_count": 6,
-      "sessions": 7,
-      "engaged_sessions": 7,
-      "avg_duration_sec": 7.7,
+      "category": "Business",
+      "weight": 1.58,
+      "page_count": 2,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 0.6,
       "conversions": 0,
-      "norm_score": 2.73,
-      "score": 17.55
+      "norm_score": 2.3,
+      "score": 5.52
     },
     {
-      "category": "Business",
-      "weight": 1.53,
-      "page_count": 3,
-      "sessions": 3,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 0.4,
+      "category": "Innovation",
+      "weight": 1.57,
+      "page_count": 7,
+      "sessions": 8,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 6.7,
       "conversions": 0,
-      "norm_score": 2.17,
-      "score": 7.52
+      "norm_score": 2.65,
+      "score": 19.55
     },
     {
       "category": "Earth",
-      "weight": 1.5,
+      "weight": 1.51,
       "page_count": 5,
       "sessions": 6,
       "engaged_sessions": 5,
@@ -62,7 +62,7 @@
     },
     {
       "category": "US & Canada",
-      "weight": 1.4,
+      "weight": 1.42,
       "page_count": 7,
       "sessions": 9,
       "engaged_sessions": 6,
@@ -73,7 +73,7 @@
     },
     {
       "category": "Personal Finance",
-      "weight": 1.33,
+      "weight": 1.34,
       "page_count": 3,
       "sessions": 5,
       "engaged_sessions": 1,
@@ -84,7 +84,7 @@
     },
     {
       "category": "World",
-      "weight": 1.03,
+      "weight": 1.04,
       "page_count": 8,
       "sessions": 8,
       "engaged_sessions": 5,
@@ -140,8 +140,8 @@
   ],
   "bluesky_priority": [
     "Readiness",
-    "Innovation",
-    "Business"
+    "Business",
+    "Innovation"
   ],
   "channel_signals": {
     "facebook": 166,
