@@ -519,5 +519,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-27_FW_EP22_AI_Companies_9_Tax_Loopholes.mp4"
+  },
+  {
+    "episode": "2026-12-27_FW_EP23_Sam_Altman_Prepper_House_AI",
+    "episode_folder_id": "1sG6c88DX87pf7pwBPyK9WHwjxuUOCizL",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "6kiYSIPlzBQ",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/sam-altman-is-adding-prepper-amenities-to-his-house-938d37.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "f78d7242cd053005cf6f8eaa7b5f5ddd7fba9d9fbbb71be6ec8219958a7869cf",
+    "bytes": 23248689,
+    "published_at": "2026-12-27T17:40:59.038582+00:00",
+    "fb_title": "Why Sam Altman's $30M Napa Estate Sparked Bunker Rumors",
+    "fb_caption": "OpenAI CEO Sam Altman is pouring $30 million into a 950-acre Napa Valley compound with a $1.4M solar array and $350K backup generator. Public permits show zero proven underground bunker — yet the optics are fueling huge debate about AI safety. Is this just California wildfire prep, or something deeper? #FoldedWorld #AI #TechNews",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-27_FW_EP23_Sam_Altman_Prepper_House_AI/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-27T17:40:59.038582+00:00",
+    "yt_watch_url": "https://youtu.be/6kiYSIPlzBQ",
+    "yt_title": "Why Sam Altman's $30M Napa Estate Sparked Bunker Rumors",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-27_FW_EP23_Sam_Altman_Prepper_House_AI.mp4"
   }
 ]
