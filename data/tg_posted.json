@@ -1018,5 +1018,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-27T03:35:14.422579+00:00"
+  },
+  {
+    "message_id": 106,
+    "telegram_url": "https://t.me/mwnwire/106",
+    "story_url": "https://www.nytimes.com/2026/12/27/us/wildfires-toxic-smoke.html",
+    "article_url": "https://mwnwire.live/articles/wildfire-fighters-long-exposed-to-toxic-smoke-get-new-ff7cd9.html",
+    "title": "Wildfire Fighters, Long Exposed to Toxic Smoke, Get New Protections",
+    "category": "US & Canada",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-27T12:39:18.441120+00:00"
   }
 ]
