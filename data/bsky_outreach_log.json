@@ -303,5 +303,15 @@
     "reply_text": "Those six gigawatts would swallow nearly a fifth of the entire state generating capacity.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5obzaklpc2g",
     "posted_at": "2026-12-27T18:47:49.474904+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:nk3af6n6slzul3oqzd7u3xb3/app.bsky.feed.post/3n5obscjkbc2l",
+    "root_uri": "at://did:plc:nk3af6n6slzul3oqzd7u3xb3/app.bsky.feed.post/3n5obscjkbc2l",
+    "author_did": "did:plc:nk3af6n6slzul3oqzd7u3xb3",
+    "author_handle": "humanpoweredcity.bsky.social",
+    "style_id": "pointed_question",
+    "reply_text": "How many weeks before the local utility greenlights those diesel backups without a public hearing?",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5olgm7fgo2j",
+    "posted_at": "2026-12-27T21:36:21.553723+00:00"
   }
 ]
