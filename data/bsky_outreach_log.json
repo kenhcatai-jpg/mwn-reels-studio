@@ -283,5 +283,15 @@
     "reply_text": "Eighteen months ago tech executives were promising seamless AI expansion without a hitch. Now they are fighting angry local planning boards over basic power grid access.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5mpb3bxzp2h",
     "posted_at": "2026-12-27T03:39:31.548347+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:ldb6hx3aef2vhrctg2xdepjw/app.bsky.feed.post/3n5nwcru4ic2e",
+    "root_uri": "at://did:plc:ldb6hx3aef2vhrctg2xdepjw/app.bsky.feed.post/3n5nwcru4ic2e",
+    "author_did": "did:plc:ldb6hx3aef2vhrctg2xdepjw",
+    "author_handle": "pgourevitch.bsky.social",
+    "style_id": "dry_observation",
+    "reply_text": "He will probably hire contractors who miss every deadline just to make sure nobody finishes the job on time.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5ny4oymry2j",
+    "posted_at": "2026-12-27T15:50:47.840764+00:00"
   }
 ]
