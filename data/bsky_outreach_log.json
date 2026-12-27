@@ -293,5 +293,15 @@
     "reply_text": "He will probably hire contractors who miss every deadline just to make sure nobody finishes the job on time.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5ny4oymry2j",
     "posted_at": "2026-12-27T15:50:47.840764+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:i5s5ryxbc5upvuqkjxqujdlm/app.bsky.feed.post/3n5obbte4y22x",
+    "root_uri": "at://did:plc:i5s5ryxbc5upvuqkjxqujdlm/app.bsky.feed.post/3n5obbte4y22x",
+    "author_did": "did:plc:i5s5ryxbc5upvuqkjxqujdlm",
+    "author_handle": "statuscoupnews.bsky.social",
+    "style_id": "concrete_stat",
+    "reply_text": "Those six gigawatts would swallow nearly a fifth of the entire state generating capacity.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5obzaklpc2g",
+    "posted_at": "2026-12-27T18:47:49.474904+00:00"
   }
 ]
