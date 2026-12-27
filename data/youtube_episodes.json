@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T01:15:37.404995+00:00",
+  "updated_at": "2026-12-27T15:03:15.863538+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -924,6 +924,32 @@
       "first_comment_id": null,
       "sha256": "91766922519959cdd82fbb87fdba6e7fab7dca65f28ccccc3585ce4ad8aa950d",
       "bytes": 33598230,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "wKG_jchoPtI",
+      "yt_published": true,
+      "episode": "SH030",
+      "episode_folder_id": "1Ux_P-SDey7YtTkvHdJtqM2qRA7mom5x7",
+      "format": "9:16",
+      "parent_episode": "EP008",
+      "related_video_id": "4YVk8mvt9m0",
+      "published_at": "2026-12-27T15:02:13.586618+00:00",
+      "uploaded_at": "2026-12-27T15:02:13.586618+00:00",
+      "title": "Why 1 in 7 U.S. Buyers Are Moving Back In With Parents",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh030",
+      "duration_seconds": 27.28,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/wKG_jchoPtI",
+      "first_comment_id": null,
+      "sha256": "8b3603bf648630c3f5df26e86503c2b4ebb208a50701ac9b31822588d9cb05a1",
+      "bytes": 32757921,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
