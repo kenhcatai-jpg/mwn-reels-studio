@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-27T23:17:46+07:00",
+  "updated_at": "2026-12-28T00:11:43+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 79,
-    "total_sessions": 58,
-    "total_engaged_sessions": 21,
-    "avg_session_duration_sec": 7.7,
-    "scroll_events": 4,
+    "total_views": 62,
+    "total_sessions": 43,
+    "total_engaged_sessions": 18,
+    "avg_session_duration_sec": 7.69,
+    "scroll_events": 3,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 25,
-      "sessions": 23,
-      "engaged_sessions": 3,
-      "average_session_duration": 5.31,
+      "screen_page_views": 19,
+      "sessions": 18,
+      "engaged_sessions": 2,
+      "average_session_duration": 6.1,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -39,32 +39,6 @@
       "sessions": 2,
       "engaged_sessions": 2,
       "average_session_duration": 20.85,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 13.98,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/construction-begins-on-large-gas-plant-with-carbon-capture-possi-0c683c.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 12.06,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -261,19 +235,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 0.0,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/is-anthropic-restricting-ai-research-for-safety-or-to-80b55b.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 5.1,
-      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -502,45 +463,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/high-fuel-costs-are-eating-into-city-budgets-which-has-083bc8.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 8.68,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/how-to-lower-winter-electric-bill-during-cold-snap-551c89.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 5.54,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/what-to-know-about-trump-accounts-and-its-1-000-gift-b978cb.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 0,
-      "average_session_duration": 8.87,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -721,10 +643,10 @@
       "alerts_state_changes": 0
     },
     "fb_sigd": {
-      "sessions": 3,
+      "sessions": 0,
       "engaged_sessions": 0,
-      "avg_duration_sec": 7.95,
-      "event_count": 15,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -734,10 +656,10 @@
       "alerts_state_changes": 0
     },
     "fb_geogrid": {
-      "sessions": 3,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 10.89,
-      "event_count": 16,
+      "sessions": 0,
+      "engaged_sessions": 0,
+      "avg_duration_sec": 0.0,
+      "event_count": 0,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -817,20 +739,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 43,
+      "sessions": 39,
       "engaged_sessions": 15,
-      "avg_duration_sec": 5.33,
-      "event_count": 159,
-      "conversions": 0
-    },
-    {
-      "source": "facebook.com",
-      "medium": "referral",
-      "campaign": "(referral)",
-      "sessions": 4,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 10.43,
-      "event_count": 21,
+      "avg_duration_sec": 5.78,
+      "event_count": 146,
       "conversions": 0
     },
     {
@@ -841,26 +753,6 @@
       "engaged_sessions": 1,
       "avg_duration_sec": 25.8,
       "event_count": 12,
-      "conversions": 0
-    },
-    {
-      "source": "facebook",
-      "medium": "social",
-      "campaign": "fb_geogrid",
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 12.06,
-      "event_count": 10,
-      "conversions": 0
-    },
-    {
-      "source": "(not set)",
-      "medium": "(not set)",
-      "campaign": "general",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 14.07,
-      "event_count": 7,
       "conversions": 0
     },
     {
@@ -882,52 +774,12 @@
       "avg_duration_sec": 13.02,
       "event_count": 5,
       "conversions": 0
-    },
-    {
-      "source": "fb_geogrid",
-      "medium": "comment1",
-      "campaign": "gg005_us_holiday_airport_storm_gridlock",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 8.55,
-      "event_count": 6,
-      "conversions": 0
-    },
-    {
-      "source": "fb_sigd",
-      "medium": "comment1",
-      "campaign": "sd007_city_budgets_fuel_squeeze",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 8.62,
-      "event_count": 5,
-      "conversions": 0
-    },
-    {
-      "source": "fb_sigd",
-      "medium": "comment1",
-      "campaign": "sd008_winter_electric_bill_heat_pump",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 6.0,
-      "event_count": 5,
-      "conversions": 0
-    },
-    {
-      "source": "fb_sigd",
-      "medium": "comment1",
-      "campaign": "sd009_trump_accounts_1000_gift",
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "avg_duration_sec": 9.24,
-      "event_count": 5,
-      "conversions": 0
     }
   ],
   "us_states": [
     {
       "state": "Illinois",
-      "sessions": 11,
+      "sessions": 9,
       "engaged_sessions": 1
     },
     {
@@ -941,11 +793,6 @@
       "engaged_sessions": 3
     },
     {
-      "state": "New York",
-      "sessions": 4,
-      "engaged_sessions": 2
-    },
-    {
       "state": "Iowa",
       "sessions": 4,
       "engaged_sessions": 0
@@ -956,32 +803,17 @@
       "engaged_sessions": 2
     },
     {
+      "state": "New York",
+      "sessions": 3,
+      "engaged_sessions": 2
+    },
+    {
       "state": "Washington",
       "sessions": 3,
       "engaged_sessions": 2
     },
     {
-      "state": "Nebraska",
-      "sessions": 3,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "North Carolina",
-      "sessions": 3,
-      "engaged_sessions": 0
-    },
-    {
-      "state": "Virginia",
-      "sessions": 2,
-      "engaged_sessions": 0
-    },
-    {
       "state": "Massachusetts",
-      "sessions": 1,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "Oregon",
       "sessions": 1,
       "engaged_sessions": 1
     },
@@ -996,7 +828,7 @@
       "engaged_sessions": 0
     },
     {
-      "state": "Tennessee",
+      "state": "Virginia",
       "sessions": 1,
       "engaged_sessions": 0
     }

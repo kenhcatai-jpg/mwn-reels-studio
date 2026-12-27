@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-27T23:17:21+07:00",
+  "updated_at": "2026-12-28T00:11:23+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 192,
+    "ttfb_ms": 142,
     "seo_score": 100,
     "published_articles": 576,
     "sitemap_urls": 134,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 192
+        "ms": 142
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 128,
+        "ms": 148,
         "detail": "134 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 123
+        "ms": 177
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 191,
+        "ms": 201,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 209,
+        "ms": 143,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -241,6 +241,14 @@
       "date": "2026-12-27",
       "status_code": 200,
       "ttfb_ms": 192,
+      "seo_score": 100,
+      "published_articles": 576,
+      "sitemap_urls": 134
+    },
+    {
+      "date": "2026-12-28",
+      "status_code": 200,
+      "ttfb_ms": 142,
       "seo_score": 100,
       "published_articles": 576,
       "sitemap_urls": 134
@@ -1059,13 +1067,13 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-27T23:17:46+07:00",
+    "updated_at": "2026-12-28T00:11:43+07:00",
     "summary": {
-      "total_views": 79,
-      "total_sessions": 58,
-      "total_engaged_sessions": 21,
-      "avg_session_duration_sec": 7.7,
-      "scroll_events": 4,
+      "total_views": 62,
+      "total_sessions": 43,
+      "total_engaged_sessions": 18,
+      "avg_session_duration_sec": 7.69,
+      "scroll_events": 3,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -1078,10 +1086,10 @@
     "top_quality_pages": [
       {
         "page_path": "/",
-        "screen_page_views": 25,
-        "sessions": 23,
-        "engaged_sessions": 3,
-        "average_session_duration": 5.31,
+        "screen_page_views": 19,
+        "sessions": 18,
+        "engaged_sessions": 2,
+        "average_session_duration": 6.1,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1095,32 +1103,6 @@
         "sessions": 2,
         "engaged_sessions": 2,
         "average_session_duration": 20.85,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/airports-prepare-for-holiday-travel-surge-as-severe-weather-thre-cac5dd.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 1,
-        "average_session_duration": 13.98,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/construction-begins-on-large-gas-plant-with-carbon-capture-possi-0c683c.html",
-        "screen_page_views": 2,
-        "sessions": 2,
-        "engaged_sessions": 1,
-        "average_session_duration": 12.06,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1205,6 +1187,32 @@
         "lead_events": 0,
         "pwa_install_clicks": 0,
         "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/doe-foreign-grid-equipment-draft-rules-avoid-blanket-8e6bb8.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 1.36,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/googles-a-i-agent-has-arrived-try-these-5-tasks-9b376b.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 0.0,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
       }
     ],
     "utm_channels": {
@@ -1274,10 +1282,10 @@
         "alerts_state_changes": 0
       },
       "fb_sigd": {
-        "sessions": 3,
+        "sessions": 0,
         "engaged_sessions": 0,
-        "avg_duration_sec": 7.95,
-        "event_count": 15,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1287,10 +1295,10 @@
         "alerts_state_changes": 0
       },
       "fb_geogrid": {
-        "sessions": 3,
-        "engaged_sessions": 1,
-        "avg_duration_sec": 10.89,
-        "event_count": 16,
+        "sessions": 0,
+        "engaged_sessions": 0,
+        "avg_duration_sec": 0.0,
+        "event_count": 0,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1368,7 +1376,7 @@
     "us_states": [
       {
         "state": "Illinois",
-        "sessions": 11,
+        "sessions": 9,
         "engaged_sessions": 1
       },
       {
@@ -1382,11 +1390,6 @@
         "engaged_sessions": 3
       },
       {
-        "state": "New York",
-        "sessions": 4,
-        "engaged_sessions": 2
-      },
-      {
         "state": "Iowa",
         "sessions": 4,
         "engaged_sessions": 0
@@ -1397,32 +1400,17 @@
         "engaged_sessions": 2
       },
       {
+        "state": "New York",
+        "sessions": 3,
+        "engaged_sessions": 2
+      },
+      {
         "state": "Washington",
         "sessions": 3,
         "engaged_sessions": 2
       },
       {
-        "state": "Nebraska",
-        "sessions": 3,
-        "engaged_sessions": 1
-      },
-      {
-        "state": "North Carolina",
-        "sessions": 3,
-        "engaged_sessions": 0
-      },
-      {
-        "state": "Virginia",
-        "sessions": 2,
-        "engaged_sessions": 0
-      },
-      {
         "state": "Massachusetts",
-        "sessions": 1,
-        "engaged_sessions": 1
-      },
-      {
-        "state": "Oregon",
         "sessions": 1,
         "engaged_sessions": 1
       },
@@ -1437,7 +1425,7 @@
         "engaged_sessions": 0
       },
       {
-        "state": "Tennessee",
+        "state": "Virginia",
         "sessions": 1,
         "engaged_sessions": 0
       }
