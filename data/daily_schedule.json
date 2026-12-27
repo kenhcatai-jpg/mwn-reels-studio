@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T10:12:01+07:00",
+  "updated_at": "2026-12-27T12:11:44+07:00",
   "overall_status": "ok",
   "clusters_health": {},
   "schedules": [
@@ -29,7 +29,7 @@
       "next_run_utc": "2026-12-27T15:00:00+00:00",
       "last_run_at": "2026-12-27T08:25:18+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "1.8h trước"
+      "last_run_detail": "3.8h trước"
     },
     {
       "key": "folded_world",
@@ -183,9 +183,9 @@
       "posts_7d": 42,
       "cluster_status": "active",
       "token_health": "ok",
-      "next_run_vn": "2026-12-27T10:30:00+07:00",
-      "next_run_utc": "2026-12-27T03:30:00+00:00",
-      "last_run_at": "2026-12-27T07:41:23+07:00",
+      "next_run_vn": "2026-12-27T19:30:00+07:00",
+      "next_run_utc": "2026-12-27T12:30:00+00:00",
+      "last_run_at": "2026-12-27T10:33:59+07:00",
       "last_run_status": "ok",
       "last_run_detail": "6 bài/24h · 42 bài/7d"
     }
