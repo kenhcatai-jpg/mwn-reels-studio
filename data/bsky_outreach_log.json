@@ -273,5 +273,15 @@
     "reply_text": "Which specific ghost is supposed to show up and audit their private jet logs first?",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5mfkvrsui2g",
     "posted_at": "2026-12-27T00:46:03.891866+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:woi3i7myjmf5ql7nux7zgonj/app.bsky.feed.post/3n5mn37mxey2g",
+    "root_uri": "at://did:plc:woi3i7myjmf5ql7nux7zgonj/app.bsky.feed.post/3n5mn37mxey2g",
+    "author_did": "did:plc:woi3i7myjmf5ql7nux7zgonj",
+    "author_handle": "contrariannews.org",
+    "style_id": "timeline_contrast",
+    "reply_text": "Eighteen months ago tech executives were promising seamless AI expansion without a hitch. Now they are fighting angry local planning boards over basic power grid access.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5mpb3bxzp2h",
+    "posted_at": "2026-12-27T03:39:31.548347+00:00"
   }
 ]
