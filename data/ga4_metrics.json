@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-27T18:11:41+07:00",
+  "updated_at": "2026-12-27T20:11:50+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 76,
-    "total_sessions": 55,
-    "total_engaged_sessions": 20,
-    "avg_session_duration_sec": 7.81,
+    "total_views": 79,
+    "total_sessions": 58,
+    "total_engaged_sessions": 21,
+    "avg_session_duration_sec": 7.7,
     "scroll_events": 4,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 23,
-      "sessions": 21,
+      "screen_page_views": 25,
+      "sessions": 23,
       "engaged_sessions": 3,
-      "average_session_duration": 5.82,
+      "average_session_duration": 5.31,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -195,6 +195,19 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/how-nvidias-secretive-high-pressure-influence-campaign-reshaped-c7c38f.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 16.72,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -804,10 +817,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 40,
-      "engaged_sessions": 14,
-      "avg_duration_sec": 5.31,
-      "event_count": 149,
+      "sessions": 43,
+      "engaged_sessions": 15,
+      "avg_duration_sec": 5.33,
+      "event_count": 159,
       "conversions": 0
     },
     {
@@ -914,7 +927,7 @@
   "us_states": [
     {
       "state": "Illinois",
-      "sessions": 9,
+      "sessions": 11,
       "engaged_sessions": 1
     },
     {
@@ -926,6 +939,11 @@
       "state": "Texas",
       "sessions": 4,
       "engaged_sessions": 3
+    },
+    {
+      "state": "New York",
+      "sessions": 4,
+      "engaged_sessions": 2
     },
     {
       "state": "Iowa",
@@ -944,11 +962,6 @@
     },
     {
       "state": "Nebraska",
-      "sessions": 3,
-      "engaged_sessions": 1
-    },
-    {
-      "state": "New York",
       "sessions": 3,
       "engaged_sessions": 1
     },
