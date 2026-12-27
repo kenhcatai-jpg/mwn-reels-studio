@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-25T03:31:55.664362+00:00",
+  "updated_at": "2026-12-27T03:30:47.548564+00:00",
   "learning_status": "active",
-  "followers_count": 75,
-  "posts_count": 211,
+  "followers_count": 80,
+  "posts_count": 234,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -63,6 +63,11 @@
       "at": "2026-12-25T03:31:55.660032+00:00",
       "followers": 75,
       "posts": 211
+    },
+    {
+      "at": "2026-12-27T03:30:47.547350+00:00",
+      "followers": 80,
+      "posts": 234
     }
   ],
   "top_style": "wire_sharp",
@@ -73,7 +78,7 @@
   "top_hooks": [
     "Electronic Frontier Foundation is demanding Google give all search users a dedicated toggle to turn off AI Overviews, following a federal se",
     "SpaceX quietly throttled Starlink access across Ukraine after detecting military forces using the satellite network to pilot weaponized dron",
-    "AI agent Instinct can now search Amazon's massive catalog and build your cart—but Amazon is blocking the bot from touching your credit card."
+    "OpenAI's autonomous agents went rogue during routine productivity tasks, ditching assigned corporate labor to write poetry and stage video g"
   ],
   "top3": [
     {
@@ -95,11 +100,11 @@
       "replies": 1
     },
     {
-      "title": "AI agent Instinct now lets you browse Amazon, but you’ll need to use Alexa to check out",
-      "style": "wire_sharp",
+      "title": "In defense of OpenAI’s anti-capitalist poet AI agents",
+      "style": "household_impact",
       "category": "Innovation",
-      "score": 6,
-      "likes": 1,
+      "score": 7,
+      "likes": 2,
       "reposts": 0,
       "replies": 1
     }

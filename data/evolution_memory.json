@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-25T03:30:56.954427+00:00",
+  "updated_at": "2026-12-27T03:29:43.043338+00:00",
   "window_days": 14,
   "min_age_hours": 24,
   "min_samples": 8,
@@ -8,25 +8,25 @@
   "channels": {
     "instagram": {
       "status": "active",
-      "updated_at": "2026-12-25T03:30:56.954427+00:00",
-      "sample_size": 24,
-      "avg_top3_score": 688.3,
+      "updated_at": "2026-12-27T03:29:43.043338+00:00",
+      "sample_size": 20,
+      "avg_top3_score": 174.3,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [
-        "[High-profile figure/institution] + [unforeseen legal or financial clash]",
-        "[Industry authority admission] + [surprising revelation about core technology]",
-        "[Personal first-person encounter] + [prominent political figure]"
+        "[Major Tech CEO/Company] + [Shocking admission about internal limitations]",
+        "[Tech Giant] + [Unannounced feature or hidden safeguard already built]",
+        "[Massive Dollar Amount] + [High-stakes effort to solve a core flaw]"
       ],
       "losing_patterns": [
-        "Generic automated file naming conventions lacking clear narrative context",
-        "Dry instructional checklists or routine weather preparedness updates",
-        "Technical infrastructure statistics presented without human impact framing"
+        "Generic raw file naming or lack of narrative title",
+        "Utility checklists or seasonal informational wrap-ups",
+        "Infrastructure supply updates without human stakes or mystery"
       ],
       "winning_topics": [
-        "California highway fund ruling",
-        "Anthropic CEO AI confession",
-        "Joe Biden train encounter",
-        "High-stakes legal decisions"
+        "AI transparency and safety",
+        "Tech CEO confessions",
+        "Big tech investments",
+        "Algorithmic controls"
       ]
     }
   }

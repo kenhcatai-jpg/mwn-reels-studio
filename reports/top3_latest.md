@@ -1,6 +1,6 @@
-# Top 3 Reels Optimization Report (2026-12-25 03:30 UTC)
+# Top 3 Reels Optimization Report (2026-12-27 03:29 UTC)
 
-- **Evaluation Window:** `18h-7d` | **Reels Analyzed:** `22`
+- **Evaluation Window:** `18h-7d` | **Reels Analyzed:** `4`
 - **Global Winning Caption Style:** `question_hook`
 - **Global Winning First-Comment Style:** `binary_debate`
 - **Global Winning Auto-Reply Style:** `flip_question` (replies=0, reply-backs=0, reactions=0)
@@ -10,25 +10,23 @@
 
 | # | Channel | Title | Views | 3s Ret | Avg Watch | Watch% | Likes | Comments | Score |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `SIGD` | Why Cranking Your Thermostat 5 Degrees Can Triple Your Winte | 1200 | - | 14.3s | 35.4% | 0 | 2 | **82.43** |
-| 2 | `SIGD` | 7 New Power Plants for One Meta AI Site — Who Pays the Bill? | 365 | - | 11.4s | 28.9% | 0 | 1 | **39.0** |
-| 3 | `GEOGRID` | 1 Mile Under Illinois: The $7,000/kW Carbon Vault Powering G | 663 | - | 11.6s | 14.0% | 0 | 0 | **35.26** |
+| 1 | `SIGD` | $1,000 Trump Accounts Gift: Why Eligible Parents Are Leaving | 91 | - | 10.5s | 24.9% | 0 | 0 | **16.34** |
+| 2 | `SIGD` | Federal Judge Tosses Decade-Long Medicare Fraud Lawsuit Agai | 62 | - | 6.8s | 16.9% | 0 | 0 | **11.36** |
+| 3 | `GEOGRID` | Why 1 Winter Storm Can Freeze 49,000 U.S. Holiday Flights | 124 | - | 5.6s | 6.7% | 0 | 0 | **8.34** |
 
 ## Instagram (@mwnwire) Top 3 Reels
 
 | # | Title | Views | Reach | Avg Watch | Likes | Comments | Shares+Saved | Score |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | Anthropic's $100M Bet to Check If Its AI Is Talking Nonsense | 138 | 108 | 11.8s | 0 | 0 | 0 | **16.58** |
-| 2 | How Big Tech Bought AI Startups Without Buying Them | 114 | 102 | 13.2s | 0 | 0 | 0 | **16.19** |
-| 3 | Google Already Built an AI Search Off Switch | 119 | 104 | 8.9s | 0 | 0 | 1 | **14.38** |
+| 1 | How Big Tech Bought AI Startups Without Buying Them | 114 | 102 | 13.1s | 0 | 0 | 0 | **16.17** |
+| 2 | Google Already Built an AI Search Off Switch | 119 | 104 | 9.1s | 0 | 0 | 1 | **14.54** |
+| 3 | Why New York Just Subpoenaed Nvidia Over Jensen Huang | 120 | 113 | 7.3s | 0 | 0 | 0 | **12.84** |
 
 ## Per-Channel Strategy Breakdown
 
-- **`FW`** (n=5): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`GEOGRID`** (n=5): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`MWND`** (n=4): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`SIGD`** (n=8): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
-- **`INSTAGRAM`** (n=8): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
+- **`GEOGRID`** (n=2): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
+- **`SIGD`** (n=2): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
+- **`INSTAGRAM`** (n=4): caption=`question_hook`, comment=`binary_debate`, reply=`flip_question` (rb=0/rx=0), variant=`breaking_explainer`, pacing=`standard_news`, outro=`debate_cliffhanger`
 
 ## Ops Rules Compliance & Benchmarks (ops_rules.json)
 
@@ -37,8 +35,6 @@
 
 | Channel | Sample (n) | Avg Views | Reach Status | Brand Hygiene |
 |---|---:|---:|---|---|
-| `FW` | 5 | 78.2 | RAMP (50-99) | FLAG (mwnwire) |
-| `GEOGRID` | 5 | 295.6 | HEALTHY (>=100) | FLAG (Meridian World News, mwnwire) |
-| `INSTAGRAM` | 8 | 71.6 | RAMP (50-99) | PASS |
-| `MWND` | 4 | 0.0 | PROTECT (<50) | FLAG (mwnwire) |
-| `SIGD` | 8 | 328.0 | HEALTHY (>=100) | FLAG (mwnwire) |
+| `GEOGRID` | 2 | 62.0 | RAMP (50-99) | FLAG (Meridian World News, mwnwire) |
+| `INSTAGRAM` | 4 | 116.0 | HEALTHY (>=100) | PASS |
+| `SIGD` | 2 | 76.5 | RAMP (50-99) | FLAG (mwnwire) |
