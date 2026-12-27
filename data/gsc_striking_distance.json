@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T15:17:51+07:00",
+  "updated_at": "2026-12-27T23:17:53+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -1531,6 +1531,14 @@
           "position": 29.2
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 8,
+          "ctr": 0.0,
+          "position": 52.1
+        },
+        {
           "page": "https://mwnwire.live/alerts/south-carolina.html",
           "path": "/alerts/south-carolina.html",
           "clicks": 0,
@@ -1545,14 +1553,6 @@
           "impressions": 7,
           "ctr": 0.0,
           "position": 32.3
-        },
-        {
-          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "clicks": 0,
-          "impressions": 7,
-          "ctr": 0.0,
-          "position": 46.0
         },
         {
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
@@ -4031,6 +4031,14 @@
           "position": 29.2
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 8,
+          "ctr": 0.0,
+          "position": 52.1
+        },
+        {
           "page": "https://mwnwire.live/alerts/south-carolina.html",
           "path": "/alerts/south-carolina.html",
           "clicks": 0,
@@ -4045,14 +4053,6 @@
           "impressions": 7,
           "ctr": 0.0,
           "position": 32.3
-        },
-        {
-          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "clicks": 0,
-          "impressions": 7,
-          "ctr": 0.0,
-          "position": 46.0
         },
         {
           "page": "https://mwnwire.live/articles/as-the-fed-prepares-to-raise-rates-again-debate-deepens-over-202-6e148a.html",
