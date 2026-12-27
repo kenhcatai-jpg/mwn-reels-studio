@@ -250,11 +250,6 @@
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
       {
-        "date": "2026-09-28",
-        "visits": 0,
-        "pageviews": 0
-      },
-      {
         "date": "2026-09-29",
         "visits": 0,
         "pageviews": 0
