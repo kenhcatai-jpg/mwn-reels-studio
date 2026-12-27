@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-27T08:11:22+07:00",
+  "updated_at": "2026-12-27T10:11:38+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 166,
+    "ttfb_ms": 246,
     "seo_score": 100,
-    "published_articles": 572,
-    "sitemap_urls": 133,
+    "published_articles": 573,
+    "sitemap_urls": 134,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 166
+        "ms": 246
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 251,
-        "detail": "133 URL"
+        "ms": 123,
+        "detail": "134 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 186
+        "ms": 163
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 124,
+        "ms": 126,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 67,
+        "ms": 260,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -240,10 +240,10 @@
     {
       "date": "2026-12-27",
       "status_code": 200,
-      "ttfb_ms": 166,
+      "ttfb_ms": 246,
       "seo_score": 100,
-      "published_articles": 572,
-      "sitemap_urls": 133
+      "published_articles": 573,
+      "sitemap_urls": 134
     }
   ],
   "traffic": {
@@ -1059,7 +1059,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-27T08:11:41+07:00",
+    "updated_at": "2026-12-27T10:12:01+07:00",
     "summary": {
       "total_views": 76,
       "total_sessions": 55,
