@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-28T00:11:43+07:00",
+  "updated_at": "2026-12-28T02:11:51+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 62,
-    "total_sessions": 43,
-    "total_engaged_sessions": 18,
-    "avg_session_duration_sec": 7.69,
-    "scroll_events": 3,
+    "total_views": 63,
+    "total_sessions": 44,
+    "total_engaged_sessions": 19,
+    "avg_session_duration_sec": 10.12,
+    "scroll_events": 4,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 0,
+    "deep_read_pages": 1,
     "quick_bounce_pages": 0
   },
   "pages": [
@@ -261,6 +261,19 @@
       "engaged_sessions": 1,
       "average_session_duration": 16.41,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/potential-nor-easter-could-cause-another-holiday-travel-e716d8.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 114.45,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -669,10 +682,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 4,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 26.28,
-      "event_count": 22,
+      "sessions": 5,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 43.92,
+      "event_count": 28,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -748,6 +761,16 @@
     {
       "source": "bsky",
       "medium": "social",
+      "campaign": "bsky_us_canada",
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 63.74,
+      "event_count": 11,
+      "conversions": 0
+    },
+    {
+      "source": "bsky",
+      "medium": "social",
       "campaign": "bsky_readiness",
       "sessions": 2,
       "engaged_sessions": 1,
@@ -762,16 +785,6 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "avg_duration_sec": 40.5,
-      "event_count": 5,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "social",
-      "campaign": "bsky_us_canada",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 13.02,
       "event_count": 5,
       "conversions": 0
     }
@@ -814,6 +827,11 @@
     },
     {
       "state": "Massachusetts",
+      "sessions": 1,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "Minnesota",
       "sessions": 1,
       "engaged_sessions": 1
     },
