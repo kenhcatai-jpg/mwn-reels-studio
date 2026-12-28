@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T07:17:50+07:00",
+  "updated_at": "2026-12-28T15:18:02+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -25,6 +25,15 @@
           "position": 8.8
         },
         {
+          "query": "mwn",
+          "page": "https://mwnwire.live/",
+          "path": "/",
+          "clicks": 0,
+          "impressions": 14,
+          "ctr": 0.0,
+          "position": 55.7
+        },
+        {
           "query": "he invited neighbors over to pray",
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
@@ -32,15 +41,6 @@
           "impressions": 13,
           "ctr": 0.0,
           "position": 9.8
-        },
-        {
-          "query": "mwn",
-          "page": "https://mwnwire.live/",
-          "path": "/",
-          "clicks": 0,
-          "impressions": 13,
-          "ctr": 0.0,
-          "position": 53.4
         },
         {
           "query": "laurene powell jobs",
@@ -1334,9 +1334,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 30,
+          "impressions": 31,
           "ctr": 0.0,
-          "position": 28.4
+          "position": 30.3
         },
         {
           "page": "https://mwnwire.live/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
@@ -2525,6 +2525,15 @@
           "position": 8.8
         },
         {
+          "query": "mwn",
+          "page": "https://mwnwire.live/",
+          "path": "/",
+          "clicks": 0,
+          "impressions": 14,
+          "ctr": 0.0,
+          "position": 55.7
+        },
+        {
           "query": "he invited neighbors over to pray",
           "page": "https://mwnwire.live/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
           "path": "/articles/he-invited-neighbors-over-to-pray-now-its-a-supreme-court-case-409a0b.html",
@@ -2532,15 +2541,6 @@
           "impressions": 13,
           "ctr": 0.0,
           "position": 9.8
-        },
-        {
-          "query": "mwn",
-          "page": "https://mwnwire.live/",
-          "path": "/",
-          "clicks": 0,
-          "impressions": 13,
-          "ctr": 0.0,
-          "position": 53.4
         },
         {
           "query": "laurene powell jobs",
@@ -3834,9 +3834,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 30,
+          "impressions": 31,
           "ctr": 0.0,
-          "position": 28.4
+          "position": 30.3
         },
         {
           "page": "https://mwnwire.live/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",

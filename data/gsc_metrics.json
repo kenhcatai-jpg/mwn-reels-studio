@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T07:17:48+07:00",
+  "updated_at": "2026-12-28T15:18:00+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,16 +11,16 @@
       "start_date": "2026-12-21",
       "end_date": "2026-12-28",
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 8,
       "ctr": 0.0,
-      "position": 80.1,
+      "position": 80.9,
       "top_queries": [
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 4,
           "ctr": 0.0,
-          "position": 75.7
+          "position": 78.2
         },
         {
           "query": "mwnews",
@@ -49,9 +49,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 4,
+          "impressions": 5,
           "ctr": 0.0,
-          "position": 73.0
+          "position": 75.6
         },
         {
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
@@ -68,7 +68,7 @@
       "start_date": "2026-11-30",
       "end_date": "2026-12-28",
       "clicks": 39,
-      "impressions": 1658,
+      "impressions": 1659,
       "ctr": 2.35,
       "position": 11.6,
       "top_queries": [
@@ -572,9 +572,9 @@
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 37,
+          "impressions": 38,
           "ctr": 0.0,
-          "position": 24.5
+          "position": 26.1
         },
         {
           "query": "mwn network",
@@ -866,9 +866,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 30,
+          "impressions": 31,
           "ctr": 0.0,
-          "position": 28.4
+          "position": 30.3
         },
         {
           "page": "https://mwnwire.live/about.html",
