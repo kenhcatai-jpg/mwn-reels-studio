@@ -1098,5 +1098,15 @@
     "category": "Business",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-28T15:41:34.939155+00:00"
+  },
+  {
+    "message_id": 114,
+    "telegram_url": "https://t.me/mwnwire/114",
+    "story_url": "https://www.noaa.gov/news/10-unusual-sights-captured-by-noaas-goes-r-series-satellites-ext",
+    "article_url": "https://mwnwire.live/articles/10-unusual-sights-captured-by-noaas-goes-r-satellites-b5612b.html",
+    "title": "10 unusual sights captured by NOAA’s GOES-R satellites",
+    "category": "Earth",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-28T18:34:24.074769+00:00"
   }
 ]
