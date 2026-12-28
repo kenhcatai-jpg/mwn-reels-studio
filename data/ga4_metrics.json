@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-28T15:17:56+07:00",
+  "updated_at": "2026-12-28T16:11:55+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 68,
+    "total_views": 69,
     "total_sessions": 50,
     "total_engaged_sessions": 20,
     "avg_session_duration_sec": 9.84,
@@ -541,6 +541,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/european-central-bank-raises-rates-for-third-time-this-year-166a52.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 0.0,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/trump-congratulates-new-israeli-pm-eisenkot-as-netanyahu-vows-to-b977a5.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -599,19 +612,6 @@
       "engaged_sessions": 0,
       "average_session_duration": 0.33,
       "scroll_events": 1,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/european-central-bank-raises-rates-for-third-time-this-year-166a52.html",
-      "screen_page_views": 0,
-      "sessions": 1,
-      "engaged_sessions": 0,
-      "average_session_duration": 0.0,
-      "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -791,10 +791,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 43,
+      "sessions": 44,
       "engaged_sessions": 15,
-      "avg_duration_sec": 5.25,
-      "event_count": 158,
+      "avg_duration_sec": 5.13,
+      "event_count": 161,
       "conversions": 0
     },
     {
