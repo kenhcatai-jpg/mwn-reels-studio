@@ -1058,5 +1058,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-27T21:34:08.415199+00:00"
+  },
+  {
+    "message_id": 110,
+    "telegram_url": "https://t.me/mwnwire/110",
+    "story_url": "https://www.bbc.co.uk/weather/articles/cvlyj1px1kggo?at_medium=RSS&at_campaign=rss",
+    "article_url": "https://mwnwire.live/articles/from-floods-to-wildfires-how-el-nino-is-driving-severe-weather-a-c6b836.html",
+    "title": "From floods to wildfires, how El Niño is driving severe weather around the world",
+    "category": "Earth",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-28T00:36:02.816472+00:00"
   }
 ]
