@@ -594,5 +594,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-28_FW_EP25_SuperMicro_Nvidia_Backdoor.mp4"
+  },
+  {
+    "episode": "2026-12-28_FW_EP26_Google_Gemini_Crypto_Guardrails",
+    "episode_folder_id": "1KQjW05GsCT4QqEJSqP8E540A1wtrGapQ",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "J10KPvedVMc",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/google-says-its-adding-guardrails-to-prevent-gemini-9cf319.html",
+    "sha256": "40a8a7a3d689a0c094e99266b4edd021201df0127f2d351f5c82e8a669037429",
+    "bytes": 14523639,
+    "published_at": "2026-12-28T23:44:47.251212+00:00",
+    "fb_title": "Google Just Locked Gemini From Cracking Internet Encryption",
+    "fb_caption": "Google DeepMind just added cryptography guardrails to Gemini Carbon and Neon after talks with cyber defenders and U.S. agencies. Here is the dual-use twist: the exact same math that could weaken older internet locks is what engineers need to upgrade apps to post-quantum security—meaning even legitimate developers may face unnecessary refusals.\n\nDo you think AI labs are locking down fast enough, or slowing down defenders?\n\n#GoogleGemini #Cybersecurity #AI #TechNews #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-28_FW_EP26_Google_Gemini_Crypto_Guardrails/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-28T23:44:47.251212+00:00",
+    "yt_watch_url": "https://youtu.be/J10KPvedVMc",
+    "yt_title": "Google Just Locked Gemini From Cracking Internet Encryption",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-28_FW_EP26_Google_Gemini_Crypto_Guardrails.mp4"
   }
 ]
