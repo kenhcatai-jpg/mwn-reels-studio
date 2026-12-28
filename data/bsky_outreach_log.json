@@ -333,5 +333,15 @@
     "reply_text": "That means another round of legal gridlock while real people just try to pay their utility bills on time.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5qi6gfgsl2h",
     "posted_at": "2026-12-28T15:43:25.288843+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:cmfwadxkqscnd3scao4va5y3/app.bsky.feed.post/3n5qxjxek222o",
+    "root_uri": "at://did:plc:cmfwadxkqscnd3scao4va5y3/app.bsky.feed.post/3n5qxjxek222o",
+    "author_did": "did:plc:cmfwadxkqscnd3scao4va5y3",
+    "author_handle": "nateforutah.bsky.social",
+    "style_id": "dry_observation",
+    "reply_text": "The state gives up billions in tax revenue, and the town gets a warehouse full of servers that employs forty people.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5r3zsm56n2j",
+    "posted_at": "2026-12-28T21:38:45.141398+00:00"
   }
 ]
