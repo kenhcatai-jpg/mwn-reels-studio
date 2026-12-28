@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-28T22:11:21+07:00",
+  "updated_at": "2026-12-28T23:17:24+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 287,
+    "ttfb_ms": 183,
     "seo_score": 100,
     "published_articles": 587,
     "sitemap_urls": 136,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 287
+        "ms": 183
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 156,
+        "ms": 242,
         "detail": "136 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 181
+        "ms": 195
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 303,
+        "ms": 515,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 248,
+        "ms": 257,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -248,7 +248,7 @@
     {
       "date": "2026-12-28",
       "status_code": 200,
-      "ttfb_ms": 287,
+      "ttfb_ms": 183,
       "seo_score": 100,
       "published_articles": 587,
       "sitemap_urls": 136
@@ -709,8 +709,8 @@
       },
       {
         "date": "2026-12-28",
-        "visits": 4,
-        "pageviews": 4
+        "visits": 13,
+        "pageviews": 13
       },
       {
         "date": "2026-12-29",
@@ -843,11 +843,11 @@
       },
       {
         "name": "Social (Facebook/MXH)",
-        "visits": 240
+        "visits": 246
       },
       {
         "name": "Direct",
-        "visits": 155
+        "visits": 156
       },
       {
         "name": "Referral",
@@ -858,7 +858,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 155
+        "visits": 156
       },
       {
         "source": "www.facebook.com",
@@ -873,7 +873,7 @@
       {
         "source": "YouTube",
         "channel": "Social (Facebook/MXH)",
-        "visits": 47
+        "visits": 53
       },
       {
         "source": "fb_agw",
@@ -923,7 +923,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 335
+        "visits": 345
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -934,7 +934,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 278
+        "visits": 288
       },
       {
         "code": "VN",
@@ -996,7 +996,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 112,
+        "views": 116,
         "url": "https://mwnwire.live/"
       },
       {
@@ -1008,7 +1008,7 @@
       {
         "path": "/alerts.html",
         "title": "MWN Alerts & 72-Hour Blackout Tool — Live U.S. Weather & Offline Checklist",
-        "views": 26,
+        "views": 28,
         "url": "https://mwnwire.live/alerts.html"
       },
       {
@@ -1054,16 +1054,16 @@
         "url": "https://mwnwire.live/editorial-policy.html"
       },
       {
+        "path": "/articles/trump-warns-republicans-that-chip-export-bill-would-f1be33.html",
+        "title": "Trump warns Republicans that chip export bill would — MWN",
+        "views": 3,
+        "url": "https://mwnwire.live/articles/trump-warns-republicans-that-chip-export-bill-would-f1be33.html"
+      },
+      {
         "path": "/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html",
         "title": "Trump Wrote Directly to Fed Officials to Push for Lower Rates — MWN",
         "views": 3,
         "url": "https://mwnwire.live/articles/trump-wrote-directly-to-fed-officials-to-push-for-lower-rates-6640b3.html"
-      },
-      {
-        "path": "/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html",
-        "title": "The Vast Shadow Stock Market That Most People Can’t Partake In — MWN",
-        "views": 3,
-        "url": "https://mwnwire.live/articles/the-vast-shadow-stock-market-that-most-people-cant-partake-in-4fb99e.html"
       }
     ]
   },
@@ -1071,7 +1071,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-28T22:11:42+07:00",
+    "updated_at": "2026-12-28T23:18:00+07:00",
     "summary": {
       "total_views": 71,
       "total_sessions": 52,
