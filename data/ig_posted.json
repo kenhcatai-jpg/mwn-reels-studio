@@ -725,5 +725,31 @@
     "duration_sec": 43.93,
     "caption": "For 30 years, Nvidia and server maker Super Micro rose side by side in Silicon Valley. Now federal probes into $2.5 billion in restricted AI servers routed through Singapore have turned that alliance into Nvidia's biggest liability. Should chipmakers be held responsible for where their partners' servers end up?\n\nFull report & live U.S. alerts -> Link in bio (mwnwire.live)\n\n#FoldedWorld #VisualExplainer #GlobalEconomy #WorldNews #SmartNews",
     "posted_at": "2026-12-28T18:10:50.042049+00:00"
+  },
+  {
+    "ig_media_id": "18116754938225293",
+    "creation_id": "18123385813897487",
+    "composio_account": "instagram_becard-whart",
+    "username": "mwnwire",
+    "channel": "fw",
+    "source_priority": 0,
+    "episode": "2026-12-28_FW_EP26_Google_Gemini_Crypto_Guardrails",
+    "fb_post_id": "",
+    "asset_name": "2026-12-28_FW_EP26_Google_Gemini_Crypto_Guardrails.mp4",
+    "clean_asset_name": "ig_clean_1798502092_5275.mp4",
+    "source_sha256": "40a8a7a3d689a0c094e99266b4edd021201df0127f2d351f5c82e8a669037429",
+    "clean_sha256": "e465721e382f31706a3dd61ffef6fe518515267d8e5e6fe43371c853710a724f",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-28_FW_EP26_Google_Gemini_Crypto_Guardrails.mp4",
+    "cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-28_FW_EP26_Google_Gemini_Crypto_Guardrails/thumbnail_ig.jpg",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "story_url": "https://mwnwire.live/articles/google-says-its-adding-guardrails-to-prevent-gemini-9cf319.html",
+    "title": "Google Just Locked Gemini From Cracking Internet Encryption",
+    "category": "Business",
+    "caption_style": "question_hook",
+    "hook": "",
+    "hook_narration": "",
+    "duration_sec": 47.9,
+    "caption": "Google DeepMind just added cryptography guardrails to Gemini Carbon and Neon after talks with cyber defenders and U.S. agencies. Here is the dual-use twist: the exact same math that could weaken older internet locks is what engineers need to upgrade apps to post-quantum security—meaning even legitimate developers may face unnecessary refusals. Do you think AI labs are locking down fast enough, or slowing down defenders?\n\nFull report & live U.S. alerts -> Link in bio (mwnwire.live)\n\n#FoldedWorld #VisualExplainer #GlobalEconomy #WorldNews #SmartNews",
+    "posted_at": "2026-12-28T23:55:43.937401+00:00"
   }
 ]
