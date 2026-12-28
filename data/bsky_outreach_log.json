@@ -313,5 +313,15 @@
     "reply_text": "How many weeks before the local utility greenlights those diesel backups without a public hearing?",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5olgm7fgo2j",
     "posted_at": "2026-12-27T21:36:21.553723+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:247okjg2glpkhxejgezxp5gp/app.bsky.feed.post/3n5ozaorwvs2e",
+    "root_uri": "at://did:plc:247okjg2glpkhxejgezxp5gp/app.bsky.feed.post/3n5ozaorwvs2e",
+    "author_did": "did:plc:247okjg2glpkhxejgezxp5gp",
+    "author_handle": "thewatchdogco.bsky.social",
+    "style_id": "local_bottleneck",
+    "reply_text": "It will just stall out in committee before the first vote even gets scheduled.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5pa65gyfn24",
+    "posted_at": "2026-12-28T03:47:26.232529+00:00"
   }
 ]
