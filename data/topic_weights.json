@@ -1,24 +1,46 @@
 {
-  "updated_at": "2026-12-27T23:17:47+07:00",
+  "updated_at": "2026-12-28T07:17:44+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.6,
-    "Earth": 1.52,
-    "Personal Finance": 1.34,
+    "Readiness": 1.59,
+    "Earth": 1.44,
+    "Personal Finance": 1.59,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.59,
-    "US & Canada": 1.42,
-    "Innovation": 1.57,
-    "World": 1.04,
+    "Business": 1.52,
+    "US & Canada": 1.6,
+    "Innovation": 1.46,
+    "World": 1.01,
     "Culture": 0.75,
     "Sport": 0.75
   },
   "category_breakdown": [
     {
-      "category": "Readiness",
+      "category": "US & Canada",
       "weight": 1.6,
+      "page_count": 7,
+      "sessions": 7,
+      "engaged_sessions": 7,
+      "avg_duration_sec": 27.4,
+      "conversions": 0,
+      "norm_score": 2.94,
+      "score": 21.7
+    },
+    {
+      "category": "Personal Finance",
+      "weight": 1.59,
+      "page_count": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 0.0,
+      "conversions": 0,
+      "norm_score": 1.57,
+      "score": 2.0
+    },
+    {
+      "category": "Readiness",
+      "weight": 1.59,
       "page_count": 13,
       "sessions": 14,
       "engaged_sessions": 8,
@@ -29,7 +51,7 @@
     },
     {
       "category": "Business",
-      "weight": 1.59,
+      "weight": 1.52,
       "page_count": 2,
       "sessions": 2,
       "engaged_sessions": 2,
@@ -40,51 +62,29 @@
     },
     {
       "category": "Innovation",
-      "weight": 1.57,
-      "page_count": 8,
-      "sessions": 9,
-      "engaged_sessions": 9,
-      "avg_duration_sec": 7.8,
+      "weight": 1.46,
+      "page_count": 7,
+      "sessions": 8,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 8.2,
       "conversions": 0,
-      "norm_score": 2.63,
-      "score": 21.83
+      "norm_score": 2.47,
+      "score": 18.24
     },
     {
       "category": "Earth",
-      "weight": 1.52,
-      "page_count": 5,
-      "sessions": 6,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 5.0,
+      "weight": 1.44,
+      "page_count": 4,
+      "sessions": 4,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 1.5,
       "conversions": 0,
-      "norm_score": 1.89,
-      "score": 10.3
-    },
-    {
-      "category": "US & Canada",
-      "weight": 1.42,
-      "page_count": 7,
-      "sessions": 9,
-      "engaged_sessions": 6,
-      "avg_duration_sec": 8.4,
-      "conversions": 0,
-      "norm_score": 1.95,
-      "score": 14.39
-    },
-    {
-      "category": "Personal Finance",
-      "weight": 1.34,
-      "page_count": 3,
-      "sessions": 5,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 5.8,
-      "conversions": 0,
-      "norm_score": 0.65,
-      "score": 2.24
+      "norm_score": 1.81,
+      "score": 8.1
     },
     {
       "category": "World",
-      "weight": 1.04,
+      "weight": 1.01,
       "page_count": 8,
       "sessions": 8,
       "engaged_sessions": 5,
@@ -139,17 +139,26 @@
     }
   ],
   "bluesky_priority": [
-    "Readiness",
-    "Business",
-    "Innovation"
+    "US & Canada",
+    "Personal Finance",
+    "Readiness"
   ],
   "channel_signals": {
     "facebook": 166,
-    "bluesky": 10,
+    "bluesky": 11,
     "youtube": 47,
     "search": 58
   },
   "top_pages": [
+    {
+      "page_path": "/articles/potential-nor-easter-could-cause-another-holiday-travel-e716d8.html",
+      "category": "US & Canada",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 114.5,
+      "conversions": 0,
+      "score": 5.41
+    },
     {
       "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
       "category": "Innovation",
@@ -158,6 +167,15 @@
       "avg_duration_sec": 20.9,
       "conversions": 0,
       "score": 4.35
+    },
+    {
+      "page_path": "/articles/gary-orfield-has-died-he-was-a-relentless-advocate-for-school-in-460274.html",
+      "category": "US & Canada",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 46.7,
+      "conversions": 0,
+      "score": 4.28
     },
     {
       "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
@@ -176,15 +194,6 @@
       "avg_duration_sec": 13.0,
       "conversions": 0,
       "score": 3.72
-    },
-    {
-      "page_path": "/articles/is-anthropic-restricting-ai-research-for-safety-or-to-80b55b.html",
-      "category": "Innovation",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 5.1,
-      "conversions": 0,
-      "score": 3.58
     },
     {
       "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",
@@ -210,15 +219,6 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "avg_duration_sec": 16.1,
-      "conversions": 0,
-      "score": 2.27
-    },
-    {
-      "page_path": "/articles/pjm-rolling-blackout-warning-household-readiness-6ed793.html",
-      "category": "Readiness",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 16.4,
       "conversions": 0,
       "score": 2.27
     }
