@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-28T23:18:00+07:00",
+  "updated_at": "2026-12-29T00:11:47+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 71,
-    "total_sessions": 52,
-    "total_engaged_sessions": 20,
-    "avg_session_duration_sec": 9.46,
+    "total_views": 69,
+    "total_sessions": 50,
+    "total_engaged_sessions": 19,
+    "avg_session_duration_sec": 9.48,
     "scroll_events": 5,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 23,
-      "sessions": 22,
+      "screen_page_views": 22,
+      "sessions": 21,
       "engaged_sessions": 2,
-      "average_session_duration": 4.99,
+      "average_session_duration": 5.23,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -390,19 +390,6 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 1.28,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/who-is-time-person-of-the-year-dario-amodei-a960f1.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 17.79,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -791,10 +778,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 46,
-      "engaged_sessions": 15,
-      "avg_duration_sec": 4.9,
-      "event_count": 167,
+      "sessions": 44,
+      "engaged_sessions": 14,
+      "avg_duration_sec": 4.72,
+      "event_count": 160,
       "conversions": 0
     },
     {
@@ -850,11 +837,6 @@
       "engaged_sessions": 1
     },
     {
-      "state": "Iowa",
-      "sessions": 5,
-      "engaged_sessions": 0
-    },
-    {
       "state": "Texas",
       "sessions": 4,
       "engaged_sessions": 3
@@ -863,6 +845,11 @@
       "state": "California",
       "sessions": 4,
       "engaged_sessions": 2
+    },
+    {
+      "state": "Iowa",
+      "sessions": 4,
+      "engaged_sessions": 0
     },
     {
       "state": "New York",
