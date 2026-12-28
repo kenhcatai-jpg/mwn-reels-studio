@@ -323,5 +323,15 @@
     "reply_text": "It will just stall out in committee before the first vote even gets scheduled.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5pa65gyfn24",
     "posted_at": "2026-12-28T03:47:26.232529+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:nyjm4ylfid2a7mjm6varxuiq/app.bsky.feed.post/3n5qfbecxic2v",
+    "root_uri": "at://did:plc:nyjm4ylfid2a7mjm6varxuiq/app.bsky.feed.post/3n5qfbecxic2v",
+    "author_did": "did:plc:nyjm4ylfid2a7mjm6varxuiq",
+    "author_handle": "robertscotthorton.bsky.social",
+    "style_id": "household_ripple",
+    "reply_text": "That means another round of legal gridlock while real people just try to pay their utility bills on time.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5qi6gfgsl2h",
+    "posted_at": "2026-12-28T15:43:25.288843+00:00"
   }
 ]

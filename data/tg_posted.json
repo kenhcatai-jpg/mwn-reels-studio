@@ -1088,5 +1088,15 @@
     "category": "Readiness",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-28T12:35:14.099823+00:00"
+  },
+  {
+    "message_id": 113,
+    "telegram_url": "https://t.me/mwnwire/113",
+    "story_url": "https://www.nytimes.com/2026/12/28/business/nvidia-retail-investors.html",
+    "article_url": "https://mwnwire.live/articles/how-one-trader-tried-to-ride-out-the-nvidia-storm-a0f953.html",
+    "title": "How One Trader Tried to Ride Out the Nvidia Storm",
+    "category": "Business",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-28T15:41:34.939155+00:00"
   }
 ]
