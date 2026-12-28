@@ -544,5 +544,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-27_FW_EP23_Sam_Altman_Prepper_House_AI.mp4"
+  },
+  {
+    "episode": "2026-12-27_FW_EP24_Oil_Gas_2026_Shock",
+    "episode_folder_id": "1QSCsXWlBse5ZtS_zcf7r7VZADoKwM1HG",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "f7NbmAR7heM",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/the-price-of-oil-and-gas-saw-wild-fluctuations-in-2026-5f9e4b.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "47cbe2202d009fe9af0f2cebcfda2dd8e6ced75d5814b7cdd495e5f38c086acb",
+    "bytes": 20683976,
+    "published_at": "2026-12-28T13:09:08.876056+00:00",
+    "fb_title": "Why 2026's $109 Oil Shock Permanently Rewired Energy",
+    "fb_caption": "When the Strait of Hormuz closed in 2026, 20% of global oil stopped moving and Brent crude surged toward $109 a barrel. The real surprise wasn't the price spike—it was how overland pipelines and US LNG exports permanently reshaped global energy trade for the next 25 years. Will gas prices ever truly go back to normal? #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-27_FW_EP24_Oil_Gas_2026_Shock/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-28T13:09:08.876056+00:00",
+    "yt_watch_url": "https://youtu.be/f7NbmAR7heM",
+    "yt_title": "Why 2026's $109 Oil Shock Permanently Rewired Energy",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-27_FW_EP24_Oil_Gas_2026_Shock.mp4"
   }
 ]
