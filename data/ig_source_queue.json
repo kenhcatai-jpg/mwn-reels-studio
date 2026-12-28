@@ -356,5 +356,15 @@
     "episode": "SH030",
     "article_url": "",
     "created_at": "2026-12-27T15:03:15.862816+00:00"
+  },
+  {
+    "source": "youtube_shorts",
+    "asset_name": "yt_sh_SH031_20261228.mp4",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/yt_sh_SH031_20261228.mp4",
+    "title": "Why AI Data Centers Could Trip Your Breaker First",
+    "category": "US & Canada",
+    "episode": "SH031",
+    "article_url": "https://mwnwire.live/articles/ppl-camus-flexible-interconnection-grid-readiness-6e62da.html",
+    "created_at": "2026-12-28T01:09:39.249482+00:00"
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T15:03:15.863538+00:00",
+  "updated_at": "2026-12-28T01:09:39.250285+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -950,6 +950,32 @@
       "first_comment_id": null,
       "sha256": "8b3603bf648630c3f5df26e86503c2b4ebb208a50701ac9b31822588d9cb05a1",
       "bytes": 32757921,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "mYQlWxhTbJc",
+      "yt_published": true,
+      "episode": "SH031",
+      "episode_folder_id": "1ijyIQayIvmxA-4HBiv4DsA8tybnP6d7U",
+      "format": "9:16",
+      "parent_episode": "EP008",
+      "related_video_id": "4YVk8mvt9m0",
+      "published_at": "2026-12-28T01:08:16.202678+00:00",
+      "uploaded_at": "2026-12-28T01:08:16.202678+00:00",
+      "title": "Why AI Data Centers Could Trip Your Breaker First",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh031",
+      "duration_seconds": 26.615,
+      "resolution": "",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/mYQlWxhTbJc",
+      "first_comment_id": null,
+      "sha256": "7817d57389725202e7a41f26140125fd45e2843703526e5e0089bbbc1f8e3e7a",
+      "bytes": 36643899,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
