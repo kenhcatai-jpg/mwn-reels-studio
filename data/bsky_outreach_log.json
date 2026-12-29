@@ -353,5 +353,15 @@
     "reply_text": "Jim Himes said it plainly on the House Intel Committee.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rge5nkwn2s",
     "posted_at": "2026-12-29T00:43:29.688132+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:metos4p2yzc3tcdu6h7kszfz/app.bsky.feed.post/3n5t4vla2ec2a",
+    "root_uri": "at://did:plc:metos4p2yzc3tcdu6h7kszfz/app.bsky.feed.post/3n5t4vla2ec2a",
+    "author_did": "did:plc:metos4p2yzc3tcdu6h7kszfz",
+    "author_handle": "willbunch.bsky.social",
+    "style_id": "pointed_question",
+    "reply_text": "Do retail businesses absorb that jump or do prices just go right back up?",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5tcgy2q3f2m",
+    "posted_at": "2026-12-29T18:38:49.000597+00:00"
   }
 ]
