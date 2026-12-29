@@ -337,5 +337,16 @@
     "reply_text": "That tension between seamless recording hardware and public privacy is getting harder to ignore.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5stsdylsl2h",
     "replied_at": "2026-12-29T14:16:44.497175+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n5stys3azm2r",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "fact_nudge",
+    "reply_text": "That tension is why developers are testing physical privacy shutters and tally lights. Full details are in the first comment.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5sx5ogwfn2m",
+    "replied_at": "2026-12-29T15:16:45.765406+00:00"
   }
 ]
