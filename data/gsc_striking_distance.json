@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T15:18:01+07:00",
+  "updated_at": "2026-12-29T23:18:09+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -12,7 +12,7 @@
       "days": 28,
       "start_date": "2026-12-01",
       "end_date": "2026-12-29",
-      "total_raw_pairs": 139,
+      "total_raw_pairs": 140,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -1195,6 +1195,15 @@
           "position": 90.0
         },
         {
+          "query": "surfer in australia",
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 91.0
+        },
+        {
           "query": "ohio alerts",
           "page": "https://mwnwire.live/alerts/ohio.html",
           "path": "/alerts/ohio.html",
@@ -1493,6 +1502,14 @@
           "position": 10.3
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 11,
+          "ctr": 0.0,
+          "position": 59.5
+        },
+        {
           "page": "https://mwnwire.live/articles/jcb-boss-called-before-mps-over-claims-its-diggers-are-being-sol-5148cc.html",
           "path": "/articles/jcb-boss-called-before-mps-over-claims-its-diggers-are-being-sol-5148cc.html",
           "clicks": 0,
@@ -1507,14 +1524,6 @@
           "impressions": 10,
           "ctr": 0.0,
           "position": 10.6
-        },
-        {
-          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "clicks": 0,
-          "impressions": 10,
-          "ctr": 0.0,
-          "position": 56.3
         },
         {
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
@@ -2530,7 +2539,7 @@
       "days": 90,
       "start_date": "2026-09-30",
       "end_date": "2026-12-29",
-      "total_raw_pairs": 139,
+      "total_raw_pairs": 140,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -3713,6 +3722,15 @@
           "position": 90.0
         },
         {
+          "query": "surfer in australia",
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 91.0
+        },
+        {
           "query": "ohio alerts",
           "page": "https://mwnwire.live/alerts/ohio.html",
           "path": "/alerts/ohio.html",
@@ -4011,6 +4029,14 @@
           "position": 10.3
         },
         {
+          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
+          "clicks": 0,
+          "impressions": 11,
+          "ctr": 0.0,
+          "position": 59.5
+        },
+        {
           "page": "https://mwnwire.live/articles/jcb-boss-called-before-mps-over-claims-its-diggers-are-being-sol-5148cc.html",
           "path": "/articles/jcb-boss-called-before-mps-over-claims-its-diggers-are-being-sol-5148cc.html",
           "clicks": 0,
@@ -4025,14 +4051,6 @@
           "impressions": 10,
           "ctr": 0.0,
           "position": 10.6
-        },
-        {
-          "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
-          "clicks": 0,
-          "impressions": 10,
-          "ctr": 0.0,
-          "position": 56.3
         },
         {
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",

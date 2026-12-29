@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T15:17:58+07:00",
+  "updated_at": "2026-12-29T23:18:07+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,9 +11,9 @@
       "start_date": "2026-12-22",
       "end_date": "2026-12-29",
       "clicks": 0,
-      "impressions": 15,
+      "impressions": 16,
       "ctr": 0.0,
-      "position": 67.4,
+      "position": 68.9,
       "top_queries": [
         {
           "query": "mwn",
@@ -42,6 +42,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 90.0
+        },
+        {
+          "query": "surfer in australia",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 91.0
         },
         {
           "query": "surfer shark attack australia",
@@ -79,9 +86,9 @@
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 6,
           "ctr": 0.0,
-          "position": 83.0
+          "position": 84.3
         },
         {
           "page": "https://mwnwire.live/articles/there-are-too-many-yearly-app-recaps-ce60c8.html",
@@ -106,9 +113,9 @@
       "start_date": "2026-12-01",
       "end_date": "2026-12-29",
       "clicks": 39,
-      "impressions": 1666,
+      "impressions": 1667,
       "ctr": 2.34,
-      "position": 11.8,
+      "position": 11.9,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
