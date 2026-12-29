@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-30T02:11:25+07:00",
+  "updated_at": "2026-12-30T04:11:25+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 176,
+    "ttfb_ms": 236,
     "seo_score": 100,
-    "published_articles": 601,
+    "published_articles": 603,
     "sitemap_urls": 138,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 176
+        "ms": 236
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 235,
+        "ms": 69,
         "detail": "138 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 161
+        "ms": 86
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 112,
+        "ms": 117,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 236,
+        "ms": 219,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -264,9 +264,9 @@
     {
       "date": "2026-12-30",
       "status_code": 200,
-      "ttfb_ms": 176,
+      "ttfb_ms": 236,
       "seo_score": 100,
-      "published_articles": 601,
+      "published_articles": 603,
       "sitemap_urls": 138
     }
   ],
@@ -730,8 +730,8 @@
       },
       {
         "date": "2026-12-30",
-        "visits": 0,
-        "pageviews": 0
+        "visits": 2,
+        "pageviews": 2
       }
     ],
     "fb_daily": [
@@ -867,7 +867,7 @@
       },
       {
         "name": "Direct",
-        "visits": 159
+        "visits": 160
       },
       {
         "name": "Referral",
@@ -878,7 +878,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 159
+        "visits": 160
       },
       {
         "source": "www.facebook.com",
@@ -943,7 +943,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 346
+        "visits": 348
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -954,7 +954,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 289
+        "visits": 291
       },
       {
         "code": "VN",
@@ -1040,7 +1040,7 @@
       {
         "path": "/about.html",
         "title": "About Us — Meridian World News (MWN)",
-        "views": 6,
+        "views": 7,
         "url": "https://mwnwire.live/about.html"
       },
       {
@@ -1091,12 +1091,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-30T02:11:45+07:00",
+    "updated_at": "2026-12-30T04:11:43+07:00",
     "summary": {
-      "total_views": 69,
-      "total_sessions": 51,
-      "total_engaged_sessions": 20,
-      "avg_session_duration_sec": 8.43,
+      "total_views": 70,
+      "total_sessions": 52,
+      "total_engaged_sessions": 21,
+      "avg_session_duration_sec": 8.64,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1187,6 +1187,19 @@
         "pwa_app_installed": 0
       },
       {
+        "page_path": "/articles/appeals-court-sides-with-mark-kelly-in-legal-battle-with-pentago-c364ee.html",
+        "screen_page_views": 1,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 19.38,
+        "scroll_events": 0,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
         "page_path": "/articles/artificial-movie-cast-guide-who-plays-sam-altman-and-2e1951.html",
         "screen_page_views": 1,
         "sessions": 1,
@@ -1218,19 +1231,6 @@
         "sessions": 1,
         "engaged_sessions": 1,
         "average_session_duration": 1.36,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/european-central-bank-raises-rates-for-third-time-this-year-166a52.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 1,
-        "average_session_duration": 40.21,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
