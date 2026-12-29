@@ -348,5 +348,16 @@
     "reply_text": "That tension is why developers are testing physical privacy shutters and tally lights. Full details are in the first comment.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5sx5ogwfn2m",
     "replied_at": "2026-12-29T15:16:45.765406+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n5t62pasba2e",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "two_sides",
+    "reply_text": "Hardware-level cutoffs offer real security, but manufacturers often favor software controls to keep devices thin and cheaper to produce.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5tb6ww4d424",
+    "replied_at": "2026-12-29T18:16:25.652618+00:00"
   }
 ]
