@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-27T03:29:43.043338+00:00",
+  "updated_at": "2026-12-29T03:29:15.452156+00:00",
   "window_days": 14,
   "min_age_hours": 24,
   "min_samples": 8,
   "score_formula": "views + 20 * engagement",
   "channels": {
     "instagram": {
-      "status": "active",
-      "updated_at": "2026-12-27T03:29:43.043338+00:00",
-      "sample_size": 20,
+      "status": "collecting_data",
+      "updated_at": "2026-12-29T03:29:15.452156+00:00",
+      "sample_size": 0,
       "avg_top3_score": 174.3,
       "avg_bottom3_score": 0.0,
       "winning_hooks": [

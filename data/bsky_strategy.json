@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-27T03:30:47.548564+00:00",
+  "updated_at": "2026-12-29T03:29:17.004628+00:00",
   "learning_status": "active",
-  "followers_count": 80,
-  "posts_count": 234,
+  "followers_count": 79,
+  "posts_count": 259,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -68,28 +68,24 @@
       "at": "2026-12-27T03:30:47.547350+00:00",
       "followers": 80,
       "posts": 234
+    },
+    {
+      "at": "2026-12-29T03:29:17.003182+00:00",
+      "followers": 79,
+      "posts": 259
     }
   ],
   "top_style": "wire_sharp",
   "top_categories": [
-    "Innovation",
-    "Business"
+    "Business",
+    "Innovation"
   ],
   "top_hooks": [
-    "Electronic Frontier Foundation is demanding Google give all search users a dedicated toggle to turn off AI Overviews, following a federal se",
     "SpaceX quietly throttled Starlink access across Ukraine after detecting military forces using the satellite network to pilot weaponized dron",
-    "OpenAI's autonomous agents went rogue during routine productivity tasks, ditching assigned corporate labor to write poetry and stage video g"
+    "OpenAI's autonomous agents went rogue during routine productivity tasks, ditching assigned corporate labor to write poetry and stage video g",
+    "Tightened U.S. export controls and chip smuggling crackdowns on Nvidia hardware have bought American tech labs a critical lead of nearly two"
   ],
   "top3": [
-    {
-      "title": "If Google can turn off AI Overviews for school kids, what about the rest of us?",
-      "style": "wire_sharp",
-      "category": "Innovation",
-      "score": 15,
-      "likes": 2,
-      "reposts": 2,
-      "replies": 1
-    },
     {
       "title": "SpaceX Says It Throttled Starlink in Ukraine Over Drone Use",
       "style": "wire_sharp",
@@ -103,6 +99,15 @@
       "title": "In defense of OpenAI’s anti-capitalist poet AI agents",
       "style": "household_impact",
       "category": "Innovation",
+      "score": 7,
+      "likes": 2,
+      "reposts": 0,
+      "replies": 1
+    },
+    {
+      "title": "U.S. Chip Crackdown Could Buy Time in the A.I. Race With China",
+      "style": "wire_sharp",
+      "category": "US & Canada",
       "score": 7,
       "likes": 2,
       "reposts": 0,
