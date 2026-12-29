@@ -1128,5 +1128,15 @@
     "category": "US & Canada",
     "tag": "📰 MWN BRIEFING",
     "posted_at": "2026-12-29T00:42:07.379705+00:00"
+  },
+  {
+    "message_id": 117,
+    "telegram_url": "https://t.me/mwnwire/117",
+    "story_url": "https://mwnwire.live/articles/us-grid-battery-storage-outage-readiness-770892.html",
+    "article_url": "https://mwnwire.live/articles/us-grid-battery-storage-outage-readiness-770892.html",
+    "title": "Falling U.S. Grid Battery Costs Reshape Blackout Readiness Across Peak-Load States",
+    "category": "Readiness",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-29T03:36:08.823425+00:00"
   }
 ]
