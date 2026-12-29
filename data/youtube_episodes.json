@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T15:22:13.728296+00:00",
+  "updated_at": "2026-12-29T01:36:16.472050+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -1029,6 +1029,32 @@
       "sha256": "135ee870bf4138909be921dc6b6a8138b3b3a6d2bf6c135e90d2776b58a8c825",
       "bytes": 49822462,
       "yt_thumbnail_ok": true
+    },
+    {
+      "video_id": "M5UrkUyDFAw",
+      "yt_published": true,
+      "episode": "SH033",
+      "episode_folder_id": "1Mc9xgpg_k9P6lptRoXNyQ3D_qyhIvbCr",
+      "format": "9:16",
+      "parent_episode": "EP008",
+      "related_video_id": "4YVk8mvt9m0",
+      "published_at": "2026-12-29T01:35:14.877035+00:00",
+      "uploaded_at": "2026-12-29T01:35:14.877035+00:00",
+      "title": "Why This Winter Storm Snaps Power Lines",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh033",
+      "duration_seconds": 24.835,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/M5UrkUyDFAw",
+      "first_comment_id": null,
+      "sha256": "1602d26b2c0737608edc058ebbc0c2ba2002a99139452283edfe88c5fc122701",
+      "bytes": 34119695,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
     }
   ]
 }
