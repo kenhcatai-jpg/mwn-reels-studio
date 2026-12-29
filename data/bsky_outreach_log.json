@@ -343,5 +343,15 @@
     "reply_text": "The state gives up billions in tax revenue, and the town gets a warehouse full of servers that employs forty people.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5r3zsm56n2j",
     "posted_at": "2026-12-28T21:38:45.141398+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:gizosxwhw6o2po62etf3hhdh/app.bsky.feed.post/3n5r7j4ou3c2h",
+    "root_uri": "at://did:plc:gizosxwhw6o2po62etf3hhdh/app.bsky.feed.post/3n5r7j4ou3c2h",
+    "author_did": "did:plc:gizosxwhw6o2po62etf3hhdh",
+    "author_handle": "pinkmouse.bsky.social",
+    "style_id": "concrete_stat",
+    "reply_text": "Jim Himes said it plainly on the House Intel Committee.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rge5nkwn2s",
+    "posted_at": "2026-12-29T00:43:29.688132+00:00"
   }
 ]

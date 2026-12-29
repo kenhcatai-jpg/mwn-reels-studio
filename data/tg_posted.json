@@ -1118,5 +1118,15 @@
     "category": "Earth",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-28T21:35:35.823294+00:00"
+  },
+  {
+    "message_id": 116,
+    "telegram_url": "https://t.me/mwnwire/116",
+    "story_url": "https://www.nytimes.com/2026/12/28/us/politics/bill-gates-donation-new-nonprofit.html",
+    "article_url": "https://mwnwire.live/articles/bill-gates-has-donated-at-least-10-billion-to-a-new-838e3b.html",
+    "title": "Bill Gates Has Donated at Least $10 Billion to a New Nonprofit",
+    "category": "US & Canada",
+    "tag": "📰 MWN BRIEFING",
+    "posted_at": "2026-12-29T00:42:07.379705+00:00"
   }
 ]
