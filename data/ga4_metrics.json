@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-29T23:17:50+07:00",
+  "updated_at": "2026-12-30T00:11:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 74,
-    "total_sessions": 55,
-    "total_engaged_sessions": 21,
-    "avg_session_duration_sec": 9.7,
+    "total_views": 69,
+    "total_sessions": 51,
+    "total_engaged_sessions": 20,
+    "avg_session_duration_sec": 8.43,
     "scroll_events": 5,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -21,11 +21,11 @@
   },
   "pages": [
     {
-      "page_path": "/",
-      "screen_page_views": 26,
-      "sessions": 25,
+      "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
+      "screen_page_views": 2,
+      "sessions": 2,
       "engaged_sessions": 2,
-      "average_session_duration": 4.39,
+      "average_session_duration": 20.85,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -34,11 +34,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "average_session_duration": 20.85,
+      "page_path": "/",
+      "screen_page_views": 21,
+      "sessions": 21,
+      "engaged_sessions": 1,
+      "average_session_duration": 0.29,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -791,10 +791,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 49,
-      "engaged_sessions": 16,
-      "avg_duration_sec": 5.45,
-      "event_count": 177,
+      "sessions": 45,
+      "engaged_sessions": 15,
+      "avg_duration_sec": 3.63,
+      "event_count": 163,
       "conversions": 0
     },
     {
@@ -831,7 +831,7 @@
   "us_states": [
     {
       "state": "Illinois",
-      "sessions": 13,
+      "sessions": 11,
       "engaged_sessions": 1
     },
     {
