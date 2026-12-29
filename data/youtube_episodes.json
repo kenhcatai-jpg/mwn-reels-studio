@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T01:36:16.472050+00:00",
+  "updated_at": "2026-12-29T15:03:03.702870+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -1053,6 +1053,32 @@
       "first_comment_id": null,
       "sha256": "1602d26b2c0737608edc058ebbc0c2ba2002a99139452283edfe88c5fc122701",
       "bytes": 34119695,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "l37JjgNDtbg",
+      "yt_published": true,
+      "episode": "SH034",
+      "episode_folder_id": "1Jw4keBWSSU3MsAN2BWsJa5ftbfPVCfXN",
+      "format": "9:16",
+      "parent_episode": "EP008",
+      "related_video_id": "4YVk8mvt9m0",
+      "published_at": "2026-12-29T15:02:00.421337+00:00",
+      "uploaded_at": "2026-12-29T15:02:00.421337+00:00",
+      "title": "Why $4,000/Mo Gets Rejected for LIHEAP in One State",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh034",
+      "duration_seconds": 23.63,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/l37JjgNDtbg",
+      "first_comment_id": null,
+      "sha256": "6e06a2c47186372a29589dbd613150631a61c0724783acaedf167d7458482b88",
+      "bytes": 30475815,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
