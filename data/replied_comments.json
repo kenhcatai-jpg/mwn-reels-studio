@@ -315,5 +315,16 @@
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5ef4gbpyt2g",
     "replied_at": "2026-12-23T20:16:39.961616+00:00"
   },
-  "at://did:plc:eklz72wsn72tts77cmbxxaeo/app.bsky.feed.post/3n5hparqzp22c"
+  "at://did:plc:eklz72wsn72tts77cmbxxaeo/app.bsky.feed.post/3n5hparqzp22c",
+  {
+    "comment_id": "at://did:plc:rzczjdkrayhkpbwxkdo7bnec/app.bsky.feed.post/3n5rh4vaff72k",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rga7j5er2g",
+    "reply_style": "fact_nudge",
+    "reply_text": "James Madison took the heaviest fire over the commerce clause debate during the convention.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rj37ed652c",
+    "replied_at": "2026-12-29T01:32:10.708237+00:00"
+  }
 ]
