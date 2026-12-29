@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-29T08:11:27+07:00",
+  "updated_at": "2026-12-29T10:40:58+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 231,
+    "ttfb_ms": 124,
     "seo_score": 100,
-    "published_articles": 594,
-    "sitemap_urls": 136,
+    "published_articles": 595,
+    "sitemap_urls": 137,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 231
+        "ms": 124
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 224,
-        "detail": "136 URL"
+        "ms": 268,
+        "detail": "137 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 192
+        "ms": 133
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 254,
+        "ms": 63,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 225,
+        "ms": 149,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -256,10 +256,10 @@
     {
       "date": "2026-12-29",
       "status_code": 200,
-      "ttfb_ms": 231,
+      "ttfb_ms": 124,
       "seo_score": 100,
-      "published_articles": 594,
-      "sitemap_urls": 136
+      "published_articles": 595,
+      "sitemap_urls": 137
     }
   ],
   "traffic": {
@@ -717,8 +717,8 @@
       },
       {
         "date": "2026-12-29",
-        "visits": 1,
-        "pageviews": 1
+        "visits": 2,
+        "pageviews": 2
       },
       {
         "date": "2026-12-30",
@@ -859,7 +859,7 @@
       },
       {
         "name": "Direct",
-        "visits": 157
+        "visits": 158
       },
       {
         "name": "Referral",
@@ -870,7 +870,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 157
+        "visits": 158
       },
       {
         "source": "www.facebook.com",
@@ -931,7 +931,7 @@
     "devices": [
       {
         "name": "Điện thoại (Mobile)",
-        "visits": 85
+        "visits": 86
       },
       {
         "name": "Máy tính (Desktop)",
@@ -966,7 +966,7 @@
       {
         "code": "CA",
         "name": "Canada",
-        "visits": 12
+        "visits": 13
       },
       {
         "code": "BR",
@@ -1008,7 +1008,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 117,
+        "views": 118,
         "url": "https://mwnwire.live/"
       },
       {
@@ -1083,12 +1083,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-29T08:11:34+07:00",
+    "updated_at": "2026-12-29T10:41:17+07:00",
     "summary": {
       "total_views": 70,
       "total_sessions": 51,
-      "total_engaged_sessions": 19,
-      "avg_session_duration_sec": 9.3,
+      "total_engaged_sessions": 20,
+      "avg_session_duration_sec": 10.08,
       "scroll_events": 5,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1096,7 +1096,7 @@
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 2,
+      "deep_read_pages": 3,
       "quick_bounce_pages": 0
     },
     "top_quality_pages": [
@@ -1218,12 +1218,12 @@
         "pwa_app_installed": 0
       },
       {
-        "page_path": "/articles/gary-orfield-has-died-he-was-a-relentless-advocate-for-school-in-460274.html",
+        "page_path": "/articles/european-central-bank-raises-rates-for-third-time-this-year-166a52.html",
         "screen_page_views": 1,
         "sessions": 1,
         "engaged_sessions": 1,
-        "average_session_duration": 46.74,
-        "scroll_events": 1,
+        "average_session_duration": 40.21,
+        "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
