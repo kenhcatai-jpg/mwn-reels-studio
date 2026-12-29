@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T07:17:51+07:00",
+  "updated_at": "2026-12-29T15:17:58+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,16 +11,16 @@
       "start_date": "2026-12-22",
       "end_date": "2026-12-29",
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 15,
       "ctr": 0.0,
-      "position": 67.7,
+      "position": 67.4,
       "top_queries": [
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 5,
+          "impressions": 7,
           "ctr": 0.0,
-          "position": 66.2
+          "position": 73.6
         },
         {
           "query": "mwnews",
@@ -63,9 +63,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 7,
+          "impressions": 9,
           "ctr": 0.0,
-          "position": 57.1
+          "position": 64.9
         },
         {
           "page": "https://mwnwire.live/about.html",
@@ -84,6 +84,14 @@
           "position": 83.0
         },
         {
+          "page": "https://mwnwire.live/articles/there-are-too-many-yearly-app-recaps-ce60c8.html",
+          "path": "/articles/there-are-too-many-yearly-app-recaps-ce60c8.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 15.0
+        },
+        {
           "page": "https://mwnwire.live/privacy.html",
           "path": "/privacy.html",
           "clicks": 0,
@@ -98,9 +106,9 @@
       "start_date": "2026-12-01",
       "end_date": "2026-12-29",
       "clicks": 39,
-      "impressions": 1663,
-      "ctr": 2.35,
-      "position": 11.7,
+      "impressions": 1666,
+      "ctr": 2.34,
+      "position": 11.8,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -602,9 +610,9 @@
         {
           "query": "mwn",
           "clicks": 0,
-          "impressions": 39,
+          "impressions": 41,
           "ctr": 0.0,
-          "position": 25.9
+          "position": 29.1
         },
         {
           "query": "mwn network",
@@ -896,9 +904,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 33,
+          "impressions": 35,
           "ctr": 0.0,
-          "position": 29.1
+          "position": 32.7
         },
         {
           "page": "https://mwnwire.live/about.html",
