@@ -1188,5 +1188,15 @@
     "category": "US & Canada",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2026-12-30T00:40:41.917986+00:00"
+  },
+  {
+    "message_id": 123,
+    "telegram_url": "https://t.me/mwnwire/123",
+    "story_url": "https://mwnwire.live/articles/hawaii-kona-brush-fire-evacuation-readiness-2402b1.html",
+    "article_url": "https://mwnwire.live/articles/hawaii-kona-brush-fire-evacuation-readiness-2402b1.html",
+    "title": "Kona Brush Fire Forces 1,500 to Evacuate on Hawaii's Big Island: Wildfire and Outage Readiness",
+    "category": "Readiness",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-30T03:34:49.447912+00:00"
   }
 ]

@@ -363,5 +363,15 @@
     "reply_text": "Do retail businesses absorb that jump or do prices just go right back up?",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5tcgy2q3f2m",
     "posted_at": "2026-12-29T18:38:49.000597+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:u27cygy2ortpq65lvdxe5rlc/app.bsky.feed.post/3n5u5tlc3hs2s",
+    "root_uri": "at://did:plc:u27cygy2ortpq65lvdxe5rlc/app.bsky.feed.post/3n5u5tlc3hs2s",
+    "author_did": "did:plc:u27cygy2ortpq65lvdxe5rlc",
+    "author_handle": "adamkeiper.com",
+    "style_id": "household_ripple",
+    "reply_text": "Small business owners will just watch their credit line rates jump again while Washington plays these ridiculous games.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5uairt6bq2h",
+    "posted_at": "2026-12-30T03:36:41.857187+00:00"
   }
 ]
