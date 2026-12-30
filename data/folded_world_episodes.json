@@ -694,5 +694,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-29_FW_EP29_Bill_Gates_10B_501c4_Nonprofit.mp4"
+  },
+  {
+    "episode": "2026-12-29_FW_EP30_When_OpenAI_Ships_Your_Roadmap",
+    "episode_folder_id": "1CsluiQ7wEK5cebgN1N45p4yyY2gJ40lE",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "mKQ2uovlpgc",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/when-openai-ships-your-roadmap-5-lessons-for-ai-335217.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "989114cc993e6dded59be8076ef44f162aaa7e983d370ae6387ae283143cf438",
+    "bytes": 19903332,
+    "published_at": "2026-12-30T23:53:16.962382+00:00",
+    "fb_title": "When OpenAI Ships Your Startup's Exact Roadmap",
+    "fb_caption": "When OpenAI or Anthropic launches a feature that mirrors your startup, most founders assume it is game over — and coding startups Rocket and Anything already shut down in late 2026. Yet top Silicon Valley investors admit they passed on winning startups because they overestimated the labs' blast radius. Can a small AI team still outrun the giants in 2027, or are thin wrappers doomed? #FoldedWorld #AIStartups #OpenAI",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-29_FW_EP30_When_OpenAI_Ships_Your_Roadmap/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-30T23:53:16.962382+00:00",
+    "yt_watch_url": "https://youtu.be/mKQ2uovlpgc",
+    "yt_title": "When OpenAI Ships Your Startup's Exact Roadmap",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-29_FW_EP30_When_OpenAI_Ships_Your_Roadmap.mp4"
   }
 ]
