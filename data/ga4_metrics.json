@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-30T18:11:40+07:00",
+  "updated_at": "2026-12-30T20:11:50+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 75,
-    "total_sessions": 56,
+    "total_views": 85,
+    "total_sessions": 66,
     "total_engaged_sessions": 22,
-    "avg_session_duration_sec": 9.22,
+    "avg_session_duration_sec": 7.82,
     "scroll_events": 7,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -16,7 +16,7 @@
     "pwa_install_clicks": 0,
     "pwa_app_installed": 0,
     "pwa_return_sessions": 0,
-    "deep_read_pages": 4,
+    "deep_read_pages": 3,
     "quick_bounce_pages": 0
   },
   "pages": [
@@ -48,11 +48,24 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 24,
-      "sessions": 24,
+      "screen_page_views": 25,
+      "sessions": 25,
       "engaged_sessions": 1,
-      "average_session_duration": 0.26,
+      "average_session_duration": 0.25,
       "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/ercot-rolling-blackout-tips-350f16.html",
+      "screen_page_views": 10,
+      "sessions": 10,
+      "engaged_sessions": 1,
+      "average_session_duration": 3.94,
+      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -144,19 +157,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 1.36,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/ercot-rolling-blackout-tips-350f16.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 39.44,
-      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -817,10 +817,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 50,
+      "sessions": 60,
       "engaged_sessions": 17,
-      "avg_duration_sec": 5.0,
-      "event_count": 186,
+      "avg_duration_sec": 4.16,
+      "event_count": 216,
       "conversions": 0
     },
     {
@@ -861,6 +861,16 @@
       "engaged_sessions": 1
     },
     {
+      "state": "Virginia",
+      "sessions": 8,
+      "engaged_sessions": 0
+    },
+    {
+      "state": "California",
+      "sessions": 7,
+      "engaged_sessions": 2
+    },
+    {
       "state": "Iowa",
       "sessions": 6,
       "engaged_sessions": 0
@@ -874,11 +884,6 @@
       "state": "Florida",
       "sessions": 5,
       "engaged_sessions": 1
-    },
-    {
-      "state": "California",
-      "sessions": 4,
-      "engaged_sessions": 2
     },
     {
       "state": "New York",
@@ -896,11 +901,6 @@
       "engaged_sessions": 2
     },
     {
-      "state": "Virginia",
-      "sessions": 2,
-      "engaged_sessions": 0
-    },
-    {
       "state": "Massachusetts",
       "sessions": 1,
       "engaged_sessions": 1
@@ -909,6 +909,11 @@
       "state": "Pennsylvania",
       "sessions": 1,
       "engaged_sessions": 1
+    },
+    {
+      "state": "Colorado",
+      "sessions": 1,
+      "engaged_sessions": 0
     },
     {
       "state": "Ohio",
