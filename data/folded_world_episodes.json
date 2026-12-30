@@ -669,5 +669,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-29_FW_EP28_Wall_Street_5T_Megadeal_Paradox.mp4"
+  },
+  {
+    "episode": "2026-12-29_FW_EP29_Bill_Gates_10B_501c4_Nonprofit",
+    "episode_folder_id": "1bsp87HPWVSYpr6Tnwf8aQtHsJSB8vs8E",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "xqKGDrm_5rY",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/bill-gates-has-donated-at-least-10-billion-to-a-new-838e3b.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "5f7e4f0d6569a505cf1bb63a9e6affbc7f8911a39132d76c4b2767af93fc9351",
+    "bytes": 20625293,
+    "published_at": "2026-12-30T17:56:36.969402+00:00",
+    "fb_title": "Why Bill Gates Quietly Built a $10.2B 501(c)(4) Nonprofit",
+    "fb_caption": "Bill Gates already has a $91 billion foundation — so why did he quietly move $10.2 billion into a brand-new 501(c)(4) with zero employees and two trusted directors? Unlike a traditional charity, this structure leaves legal room for lobbying, for-profit investments, and global policy advocacy. Should billionaire 501(c)(4) nonprofits face the same transparency rules as traditional foundations? #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-29_FW_EP29_Bill_Gates_10B_501c4_Nonprofit/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-30T17:56:36.969402+00:00",
+    "yt_watch_url": "https://youtu.be/xqKGDrm_5rY",
+    "yt_title": "Why Bill Gates Quietly Built a $10.2B 501(c)(4) Nonprofit",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-29_FW_EP29_Bill_Gates_10B_501c4_Nonprofit.mp4"
   }
 ]
