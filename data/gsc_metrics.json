@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T07:17:49+07:00",
+  "updated_at": "2026-12-30T15:17:50+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -11,9 +11,9 @@
       "start_date": "2026-12-23",
       "end_date": "2026-12-30",
       "clicks": 0,
-      "impressions": 16,
+      "impressions": 17,
       "ctr": 0.0,
-      "position": 68.9,
+      "position": 69.4,
       "top_queries": [
         {
           "query": "mwn",
@@ -83,6 +83,14 @@
           "position": 2.0
         },
         {
+          "page": "https://mwnwire.live/alerts/south-carolina.html",
+          "path": "/alerts/south-carolina.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 78.0
+        },
+        {
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
@@ -113,7 +121,7 @@
       "start_date": "2026-12-02",
       "end_date": "2026-12-30",
       "clicks": 39,
-      "impressions": 1667,
+      "impressions": 1668,
       "ctr": 2.34,
       "position": 11.9,
       "top_queries": [
@@ -1143,9 +1151,9 @@
           "page": "https://mwnwire.live/alerts/south-carolina.html",
           "path": "/alerts/south-carolina.html",
           "clicks": 0,
-          "impressions": 7,
+          "impressions": 8,
           "ctr": 0.0,
-          "position": 7.6
+          "position": 16.4
         },
         {
           "page": "https://mwnwire.live/alerts/tennessee.html",

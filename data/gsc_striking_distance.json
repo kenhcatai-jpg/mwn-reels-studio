@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T07:17:51+07:00",
+  "updated_at": "2026-12-30T15:17:53+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -1550,6 +1550,14 @@
           "position": 20.9
         },
         {
+          "page": "https://mwnwire.live/alerts/south-carolina.html",
+          "path": "/alerts/south-carolina.html",
+          "clicks": 0,
+          "impressions": 8,
+          "ctr": 0.0,
+          "position": 16.4
+        },
+        {
           "page": "https://mwnwire.live/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "path": "/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "clicks": 0,
@@ -1564,14 +1572,6 @@
           "impressions": 8,
           "ctr": 0.0,
           "position": 29.2
-        },
-        {
-          "page": "https://mwnwire.live/alerts/south-carolina.html",
-          "path": "/alerts/south-carolina.html",
-          "clicks": 0,
-          "impressions": 7,
-          "ctr": 0.0,
-          "position": 7.6
         },
         {
           "page": "https://mwnwire.live/articles/supreme-court-weighs-laws-for-runaway-youth-9b3e51.html",
@@ -4077,6 +4077,14 @@
           "position": 20.9
         },
         {
+          "page": "https://mwnwire.live/alerts/south-carolina.html",
+          "path": "/alerts/south-carolina.html",
+          "clicks": 0,
+          "impressions": 8,
+          "ctr": 0.0,
+          "position": 16.4
+        },
+        {
           "page": "https://mwnwire.live/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "path": "/articles/two-british-men-freed-after-18-years-in-dubai-prison-3a6890.html",
           "clicks": 0,
@@ -4091,14 +4099,6 @@
           "impressions": 8,
           "ctr": 0.0,
           "position": 29.2
-        },
-        {
-          "page": "https://mwnwire.live/alerts/south-carolina.html",
-          "path": "/alerts/south-carolina.html",
-          "clicks": 0,
-          "impressions": 7,
-          "ctr": 0.0,
-          "position": 7.6
         },
         {
           "page": "https://mwnwire.live/articles/supreme-court-weighs-laws-for-runaway-youth-9b3e51.html",
