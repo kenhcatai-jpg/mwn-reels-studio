@@ -392,5 +392,16 @@
     "reply_text": "That physical isolation is the core tradeoff. The manual cut-off completely drops power to the mic and camera, but it leaves the rest of the board active.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5u7e7fkrc2s",
     "replied_at": "2026-12-30T03:16:14.557575+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n5ugcccedi2e",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "two_sides",
+    "reply_text": "Physical disconnects stop the obvious peripherals, but auxiliary buses often stay hot. Trusting the architecture requires seeing the actual trace layout.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5v5khnoyx2m",
+    "replied_at": "2026-12-30T12:16:36.788531+00:00"
   }
 ]
