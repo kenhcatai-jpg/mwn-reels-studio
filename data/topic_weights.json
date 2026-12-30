@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T15:17:47+07:00",
+  "updated_at": "2026-12-30T23:17:53+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
@@ -31,12 +31,12 @@
       "category": "Readiness",
       "weight": 1.6,
       "page_count": 15,
-      "sessions": 17,
+      "sessions": 26,
       "engaged_sessions": 9,
-      "avg_duration_sec": 7.7,
+      "avg_duration_sec": 5.0,
       "conversions": 0,
-      "norm_score": 1.62,
-      "score": 24.24
+      "norm_score": 1.58,
+      "score": 23.65
     },
     {
       "category": "Personal Finance",
@@ -187,15 +187,6 @@
       "score": 4.28
     },
     {
-      "page_path": "/articles/ercot-rolling-blackout-tips-350f16.html",
-      "category": "Readiness",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 39.4,
-      "conversions": 0,
-      "score": 4.16
-    },
-    {
       "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
       "category": "Readiness",
       "sessions": 2,
@@ -212,6 +203,15 @@
       "avg_duration_sec": 13.0,
       "conversions": 0,
       "score": 3.72
+    },
+    {
+      "page_path": "/articles/ercot-rolling-blackout-tips-350f16.html",
+      "category": "Readiness",
+      "sessions": 10,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 3.9,
+      "conversions": 0,
+      "score": 3.57
     },
     {
       "page_path": "/articles/european-central-bank-raises-rates-for-third-time-this-year-166a52.html",
