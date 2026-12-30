@@ -425,5 +425,16 @@
     "reply_text": "Official paperwork can reveal a lot, but makers still protect their proprietary schematics closely.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5vrocl2md2j",
     "replied_at": "2026-12-30T18:16:40.518079+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n5vyr35jnv2p",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "short_human",
+    "reply_text": "That distinction matters for technical accuracy.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5w3qqjxcp2j",
+    "replied_at": "2026-12-30T21:16:59.706149+00:00"
   }
 ]
