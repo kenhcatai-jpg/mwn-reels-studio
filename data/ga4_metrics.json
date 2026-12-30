@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-30T23:17:52+07:00",
+  "updated_at": "2026-12-31T00:11:40+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 85,
-    "total_sessions": 66,
-    "total_engaged_sessions": 22,
-    "avg_session_duration_sec": 7.82,
-    "scroll_events": 7,
+    "total_views": 82,
+    "total_sessions": 63,
+    "total_engaged_sessions": 21,
+    "avg_session_duration_sec": 7.99,
+    "scroll_events": 6,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
@@ -48,10 +48,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 25,
-      "sessions": 25,
+      "screen_page_views": 23,
+      "sessions": 23,
       "engaged_sessions": 1,
-      "average_session_duration": 0.25,
+      "average_session_duration": 0.27,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -365,19 +365,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 2.35,
       "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 13.02,
-      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -747,10 +734,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 6,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 44.38,
-      "event_count": 34,
+      "sessions": 5,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 50.66,
+      "event_count": 29,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -817,20 +804,20 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 60,
+      "sessions": 58,
       "engaged_sessions": 17,
-      "avg_duration_sec": 4.16,
-      "event_count": 216,
+      "avg_duration_sec": 4.31,
+      "event_count": 210,
       "conversions": 0
     },
     {
       "source": "bsky",
       "medium": "social",
       "campaign": "bsky_us_canada",
-      "sessions": 3,
-      "engaged_sessions": 3,
-      "avg_duration_sec": 58.07,
-      "event_count": 17,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "avg_duration_sec": 80.59,
+      "event_count": 12,
       "conversions": 0
     },
     {
@@ -871,19 +858,19 @@
       "engaged_sessions": 2
     },
     {
+      "state": "Florida",
+      "sessions": 5,
+      "engaged_sessions": 1
+    },
+    {
       "state": "Iowa",
-      "sessions": 6,
+      "sessions": 5,
       "engaged_sessions": 0
     },
     {
       "state": "Texas",
-      "sessions": 5,
-      "engaged_sessions": 4
-    },
-    {
-      "state": "Florida",
-      "sessions": 5,
-      "engaged_sessions": 1
+      "sessions": 4,
+      "engaged_sessions": 3
     },
     {
       "state": "New York",
