@@ -381,5 +381,16 @@
     "reply_text": "Hardware cutoffs definitely offer a piece of mind that code toggles just can't match.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5tvdjogsg2s",
     "replied_at": "2026-12-30T00:16:54.343763+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n5u4abp55f2w",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "fact_nudge",
+    "reply_text": "That physical isolation is the core tradeoff. The manual cut-off completely drops power to the mic and camera, but it leaves the rest of the board active.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5u7e7fkrc2s",
+    "replied_at": "2026-12-30T03:16:14.557575+00:00"
   }
 ]
