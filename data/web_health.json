@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-31T23:17:20+07:00",
+  "updated_at": "2027-01-01T00:11:21+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 203,
+    "ttfb_ms": 167,
     "seo_score": 100,
     "published_articles": 632,
     "sitemap_urls": 139,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 203
+        "ms": 167
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 183,
+        "ms": 213,
         "detail": "139 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 139
+        "ms": 155
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 84,
+        "ms": 194,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 195,
+        "ms": 191,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -273,6 +273,14 @@
       "date": "2026-12-31",
       "status_code": 200,
       "ttfb_ms": 203,
+      "seo_score": 100,
+      "published_articles": 632,
+      "sitemap_urls": 139
+    },
+    {
+      "date": "2027-01-01",
+      "status_code": 200,
+      "ttfb_ms": 167,
       "seo_score": 100,
       "published_articles": 632,
       "sitemap_urls": 139
@@ -1107,12 +1115,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-31T23:17:38+07:00",
+    "updated_at": "2027-01-01T00:11:42+07:00",
     "summary": {
-      "total_views": 90,
-      "total_sessions": 70,
+      "total_views": 87,
+      "total_sessions": 67,
       "total_engaged_sessions": 22,
-      "avg_session_duration_sec": 9.81,
+      "avg_session_duration_sec": 10.25,
       "scroll_events": 8,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1152,10 +1160,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 28,
-        "sessions": 28,
+        "screen_page_views": 25,
+        "sessions": 25,
         "engaged_sessions": 1,
-        "average_session_duration": 0.22,
+        "average_session_duration": 0.25,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1416,7 +1424,7 @@
     "us_states": [
       {
         "state": "Illinois",
-        "sessions": 15,
+        "sessions": 13,
         "engaged_sessions": 1
       },
       {
