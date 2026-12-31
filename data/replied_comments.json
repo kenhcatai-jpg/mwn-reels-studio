@@ -480,5 +480,16 @@
     "reply_text": "Vague timelines and missing price tags are usually the dead giveaways. Marketing hype often thrives on ambiguity until reality finally forces a hard date.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5xy3yggeh2j",
     "replied_at": "2026-12-31T15:17:01.576839+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n5y6yiixvp2w",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "fact_nudge",
+    "reply_text": "Spot on. They listed three hardware variants today, but none have FCC filings attached yet. Full context is down in the first comment.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5yc4kewjj2c",
+    "replied_at": "2026-12-31T18:16:17.803445+00:00"
   }
 ]
