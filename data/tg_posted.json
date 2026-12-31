@@ -1268,5 +1268,15 @@
     "category": "US & Canada",
     "tag": "📰 MWN BRIEFING",
     "posted_at": "2026-12-31T12:45:24.557905+00:00"
+  },
+  {
+    "message_id": 131,
+    "telegram_url": "https://t.me/mwnwire/131",
+    "story_url": "https://www.cbsnews.com/video/californians-brace-for-severe-flooding-heading-into-the-new-year/",
+    "article_url": "https://mwnwire.live/articles/californians-brace-for-severe-flooding-heading-into-the-afeed1.html",
+    "title": "Californians brace for severe flooding heading into the new year",
+    "category": "US & Canada",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2026-12-31T15:45:22.806505+00:00"
   }
 ]
