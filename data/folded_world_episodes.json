@@ -719,5 +719,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-29_FW_EP30_When_OpenAI_Ships_Your_Roadmap.mp4"
+  },
+  {
+    "episode": "2026-12-30_FW_EP31_Fed_Interest_Rates_2027_Trap",
+    "episode_folder_id": "1iyPrVET2BZNd8vRKCJDTbZoZ8mkQ3fcP",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "zx_QdhscCrc",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/how-high-could-the-federal-reserve-push-interest-rates-f557cd.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "f983b7c5b3d7aa617b7b6a6408c9dcb9e81c91598fe6b223f4127f5963c21f61",
+    "bytes": 18535935,
+    "published_at": "2026-12-31T17:38:39.823476+00:00",
+    "fb_title": "Why the Fed's 2027 Rate Hikes Could Backfire",
+    "fb_caption": "After raising interest rates twice in 2026 to 4.25%, Federal Reserve officials are signaling up to three more hikes in 2027 despite pressure from President Trump to cut. Yet economists at Vanguard and Oxford Economics warn that oil and tariff shocks are already fading — meaning higher rates may hurt jobs instead of lowering prices. Should the Fed keep hiking to fight inflation, or pause before it breaks the job market? #FoldedWorld #FederalReserve #USEconomy",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-30_FW_EP31_Fed_Interest_Rates_2027_Trap/thumbnail_ig.jpg",
+    "yt_published_at": "2026-12-31T17:38:39.823476+00:00",
+    "yt_watch_url": "https://youtu.be/zx_QdhscCrc",
+    "yt_title": "Why the Fed's 2027 Rate Hikes Could Backfire",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-30_FW_EP31_Fed_Interest_Rates_2027_Trap.mp4"
   }
 ]
