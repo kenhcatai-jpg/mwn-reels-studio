@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-31T10:11:25+07:00",
+  "updated_at": "2026-12-31T12:11:27+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 245,
+    "ttfb_ms": 429,
     "seo_score": 100,
-    "published_articles": 625,
+    "published_articles": 626,
     "sitemap_urls": 139,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 245
+        "ms": 429
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 232,
+        "ms": 304,
         "detail": "139 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 563
+        "ms": 251
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 373,
+        "ms": 207,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 192,
+        "ms": 277,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -272,9 +272,9 @@
     {
       "date": "2026-12-31",
       "status_code": 200,
-      "ttfb_ms": 245,
+      "ttfb_ms": 429,
       "seo_score": 100,
-      "published_articles": 625,
+      "published_articles": 626,
       "sitemap_urls": 139
     }
   ],
@@ -1107,7 +1107,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-31T10:11:47+07:00",
+    "updated_at": "2026-12-31T12:11:48+07:00",
     "summary": {
       "total_views": 85,
       "total_sessions": 65,
