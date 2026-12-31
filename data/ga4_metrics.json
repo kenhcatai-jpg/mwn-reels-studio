@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-31T14:11:45+07:00",
+  "updated_at": "2026-12-31T15:17:43+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 85,
-    "total_sessions": 65,
+    "total_views": 87,
+    "total_sessions": 67,
     "total_engaged_sessions": 22,
-    "avg_session_duration_sec": 10.43,
+    "avg_session_duration_sec": 10.25,
     "scroll_events": 8,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -48,10 +48,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 24,
-      "sessions": 24,
+      "screen_page_views": 25,
+      "sessions": 25,
       "engaged_sessions": 1,
-      "average_session_duration": 0.26,
+      "average_session_duration": 0.25,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -580,6 +580,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/the-fed-a-i-and-other-big-questions-for-2027-de4e26.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 8.62,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/trump-congratulates-new-israeli-pm-eisenkot-as-netanyahu-vows-to-b977a5.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -817,10 +830,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 59,
+      "sessions": 61,
       "engaged_sessions": 17,
-      "avg_duration_sec": 4.23,
-      "event_count": 213,
+      "avg_duration_sec": 4.24,
+      "event_count": 220,
       "conversions": 0
     },
     {
@@ -857,18 +870,18 @@
   "us_states": [
     {
       "state": "Illinois",
-      "sessions": 13,
+      "sessions": 14,
       "engaged_sessions": 1
+    },
+    {
+      "state": "Virginia",
+      "sessions": 9,
+      "engaged_sessions": 0
     },
     {
       "state": "California",
       "sessions": 8,
       "engaged_sessions": 3
-    },
-    {
-      "state": "Virginia",
-      "sessions": 8,
-      "engaged_sessions": 0
     },
     {
       "state": "Iowa",

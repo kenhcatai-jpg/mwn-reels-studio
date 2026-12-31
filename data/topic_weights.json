@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-31T07:17:43+07:00",
+  "updated_at": "2026-12-31T15:17:43+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.53,
-    "Earth": 1.37,
-    "Personal Finance": 1.53,
+    "Readiness": 1.51,
+    "Earth": 1.35,
+    "Personal Finance": 1.51,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.45,
+    "Business": 1.29,
     "US & Canada": 1.6,
-    "Innovation": 1.39,
-    "World": 1.06,
-    "Culture": 0.98,
+    "Innovation": 1.37,
+    "World": 1.04,
+    "Culture": 0.97,
     "Sport": 0.75
   },
   "category_breakdown": [
@@ -24,12 +24,12 @@
       "engaged_sessions": 8,
       "avg_duration_sec": 46.6,
       "conversions": 0,
-      "norm_score": 3.4,
-      "score": 28.22
+      "norm_score": 3.58,
+      "score": 29.72
     },
     {
       "category": "Readiness",
-      "weight": 1.53,
+      "weight": 1.51,
       "page_count": 15,
       "sessions": 26,
       "engaged_sessions": 9,
@@ -40,7 +40,7 @@
     },
     {
       "category": "Personal Finance",
-      "weight": 1.53,
+      "weight": 1.51,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -50,19 +50,8 @@
       "score": 2.0
     },
     {
-      "category": "Business",
-      "weight": 1.45,
-      "page_count": 4,
-      "sessions": 4,
-      "engaged_sessions": 4,
-      "avg_duration_sec": 15.1,
-      "conversions": 0,
-      "norm_score": 2.35,
-      "score": 10.51
-    },
-    {
       "category": "Innovation",
-      "weight": 1.39,
+      "weight": 1.37,
       "page_count": 6,
       "sessions": 7,
       "engaged_sessions": 7,
@@ -73,7 +62,7 @@
     },
     {
       "category": "Earth",
-      "weight": 1.37,
+      "weight": 1.35,
       "page_count": 4,
       "sessions": 4,
       "engaged_sessions": 4,
@@ -83,8 +72,19 @@
       "score": 8.1
     },
     {
+      "category": "Business",
+      "weight": 1.29,
+      "page_count": 5,
+      "sessions": 5,
+      "engaged_sessions": 4,
+      "avg_duration_sec": 13.8,
+      "conversions": 0,
+      "norm_score": 1.67,
+      "score": 9.15
+    },
+    {
       "category": "World",
-      "weight": 1.06,
+      "weight": 1.04,
       "page_count": 8,
       "sessions": 9,
       "engaged_sessions": 6,
@@ -95,7 +95,7 @@
     },
     {
       "category": "Culture",
-      "weight": 0.98,
+      "weight": 0.97,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
