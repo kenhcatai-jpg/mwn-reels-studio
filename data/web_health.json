@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-31T18:11:20+07:00",
+  "updated_at": "2026-12-31T20:11:20+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 276,
+    "ttfb_ms": 87,
     "seo_score": 100,
     "published_articles": 629,
     "sitemap_urls": 139,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 276
+        "ms": 87
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 249,
+        "ms": 140,
         "detail": "139 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 224
+        "ms": 183
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 229,
+        "ms": 142,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 263,
+        "ms": 49,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -272,7 +272,7 @@
     {
       "date": "2026-12-31",
       "status_code": 200,
-      "ttfb_ms": 276,
+      "ttfb_ms": 87,
       "seo_score": 100,
       "published_articles": 629,
       "sitemap_urls": 139
@@ -733,8 +733,8 @@
       },
       {
         "date": "2026-12-31",
-        "visits": 8,
-        "pageviews": 8
+        "visits": 10,
+        "pageviews": 10
       },
       {
         "date": "2027-01-01",
@@ -875,7 +875,7 @@
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 62
+        "visits": 64
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -904,7 +904,7 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 61
+        "visits": 63
       },
       {
         "source": "YouTube",
@@ -959,7 +959,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 357
+        "visits": 359
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -970,7 +970,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 305
+        "visits": 307
       },
       {
         "code": "VN",
@@ -1107,12 +1107,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-31T18:11:41+07:00",
+    "updated_at": "2026-12-31T20:11:38+07:00",
     "summary": {
-      "total_views": 89,
-      "total_sessions": 69,
+      "total_views": 90,
+      "total_sessions": 70,
       "total_engaged_sessions": 22,
-      "avg_session_duration_sec": 9.95,
+      "avg_session_duration_sec": 9.81,
       "scroll_events": 8,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1152,10 +1152,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 27,
-        "sessions": 27,
+        "screen_page_views": 28,
+        "sessions": 28,
         "engaged_sessions": 1,
-        "average_session_duration": 0.23,
+        "average_session_duration": 0.22,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
