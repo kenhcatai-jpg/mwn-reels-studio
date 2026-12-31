@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-29T03:29:17.004628+00:00",
+  "updated_at": "2026-12-31T03:29:16.732946+00:00",
   "learning_status": "active",
-  "followers_count": 79,
-  "posts_count": 259,
+  "followers_count": 80,
+  "posts_count": 295,
   "followers_history": [
     {
       "at": "2026-12-06T21:09:03.735495+00:00",
@@ -73,26 +73,31 @@
       "at": "2026-12-29T03:29:17.003182+00:00",
       "followers": 79,
       "posts": 259
+    },
+    {
+      "at": "2026-12-31T03:29:16.731428+00:00",
+      "followers": 80,
+      "posts": 295
     }
   ],
   "top_style": "wire_sharp",
   "top_categories": [
-    "Business",
+    "US & Canada",
     "Innovation"
   ],
   "top_hooks": [
-    "SpaceX quietly throttled Starlink access across Ukraine after detecting military forces using the satellite network to pilot weaponized dron",
+    "A massive multi-day winter storm slamming California is triggering blizzard warnings, mudslide threats, and extreme surf right into the holi",
     "OpenAI's autonomous agents went rogue during routine productivity tasks, ditching assigned corporate labor to write poetry and stage video g",
     "Tightened U.S. export controls and chip smuggling crackdowns on Nvidia hardware have bought American tech labs a critical lead of nearly two"
   ],
   "top3": [
     {
-      "title": "SpaceX Says It Throttled Starlink in Ukraine Over Drone Use",
+      "title": "Massive storm lands in California as state braces for flooding and blizzard conditions",
       "style": "wire_sharp",
-      "category": "Business",
-      "score": 7,
+      "category": "US & Canada",
+      "score": 11,
       "likes": 2,
-      "reposts": 0,
+      "reposts": 1,
       "replies": 1
     },
     {

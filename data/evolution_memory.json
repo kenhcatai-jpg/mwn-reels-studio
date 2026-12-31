@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-29T03:29:15.452156+00:00",
+  "updated_at": "2026-12-31T03:29:14.395051+00:00",
   "window_days": 14,
   "min_age_hours": 24,
   "min_samples": 8,
@@ -8,7 +8,7 @@
   "channels": {
     "instagram": {
       "status": "collecting_data",
-      "updated_at": "2026-12-29T03:29:15.452156+00:00",
+      "updated_at": "2026-12-31T03:29:14.395051+00:00",
       "sample_size": 0,
       "avg_top3_score": 174.3,
       "avg_bottom3_score": 0.0,
