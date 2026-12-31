@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T15:12:43.874575+00:00",
+  "updated_at": "2026-12-31T01:30:40.162738+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -1131,6 +1131,32 @@
       "first_comment_id": null,
       "sha256": "fbab881ec04d73bad719b502e273f2e5f0ad0962795b365df50f5146f162a948",
       "bytes": 37732608,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "5R97zWp5Aoc",
+      "yt_published": true,
+      "episode": "SH037",
+      "episode_folder_id": "1COjd28L0MrpXIDSlq3n0LASNDX5845-G",
+      "format": "9:16",
+      "parent_episode": "EP009",
+      "related_video_id": "Cf_o6zfR-aU",
+      "published_at": "2026-12-31T01:29:38.657333+00:00",
+      "uploaded_at": "2026-12-31T01:29:38.657333+00:00",
+      "title": "Why U.S. Cities Are Firing Their Power Companies",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh037",
+      "duration_seconds": 27.37,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/5R97zWp5Aoc",
+      "first_comment_id": null,
+      "sha256": "ee512dffbc71466b8d853e5427b623ae46ac2db4da738190c5f9bce6f0f38f54",
+      "bytes": 40181843,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
