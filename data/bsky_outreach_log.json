@@ -393,5 +393,15 @@
     "reply_text": "Try getting forty different federal agencies to rewrite the enforcement rules without hitting a brick wall of endless district court injunctions.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5wr5byo2f2s",
     "posted_at": "2026-12-31T03:39:49.213133+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:iwqdab3ifz6ooighwhslpiiz/app.bsky.feed.post/3n5xzed26hc27",
+    "root_uri": "at://did:plc:iwqdab3ifz6ooighwhslpiiz/app.bsky.feed.post/3n5xzed26hc27",
+    "author_did": "did:plc:iwqdab3ifz6ooighwhslpiiz",
+    "author_handle": "sassy0210.bsky.social",
+    "style_id": "concrete_stat",
+    "reply_text": "Those federal limits on top end semiconductors are going into law without any extra debate.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5yd7zch3m2d",
+    "posted_at": "2026-12-31T18:36:07.860152+00:00"
   }
 ]
