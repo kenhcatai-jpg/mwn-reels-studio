@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-31T06:11:24+07:00",
+  "updated_at": "2026-12-31T07:17:23+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 129,
+    "ttfb_ms": 55,
     "seo_score": 100,
-    "published_articles": 620,
+    "published_articles": 622,
     "sitemap_urls": 138,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 129
+        "ms": 55
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 114,
+        "ms": 196,
         "detail": "138 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 166
+        "ms": 39
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 143,
+        "ms": 115,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 158,
+        "ms": 143,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -272,20 +272,15 @@
     {
       "date": "2026-12-31",
       "status_code": 200,
-      "ttfb_ms": 129,
+      "ttfb_ms": 55,
       "seo_score": 100,
-      "published_articles": 620,
+      "published_articles": 622,
       "sitemap_urls": 138
     }
   ],
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-10-01",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-10-02",
         "visits": 0,
@@ -740,6 +735,11 @@
         "date": "2026-12-31",
         "visits": 2,
         "pageviews": 2
+      },
+      {
+        "date": "2027-01-01",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -865,6 +865,10 @@
       },
       {
         "date": "2026-12-30",
+        "visits": 0
+      },
+      {
+        "date": "2026-12-31",
         "visits": 0
       }
     ],
@@ -1103,20 +1107,20 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2026-12-31T06:11:42+07:00",
+    "updated_at": "2026-12-31T07:17:42+07:00",
     "summary": {
-      "total_views": 83,
-      "total_sessions": 64,
-      "total_engaged_sessions": 21,
-      "avg_session_duration_sec": 7.86,
-      "scroll_events": 6,
+      "total_views": 85,
+      "total_sessions": 65,
+      "total_engaged_sessions": 22,
+      "avg_session_duration_sec": 10.43,
+      "scroll_events": 8,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
       "pwa_install_clicks": 0,
       "pwa_app_installed": 0,
       "pwa_return_sessions": 0,
-      "deep_read_pages": 3,
+      "deep_read_pages": 4,
       "quick_bounce_pages": 0
     },
     "top_quality_pages": [
@@ -1166,6 +1170,19 @@
         "engaged_sessions": 1,
         "average_session_duration": 3.94,
         "scroll_events": 1,
+        "outbound_clicks": 0,
+        "elesurvivor_clicks": 0,
+        "lead_events": 0,
+        "pwa_install_clicks": 0,
+        "pwa_app_installed": 0
+      },
+      {
+        "page_path": "/articles/california-will-ring-in-the-new-year-with-heavy-rain-29dad1.html",
+        "screen_page_views": 2,
+        "sessions": 1,
+        "engaged_sessions": 1,
+        "average_session_duration": 174.96,
+        "scroll_events": 2,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
         "lead_events": 0,
@@ -1230,19 +1247,6 @@
         "sessions": 1,
         "engaged_sessions": 1,
         "average_session_duration": 0.0,
-        "scroll_events": 0,
-        "outbound_clicks": 0,
-        "elesurvivor_clicks": 0,
-        "lead_events": 0,
-        "pwa_install_clicks": 0,
-        "pwa_app_installed": 0
-      },
-      {
-        "page_path": "/articles/colombian-president-says-20-farc-dissidents-killed-in-airstrike-5c2b26.html",
-        "screen_page_views": 1,
-        "sessions": 1,
-        "engaged_sessions": 1,
-        "average_session_duration": 1.49,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1344,10 +1348,10 @@
         "alerts_state_changes": 0
       },
       "bsky": {
-        "sessions": 5,
-        "engaged_sessions": 4,
-        "avg_duration_sec": 50.66,
-        "event_count": 29,
+        "sessions": 6,
+        "engaged_sessions": 5,
+        "avg_duration_sec": 71.38,
+        "event_count": 41,
         "conversions": 0,
         "custom_conversions": 0,
         "outbound_clicks": 0,
@@ -1416,14 +1420,14 @@
         "engaged_sessions": 1
       },
       {
+        "state": "California",
+        "sessions": 8,
+        "engaged_sessions": 3
+      },
+      {
         "state": "Virginia",
         "sessions": 8,
         "engaged_sessions": 0
-      },
-      {
-        "state": "California",
-        "sessions": 7,
-        "engaged_sessions": 2
       },
       {
         "state": "Iowa",

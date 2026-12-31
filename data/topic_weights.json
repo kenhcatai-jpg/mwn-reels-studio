@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-30T23:17:53+07:00",
+  "updated_at": "2026-12-31T07:17:43+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.6,
-    "Earth": 1.45,
-    "Personal Finance": 1.6,
+    "Readiness": 1.53,
+    "Earth": 1.37,
+    "Personal Finance": 1.53,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.54,
+    "Business": 1.45,
     "US & Canada": 1.6,
-    "Innovation": 1.48,
-    "World": 1.11,
-    "Culture": 1.02,
+    "Innovation": 1.39,
+    "World": 1.06,
+    "Culture": 0.98,
     "Sport": 0.75
   },
   "category_breakdown": [
@@ -22,14 +22,14 @@
       "page_count": 8,
       "sessions": 8,
       "engaged_sessions": 8,
-      "avg_duration_sec": 26.4,
+      "avg_duration_sec": 46.6,
       "conversions": 0,
-      "norm_score": 2.89,
-      "score": 24.02
+      "norm_score": 3.4,
+      "score": 28.22
     },
     {
       "category": "Readiness",
-      "weight": 1.6,
+      "weight": 1.53,
       "page_count": 15,
       "sessions": 26,
       "engaged_sessions": 9,
@@ -40,7 +40,7 @@
     },
     {
       "category": "Personal Finance",
-      "weight": 1.6,
+      "weight": 1.53,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -51,7 +51,7 @@
     },
     {
       "category": "Business",
-      "weight": 1.54,
+      "weight": 1.45,
       "page_count": 4,
       "sessions": 4,
       "engaged_sessions": 4,
@@ -62,7 +62,7 @@
     },
     {
       "category": "Innovation",
-      "weight": 1.48,
+      "weight": 1.39,
       "page_count": 6,
       "sessions": 7,
       "engaged_sessions": 7,
@@ -73,7 +73,7 @@
     },
     {
       "category": "Earth",
-      "weight": 1.45,
+      "weight": 1.37,
       "page_count": 4,
       "sessions": 4,
       "engaged_sessions": 4,
@@ -84,7 +84,7 @@
     },
     {
       "category": "World",
-      "weight": 1.11,
+      "weight": 1.06,
       "page_count": 8,
       "sessions": 9,
       "engaged_sessions": 6,
@@ -95,7 +95,7 @@
     },
     {
       "category": "Culture",
-      "weight": 1.02,
+      "weight": 0.98,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -145,11 +145,20 @@
   ],
   "channel_signals": {
     "facebook": 166,
-    "bluesky": 11,
+    "bluesky": 13,
     "youtube": 53,
     "search": 58
   },
   "top_pages": [
+    {
+      "page_path": "/articles/california-will-ring-in-the-new-year-with-heavy-rain-29dad1.html",
+      "category": "US & Canada",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 175.0,
+      "conversions": 0,
+      "score": 7.92
+    },
     {
       "page_path": "/about.html",
       "category": "World",
@@ -194,15 +203,6 @@
       "avg_duration_sec": 25.8,
       "conversions": 0,
       "score": 3.93
-    },
-    {
-      "page_path": "/articles/spacex-starship-lands-in-texas-completing-first-full-c58976.html",
-      "category": "US & Canada",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 13.0,
-      "conversions": 0,
-      "score": 3.72
     },
     {
       "page_path": "/articles/ercot-rolling-blackout-tips-350f16.html",
