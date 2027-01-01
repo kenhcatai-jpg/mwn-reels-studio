@@ -436,5 +436,15 @@
     "episode": "SH038",
     "article_url": "",
     "created_at": "2027-01-01T01:05:07.848777+00:00"
+  },
+  {
+    "source": "youtube_shorts",
+    "asset_name": "yt_sh_SH039_20270101.mp4",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/yt_sh_SH039_20270101.mp4",
+    "title": "The 45-Minute Texas Blackout Myth",
+    "category": "US & Canada",
+    "episode": "SH039",
+    "article_url": "",
+    "created_at": "2027-01-01T15:04:52.204889+00:00"
   }
 ]
