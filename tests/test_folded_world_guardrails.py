@@ -722,6 +722,213 @@ class TestFoldedWorldGuardrails(unittest.TestCase):
         self.assertFalse(fw.is_episode_drive_cleanup_ready({"yt_published": True, "fb_video_url": ""}, fb_disabled=True))
         self.assertTrue(fw.is_episode_drive_cleanup_ready({"yt_published": True, "fb_video_url": "https://example.com/a.mp4"}, fb_disabled=True))
 
+    def test_resolve_episode_integrity_supports_v2_total_size_and_enforces_fail_closed(self):
+        # EP32-style manifest: total_size + string part list, no sha256
+        parts_ok = [
+            {"id": "p1", "name": "EP32.mp4.part001"},
+            {"id": "p2", "name": "EP32.mp4.part002"},
+        ]
+        res_ep32 = fw.resolve_episode_integrity(
+            {"episode": "EP32", "total_size": 18577040, "parts": ["EP32.mp4.part001", "EP32.mp4.part002"]},
+            {},
+            parts=parts_ok,
+            ep_name="2026-12-30_FW_EP32_Meta_AI_Public_vs_Private",
+        )
+        self.assertEqual(res_ep32["expected_sha256"], "")
+        self.assertEqual(res_ep32["expected_bytes"], 18577040)
+        self.assertEqual(res_ep32["expected_part_count"], 2)
+
+        # EP35-style manifest: total_size + sha256 + object parts
+        res_ep35 = fw.resolve_episode_integrity(
+            {
+                "total_size": 20588301,
+                "sha256": "ABCDEF0123",
+                "part_count": 2,
+                "parts": [{"filename": "EP32.mp4.part001", "size": 100}, {"filename": "EP32.mp4.part002", "size": 200}],
+            },
+            {},
+            parts=parts_ok,
+        )
+        self.assertEqual(res_ep35["expected_sha256"], "abcdef0123")
+        self.assertEqual(res_ep35["expected_bytes"], 20588301)
+
+        # Nested video_file metadata fallback
+        res_nested = fw.resolve_episode_integrity(
+            {},
+            {"video_file": {"total_sha256": "DEADBEEF", "size_bytes": 999}},
+        )
+        self.assertEqual(res_nested["expected_sha256"], "deadbeef")
+        self.assertEqual(res_nested["expected_bytes"], 999)
+
+        # sha256-only manifest (no byte size) passes cleanly
+        res_sha_only = fw.resolve_episode_integrity({"sha256": "0123ABCD"}, {}, parts=[])
+        self.assertEqual(res_sha_only["expected_sha256"], "0123abcd")
+        self.assertIsNone(res_sha_only["expected_bytes"])
+
+        # Fail-closed: missing both sha256 and byte size
+        with self.assertRaises(RuntimeError):
+            fw.resolve_episode_integrity({}, {}, ep_name="EP_EMPTY")
+
+        # Fail-closed: non-numeric or non-positive total_size and invalid part_count
+        with self.assertRaises(RuntimeError):
+            fw.resolve_episode_integrity({"total_size": "12MB"}, {}, ep_name="EP_BAD_SIZE")
+        with self.assertRaises(RuntimeError):
+            fw.resolve_episode_integrity({"total_size": 0}, {}, ep_name="EP_ZERO_SIZE")
+        with self.assertRaises(RuntimeError):
+            fw.resolve_episode_integrity({"total_size": 1000, "part_count": "xyz"}, {}, ep_name="EP_BAD_COUNT")
+
+        # Fail-closed: manifest declares parts but 0 part files found on Drive
+        with self.assertRaises(RuntimeError):
+            fw.resolve_episode_integrity(
+                {"total_size": 1000, "parts": ["EP32.mp4.part001", "EP32.mp4.part002"]},
+                {},
+                parts=[],
+                ep_name="EP_MISSING_ALL_PARTS",
+            )
+
+        # Fail-closed: part count mismatch on Drive
+        with self.assertRaises(RuntimeError):
+            fw.resolve_episode_integrity(
+                {"total_size": 1000, "parts": ["EP32.mp4.part001", "EP32.mp4.part002", "EP32.mp4.part003"]},
+                {},
+                parts=parts_ok,
+                ep_name="EP_TRUNCATED_PARTS",
+            )
+
+        # Fail-closed: part filename mismatch on Drive
+        with self.assertRaises(RuntimeError):
+            fw.resolve_episode_integrity(
+                {"total_size": 1000, "parts": ["EP32.mp4.part001", "EP32.mp4.part999"]},
+                {},
+                parts=parts_ok,
+                ep_name="EP_WRONG_PART_NAME",
+            )
+
+    def test_main_size_only_manifest_publishes_and_dedups_post_download_sha256(self):
+        import contextlib
+        import hashlib
+        from unittest import mock
+
+        ep_name = "2026-12-30_FW_EP32_Meta_AI_Public_vs_Private"
+        folder_id = "folder_ep32"
+        part1 = b"part-one-video-bytes-"
+        part2 = b"part-two-video-bytes-end"
+        full_bytes = part1 + part2
+        full_sha = hashlib.sha256(full_bytes).hexdigest().lower()
+        meta_obj = {
+            "youtube": {
+                "title": "Meta's Public AI Promise vs. Private Leak",
+                "description": "Leaked audio revealed a starkly different internal forecast.",
+            },
+            "summary": "Leaked audio contrasted with public AI messaging.",
+        }
+        manifest_obj = {
+            "episode": "EP32",
+            "filename": "EP32.mp4",
+            "total_size": len(full_bytes),
+            "parts": ["EP32.mp4.part001", "EP32.mp4.part002"],
+        }
+        ready_files = [
+            {"id": "manifest_id", "name": "manifest.json"},
+            {"id": "meta_id", "name": "metadata.json"},
+            {"id": "p1_id", "name": "EP32.mp4.part001"},
+            {"id": "p2_id", "name": "EP32.mp4.part002"},
+        ]
+
+        def _fake_download(session, drive_auth, file_id):
+            if file_id == "meta_id":
+                return json.dumps(meta_obj).encode("utf-8")
+            if file_id == "manifest_id":
+                return json.dumps(manifest_obj).encode("utf-8")
+            return b""
+
+        def _fake_stream(session, drive_auth, file_id, fh, hasher=None):
+            chunk = part1 if file_id == "p1_id" else part2
+            fh.write(chunk)
+            if hasher is not None:
+                hasher.update(chunk)
+            return len(chunk)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            ep_log_path = tmp_path / "folded_world_episodes.json"
+            ep_log_path.write_text("[]", encoding="utf-8")
+            metrics_path = tmp_path / "youtube_metrics.json"
+            metrics_path.write_text(json.dumps({"channels": {"folded_world": {"videos": []}}}), encoding="utf-8")
+            deleted_folders: list[str] = []
+
+            def _run_once(upload_mock):
+                patches = [
+                    mock.patch.object(fw, "EPISODES_LOG_PATH", ep_log_path),
+                    mock.patch.object(fw, "YOUTUBE_METRICS_PATH", metrics_path),
+                    mock.patch.object(fw, "get_gdrive_client", return_value={"mode": "oauth"}),
+                    mock.patch.object(fw, "verify_drive_account"),
+                    mock.patch.object(fw, "is_fb_disabled", return_value=True),
+                    mock.patch.object(
+                        fw,
+                        "get_fw_youtube_auth",
+                        return_value=({"mode": "oauth", "token": "t"}, {"channel_id": fw.EXPECTED_YT_CHANNEL_ID}),
+                    ),
+                    mock.patch.object(fw, "find_queue_folder_id", return_value="q_root"),
+                    mock.patch.object(
+                        fw,
+                        "scan_ready_episodes",
+                        return_value=([({"id": folder_id, "name": ep_name}, ready_files)], []),
+                    ),
+                    mock.patch.object(fw, "drive_download_bytes", side_effect=_fake_download),
+                    mock.patch.object(fw, "drive_stream_to_file", side_effect=_fake_stream),
+                    mock.patch.object(
+                        fw,
+                        "evaluate_fw_yt_daily_cap",
+                        return_value={
+                            "allowed": True,
+                            "recent_uploads": 0,
+                            "active_cap": 3,
+                            "window_hours": 24,
+                            "stage": "week3_full_3_per_day",
+                            "week_number": 3,
+                            "day_number": 15,
+                            "vn_date": "2027-01-01",
+                            "current_slot_vn": "06:30",
+                            "selected_slots_vn": ["00:30", "06:30", "20:00"],
+                            "slot_decision": "selected_slot",
+                            "block_reason": "",
+                            "hours_since_last_yt": None,
+                        },
+                    ),
+                    mock.patch.object(fw, "upload_youtube_video_resumable", upload_mock),
+                    mock.patch.object(fw, "cleanup_old_release_assets"),
+                    mock.patch.object(fw, "upload_mp4_to_release", return_value="https://example.com/fw_ep32.mp4"),
+                    mock.patch.object(
+                        fw,
+                        "drive_delete_folder",
+                        side_effect=lambda s, a, fid: deleted_folders.append(fid),
+                    ),
+                    mock.patch.object(fw, "write_step_summary"),
+                    mock.patch.object(sys, "argv", ["folded_world_queue_publisher.py", "--platform", "both", "--skip-jitter"]),
+                ]
+                with contextlib.ExitStack() as stack:
+                    for p in patches:
+                        stack.enter_context(p)
+                    return fw.main()
+
+            # First run: publishes cleanly using total_size + parts validation and stores computed sha256
+            rc1 = _run_once(mock.MagicMock(return_value="yt_ep32_id"))
+            self.assertEqual(rc1, 0)
+            self.assertEqual(deleted_folders, [folder_id])
+            saved = json.loads(ep_log_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved[0]["sha256"], full_sha)
+            self.assertEqual(saved[0]["bytes"], len(full_bytes))
+            self.assertTrue(saved[0]["yt_published"])
+
+            # Second run under a new folder/name with identical bytes & no manifest sha256: skipped post-download
+            ep_name = "2027-01-01_FW_EP32_Reupload"
+            folder_id = "folder_ep32_dup"
+            upload_spy = mock.MagicMock(side_effect=AssertionError("Duplicate SHA-256 must not re-upload"))
+            rc2 = _run_once(upload_spy)
+            self.assertEqual(rc2, 0)
+            self.assertEqual(deleted_folders, ["folder_ep32", "folder_ep32_dup"])
+
 
 if __name__ == "__main__":
     unittest.main()

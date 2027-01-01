@@ -255,6 +255,121 @@ def save_episode_record(record: dict[str, Any], path: Path = EPISODES_LOG_PATH) 
     path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def resolve_episode_integrity(
+    manifest: dict[str, Any] | None,
+    meta: dict[str, Any] | None,
+    parts: list[dict[str, Any]] | None = None,
+    ep_name: str = "",
+) -> dict[str, Any]:
+    """Resolve expected SHA-256, byte size, and part specs from manifest/metadata (v1 & v2).
+
+    Fail-closed: requires either expected_sha256 or a positive expected_bytes value, and
+    validates Drive part count/filenames against manifest declarations when present.
+    """
+    m = manifest if isinstance(manifest, dict) else {}
+    mt = meta if isinstance(meta, dict) else {}
+    vf = mt.get("video_file") if isinstance(mt.get("video_file"), dict) else {}
+    vo = mt.get("video") if isinstance(mt.get("video"), dict) else {}
+    label = f"Episode '{ep_name}' " if ep_name else "Episode "
+
+    expected_sha256 = str(
+        m.get("sha256")
+        or m.get("total_sha256")
+        or mt.get("sha256")
+        or mt.get("total_sha256")
+        or mt.get("video_sha256")
+        or mt.get("mp4_sha256")
+        or mt.get("file_sha256")
+        or vf.get("sha256")
+        or vf.get("total_sha256")
+        or vo.get("sha256")
+        or vo.get("total_sha256")
+        or ""
+    ).strip().lower()
+
+    raw_expected_bytes = next(
+        (
+            v
+            for v in (
+                m.get("total_bytes"),
+                m.get("total_size"),
+                m.get("total_size_bytes"),
+                m.get("size_bytes"),
+                m.get("size"),
+                mt.get("total_bytes"),
+                mt.get("total_size"),
+                mt.get("total_size_bytes"),
+                mt.get("mp4_bytes"),
+                mt.get("file_size_bytes"),
+                mt.get("size_bytes"),
+                vf.get("size_bytes"),
+                vf.get("total_bytes"),
+                vf.get("total_size"),
+                vf.get("total_size_bytes"),
+                vf.get("size"),
+                vo.get("size_bytes"),
+                vo.get("total_bytes"),
+                vo.get("total_size"),
+                vo.get("total_size_bytes"),
+                vo.get("size"),
+            )
+            if v not in (None, "") and not isinstance(v, bool)
+        ),
+        None,
+    )
+    expected_bytes: int | None = None
+    if raw_expected_bytes is not None:
+        try:
+            parsed_bytes = int(raw_expected_bytes)
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError(f"{label}has invalid expected byte size: {raw_expected_bytes!r}") from exc
+        if parsed_bytes <= 0:
+            raise RuntimeError(f"{label}has non-positive expected byte size: {parsed_bytes}")
+        expected_bytes = parsed_bytes
+
+    declared_part_names: list[str] = []
+    expected_part_count: int | None = None
+    raw_parts = m.get("parts")
+    if isinstance(raw_parts, list) and raw_parts:
+        expected_part_count = len(raw_parts)
+        for item in raw_parts:
+            if isinstance(item, str) and item.strip():
+                declared_part_names.append(item.strip())
+            elif isinstance(item, dict):
+                pname = str(item.get("filename") or item.get("name") or "").strip()
+                if pname:
+                    declared_part_names.append(pname)
+    elif m.get("part_count") not in (None, "") and not isinstance(m.get("part_count"), bool):
+        try:
+            expected_part_count = int(m["part_count"])
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError(f"{label}has invalid manifest part_count: {m.get('part_count')!r}") from exc
+
+    if parts is not None:
+        if expected_part_count is not None and len(parts) != expected_part_count:
+            raise RuntimeError(
+                f"{label}part count mismatch: manifest declares {expected_part_count}, found {len(parts)} on Drive"
+            )
+        if declared_part_names and len(declared_part_names) == expected_part_count:
+            actual_names = {str(p.get("name") or "").strip() for p in parts}
+            if actual_names != set(declared_part_names):
+                raise RuntimeError(
+                    f"{label}part filenames mismatch: manifest={sorted(declared_part_names)}, drive={sorted(actual_names)}"
+                )
+
+    if not expected_sha256 and expected_bytes is None:
+        raise RuntimeError(
+            f"{label}missing both 'sha256' and positive 'total_bytes'/'total_size' in manifest.json / metadata.json"
+        )
+
+    return {
+        "expected_sha256": expected_sha256,
+        "expected_bytes": expected_bytes,
+        "expected_part_count": expected_part_count,
+        "declared_part_names": declared_part_names,
+    }
+
+
 def find_existing_episode(
     items: list[dict[str, Any]],
     ep_name: str,
@@ -1480,15 +1595,14 @@ def main() -> int:
         raise RuntimeError(f"Episode '{ep_name}' is missing metadata.json / meta.json")
     meta = json.loads(drive_download_bytes(session, drive_auth, meta_file["id"]).decode("utf-8-sig"))
 
-    expected_sha256 = str(manifest.get("sha256") or meta.get("sha256") or "").strip().lower()
-    if not expected_sha256:
-        raise RuntimeError(f"Episode '{ep_name}' missing 'sha256' in manifest.json / metadata.json")
-    expected_bytes = manifest.get("total_bytes") or meta.get("total_bytes")
-
     parts = sort_part_files(files)
     single_mp4 = next((f for f in files if (f.get("name") or "").lower().endswith(".mp4")), None)
     if not parts and not single_mp4:
         raise RuntimeError(f"Episode '{ep_name}' has no *.partNNN or .mp4 files")
+
+    integrity = resolve_episode_integrity(manifest, meta, parts=parts, ep_name=ep_name)
+    expected_sha256 = integrity["expected_sha256"]
+    expected_bytes = integrity["expected_bytes"]
 
     fb_meta = meta.get("facebook") if isinstance(meta.get("facebook"), dict) else meta
     yt_raw_meta = meta.get("youtube") if isinstance(meta.get("youtube"), dict) else meta
@@ -1559,11 +1673,34 @@ def main() -> int:
                 total_bytes += drive_stream_to_file(session, drive_auth, single_mp4["id"], fh, hasher=hasher)
 
         actual_sha256 = hasher.hexdigest().lower()
-        if actual_sha256 != expected_sha256:
+        if expected_sha256 and actual_sha256 != expected_sha256:
             raise RuntimeError(f"SHA-256 mismatch for '{ep_name}': expected {expected_sha256}, got {actual_sha256}")
         if expected_bytes is not None and int(expected_bytes) != total_bytes:
             raise RuntimeError(f"Byte-size mismatch for '{ep_name}': expected {expected_bytes}, got {total_bytes}")
-        print(f"[VERIFY] SHA-256 OK ({total_bytes} bytes): {actual_sha256}")
+        if total_bytes <= 0:
+            raise RuntimeError(f"Downloaded empty MP4 for '{ep_name}'")
+        if expected_sha256:
+            print(f"[VERIFY] SHA-256 OK ({total_bytes} bytes): {actual_sha256}")
+        else:
+            print(f"[VERIFY] Byte-size OK ({total_bytes} bytes; computed sha256={actual_sha256[:12]})")
+            dup_rec = find_existing_episode(episodes, "", "", sha256=actual_sha256)
+            if dup_rec is not None:
+                dup_need_fb = (args.platform in ("both", "fb")) and (not fb_ops_paused) and (not bool(dup_rec.get("fb_published")))
+                dup_need_yt = (args.platform in ("both", "yt")) and (not bool(dup_rec.get("yt_published") or dup_rec.get("yt_skipped_cap")))
+                if not dup_need_fb and not dup_need_yt:
+                    print(f"[QUEUE] Skipping post-download SHA-256 duplicate '{ep_name}' ({actual_sha256[:12]}): already published.")
+                    if not args.dry_run and is_episode_drive_cleanup_ready(dup_rec, fb_disabled=fb_disabled):
+                        try:
+                            drive_delete_folder(session, drive_auth, folder_id)
+                            print(f"[DRIVE] Auto-cleaned SHA-256 duplicate folder '{ep_name}' ({folder_id})")
+                        except Exception as exc:
+                            print(f"[DRIVE WARN] Could not delete duplicate folder '{ep_name}': {exc}")
+                    emit_json_result({
+                        "status": "idle",
+                        "reason": f"Episode '{ep_name}' matches already-published sha256 {actual_sha256[:12]}.",
+                        "timestamp": utc_now_iso(),
+                    })
+                    return 0
         rec["sha256"] = actual_sha256
         rec["bytes"] = total_bytes
 
