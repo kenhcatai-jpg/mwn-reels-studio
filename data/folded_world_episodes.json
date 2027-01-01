@@ -794,5 +794,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-30_FW_EP33_Megaspeed_Nvidia_Chip_Conduit.mp4"
+  },
+  {
+    "episode": "2026-12-31_FW_EP34_Elon_Musk_Anthropic_AI_Copy_Trap",
+    "episode_folder_id": "1O1r1CcAqPFEwL4vrUjOAcIBQqT_1VODV",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "EY3RFIR7LMY",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/how-elon-musk-copied-anthropics-a-i-and-got-caught-2eedc3.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "d1c105b9f96624482f7cde8928117f00b171761e54ba05dd4aa0406171c7d83f",
+    "bytes": 19167672,
+    "published_at": "2027-01-01T23:54:12.643578+00:00",
+    "fb_title": "Elon Musk's $120B AI Copying Standoff",
+    "fb_caption": "SpaceX engineers reportedly used Anthropic's Claude to train Grok for over a year—until Anthropic caught on and cut access. The twist: Anthropic is also one of SpaceX's biggest paying customers with up to $120 billion in compute deals. Is training one AI on a rival's outputs smart competition, or crossing the line? #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-31_FW_EP34_Elon_Musk_Anthropic_AI_Copy_Trap/thumbnail_ig.jpg",
+    "yt_published_at": "2027-01-01T23:54:12.643578+00:00",
+    "yt_watch_url": "https://youtu.be/EY3RFIR7LMY",
+    "yt_title": "Elon Musk's $120B AI Copying Standoff",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-31_FW_EP34_Elon_Musk_Anthropic_AI_Copy_Trap.mp4"
   }
 ]
