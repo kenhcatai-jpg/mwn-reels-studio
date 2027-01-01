@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T01:30:40.162738+00:00",
+  "updated_at": "2027-01-01T01:05:07.849826+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -1157,6 +1157,32 @@
       "first_comment_id": null,
       "sha256": "ee512dffbc71466b8d853e5427b623ae46ac2db4da738190c5f9bce6f0f38f54",
       "bytes": 40181843,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "gJ-Gm0VEVVA",
+      "yt_published": true,
+      "episode": "SH038",
+      "episode_folder_id": "10raRasiusblmo0kol3t1PqHvCEDbmoi2",
+      "format": "9:16",
+      "parent_episode": "EP009",
+      "related_video_id": "Cf_o6zfR-aU",
+      "published_at": "2027-01-01T01:04:16.899272+00:00",
+      "uploaded_at": "2027-01-01T01:04:16.899272+00:00",
+      "title": "Why Your 2027 Social Security Raise Shrinks Fast",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh038",
+      "duration_seconds": 25.69,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/gJ-Gm0VEVVA",
+      "first_comment_id": null,
+      "sha256": "aa67b449ca6f082bacb284154e5e02662fad4f5d6233d9d6fe2fb6747ba3a9d8",
+      "bytes": 35833973,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
