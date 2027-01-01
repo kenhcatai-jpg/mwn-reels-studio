@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T02:11:43+07:00",
+  "updated_at": "2027-01-02T04:11:38+07:00",
   "overall_status": "warn",
   "clusters_health": {},
   "schedules": [
@@ -29,7 +29,7 @@
       "next_run_utc": "2027-01-02T01:00:00+00:00",
       "last_run_at": "2027-01-01T20:25:17+07:00",
       "last_run_status": "ok",
-      "last_run_detail": "5.8h trước"
+      "last_run_detail": "7.8h trước"
     },
     {
       "key": "folded_world",
