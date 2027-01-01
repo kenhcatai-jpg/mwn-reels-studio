@@ -1,14 +1,14 @@
 {
-  "updated_at": "2027-01-01T18:11:43+07:00",
+  "updated_at": "2027-01-01T20:11:38+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 92,
-    "total_sessions": 72,
+    "total_views": 93,
+    "total_sessions": 73,
     "total_engaged_sessions": 23,
-    "avg_session_duration_sec": 9.95,
+    "avg_session_duration_sec": 9.81,
     "scroll_events": 8,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -61,10 +61,10 @@
     },
     {
       "page_path": "/",
-      "screen_page_views": 27,
-      "sessions": 27,
+      "screen_page_views": 28,
+      "sessions": 28,
       "engaged_sessions": 1,
-      "average_session_duration": 0.23,
+      "average_session_duration": 0.22,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -856,10 +856,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 65,
+      "sessions": 66,
       "engaged_sessions": 17,
-      "avg_duration_sec": 4.25,
-      "event_count": 234,
+      "avg_duration_sec": 4.18,
+      "event_count": 237,
       "conversions": 0
     },
     {
@@ -906,7 +906,7 @@
   "us_states": [
     {
       "state": "Illinois",
-      "sessions": 14,
+      "sessions": 15,
       "engaged_sessions": 1
     },
     {
