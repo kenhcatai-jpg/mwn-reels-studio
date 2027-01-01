@@ -1,14 +1,14 @@
 {
-  "updated_at": "2027-01-01T15:17:43+07:00",
+  "updated_at": "2027-01-01T16:11:41+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 90,
-    "total_sessions": 70,
+    "total_views": 91,
+    "total_sessions": 71,
     "total_engaged_sessions": 23,
-    "avg_session_duration_sec": 10.11,
+    "avg_session_duration_sec": 10.09,
     "scroll_events": 8,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -541,6 +541,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/ai-fueled-cyberattacks-are-overwhelming-the-experts-who-stop-the-cce475.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 9.07,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/cubans-mental-health-at-breaking-point-as-us-blockade-bites-35908c.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -843,10 +856,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 63,
+      "sessions": 64,
       "engaged_sessions": 17,
-      "avg_duration_sec": 4.24,
-      "event_count": 227,
+      "avg_duration_sec": 4.32,
+      "event_count": 231,
       "conversions": 0
     },
     {
@@ -898,7 +911,7 @@
     },
     {
       "state": "Virginia",
-      "sessions": 10,
+      "sessions": 11,
       "engaged_sessions": 0
     },
     {
