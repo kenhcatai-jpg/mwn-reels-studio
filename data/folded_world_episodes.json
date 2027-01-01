@@ -744,5 +744,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-30_FW_EP31_Fed_Interest_Rates_2027_Trap.mp4"
+  },
+  {
+    "episode": "2026-12-30_FW_EP32_Meta_AI_Public_vs_Private",
+    "episode_folder_id": "1EnSB1uE6g5sIz0CuwQoiJ-YYq33_r8t8",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "ApJlhI4dUao",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/meta-has-been-selling-a-sunny-story-about-ai-but-in-1113fa.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "c6fef514b2c31285a5d13b4c382faab1046e93206e00bf9d8b660612081527c3",
+    "bytes": 18577040,
+    "published_at": "2027-01-01T13:13:32.186216+00:00",
+    "fb_title": "Meta's Public AI Promise vs. Private Leak",
+    "fb_caption": "Mark Zuckerberg publicly promised AI would empower every worker and founder. Then leaked audio from a private retreat revealed what his $14.3B AI chief really told startups behind closed doors. Do you think Big Tech's AI will empower founders, or replace them? #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-30_FW_EP32_Meta_AI_Public_vs_Private/thumbnail_ig.jpg",
+    "yt_published_at": "2027-01-01T13:13:32.186216+00:00",
+    "yt_watch_url": "https://youtu.be/ApJlhI4dUao",
+    "yt_title": "Meta's Public AI Promise vs. Private Leak",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-30_FW_EP32_Meta_AI_Public_vs_Private.mp4"
   }
 ]
