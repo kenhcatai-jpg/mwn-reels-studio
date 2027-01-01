@@ -535,5 +535,16 @@
     "reply_text": "That subtle distinction in data entry is critical. Our team spent weeks standardizing those unlisted entries for the final report.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n626i3venu2s",
     "replied_at": "2027-01-01T12:16:29.765090+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n62fiz3ct72e",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "short_human",
+    "reply_text": "We drew the line at active public order books, excluding private placements entirely.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n62ijm5aka24",
+    "replied_at": "2027-01-01T15:16:17.801199+00:00"
   }
 ]
