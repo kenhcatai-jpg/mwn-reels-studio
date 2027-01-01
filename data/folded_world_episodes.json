@@ -769,5 +769,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-30_FW_EP32_Meta_AI_Public_vs_Private.mp4"
+  },
+  {
+    "episode": "2026-12-30_FW_EP33_Megaspeed_Nvidia_Chip_Conduit",
+    "episode_folder_id": "1IXRra7bjZjfUwcz0OLnSX-H2UNa0q_d-",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "msTk5gNQFiM",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/how-megaspeed-became-a-conduit-for-nvidia-chips-to-bcbdd0.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "af0e367916187699428321d3602132fef28f991a9aa408d193e5d291df0e7a0b",
+    "bytes": 21625961,
+    "published_at": "2027-01-01T17:41:40.176723+00:00",
+    "fb_title": "The $161M Backdoor Moving Nvidia AI Chips",
+    "fb_caption": "Washington built a wall of export controls to keep Nvidia's top AI chips out of China. Now Singapore prosecutors allege an obscure firm called Megaspeed helped route 576 H800 servers worth $161.8 million through layered handoffs. Can Washington actually control where AI chips end up once they leave U.S. shores? #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-30_FW_EP33_Megaspeed_Nvidia_Chip_Conduit/thumbnail_ig.jpg",
+    "yt_published_at": "2027-01-01T17:41:40.176723+00:00",
+    "yt_watch_url": "https://youtu.be/msTk5gNQFiM",
+    "yt_title": "The $161M Backdoor Moving Nvidia AI Chips",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-30_FW_EP33_Megaspeed_Nvidia_Chip_Conduit.mp4"
   }
 ]
