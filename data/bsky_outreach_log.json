@@ -403,5 +403,15 @@
     "reply_text": "Those federal limits on top end semiconductors are going into law without any extra debate.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5yd7zch3m2d",
     "posted_at": "2026-12-31T18:36:07.860152+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:nb6uhiglzowsdcbgwv2itwa7/app.bsky.feed.post/3n5ypvxuhbs2n",
+    "root_uri": "at://did:plc:nb6uhiglzowsdcbgwv2itwa7/app.bsky.feed.post/3n5ypvxuhbs2n",
+    "author_did": "did:plc:nb6uhiglzowsdcbgwv2itwa7",
+    "author_handle": "onestpress.onestnetwork.com",
+    "style_id": "pointed_question",
+    "reply_text": "Does the network actually cut the feed at midnight or do they run the same panic loop straight into January?",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5yy35z4uy2c",
+    "posted_at": "2027-01-01T00:49:13.607297+00:00"
   }
 ]
