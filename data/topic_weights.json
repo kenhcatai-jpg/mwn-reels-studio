@@ -1,35 +1,35 @@
 {
-  "updated_at": "2027-01-01T15:17:45+07:00",
+  "updated_at": "2027-01-01T23:17:49+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.59,
-    "Earth": 1.39,
-    "Personal Finance": 1.55,
+    "Readiness": 1.6,
+    "Earth": 1.43,
+    "Personal Finance": 1.59,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.32,
+    "Business": 1.36,
     "US & Canada": 1.6,
-    "Innovation": 1.42,
-    "World": 1.07,
-    "Culture": 0.99,
+    "Innovation": 1.47,
+    "World": 1.1,
+    "Culture": 1.02,
     "Sport": 0.75
   },
   "category_breakdown": [
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "page_count": 9,
-      "sessions": 9,
+      "page_count": 10,
+      "sessions": 10,
       "engaged_sessions": 8,
-      "avg_duration_sec": 42.4,
+      "avg_duration_sec": 39.1,
       "conversions": 0,
-      "norm_score": 3.24,
-      "score": 29.86
+      "norm_score": 2.96,
+      "score": 30.01
     },
     {
       "category": "Readiness",
-      "weight": 1.59,
+      "weight": 1.6,
       "page_count": 15,
       "sessions": 27,
       "engaged_sessions": 10,
@@ -40,7 +40,7 @@
     },
     {
       "category": "Personal Finance",
-      "weight": 1.55,
+      "weight": 1.59,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -51,7 +51,7 @@
     },
     {
       "category": "Innovation",
-      "weight": 1.42,
+      "weight": 1.47,
       "page_count": 6,
       "sessions": 7,
       "engaged_sessions": 7,
@@ -62,7 +62,7 @@
     },
     {
       "category": "Earth",
-      "weight": 1.39,
+      "weight": 1.43,
       "page_count": 4,
       "sessions": 4,
       "engaged_sessions": 4,
@@ -73,7 +73,7 @@
     },
     {
       "category": "Business",
-      "weight": 1.32,
+      "weight": 1.36,
       "page_count": 5,
       "sessions": 5,
       "engaged_sessions": 4,
@@ -84,7 +84,7 @@
     },
     {
       "category": "World",
-      "weight": 1.07,
+      "weight": 1.1,
       "page_count": 8,
       "sessions": 9,
       "engaged_sessions": 6,
@@ -95,7 +95,7 @@
     },
     {
       "category": "Culture",
-      "weight": 0.99,
+      "weight": 1.02,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -146,7 +146,7 @@
   "channel_signals": {
     "facebook": 167,
     "bluesky": 13,
-    "youtube": 53,
+    "youtube": 59,
     "search": 64
   },
   "top_pages": [
