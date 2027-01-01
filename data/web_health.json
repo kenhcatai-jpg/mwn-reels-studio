@@ -1,14 +1,14 @@
 {
-  "updated_at": "2027-01-01T16:11:19+07:00",
+  "updated_at": "2027-01-01T18:11:22+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 270,
+    "ttfb_ms": 220,
     "seo_score": 100,
-    "published_articles": 638,
-    "sitemap_urls": 140,
+    "published_articles": 640,
+    "sitemap_urls": 141,
     "rss_items": 20,
     "has_analytics_loader": true,
     "checks": [
@@ -17,29 +17,29 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 270
+        "ms": 220
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 173,
-        "detail": "140 URL"
+        "ms": 218,
+        "detail": "141 URL"
       },
       {
         "name": "Robots.txt",
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 179
+        "ms": 190
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 421,
+        "ms": 208,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 259,
+        "ms": 152,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -280,10 +280,10 @@
     {
       "date": "2027-01-01",
       "status_code": 200,
-      "ttfb_ms": 270,
+      "ttfb_ms": 220,
       "seo_score": 100,
-      "published_articles": 638,
-      "sitemap_urls": 140
+      "published_articles": 640,
+      "sitemap_urls": 141
     }
   ],
   "traffic": {
@@ -741,8 +741,8 @@
       },
       {
         "date": "2027-01-01",
-        "visits": 3,
-        "pageviews": 3
+        "visits": 4,
+        "pageviews": 4
       },
       {
         "date": "2027-01-02",
@@ -895,7 +895,7 @@
       },
       {
         "name": "Direct",
-        "visits": 171
+        "visits": 172
       },
       {
         "name": "Referral",
@@ -906,7 +906,7 @@
       {
         "source": "Direct",
         "channel": "Direct",
-        "visits": 171
+        "visits": 172
       },
       {
         "source": "www.facebook.com",
@@ -975,14 +975,14 @@
       },
       {
         "name": "Máy tính bảng (Tablet)",
-        "visits": 89
+        "visits": 90
       }
     ],
     "countries": [
       {
         "code": "US",
         "name": "United States",
-        "visits": 310
+        "visits": 311
       },
       {
         "code": "VN",
@@ -1044,7 +1044,7 @@
       {
         "path": "/",
         "title": "MWN — Breaking News, US, World, Business, Innovation, Culture & Sport",
-        "views": 125,
+        "views": 126,
         "url": "https://mwnwire.live/"
       },
       {
@@ -1119,12 +1119,12 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2027-01-01T16:11:41+07:00",
+    "updated_at": "2027-01-01T18:11:43+07:00",
     "summary": {
-      "total_views": 91,
-      "total_sessions": 71,
+      "total_views": 92,
+      "total_sessions": 72,
       "total_engaged_sessions": 23,
-      "avg_session_duration_sec": 10.09,
+      "avg_session_duration_sec": 9.95,
       "scroll_events": 8,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -1177,10 +1177,10 @@
       },
       {
         "page_path": "/",
-        "screen_page_views": 26,
-        "sessions": 26,
+        "screen_page_views": 27,
+        "sessions": 27,
         "engaged_sessions": 1,
-        "average_session_duration": 0.24,
+        "average_session_duration": 0.23,
         "scroll_events": 0,
         "outbound_clicks": 0,
         "elesurvivor_clicks": 0,
@@ -1428,7 +1428,7 @@
     "us_states": [
       {
         "state": "Illinois",
-        "sessions": 13,
+        "sessions": 14,
         "engaged_sessions": 1
       },
       {
