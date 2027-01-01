@@ -1,15 +1,15 @@
 {
-  "updated_at": "2027-01-01T23:17:48+07:00",
+  "updated_at": "2027-01-02T00:11:45+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 93,
-    "total_sessions": 73,
-    "total_engaged_sessions": 23,
-    "avg_session_duration_sec": 9.81,
-    "scroll_events": 8,
+    "total_views": 87,
+    "total_sessions": 67,
+    "total_engaged_sessions": 20,
+    "avg_session_duration_sec": 8.95,
+    "scroll_events": 7,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
@@ -47,24 +47,11 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "average_session_duration": 20.85,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/",
-      "screen_page_views": 28,
-      "sessions": 28,
+      "screen_page_views": 26,
+      "sessions": 26,
       "engaged_sessions": 1,
-      "average_session_duration": 0.22,
+      "average_session_duration": 0.0,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -92,19 +79,6 @@
       "engaged_sessions": 1,
       "average_session_duration": 174.96,
       "scroll_events": 2,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
-      "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
-      "screen_page_views": 2,
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "average_session_duration": 25.8,
-      "scroll_events": 1,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
       "lead_events": 0,
@@ -268,19 +242,6 @@
       "pwa_app_installed": 0
     },
     {
-      "page_path": "/articles/how-to-prepare-for-a-power-outage-1e5f7f.html",
-      "screen_page_views": 1,
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "average_session_duration": 18.79,
-      "scroll_events": 0,
-      "outbound_clicks": 0,
-      "elesurvivor_clicks": 0,
-      "lead_events": 0,
-      "pwa_install_clicks": 0,
-      "pwa_app_installed": 0
-    },
-    {
       "page_path": "/articles/in-defense-of-openais-anti-capitalist-poet-ai-agents-f723da.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -312,6 +273,19 @@
       "sessions": 1,
       "engaged_sessions": 1,
       "average_session_duration": 1.22,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
+      "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "average_session_duration": 1.21,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -786,10 +760,10 @@
       "alerts_state_changes": 0
     },
     "bsky": {
-      "sessions": 6,
-      "engaged_sessions": 5,
-      "avg_duration_sec": 71.38,
-      "event_count": 41,
+      "sessions": 3,
+      "engaged_sessions": 3,
+      "avg_duration_sec": 112.05,
+      "event_count": 24,
       "conversions": 0,
       "custom_conversions": 0,
       "outbound_clicks": 0,
@@ -856,10 +830,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 66,
-      "engaged_sessions": 17,
-      "avg_duration_sec": 4.18,
-      "event_count": 237,
+      "sessions": 63,
+      "engaged_sessions": 16,
+      "avg_duration_sec": 3.99,
+      "event_count": 226,
       "conversions": 0
     },
     {
@@ -870,26 +844,6 @@
       "engaged_sessions": 3,
       "avg_duration_sec": 112.05,
       "event_count": 24,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "social",
-      "campaign": "bsky_readiness",
-      "sessions": 2,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 25.8,
-      "event_count": 12,
-      "conversions": 0
-    },
-    {
-      "source": "bsky",
-      "medium": "social",
-      "campaign": "bsky_business",
-      "sessions": 1,
-      "engaged_sessions": 1,
-      "avg_duration_sec": 40.5,
-      "event_count": 5,
       "conversions": 0
     },
     {
@@ -911,17 +865,17 @@
     },
     {
       "state": "Virginia",
-      "sessions": 11,
+      "sessions": 10,
       "engaged_sessions": 0
     },
     {
       "state": "California",
-      "sessions": 8,
-      "engaged_sessions": 3
+      "sessions": 7,
+      "engaged_sessions": 2
     },
     {
       "state": "Iowa",
-      "sessions": 7,
+      "sessions": 6,
       "engaged_sessions": 0
     },
     {
@@ -935,11 +889,6 @@
       "engaged_sessions": 3
     },
     {
-      "state": "New York",
-      "sessions": 3,
-      "engaged_sessions": 2
-    },
-    {
       "state": "Washington",
       "sessions": 3,
       "engaged_sessions": 2
@@ -951,6 +900,11 @@
     },
     {
       "state": "Massachusetts",
+      "sessions": 1,
+      "engaged_sessions": 1
+    },
+    {
+      "state": "New York",
       "sessions": 1,
       "engaged_sessions": 1
     },
