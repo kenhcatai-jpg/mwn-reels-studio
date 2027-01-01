@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T23:17:47+07:00",
+  "updated_at": "2027-01-01T07:17:43+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,9 +10,9 @@
   "windows": {
     "28d": {
       "days": 28,
-      "start_date": "2026-12-03",
-      "end_date": "2026-12-31",
-      "total_raw_pairs": 140,
+      "start_date": "2026-12-04",
+      "end_date": "2027-01-01",
+      "total_raw_pairs": 141,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -1267,6 +1267,15 @@
           "position": 96.0
         },
         {
+          "query": "surgeon retirement",
+          "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 98.0
+        },
+        {
           "query": "ai race",
           "page": "https://mwnwire.live/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
           "path": "/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
@@ -1281,9 +1290,9 @@
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "clicks": 26,
-          "impressions": 394,
-          "ctr": 6.6,
-          "position": 4.9
+          "impressions": 395,
+          "ctr": 6.58,
+          "position": 5.1
         },
         {
           "page": "https://mwnwire.live/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
@@ -1854,6 +1863,14 @@
           "position": 5.7
         },
         {
+          "page": "https://mwnwire.live/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
+          "path": "/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
+          "clicks": 0,
+          "impressions": 3,
+          "ctr": 0.0,
+          "position": 6.7
+        },
+        {
           "page": "https://mwnwire.live/articles/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-yea-f8e458.html",
           "path": "/articles/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-yea-f8e458.html",
           "clicks": 0,
@@ -1996,14 +2013,6 @@
           "impressions": 2,
           "ctr": 0.0,
           "position": 5.5
-        },
-        {
-          "page": "https://mwnwire.live/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
-          "path": "/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 6.0
         },
         {
           "page": "https://mwnwire.live/articles/a-group-that-reviews-civil-rights-era-cold-cases-could-be-shut-d-4da4c2.html",
@@ -2537,9 +2546,9 @@
     },
     "90d": {
       "days": 90,
-      "start_date": "2026-10-02",
-      "end_date": "2026-12-31",
-      "total_raw_pairs": 140,
+      "start_date": "2026-10-03",
+      "end_date": "2027-01-01",
+      "total_raw_pairs": 141,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -3794,6 +3803,15 @@
           "position": 96.0
         },
         {
+          "query": "surgeon retirement",
+          "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 98.0
+        },
+        {
           "query": "ai race",
           "page": "https://mwnwire.live/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
           "path": "/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
@@ -3808,9 +3826,9 @@
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "clicks": 26,
-          "impressions": 394,
-          "ctr": 6.6,
-          "position": 4.9
+          "impressions": 395,
+          "ctr": 6.58,
+          "position": 5.1
         },
         {
           "page": "https://mwnwire.live/articles/for-american-jews-chuck-schumer-leaves-a-proud-and-complex-legac-428b89.html",
@@ -4381,6 +4399,14 @@
           "position": 5.7
         },
         {
+          "page": "https://mwnwire.live/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
+          "path": "/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
+          "clicks": 0,
+          "impressions": 3,
+          "ctr": 0.0,
+          "position": 6.7
+        },
+        {
           "page": "https://mwnwire.live/articles/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-yea-f8e458.html",
           "path": "/articles/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-yea-f8e458.html",
           "clicks": 0,
@@ -4523,14 +4549,6 @@
           "impressions": 2,
           "ctr": 0.0,
           "position": 5.5
-        },
-        {
-          "page": "https://mwnwire.live/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
-          "path": "/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
-          "clicks": 0,
-          "impressions": 2,
-          "ctr": 0.0,
-          "position": 6.0
         },
         {
           "page": "https://mwnwire.live/articles/a-group-that-reviews-civil-rights-era-cold-cases-could-be-shut-d-4da4c2.html",

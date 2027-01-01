@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01T06:11:21+07:00",
+  "updated_at": "2027-01-01T07:17:17+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 176,
+    "ttfb_ms": 97,
     "seo_score": 100,
     "published_articles": 636,
     "sitemap_urls": 139,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 176
+        "ms": 97
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 248,
+        "ms": 220,
         "detail": "139 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 207
+        "ms": 186
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 179,
+        "ms": 131,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 241,
+        "ms": 93,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -280,7 +280,7 @@
     {
       "date": "2027-01-01",
       "status_code": 200,
-      "ttfb_ms": 176,
+      "ttfb_ms": 97,
       "seo_score": 100,
       "published_articles": 636,
       "sitemap_urls": 139
@@ -289,11 +289,6 @@
   "traffic": {
     "provider": "GoatCounter (mwnwire.goatcounter.com)",
     "daily": [
-      {
-        "date": "2026-10-02",
-        "visits": 0,
-        "pageviews": 0
-      },
       {
         "date": "2026-10-03",
         "visits": 0,
@@ -746,8 +741,13 @@
       },
       {
         "date": "2027-01-01",
-        "visits": 1,
-        "pageviews": 1
+        "visits": 2,
+        "pageviews": 2
+      },
+      {
+        "date": "2027-01-02",
+        "visits": 0,
+        "pageviews": 0
       }
     ],
     "fb_daily": [
@@ -878,12 +878,16 @@
       {
         "date": "2026-12-31",
         "visits": 1
+      },
+      {
+        "date": "2027-01-01",
+        "visits": 0
       }
     ],
     "channels": [
       {
         "name": "Organic Search",
-        "visits": 64
+        "visits": 65
       },
       {
         "name": "Social (Facebook/MXH)",
@@ -912,7 +916,7 @@
       {
         "source": "Google",
         "channel": "Organic Search",
-        "visits": 63
+        "visits": 64
       },
       {
         "source": "YouTube",
@@ -967,7 +971,7 @@
       },
       {
         "name": "Máy tính (Desktop)",
-        "visits": 360
+        "visits": 361
       },
       {
         "name": "Máy tính bảng (Tablet)",
@@ -978,7 +982,7 @@
       {
         "code": "US",
         "name": "United States",
-        "visits": 308
+        "visits": 309
       },
       {
         "code": "VN",
@@ -1115,7 +1119,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2027-01-01T06:11:40+07:00",
+    "updated_at": "2027-01-01T07:17:36+07:00",
     "summary": {
       "total_views": 89,
       "total_sessions": 69,

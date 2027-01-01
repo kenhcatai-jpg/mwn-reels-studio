@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T23:17:43+07:00",
+  "updated_at": "2027-01-01T07:17:40+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -8,12 +8,12 @@
   "windows": {
     "7d": {
       "days": 7,
-      "start_date": "2026-12-24",
-      "end_date": "2026-12-31",
+      "start_date": "2026-12-25",
+      "end_date": "2027-01-01",
       "clicks": 0,
-      "impressions": 15,
+      "impressions": 16,
       "ctr": 0.0,
-      "position": 67.7,
+      "position": 66.1,
       "top_queries": [
         {
           "query": "mwn",
@@ -21,13 +21,6 @@
           "impressions": 6,
           "ctr": 0.0,
           "position": 72.5
-        },
-        {
-          "query": "mwnews",
-          "clicks": 0,
-          "impressions": 1,
-          "ctr": 0.0,
-          "position": 65.0
         },
         {
           "query": "surfer dies shark attack",
@@ -56,6 +49,13 @@
           "impressions": 1,
           "ctr": 0.0,
           "position": 73.0
+        },
+        {
+          "query": "surgeon retirement",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 98.0
         }
       ],
       "top_pages": [
@@ -63,9 +63,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 8,
+          "impressions": 7,
           "ctr": 0.0,
-          "position": 63.0
+          "position": 62.7
         },
         {
           "page": "https://mwnwire.live/about.html",
@@ -84,6 +84,14 @@
           "position": 78.0
         },
         {
+          "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 98.0
+        },
+        {
           "page": "https://mwnwire.live/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "path": "/articles/surfer-dies-in-shark-attack-in-eastern-australia-e4c033.html",
           "clicks": 0,
@@ -100,6 +108,14 @@
           "position": 15.0
         },
         {
+          "page": "https://mwnwire.live/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
+          "path": "/articles/this-structural-marvel-is-likely-sitting-in-your-fridge-right-no-3a6f44.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 8.0
+        },
+        {
           "page": "https://mwnwire.live/privacy.html",
           "path": "/privacy.html",
           "clicks": 0,
@@ -111,12 +127,12 @@
     },
     "28d": {
       "days": 28,
-      "start_date": "2026-12-03",
-      "end_date": "2026-12-31",
+      "start_date": "2026-12-04",
+      "end_date": "2027-01-01",
       "clicks": 39,
-      "impressions": 1668,
+      "impressions": 1670,
       "ctr": 2.34,
-      "position": 11.9,
+      "position": 12.0,
       "top_queries": [
         {
           "query": "new york times nantucket stroll",
@@ -824,9 +840,9 @@
           "page": "https://mwnwire.live/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "path": "/articles/after-5-000-operations-a-surgeon-faces-a-new-challenge-retiremen-9263ba.html",
           "clicks": 26,
-          "impressions": 394,
-          "ctr": 6.6,
-          "position": 4.9
+          "impressions": 395,
+          "ctr": 6.58,
+          "position": 5.1
         },
         {
           "page": "https://mwnwire.live/articles/housing-is-expensive-red-tape-makes-it-worse-could-a-i-help-457112.html",
