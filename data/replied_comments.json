@@ -524,5 +524,16 @@
     "reply_text": "Unlisted items get tagged as missing at intake to separate blank records from delayed updates. It keeps the index from treating a silence like a zero.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5zacnxtcq2l",
     "replied_at": "2027-01-01T03:16:35.141919+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n5zh7ybov32c",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "fact_nudge",
+    "reply_text": "That subtle distinction in data entry is critical. Our team spent weeks standardizing those unlisted entries for the final report.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n626i3venu2s",
+    "replied_at": "2027-01-01T12:16:29.765090+00:00"
   }
 ]
