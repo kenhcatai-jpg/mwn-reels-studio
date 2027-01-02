@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T01:27:40.635621+00:00",
+  "updated_at": "2027-01-02T15:29:51.077808+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -1260,6 +1260,32 @@
       "first_comment_id": null,
       "sha256": "bd01a7fe986844a20502c8acf9583ea7e8690a8cff21ba023d57c8c5e560e062",
       "bytes": 34291188,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
+    },
+    {
+      "video_id": "E-EPaP7-XVQ",
+      "yt_published": true,
+      "episode": "SH041",
+      "episode_folder_id": "1KySAPGkxLFICx7huV09w-fvPzScOeHeT",
+      "format": "9:16",
+      "parent_episode": "EP009",
+      "related_video_id": "Cf_o6zfR-aU",
+      "published_at": "2027-01-02T15:28:39.065164+00:00",
+      "uploaded_at": "2027-01-02T15:28:39.065164+00:00",
+      "title": "Why a 10% Jet Tariff Hits Your Fare",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh041",
+      "duration_seconds": 26.32,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/E-EPaP7-XVQ",
+      "first_comment_id": null,
+      "sha256": "00f4ed47a7e1aff3be950ac348282587a1ca34ec5c8a1db4b0743b90296125fd",
+      "bytes": 33992637,
       "yt_thumbnail_ok": true,
       "ig_synced": true
     }
