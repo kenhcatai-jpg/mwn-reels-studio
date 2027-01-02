@@ -1388,5 +1388,15 @@
     "category": "Earth",
     "tag": "⚡ MWN ALERT",
     "posted_at": "2027-01-02T12:43:10.505728+00:00"
+  },
+  {
+    "message_id": 143,
+    "telegram_url": "https://t.me/mwnwire/143",
+    "story_url": "https://www.nytimes.com/2027/01/02/world/canada/carney-oil-pipeline-indigenous-opposition.html",
+    "article_url": "https://mwnwire.live/articles/canada-pushes-a-pacific-oil-pipeline-coastal-b8c78a.html",
+    "title": "Canada Pushes a Pacific Oil Pipeline. Coastal Communities Push Back.",
+    "category": "Business",
+    "tag": "⚡ MWN ALERT",
+    "posted_at": "2027-01-02T15:38:07.368049+00:00"
   }
 ]

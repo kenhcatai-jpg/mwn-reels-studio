@@ -453,5 +453,15 @@
     "reply_text": "Every single one of those bills sits in a drawer until the committee chair decides to let it see the light of day.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n63rxerfeu2h",
     "posted_at": "2027-01-02T03:37:43.244512+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:4rehnn6apv4nivog32b4k2zm/app.bsky.feed.post/3n64u2qepi223",
+    "root_uri": "at://did:plc:4rehnn6apv4nivog32b4k2zm/app.bsky.feed.post/3n64u2qepi223",
+    "author_did": "did:plc:4rehnn6apv4nivog32b4k2zm",
+    "author_handle": "tuzzleton.bsky.social",
+    "style_id": "timeline_contrast",
+    "reply_text": "Two years ago this whole trend was just a silly niche joke. Now every artist on here is running the exact same bloated inflation bit for cash.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n652fq74nu2c",
+    "posted_at": "2027-01-02T15:41:34.933449+00:00"
   }
 ]
