@@ -1,14 +1,14 @@
 {
-  "updated_at": "2027-01-02T10:11:25+07:00",
+  "updated_at": "2027-01-02T12:11:35+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 92,
-    "total_sessions": 72,
+    "total_views": 93,
+    "total_sessions": 73,
     "total_engaged_sessions": 22,
-    "avg_session_duration_sec": 9.34,
+    "avg_session_duration_sec": 9.32,
     "scroll_events": 8,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
@@ -554,6 +554,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/articles/cyber-winter-is-here-experts-warn-as-ai-attacks-surge-615fa3.html",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 8.27,
+      "scroll_events": 0,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/articles/doe-grid-equipment-rules-power-readiness-0521c2.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -843,10 +856,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 64,
+      "sessions": 65,
       "engaged_sessions": 16,
-      "avg_duration_sec": 3.93,
-      "event_count": 229,
+      "avg_duration_sec": 3.99,
+      "event_count": 233,
       "conversions": 0
     },
     {
@@ -878,7 +891,7 @@
     },
     {
       "state": "Virginia",
-      "sessions": 10,
+      "sessions": 11,
       "engaged_sessions": 0
     },
     {
