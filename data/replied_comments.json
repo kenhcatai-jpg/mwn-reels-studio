@@ -579,5 +579,16 @@
     "reply_text": "Launch day silence usually speaks volumes.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n63gpspome2j",
     "replied_at": "2027-01-02T00:16:38.262005+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n63nmz7hl226",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "two_sides",
+    "reply_text": "Hardware announcements often pull ahead of production realities. The real test is whether those ship dates hold once specs move off the page.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n63qribrx52j",
+    "replied_at": "2027-01-02T03:16:31.846260+00:00"
   }
 ]
