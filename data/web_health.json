@@ -1,13 +1,13 @@
 {
-  "updated_at": "2027-01-02T20:11:18+07:00",
+  "updated_at": "2027-01-02T22:11:18+07:00",
   "analytics_connected": true,
   "analytics_provider": "GoatCounter (Realtime) + GA4 (Quality)",
   "health": {
     "site_url": "https://mwnwire.live",
     "status_code": 200,
-    "ttfb_ms": 299,
+    "ttfb_ms": 53,
     "seo_score": 100,
-    "published_articles": 648,
+    "published_articles": 649,
     "sitemap_urls": 142,
     "rss_items": 20,
     "has_analytics_loader": true,
@@ -17,14 +17,14 @@
         "url": "https://mwnwire.live/",
         "status": 200,
         "ok": true,
-        "ms": 299
+        "ms": 53
       },
       {
         "name": "Sitemap SEO (sitemap.xml)",
         "url": "https://mwnwire.live/sitemap.xml",
         "status": 200,
         "ok": true,
-        "ms": 175,
+        "ms": 81,
         "detail": "142 URL"
       },
       {
@@ -32,14 +32,14 @@
         "url": "https://mwnwire.live/robots.txt",
         "status": 200,
         "ok": true,
-        "ms": 169
+        "ms": 163
       },
       {
         "name": "RSS Feed (feed.xml)",
         "url": "https://mwnwire.live/feed.xml",
         "status": 200,
         "ok": true,
-        "ms": 126,
+        "ms": 137,
         "detail": "20 mục"
       },
       {
@@ -55,7 +55,7 @@
         "url": "https://mwnwire.live/guides/best-72-hour-blackout-power-outage-kit.html",
         "status": 200,
         "ok": true,
-        "ms": 119,
+        "ms": 256,
         "detail": "Hoạt động (/guides/)"
       }
     ]
@@ -288,9 +288,9 @@
     {
       "date": "2027-01-02",
       "status_code": 200,
-      "ttfb_ms": 299,
+      "ttfb_ms": 53,
       "seo_score": 100,
-      "published_articles": 648,
+      "published_articles": 649,
       "sitemap_urls": 142
     }
   ],
@@ -1131,7 +1131,7 @@
     "connected": true,
     "status": "ok",
     "has_data": true,
-    "updated_at": "2027-01-02T20:11:36+07:00",
+    "updated_at": "2027-01-02T22:11:36+07:00",
     "summary": {
       "total_views": 97,
       "total_sessions": 77,
