@@ -590,5 +590,38 @@
     "reply_text": "Hardware announcements often pull ahead of production realities. The real test is whether those ship dates hold once specs move off the page.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n63qribrx52j",
     "replied_at": "2027-01-02T03:16:31.846260+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:6q2xbo6hr2qrldkzdmj6lo2u/app.bsky.feed.post/3n64jcelmos24",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:nztbvvo2gl4227zuxjf7gog3/app.bsky.feed.post/3n63ibelpas2l",
+    "reply_style": "short_human",
+    "reply_text": "Control splits by chamber—Republicans lead House panels, while Democrats chair the Senate side.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n64ovsaj3m2h",
+    "replied_at": "2027-01-02T12:15:48.750867+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:yi75tgilvcbpesdvtxrxcb7m/app.bsky.feed.post/3n64gldaugm2z",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n636f4xtxh24",
+    "reply_style": "flip_question",
+    "reply_text": "It definitely beats arguing over politics at the dinner table. Are you setting up a wine, pie, or cheese lineup this year?",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n64oxqv2dp2g",
+    "replied_at": "2027-01-02T12:16:54.447292+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n63xqvxhu32c",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "short_human",
+    "reply_text": "Archiving early spec sheets is pretty much the only way to catch silent downgrades.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n64oyvuapb2m",
+    "replied_at": "2027-01-02T12:17:33.222646+00:00"
   }
 ]
