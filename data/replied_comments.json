@@ -645,5 +645,27 @@
     "reply_text": "The latest projections show a much tighter race in both houses than that.",
     "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n64vnnvxiv2c",
     "replied_at": "2027-01-02T14:16:31.983853+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:rhxssfnnbymiyaxrstldz6an/app.bsky.feed.post/3n64vvijalb2r",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n5rpxedbek2l",
+    "reply_style": "fact_nudge",
+    "reply_text": "Good rule. In our review, over 40% of the agency's initial baseline entries lacked any verifiable timestamp. Full report is in the first comment.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n64yxkao622d",
+    "replied_at": "2027-01-02T15:15:44.904044+00:00"
+  },
+  {
+    "comment_id": "at://did:plc:qvtbys7lzgvd5qznzi62i4ws/app.bsky.feed.post/3n64vqzskdk22",
+    "platform": "bluesky",
+    "channel": "bluesky",
+    "page_id": "",
+    "post_id": "at://did:plc:nztbvvo2gl4227zuxjf7gog3/app.bsky.feed.post/3n63ibelpas2l",
+    "reply_style": "short_human",
+    "reply_text": "The transition timeline is moving fast either way.",
+    "reply_id": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n64yzmvdma2k",
+    "replied_at": "2027-01-02T15:16:54.780134+00:00"
   }
 ]
