@@ -443,5 +443,15 @@
     "reply_text": "Virginia was the only southern state in that trio to push automatic restoration for people who finished their time.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n63ia2j2on2h",
     "posted_at": "2027-01-02T00:43:37.043135+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:nztbvvo2gl4227zuxjf7gog3/app.bsky.feed.post/3n63ibelpas2l",
+    "root_uri": "at://did:plc:nztbvvo2gl4227zuxjf7gog3/app.bsky.feed.post/3n63ibelpas2l",
+    "author_did": "did:plc:nztbvvo2gl4227zuxjf7gog3",
+    "author_handle": "ddayen.bsky.social",
+    "style_id": "dry_observation",
+    "reply_text": "Every single one of those bills sits in a drawer until the committee chair decides to let it see the light of day.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n63rxerfeu2h",
+    "posted_at": "2027-01-02T03:37:43.244512+00:00"
   }
 ]
