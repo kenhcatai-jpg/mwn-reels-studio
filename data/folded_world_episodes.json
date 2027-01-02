@@ -819,5 +819,30 @@
     "format": "9:16",
     "yt_thumbnail_ok": true,
     "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-31_FW_EP34_Elon_Musk_Anthropic_AI_Copy_Trap.mp4"
+  },
+  {
+    "episode": "2026-12-31_FW_EP35_Google_Gemini_4_AI_Code_Heist",
+    "episode_folder_id": "1YpunslqxC17UEHMxHFisj6slJIcqh_kY",
+    "fb_published": false,
+    "yt_published": true,
+    "fb_post_id": null,
+    "fb_comment_id": null,
+    "yt_video_id": "EXMLPSMa4_8",
+    "yt_comment_id": null,
+    "article_url": "https://mwnwire.live/articles/google-says-attacker-stole-code-from-two-gemini-a-i-13656d.html?utm_source=youtube&utm_medium=shorts&utm_campaign=folded_world",
+    "sha256": "db957b8a72f3ca497746b46c1aa5680b55422b4e8905536070231dbad510fbde",
+    "bytes": 20588301,
+    "published_at": "2027-01-02T13:27:33.357259+00:00",
+    "fb_title": "Hacker Stole Google's Gemini 4 AI Code — One Word Missing",
+    "fb_caption": "On Christmas Eve and Christmas Day, an attacker used a single compromised employee credential to breach a Google cloud testing server and copy code from Gemini 4 Hydrogen and Gemini 4 Carbon. Google's emergency SEC filing confirmed code was stolen—but stayed silent on whether the model weights were taken. Should AI labs be legally required to disclose if model weights are exposed? #FoldedWorld",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "ig_cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-31_FW_EP35_Google_Gemini_4_AI_Code_Heist/thumbnail_ig.jpg",
+    "yt_published_at": "2027-01-02T13:27:33.357259+00:00",
+    "yt_watch_url": "https://youtu.be/EXMLPSMa4_8",
+    "yt_title": "Hacker Stole Google's Gemini 4 AI Code — One Word Missing",
+    "utm_campaign": "folded_world",
+    "format": "9:16",
+    "yt_thumbnail_ok": true,
+    "fb_video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-31_FW_EP35_Google_Gemini_4_AI_Code_Heist.mp4"
   }
 ]
