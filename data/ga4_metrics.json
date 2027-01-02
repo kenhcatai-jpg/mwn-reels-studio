@@ -1,15 +1,15 @@
 {
-  "updated_at": "2027-01-02T12:11:35+07:00",
+  "updated_at": "2027-01-02T14:11:42+07:00",
   "source": "ga4_data_api",
   "window_days": 7,
   "status": "ok",
   "has_data": true,
   "summary": {
-    "total_views": 93,
-    "total_sessions": 73,
+    "total_views": 95,
+    "total_sessions": 75,
     "total_engaged_sessions": 22,
-    "avg_session_duration_sec": 9.32,
-    "scroll_events": 8,
+    "avg_session_duration_sec": 9.16,
+    "scroll_events": 9,
     "outbound_clicks": 0,
     "elesurvivor_clicks": 0,
     "lead_events": 0,
@@ -22,10 +22,10 @@
   "pages": [
     {
       "page_path": "/",
-      "screen_page_views": 30,
-      "sessions": 30,
+      "screen_page_views": 31,
+      "sessions": 31,
       "engaged_sessions": 2,
-      "average_session_duration": 1.35,
+      "average_session_duration": 1.46,
       "scroll_events": 0,
       "outbound_clicks": 0,
       "elesurvivor_clicks": 0,
@@ -632,6 +632,19 @@
       "pwa_app_installed": 0
     },
     {
+      "page_path": "/assets/brand/logo-mark.svg",
+      "screen_page_views": 1,
+      "sessions": 1,
+      "engaged_sessions": 0,
+      "average_session_duration": 1.52,
+      "scroll_events": 1,
+      "outbound_clicks": 0,
+      "elesurvivor_clicks": 0,
+      "lead_events": 0,
+      "pwa_install_clicks": 0,
+      "pwa_app_installed": 0
+    },
+    {
       "page_path": "/editorial-policy.html",
       "screen_page_views": 1,
       "sessions": 1,
@@ -856,10 +869,10 @@
       "source": "(direct)",
       "medium": "(none)",
       "campaign": "(direct)",
-      "sessions": 65,
+      "sessions": 67,
       "engaged_sessions": 16,
-      "avg_duration_sec": 3.99,
-      "event_count": 233,
+      "avg_duration_sec": 3.97,
+      "event_count": 242,
       "conversions": 0
     },
     {
@@ -891,7 +904,7 @@
     },
     {
       "state": "Virginia",
-      "sessions": 11,
+      "sessions": 13,
       "engaged_sessions": 0
     },
     {
