@@ -959,5 +959,31 @@
     "duration_sec": 46.2,
     "caption": "SpaceX engineers reportedly used Anthropic's Claude to train Grok for over a year—until Anthropic caught on and cut access. The twist: Anthropic is also one of SpaceX's biggest paying customers with up to $120 billion in compute deals. Is training one AI on a rival's outputs smart competition, or crossing the line?\n\nFull report & live U.S. alerts -> Link in bio (mwnwire.live)\n\n#FoldedWorld #VisualExplainer #GlobalEconomy #WorldNews #SmartNews",
     "posted_at": "2027-01-02T00:00:27.794337+00:00"
+  },
+  {
+    "ig_media_id": "18192915688420582",
+    "creation_id": "18124734478897487",
+    "composio_account": "instagram_becard-whart",
+    "username": "mwnwire",
+    "channel": "fw",
+    "source_priority": 0,
+    "episode": "2026-12-31_FW_EP35_Google_Gemini_4_AI_Code_Heist",
+    "fb_post_id": "",
+    "asset_name": "2026-12-31_FW_EP35_Google_Gemini_4_AI_Code_Heist.mp4",
+    "clean_asset_name": "ig_clean_1798896729_2036.mp4",
+    "source_sha256": "db957b8a72f3ca497746b46c1aa5680b55422b4e8905536070231dbad510fbde",
+    "clean_sha256": "1210f77b3e6ecb2afd003afb210b0ff68cde1b411accf69417da7385bcd48166",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/auto-reels-media/2026-12-31_FW_EP35_Google_Gemini_4_AI_Code_Heist.mp4",
+    "cover_url": "https://raw.githubusercontent.com/kenhcatai-jpg/mwn-reels-studio/main/data/ig_covers/2026-12-31_FW_EP35_Google_Gemini_4_AI_Code_Heist/thumbnail_ig.jpg",
+    "ig_thumbnail_used": "thumbnail_ig.jpg",
+    "story_url": "https://mwnwire.live/articles/google-says-attacker-stole-code-from-two-gemini-a-i-13656d.html",
+    "title": "Hacker Stole Google's Gemini 4 AI Code — One Word Missing",
+    "category": "Innovation",
+    "caption_style": "question_hook",
+    "hook": "",
+    "hook_narration": "",
+    "duration_sec": 56.7,
+    "caption": "On Christmas Eve and Christmas Day, an attacker used a single compromised employee credential to breach a Google cloud testing server and copy code from Gemini 4 Hydrogen and Gemini 4 Carbon. Google's emergency SEC filing confirmed code was stolen—but stayed silent on whether the model weights were taken. Should AI labs be legally required to disclose if model weights are exposed?\n\nFull report & live U.S. alerts -> Link in bio (mwnwire.live)\n\n#FoldedWorld #VisualExplainer #GlobalEconomy #WorldNews #SmartNews",
+    "posted_at": "2027-01-02T13:33:29.178382+00:00"
   }
 ]
