@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T15:05:29.203422+00:00",
+  "updated_at": "2027-01-02T01:27:40.635621+00:00",
   "channel_handle": "@mwnwire",
   "channel_id": "UC4FHLKLesqWHcQuDCQ_b9fw",
   "episodes": [
@@ -1236,6 +1236,32 @@
       "sha256": "accdc55c240e43858d59f2f30569dadcfd297aa0f27cc738eb47e6a0f2b983bc",
       "bytes": 60703924,
       "yt_thumbnail_ok": true
+    },
+    {
+      "video_id": "epNz_xEDwzg",
+      "yt_published": true,
+      "episode": "SH040",
+      "episode_folder_id": "1NjUqchgQhIWelaYBHzs-EWrBOY9ziVOx",
+      "format": "9:16",
+      "parent_episode": "EP009",
+      "related_video_id": "Cf_o6zfR-aU",
+      "published_at": "2027-01-02T01:26:37.974844+00:00",
+      "uploaded_at": "2027-01-02T01:26:37.974844+00:00",
+      "title": "The 120V Window Heater Bill Catch",
+      "topic_arc": "",
+      "intro_style": "",
+      "stat_card_position": "",
+      "utm_campaign": "sh040",
+      "duration_seconds": 27.115,
+      "resolution": "1080x1920",
+      "privacy_status": "public",
+      "channel": "@mwnwire",
+      "watch_url": "https://youtu.be/epNz_xEDwzg",
+      "first_comment_id": null,
+      "sha256": "bd01a7fe986844a20502c8acf9583ea7e8690a8cff21ba023d57c8c5e560e062",
+      "bytes": 34291188,
+      "yt_thumbnail_ok": true,
+      "ig_synced": true
     }
   ]
 }

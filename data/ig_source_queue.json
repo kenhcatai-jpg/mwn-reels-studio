@@ -446,5 +446,15 @@
     "episode": "SH039",
     "article_url": "",
     "created_at": "2027-01-01T15:04:52.204889+00:00"
+  },
+  {
+    "source": "youtube_shorts",
+    "asset_name": "yt_sh_SH040_20270102.mp4",
+    "video_url": "https://github.com/kenhcatai-jpg/mwn-reels-studio/releases/download/reels-media/yt_sh_SH040_20270102.mp4",
+    "title": "The 120V Window Heater Bill Catch",
+    "category": "US & Canada",
+    "episode": "SH040",
+    "article_url": "https://www.nytimes.com/2026/12/30/climate/heat-pumps-nyc-window.html",
+    "created_at": "2027-01-02T01:27:40.634689+00:00"
   }
 ]
