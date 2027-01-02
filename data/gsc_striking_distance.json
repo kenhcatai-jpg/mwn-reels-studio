@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T23:17:54+07:00",
+  "updated_at": "2027-01-02T07:17:51+07:00",
   "site_url": "https://mwnwire.live/",
   "source": "gsc_webmasters_v3",
   "status": "ok",
@@ -10,9 +10,9 @@
   "windows": {
     "28d": {
       "days": 28,
-      "start_date": "2026-12-04",
-      "end_date": "2027-01-01",
-      "total_raw_pairs": 141,
+      "start_date": "2026-12-05",
+      "end_date": "2027-01-02",
+      "total_raw_pairs": 142,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -29,9 +29,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 17,
+          "impressions": 16,
           "ctr": 0.0,
-          "position": 57.8
+          "position": 59.2
         },
         {
           "query": "he invited neighbors over to pray",
@@ -1177,6 +1177,15 @@
           "position": 84.0
         },
         {
+          "query": "nantucket stroll brawl",
+          "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 87.0
+        },
+        {
           "query": "sap apo end of life",
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
@@ -1370,9 +1379,9 @@
           "page": "https://mwnwire.live/",
           "path": "/",
           "clicks": 0,
-          "impressions": 35,
+          "impressions": 31,
           "ctr": 0.0,
-          "position": 32.7
+          "position": 35.0
         },
         {
           "page": "https://mwnwire.live/articles/u-s-china-a-i-race-creates-leaves-the-rest-of-the-world-nervous-8dd8fa.html",
@@ -1535,6 +1544,14 @@
           "position": 10.6
         },
         {
+          "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "clicks": 2,
+          "impressions": 9,
+          "ctr": 22.22,
+          "position": 28.2
+        },
+        {
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
@@ -1549,14 +1566,6 @@
           "impressions": 9,
           "ctr": 0.0,
           "position": 9.4
-        },
-        {
-          "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
-          "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
-          "clicks": 2,
-          "impressions": 8,
-          "ctr": 25.0,
-          "position": 20.9
         },
         {
           "page": "https://mwnwire.live/alerts/south-carolina.html",
@@ -2546,9 +2555,9 @@
     },
     "90d": {
       "days": 90,
-      "start_date": "2026-10-03",
-      "end_date": "2027-01-01",
-      "total_raw_pairs": 141,
+      "start_date": "2026-10-04",
+      "end_date": "2027-01-02",
+      "total_raw_pairs": 142,
       "total_raw_pages": 157,
       "pairs": [
         {
@@ -3713,6 +3722,15 @@
           "position": 84.0
         },
         {
+          "query": "nantucket stroll brawl",
+          "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0.0,
+          "position": 87.0
+        },
+        {
           "query": "sap apo end of life",
           "page": "https://mwnwire.live/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
           "path": "/articles/ecc-you-later-sap-users-prepare-to-sail-past-2027-support-deadli-b5d378.html",
@@ -4071,6 +4089,14 @@
           "position": 10.6
         },
         {
+          "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
+          "clicks": 2,
+          "impressions": 9,
+          "ctr": 22.22,
+          "position": 28.2
+        },
+        {
           "page": "https://mwnwire.live/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "path": "/articles/enhanced-geothermal-too-risky-to-finance-too-important-not-to-b460f2.html",
           "clicks": 0,
@@ -4085,14 +4111,6 @@
           "impressions": 9,
           "ctr": 0.0,
           "position": 9.4
-        },
-        {
-          "page": "https://mwnwire.live/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
-          "path": "/articles/nantuckets-christmas-stroll-has-turned-into-a-day-drinking-bange-d01f27.html",
-          "clicks": 2,
-          "impressions": 8,
-          "ctr": 25.0,
-          "position": 20.9
         },
         {
           "page": "https://mwnwire.live/alerts/south-carolina.html",

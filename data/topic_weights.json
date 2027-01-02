@@ -1,46 +1,35 @@
 {
-  "updated_at": "2027-01-01T23:17:49+07:00",
+  "updated_at": "2027-01-02T07:17:44+07:00",
   "ga4_window_days": 7,
   "ga4_has_data": true,
   "category_weights": {
-    "Readiness": 1.6,
-    "Earth": 1.43,
-    "Personal Finance": 1.59,
+    "Readiness": 1.55,
+    "Earth": 1.41,
+    "Personal Finance": 1.57,
     "Economy": 0.95,
     "Markets": 0.9,
-    "Business": 1.36,
+    "Business": 1.34,
     "US & Canada": 1.6,
-    "Innovation": 1.47,
-    "World": 1.1,
-    "Culture": 1.02,
+    "Innovation": 1.36,
+    "World": 1.09,
+    "Culture": 1.0,
     "Sport": 0.75
   },
   "category_breakdown": [
     {
       "category": "US & Canada",
       "weight": 1.6,
-      "page_count": 10,
-      "sessions": 10,
-      "engaged_sessions": 8,
-      "avg_duration_sec": 39.1,
+      "page_count": 11,
+      "sessions": 11,
+      "engaged_sessions": 9,
+      "avg_duration_sec": 38.5,
       "conversions": 0,
-      "norm_score": 2.96,
-      "score": 30.01
-    },
-    {
-      "category": "Readiness",
-      "weight": 1.6,
-      "page_count": 15,
-      "sessions": 27,
-      "engaged_sessions": 10,
-      "avg_duration_sec": 5.3,
-      "conversions": 0,
-      "norm_score": 1.72,
-      "score": 25.75
+      "norm_score": 3.09,
+      "score": 34.05
     },
     {
       "category": "Personal Finance",
-      "weight": 1.59,
+      "weight": 1.57,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -50,19 +39,19 @@
       "score": 2.0
     },
     {
-      "category": "Innovation",
-      "weight": 1.47,
-      "page_count": 6,
-      "sessions": 7,
-      "engaged_sessions": 7,
-      "avg_duration_sec": 9.3,
+      "category": "Readiness",
+      "weight": 1.55,
+      "page_count": 13,
+      "sessions": 24,
+      "engaged_sessions": 8,
+      "avg_duration_sec": 3.0,
       "conversions": 0,
-      "norm_score": 2.53,
-      "score": 16.24
+      "norm_score": 1.5,
+      "score": 19.51
     },
     {
       "category": "Earth",
-      "weight": 1.43,
+      "weight": 1.41,
       "page_count": 4,
       "sessions": 4,
       "engaged_sessions": 4,
@@ -72,8 +61,19 @@
       "score": 8.1
     },
     {
-      "category": "Business",
+      "category": "Innovation",
       "weight": 1.36,
+      "page_count": 6,
+      "sessions": 6,
+      "engaged_sessions": 6,
+      "avg_duration_sec": 4.1,
+      "conversions": 0,
+      "norm_score": 2.16,
+      "score": 13.91
+    },
+    {
+      "category": "Business",
+      "weight": 1.34,
       "page_count": 5,
       "sessions": 5,
       "engaged_sessions": 4,
@@ -84,7 +84,7 @@
     },
     {
       "category": "World",
-      "weight": 1.1,
+      "weight": 1.09,
       "page_count": 8,
       "sessions": 9,
       "engaged_sessions": 6,
@@ -95,7 +95,7 @@
     },
     {
       "category": "Culture",
-      "weight": 1.02,
+      "weight": 1.0,
       "page_count": 1,
       "sessions": 1,
       "engaged_sessions": 1,
@@ -140,12 +140,12 @@
   ],
   "bluesky_priority": [
     "US & Canada",
-    "Readiness",
-    "Personal Finance"
+    "Personal Finance",
+    "Readiness"
   ],
   "channel_signals": {
-    "facebook": 167,
-    "bluesky": 13,
+    "facebook": 170,
+    "bluesky": 14,
     "youtube": 59,
     "search": 64
   },
@@ -178,15 +178,6 @@
       "score": 5.41
     },
     {
-      "page_path": "/articles/openai-reveals-what-caused-its-a-i-agents-to-hold-a-2a67ad.html",
-      "category": "Innovation",
-      "sessions": 2,
-      "engaged_sessions": 2,
-      "avg_duration_sec": 20.9,
-      "conversions": 0,
-      "score": 4.35
-    },
-    {
       "page_path": "/articles/gary-orfield-has-died-he-was-a-relentless-advocate-for-school-in-460274.html",
       "category": "US & Canada",
       "sessions": 1,
@@ -205,13 +196,13 @@
       "score": 4.1
     },
     {
-      "page_path": "/articles/how-to-boil-water-during-power-outage-a7bd8a.html",
-      "category": "Readiness",
-      "sessions": 2,
+      "page_path": "/articles/during-california-storm-altadena-tornado-flips-a-a9b4a9.html",
+      "category": "US & Canada",
+      "sessions": 1,
       "engaged_sessions": 1,
-      "avg_duration_sec": 25.8,
+      "avg_duration_sec": 32.4,
       "conversions": 0,
-      "score": 3.93
+      "score": 4.04
     },
     {
       "page_path": "/articles/ercot-rolling-blackout-tips-350f16.html",
@@ -221,6 +212,15 @@
       "avg_duration_sec": 3.9,
       "conversions": 0,
       "score": 3.57
+    },
+    {
+      "page_path": "/articles/european-central-bank-raises-rates-for-third-time-this-year-166a52.html",
+      "category": "Business",
+      "sessions": 1,
+      "engaged_sessions": 1,
+      "avg_duration_sec": 40.2,
+      "conversions": 0,
+      "score": 2.67
     }
   ],
   "evergreen_rotation": [
