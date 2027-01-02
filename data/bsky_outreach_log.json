@@ -433,5 +433,15 @@
     "reply_text": "Regional distribution usually ruins this whole category. Half the stores run out before mid-December and distributors never restock seasonal cartons.",
     "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n636f4xtxh24",
     "posted_at": "2027-01-01T21:47:29.980010+00:00"
+  },
+  {
+    "post_uri": "at://did:plc:pjiafkey2cokiupsxpswqlk7/app.bsky.feed.post/3n636kysgvs2l",
+    "root_uri": "at://did:plc:pjiafkey2cokiupsxpswqlk7/app.bsky.feed.post/3n636kysgvs2l",
+    "author_did": "did:plc:pjiafkey2cokiupsxpswqlk7",
+    "author_handle": "marcelias.bsky.social",
+    "style_id": "concrete_stat",
+    "reply_text": "Virginia was the only southern state in that trio to push automatic restoration for people who finished their time.",
+    "reply_uri": "at://did:plc:cabvqbqcyq75qu4assdmqbx7/app.bsky.feed.post/3n63ia2j2on2h",
+    "posted_at": "2027-01-02T00:43:37.043135+00:00"
   }
 ]
